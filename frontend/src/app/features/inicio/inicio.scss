@@ -1,0 +1,341 @@
+:host {
+  display: block;
+}
+
+.panel-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tarjeta-para-empezar {
+  background: var(--color-superficie, #ffffff);
+  border: 1px solid var(--color-linea);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .pasos-empezar {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-tinta);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+
+      &:hover {
+        color: var(--color-texto-2);
+      }
+    }
+  }
+}
+
+.cabecera-inicio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .titular {
+    flex: 1;
+    min-width: 240px;
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  .acciones-principales {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+.boton-accion {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.boton-primario {
+  background: var(--color-tinta);
+  color: #ffffff;
+  border: 1px solid var(--color-tinta);
+
+  &:hover {
+    background: #262626;
+  }
+}
+
+.boton-secundario {
+  background: var(--color-superficie, #ffffff);
+  color: var(--color-tinta);
+  border: 1px solid var(--color-linea);
+
+  &:hover {
+    background: var(--color-verde-claro);
+  }
+}
+
+.cuadricula-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tarjeta-kpi {
+  background: var(--color-superficie, #ffffff);
+  border: 1px solid var(--color-linea);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .kpi-titulo {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-texto-2);
+  }
+
+  .cifra {
+    font-size: 36px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+}
+
+.columnas-inferiores {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lo-que-sigue,
+.requiere-atencion {
+  background: var(--color-superficie, #ffffff);
+  border: 1px solid var(--color-linea);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.lo-que-sigue {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .cabecera-seccion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .enlace-seccion {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--color-tinta);
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+
+      &:hover {
+        color: var(--color-texto-2);
+      }
+    }
+  }
+
+  .sin-citas {
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-texto-2);
+    padding: 12px 0;
+  }
+
+  .lista-citas {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .fila-cita {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-linea);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .cita-hora {
+      font-size: 16px;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cita-datos {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+
+      .cita-cliente {
+        font-size: 15px;
+        font-weight: 800;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .cita-servicio-barbero {
+        font-size: 13px;
+        color: var(--color-texto-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+.columna-secundaria {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.requiere-atencion {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 850;
+  }
+
+  .aviso-pendiente {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--color-pendiente-fondo);
+    border: 1px solid var(--color-pendiente);
+    color: var(--color-pendiente);
+    text-decoration: none;
+    font-weight: 800;
+    min-height: 48px;
+
+    .aviso-simbolo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-pendiente);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .aviso-texto {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .aviso-flecha {
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    &:hover {
+      opacity: 0.95;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  .cabecera-inicio {
+    flex-direction: column;
+    align-items: stretch;
+
+    .titular h1 {
+      font-size: 24px;
+    }
+
+    .acciones-principales {
+      width: 100%;
+
+      .boton-accion {
+        flex: 1;
+      }
+    }
+  }
+
+  .cuadricula-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tarjeta-kpi {
+    padding: 14px;
+    border-radius: 16px;
+
+    .cifra {
+      font-size: 26px;
+    }
+  }
+
+  .columnas-inferiores {
+    grid-template-columns: 1fr;
+  }
+
+  .fila-cita {
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+}

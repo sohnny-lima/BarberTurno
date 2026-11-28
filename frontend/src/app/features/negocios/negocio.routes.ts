@@ -15,6 +15,13 @@ export const rutasNegocio: Routes = [
     data: { titulo: 'Mis citas' },
   },
   {
+    path: 'inicio',
+    canActivate: [rolGuard(['ADMIN'])],
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('../inicio/inicio').then((modulo) => modulo.Inicio),
+    data: { titulo: 'Inicio' },
+  },
+  {
     path: 'agenda',
     canActivate: [rolGuard(['BARBERO', 'ADMIN'])],
     runGuardsAndResolvers: 'always',
