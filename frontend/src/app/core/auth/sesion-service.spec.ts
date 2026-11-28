@@ -69,6 +69,12 @@ describe('SesionService', () => {
     http.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
   });
+  it('logout sin identidad borra el borrador', () => {
+    sessionStorage.setItem('barberturno.reserva', 'borrador');
+    sesion.logout().subscribe();
+    http.expectOne('/api/auth/logout').flush(null);
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+  });
   it('cargar propaga fallos de red', () => {
     const error = vi.fn();
     sesion.cargar().subscribe({ error });

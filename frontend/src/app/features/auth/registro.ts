@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SesionService } from '../../core/auth/sesion-service';
 import { confirmarPassword, errorCampo, mostrarErrores } from '../../shared/formulario';
@@ -102,17 +102,17 @@ export class Registro {
       return 'PERSONAL' as const;
     }
   }
-  private reservaDeRetorno() {
+  private reservaDeRetorno(): UrlTree | null {
     if (!this.retornoValidado || !this.slugRegistro) return null;
     try {
       const segmentos = this.router.parseUrl(this.retornoValidado).root.children['primary']
         ?.segments;
-      return !!segmentos &&
+      const esReserva =
+        !!segmentos &&
         segmentos[0]?.path === 'n' &&
         segmentos[1]?.path === this.slugRegistro &&
-        segmentos[2]?.path === 'reservar'
-        ? this.retornoValidado
-        : null;
+        segmentos[2]?.path === 'reservar';
+      return esReserva ? this.router.parseUrl(this.retornoValidado) : null;
     } catch {
       return null;
     }

@@ -89,4 +89,28 @@ describe('Ingreso desde la reserva guiada', () => {
       returnUrl.startsWith('/n/prueba/reservar') ? returnUrl : '/negocios',
     );
   });
+  it('Volver a la reserva conserva el parámetro papel en el href y la navegación', () => {
+    TestBed.configureTestingModule({
+      imports: [Ingresar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({
+                returnUrl: '/n/prueba/reservar?papel=cliente',
+              }),
+            },
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Ingresar);
+    fixture.detectChanges();
+    const volver = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(volver.getAttribute('href')).toBe('/n/prueba/reservar?papel=cliente');
+  });
 });

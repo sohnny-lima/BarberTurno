@@ -285,7 +285,11 @@ describe('Retorno del registro a la barbería', () => {
     fixture.detectChanges();
     const pagina = fixture.componentInstance;
     expect(pagina.papelRegistro).toBe('CLIENTE');
-    expect(pagina.urlVolverReserva).toBe('/n/prueba/reservar?papel=cliente');
+    expect(TestBed.inject(Router).serializeUrl(pagina.urlVolverReserva!)).toBe(
+      '/n/prueba/reservar?papel=cliente',
+    );
+    const volver = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(volver.getAttribute('href')).toBe('/n/prueba/reservar?papel=cliente');
     pagina.formulario.setValue({
       nombre: 'Cliente ficticio',
       correo: 'registro-cliente@ejemplo.test',
