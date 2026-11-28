@@ -157,7 +157,8 @@ public class ResolutorNegocio extends OncePerRequestFilter {
         return (peticion.getMethod().equals("GET") || peticion.getMethod().equals("HEAD"))
                 && (ruta.equals("/api/negocio") || ruta.equals("/api/servicios") || ruta.equals("/api/barberos") || ruta.equals("/api/disponibilidad"))
                 || peticion.getMethod().equals("POST") && (ruta.equals("/api/registro")
-                || ruta.equals("/api/clientes/alta"));
+                || ruta.equals("/api/clientes/alta")
+                || ruta.equals("/api/registro/google"));
     }
 
     private void noEncontrado(HttpServletRequest request, HttpServletResponse response) throws IOException {

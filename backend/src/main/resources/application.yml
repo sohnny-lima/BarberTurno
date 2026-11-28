@@ -50,6 +50,11 @@ springdoc:
     enabled: false
 
 barberturno:
+  # V2-ACC E11 (V2-DA-126): acceso y vinculación con Google OAuth2; desactivado por defecto sin variables.
+  google:
+    habilitado: ${BT_GOOGLE_HABILITADO:false}
+    client-id: ${BT_GOOGLE_CLIENT_ID:}
+    client-secret: ${BT_GOOGLE_CLIENT_SECRET:}
   # V2-18 (V2-DA-95): asociación con la app Android (TWA); vacía = /.well-known/assetlinks.json responde 404.
   android:
     paquete: ${BT_TWA_PAQUETE:}

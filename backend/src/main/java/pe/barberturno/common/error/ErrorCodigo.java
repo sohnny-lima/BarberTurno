@@ -128,6 +128,10 @@ public enum ErrorCodigo {
      * Fuera de la ventana de atención; respuesta HTTP 422 según catálogo §6.2.
      */
     FUERA_DE_VENTANA(422, "Fuera de la ventana de atención"),
+    /** Identidad de proveedor externo ya vinculada a una cuenta existente (V2-DA-128). */
+    IDENTIDAD_YA_VINCULADA(409, "Identidad ya vinculada"),
+    /** El correo del proveedor externo no ha sido verificado (V2-DA-128). */
+    CORREO_NO_VERIFICADO(422, "Correo no verificado"),
     /**
      * Conflicto de datos; respuesta HTTP 409 según catálogo §6.2.
      */

@@ -25,6 +25,7 @@ public class AuthController {
     private final UsuarioActual actual;
     private final CookieSesion cookies;
     private final CsrfTokenRepository csrf;
+    private final EmisorSesion emisorSesion;
 
     /**
      * Inyecta identidad, firmante y las políticas comunes de sesión DA-22 y renovación CSRF DA-26.
@@ -41,6 +42,7 @@ public class AuthController {
         this.actual = actual;
         this.cookies = cookies;
         this.csrf = csrf;
+        this.emisorSesion = new EmisorSesion(jwt, cookies, csrf);
     }
 
     /**
@@ -115,9 +117,7 @@ public class AuthController {
             HttpServletRequest peticion, HttpServletResponse respuesta) {
         var dto = auth.sesion(usuario);
         var resultado = ResponseEntity.status(estado).body(dto);
-        // Ambas cookies se añaden al servlet; ResponseEntity no debe reemplazar Set-Cookie.
-        respuesta.addHeader(HttpHeaders.SET_COOKIE, cookies.emitir(jwt.emitir(usuario)).toString());
-        csrf.saveToken(csrf.generateToken(peticion), peticion, respuesta);
+        emisorSesion.emitirSesion(usuario, peticion, respuesta);
         return resultado;
     }
 

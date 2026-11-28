@@ -1,5 +1,11 @@
 package pe.barberturno.common.security;
 
+import java.util.Optional;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import pe.barberturno.auth.google.OAuth2AuthorizationRequestCookieRepository;
+import pe.barberturno.auth.google.GoogleOAuth2AuthorizationRequestResolver;
+import pe.barberturno.auth.google.GoogleOAuth2SuccessHandler;
+import pe.barberturno.auth.google.GoogleOAuth2FailureHandler;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -98,6 +104,11 @@ public class SecurityConfig {
      * @param csrf repositorio compartido de CSRF para la SPA y los cambios explícitos de sesión
      * @param apiDocsHabilitada habilitación de OpenAPI
      * @param swaggerHabilitado habilitación de Swagger
+     * @param clientRegistrationRepository repositorio opcional de registros de cliente OAuth2
+     * @param authorizationRequestRepository repositorio stateless de peticiones de autorización en cookie
+     * @param authorizationRequestResolver resolutor opcional de autorización con PKCE y returnUrl
+     * @param oauth2SuccessHandler manejador de éxito OAuth2 para casos A, B, C y D
+     * @param oauth2FailureHandler manejador de cancelaciones y fallos OAuth2
      * @return cadena sin sesiones HTTP
      * @throws Exception si no se puede construir la cadena
      */
@@ -106,7 +117,12 @@ public class SecurityConfig {
             ContextoNegocio contexto, DirectorioNegocios directorio,
             RespuestaSeguridad respuestas, CookieSesion cookies, CookieCsrfTokenRepository csrf,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsHabilitada,
-            @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerHabilitado) throws Exception {
+            @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerHabilitado,
+            Optional<ClientRegistrationRepository> clientRegistrationRepository,
+            OAuth2AuthorizationRequestCookieRepository authorizationRequestRepository,
+            Optional<GoogleOAuth2AuthorizationRequestResolver> authorizationRequestResolver,
+            GoogleOAuth2SuccessHandler oauth2SuccessHandler,
+            GoogleOAuth2FailureHandler oauth2FailureHandler) throws Exception {
         var entryPoint = (org.springframework.security.web.AuthenticationEntryPoint) (request, response, error) -> {
             if (error instanceof OAuth2AuthenticationException) {
                 response.addHeader(HttpHeaders.SET_COOKIE, cookies.borrar().toString());
@@ -156,8 +172,16 @@ public class SecurityConfig {
                 .oauth2ResourceServer(server -> server
                         .bearerTokenResolver(new CookieBearerTokenResolver())
                         .authenticationEntryPoint(entryPoint).accessDeniedHandler(denegado)
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
-                .addFilterBefore(new ResolutorNegocio(contexto, directorio, respuestas,
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(converter)));
+        clientRegistrationRepository.ifPresent(repo -> http.oauth2Login(oauth2 -> oauth2
+                .clientRegistrationRepository(repo)
+                .authorizationEndpoint(auth -> {
+                    auth.authorizationRequestRepository(authorizationRequestRepository);
+                    authorizationRequestResolver.ifPresent(auth::authorizationRequestResolver);
+                })
+                .successHandler(oauth2SuccessHandler)
+                .failureHandler(oauth2FailureHandler)));
+        http.addFilterBefore(new ResolutorNegocio(contexto, directorio, respuestas,
                         entorno.acceptsProfiles(Profiles.of("twilio"))), SecurityContextHolderFilter.class)
                 .addFilterAfter(new PasswordTemporalFilter(respuestas), BearerTokenAuthenticationFilter.class)
                 .addFilterAfter(new RolNegocioFilter(contexto, respuestas, directorio), PasswordTemporalFilter.class)
@@ -178,8 +202,13 @@ public class SecurityConfig {
                     if (swaggerHabilitado) {
                         permisos.requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**").permitAll();
                     }
-                    permisos.requestMatchers(HttpMethod.POST, "/api/registro", "/api/auth/login",
-                            "/api/auth/logout").permitAll();
+                    if (clientRegistrationRepository.isPresent()) {
+                        permisos.requestMatchers("/oauth2/authorization/**", "/login/oauth2/code/**").permitAll();
+                    }
+                    permisos.requestMatchers(HttpMethod.GET, "/api/auth/proveedores", "/api/auth/google/pendiente").permitAll();
+                    permisos.requestMatchers(HttpMethod.POST, "/api/registro", "/api/registro/google", "/api/auth/login",
+                            "/api/auth/logout", "/api/auth/google/vincular").permitAll();
+                    permisos.requestMatchers(HttpMethod.POST, "/api/auth/google/vinculacion", "/api/auth/google/vincular/confirmar").authenticated();
                     permisos.requestMatchers(HttpMethod.GET, "/api/auth/sesion", "/api/sesion").permitAll();
                     permisos.requestMatchers(HttpMethod.GET, "/api/mis-negocios").authenticated();
                     permisos.requestMatchers(HttpMethod.GET, "/api/invitaciones/{token}").permitAll();

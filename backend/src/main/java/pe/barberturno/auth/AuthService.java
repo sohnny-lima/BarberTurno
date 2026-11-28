@@ -99,15 +99,33 @@ public class AuthService {
      */
     @Transactional(noRollbackFor = NegocioException.class)
     public Usuario login(LoginDto datos) {
-        var encontrado = usuarios.bloquearPorCorreo(normalizar(datos.correo()));
+        return verificarCredenciales(datos.correo(), datos.password());
+    }
+
+    /**
+     * Autentica una cuenta por correo y contraseña aplicando la política de bloqueo temporal RN-25.
+     * Si la cuenta no posee contraseña local (hash nulo), compara contra un hash ficticio para mitigar
+     * ataques de temporización y aplica el mismo rechazo e incremento de intentos fallidos.
+     * @param correo correo de acceso a verificar
+     * @param password credencial en texto plano
+     * @return usuario autenticado y con contador de fallos reiniciado
+     * @throws NegocioException si las credenciales son inválidas o la cuenta está bloqueada temporalmente
+     */
+    @Transactional(noRollbackFor = NegocioException.class)
+    public Usuario verificarCredenciales(String correo, String password) {
+        var encontrado = usuarios.bloquearPorCorreo(normalizar(correo));
         if (encontrado.isEmpty()) {
-            coincide(datos.password(), hashFicticio);
+            coincide(password, hashFicticio);
             LOG.info("Login fallido de cuenta no encontrada.");
             throw rechazo(ErrorCodigo.CREDENCIALES_INVALIDAS);
         }
         Usuario usuario = encontrado.get();
         var ahora = clock.instant();
-        boolean correcta = coincide(datos.password(), usuario.getPasswordHash());
+        boolean tieneHash = usuario.getPasswordHash() != null;
+        boolean correcta = tieneHash && coincide(password, usuario.getPasswordHash());
+        if (!tieneHash) {
+            coincide(password, hashFicticio);
+        }
         if (!usuario.isActivo()) {
             LOG.info("Login fallido de usuario id={}.", usuario.getId());
             throw rechazo(ErrorCodigo.CREDENCIALES_INVALIDAS);

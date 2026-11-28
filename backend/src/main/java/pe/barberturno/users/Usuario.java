@@ -36,7 +36,7 @@ public class Usuario {
     @Column(name = "telefono", nullable = true, length = 9)
     private String telefono;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
+    @Column(name = "password_hash", nullable = true, length = 100)
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
@@ -82,7 +82,7 @@ public class Usuario {
      * @param nombre nombre visible no nulo; DTO o servicio valida longitud y formato
      * @param correo correo de acceso único sin distinguir mayúsculas; normalizado según RN-24, no nulo
      * @param telefono teléfono de nueve dígitos; puede ser nulo para el personal, obligatorio para CLIENTE
-     * @param passwordHash hash BCrypt persistido en password_hash; nunca se expone por la API ni en logs
+     * @param passwordHash hash BCrypt persistido en password_hash o null para cuentas externas; nunca se expone por la API ni en logs
      * @param rol categoría heredada de v1 conservada para la migración; no concede permisos en v2
      * @param privacidadAceptadaEn instante absoluto del consentimiento del cliente; puede ser nulo para el
      * personal
@@ -92,7 +92,7 @@ public class Usuario {
      */
     public Usuario(String nombre, String correo, String telefono, String passwordHash, Rol rol, Instant privacidadAceptadaEn, Instant creadoEn) {
         this.nombre = Objects.requireNonNull(nombre, "nombre");
-        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
+        this.passwordHash = passwordHash;
         this.rol = Objects.requireNonNull(rol, "rol");
         this.correo = Objects.requireNonNull(correo, "correo").toLowerCase(Locale.ROOT);
         this.telefono = telefono;
@@ -100,6 +100,23 @@ public class Usuario {
         this.activo = true;
         this.creadoEn = Objects.requireNonNull(creadoEn, "creadoEn");
         this.actualizadoEn = creadoEn;
+    }
+
+    /**
+     * Crea una cuenta activa de cliente sin contraseña local para autenticación mediante proveedor externo (V2-DA-127).
+     * @param nombre nombre visible no nulo
+     * @param correo correo de acceso único sin distinguir mayúsculas, no nulo
+     * @param telefono teléfono obligatorio del cliente no nulo
+     * @param privacidadAceptadaEn instante absoluto del consentimiento del cliente, no nulo
+     * @param creadoEn instante absoluto de creación aportado por el Clock, no nulo
+     * @return nueva cuenta activa de cliente sin credencial local
+     * @throws NullPointerException si falta algún dato obligatorio
+     */
+    public static Usuario crearClienteSinPassword(String nombre, String correo, String telefono,
+            Instant privacidadAceptadaEn, Instant creadoEn) {
+        Objects.requireNonNull(telefono, "telefono");
+        Objects.requireNonNull(privacidadAceptadaEn, "privacidadAceptadaEn");
+        return new Usuario(nombre, correo, telefono, null, Rol.CLIENTE, privacidadAceptadaEn, creadoEn);
     }
 
     /**
