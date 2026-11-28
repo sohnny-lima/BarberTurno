@@ -8,6 +8,8 @@ mat-sidenav-container,
 }
 mat-sidenav {
   width: 248px;
+  background: white;
+  border-right: 1px solid var(--color-linea);
 }
 .riel {
   display: flex;
@@ -57,9 +59,21 @@ nav {
   padding: 12px;
   font-weight: 600;
 }
-.activo {
+.enlace:hover {
   background: var(--color-verde-claro);
-  color: var(--color-verde);
+}
+.activo {
+  background: var(--color-tinta);
+  color: white;
+  border-radius: 999px;
+}
+.activo:hover {
+  background: var(--color-tinta);
+  color: white;
+}
+.enlace:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
 }
 .usuario,
 .barra-inferior {
