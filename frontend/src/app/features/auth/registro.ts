@@ -2,7 +2,14 @@ import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { SeccionFormulario } from '../../shared/seccion-formulario';
 import { EstadoContenido } from '../../shared/estado-contenido';
 import { ComposicionAcceso } from '../../shared/composicion-acceso';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +17,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
+import { NegocioPublicoApi } from '../../core/api/negocio-publico-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { confirmarPassword, errorCampo, mostrarErrores } from '../../shared/formulario';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
@@ -35,14 +43,16 @@ import { BotonGoogle } from './boton-google';
   styleUrl: './acceso.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Registro {
+export class Registro implements OnInit {
   private readonly sesion = inject(SesionService);
+  private readonly negocioPublico = inject(NegocioPublicoApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly negocio = inject(NegocioActual);
   private readonly retorno = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   readonly retornoValidado = this.validarRetorno(this.retorno);
   readonly slugRegistro = this.barberiaDeRetorno();
+  readonly nombreBarberia = signal<string | null>(null);
   readonly papelRegistro = this.papelDeRetorno();
   readonly urlVolverReserva = this.reservaDeRetorno();
   readonly cargando = signal(false);
@@ -79,6 +89,17 @@ export class Registro {
     },
     { validators: confirmarPassword },
   );
+  ngOnInit() {
+    if (!this.slugRegistro) return;
+    this.negocioPublico
+      .consultar(this.slugRegistro)
+      .pipe(
+        map(({ nombre }) => nombre),
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((nombre) => this.nombreBarberia.set(nombre));
+  }
   private barberiaDeRetorno() {
     if (!this.retornoValidado) return null;
     try {

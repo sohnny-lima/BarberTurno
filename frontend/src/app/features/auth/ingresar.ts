@@ -2,14 +2,22 @@ import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { SeccionFormulario } from '../../shared/seccion-formulario';
 import { EstadoContenido } from '../../shared/estado-contenido';
 import { ComposicionAcceso } from '../../shared/composicion-acceso';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, map, of } from 'rxjs';
+import { NegocioPublicoApi } from '../../core/api/negocio-publico-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
 import { BotonGoogle } from './boton-google';
@@ -32,8 +40,9 @@ import { BotonGoogle } from './boton-google';
   styleUrl: './acceso.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Ingresar {
+export class Ingresar implements OnInit {
   private readonly sesion = inject(SesionService);
+  private readonly negocioPublico = inject(NegocioPublicoApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
@@ -42,6 +51,7 @@ export class Ingresar {
   /** Nombre corto de la barbería de retorno, solo para la tarjeta de contexto. */
   readonly barberiaRetorno =
     this.urlVolverReserva?.root.children['primary']?.segments[1]?.path ?? null;
+  readonly nombreBarberia = signal<string | null>(null);
   readonly cargando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;
@@ -52,6 +62,17 @@ export class Ingresar {
     }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
+  ngOnInit() {
+    if (!this.barberiaRetorno) return;
+    this.negocioPublico
+      .consultar(this.barberiaRetorno)
+      .pipe(
+        map(({ nombre }) => nombre),
+        catchError(() => of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((nombre) => this.nombreBarberia.set(nombre));
+  }
   private validarRetorno(retorno: string | null) {
     return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : null;
   }

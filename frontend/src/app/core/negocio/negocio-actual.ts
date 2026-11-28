@@ -6,6 +6,8 @@ import { AmbitoNegocio, EstadoNegocio, NegocioPublicoDto, Papel } from '../model
 
 export const ORIGEN_NEGOCIO = new HttpContextToken<AmbitoNegocio | null>(() => null);
 export const CONSULTA_CONTEXTO = new HttpContextToken<boolean>(() => false);
+/** Permite únicamente consultar por GET el nombre público de una barbería sin negocio seleccionado. */
+export const CONSULTA_PUBLICA_NEGOCIO = new HttpContextToken<boolean>(() => false);
 
 export interface OpcionesLimpiezaNegocio {
   conservarReserva?: boolean;

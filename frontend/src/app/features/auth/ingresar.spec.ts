@@ -7,8 +7,81 @@ import { Ingresar } from './ingresar';
 describe('Ingreso desde la reserva guiada', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
+    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
+      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
+    );
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
+  });
+  it('muestra el nombre público de la barbería de retorno', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({ returnUrl: '/n/prueba/reservar' }),
+            },
+          },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en prueba');
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush({ slug: 'prueba', nombre: 'BarberTurno Centro' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en BarberTurno Centro');
+  });
+  it('conserva el nombre corto cuando falla la consulta pública', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({ returnUrl: '/n/prueba/reservar' }),
+            },
+          },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush(
+        { detail: 'No encontrado.' },
+        { status: 404, statusText: 'Not Found' },
+      );
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en prueba');
+    expect(f.nativeElement.querySelector('[role=alert]')).toBeNull();
+  });
+  it('no consulta el negocio cuando no hay retorno', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController).expectNone((r) => r.url.endsWith('/negocio'));
+    expect(f.nativeElement.querySelector('.contexto-reserva')).toBeNull();
   });
   it('conserva el título visible, autocompletado, returnUrl y alerta al fallar', () => {
     TestBed.configureTestingModule({

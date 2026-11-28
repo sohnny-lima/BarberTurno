@@ -77,6 +77,8 @@ test('visitante recarga Ingresar y recupera su selección al iniciar sesión', a
   expect(retorno).toBe('/n/sur/reservar');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+  // La tarjeta de contexto muestra el nombre público, no el nombre corto (V2-ACC E1b).
+  await expect(page.getByLabel('Contexto de la reserva')).toHaveText('Reservando en Barbería Sur');
   await page.getByLabel('Correo', { exact: true }).fill('cliente@ejemplo.test');
   await page.getByLabel('Contraseña', { exact: true }).evaluate((elemento, valor) => {
     (elemento as HTMLInputElement).value = valor;

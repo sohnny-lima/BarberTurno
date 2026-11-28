@@ -7,7 +7,7 @@
   />
   @if (urlVolverReserva) {
     <section class="contexto-reserva" aria-label="Contexto de la reserva">
-      <strong>Reservando en {{ barberiaRetorno }}</strong>
+      <strong>Reservando en {{ nombreBarberia() ?? barberiaRetorno }}</strong>
     </section>
   }
   @if (urlVolverReserva) {

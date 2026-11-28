@@ -30,6 +30,9 @@ describe('Formulario de registro', () => {
     fixture.detectChanges();
   });
   afterEach(() => {
+    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
+      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
+    );
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     sessionStorage.clear();
@@ -44,6 +47,25 @@ describe('Formulario de registro', () => {
       aceptaPrivacidad: true,
     });
   }
+  it('muestra el nombre público de la barbería de retorno', () => {
+    expect(fixture.nativeElement.textContent).toContain('Reservando en prueba');
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush({ slug: 'prueba', nombre: 'BarberTurno Centro' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Reservando en BarberTurno Centro');
+  });
+  it('conserva el nombre corto cuando falla la consulta pública', () => {
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush(
+        { detail: 'No encontrado.' },
+        { status: 404, statusText: 'Not Found' },
+      );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Reservando en prueba');
+    expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
+  });
   it('muestra la ayuda de contraseña conforme a RN-25', () => {
     const ayuda = fixture.nativeElement.querySelector('.ayuda') as HTMLElement;
     expect(ayuda.textContent?.trim()).toBe(
@@ -174,6 +196,9 @@ describe('Formulario de registro', () => {
 describe('Registro sin barbería explícita', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
+    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
+      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
+    );
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     localStorage.clear();
@@ -208,6 +233,7 @@ describe('Registro sin barbería explícita', () => {
     expect(fixture.nativeElement.textContent).toContain(
       '¿Tiene una invitación? Abra el enlace que le enviaron.',
     );
+    TestBed.inject(HttpTestingController).expectNone((r) => r.url.endsWith('/negocio'));
     TestBed.inject(HttpTestingController).expectNone(() => true);
   });
   it('ofrece la última barbería y valida un slug o enlace sin buscar un directorio', () => {
@@ -251,6 +277,9 @@ describe('Registro sin barbería explícita', () => {
 describe('Retorno del registro a la barbería', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
+    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
+      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
+    );
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     sessionStorage.clear();
