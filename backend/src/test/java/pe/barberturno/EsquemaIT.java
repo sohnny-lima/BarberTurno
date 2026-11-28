@@ -56,7 +56,7 @@ class EsquemaIT {
                 """, String.class)).containsExactly(
                 "auditoria_plataforma", "auditoria_reserva", "barbero", "bloqueo", "canal_whatsapp", "cliente",
                 "codigo_vinculo_whatsapp",
-                "conversacion", "evento_whatsapp_entrante", "invitacion", "jornada", "llamada_ia", "membresia",
+                "conversacion", "evento_whatsapp_entrante", "identidad_externa", "invitacion", "jornada", "llamada_ia", "membresia",
                 "mensaje_whatsapp", "negocio", "notificacion", "operacion_pendiente", "reserva", "servicio",
                 "turno_ia", "uso_ia", "usuario", "vinculo_cliente", "vinculo_whatsapp_profesional");
         assertThat(jdbc.queryForObject("""
