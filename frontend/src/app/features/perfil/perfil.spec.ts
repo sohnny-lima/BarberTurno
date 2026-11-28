@@ -14,7 +14,10 @@ describe('Perfil propio', () => {
     });
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
+  });
   const perfil = {
     id: 12,
     nombre: 'Cliente ficticio',

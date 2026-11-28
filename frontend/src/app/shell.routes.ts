@@ -42,6 +42,11 @@ export const rutasShell: Routes = [
     loadComponent: () => import('./features/auth/ingresar').then((modulo) => modulo.Ingresar),
   },
   {
+    path: 'acceso/google',
+    loadComponent: () =>
+      import('./features/auth/acceso-google').then((modulo) => modulo.AccesoGoogle),
+  },
+  {
     path: 'registro',
     loadComponent: () => import('./features/auth/registro').then((modulo) => modulo.Registro),
   },

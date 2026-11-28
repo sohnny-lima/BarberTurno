@@ -1,0 +1,143 @@
+<app-composicion-acceso>
+  <app-cabecera-pagina
+    class="titulo-marca"
+    titulo="Acceso con Google"
+    subtitulo="Complete el acceso a BarberTurno."
+    [ocultarEnMovil]="false"
+  />
+
+  @if (resultado === 'ok') {
+    <app-estado-contenido tipo="carga" texto="Completando el acceso…" />
+  } @else if (resultado === 'cancelado') {
+    <app-estado-contenido
+      tipo="aviso"
+      texto="No se completó el acceso con Google. Inténtelo de nuevo o ingrese con su correo."
+    />
+  } @else if (
+    resultado === 'error' ||
+    (resultado !== 'completar' &&
+      resultado !== 'vincular' &&
+      resultado !== 'confirmar-vinculo' &&
+      resultado)
+  ) {
+    <app-estado-contenido tipo="error" texto="No pudimos completar el acceso con Google." />
+  } @else if (!resultado) {
+    <app-estado-contenido tipo="error" texto="No pudimos completar el acceso con Google." />
+  } @else if (resultado === 'completar' && caducado()) {
+    <app-estado-contenido tipo="aviso" texto="La solicitud de acceso con Google caducó." />
+  } @else if (resultado === 'vincular' && caducado()) {
+    <app-estado-contenido tipo="aviso" texto="La solicitud de acceso con Google caducó." />
+  } @else if (resultado === 'confirmar-vinculo' && caducado()) {
+    <app-estado-contenido tipo="aviso" texto="La solicitud de acceso con Google caducó." />
+  } @else if (resultado === 'completar') {
+    @if (slugBarberia) {
+      <p>Para reservar en {{ slugBarberia }} solo falta su teléfono</p>
+      <form
+        class="formulario"
+        [formGroup]="completar"
+        (ngSubmit)="registrarGoogle()"
+        [attr.aria-busy]="cargando()"
+      >
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input
+            matInput
+            formControlName="telefono"
+            type="tel"
+            autocomplete="tel"
+            inputmode="tel"
+          />
+          <mat-error>{{ errorCampo(completar.controls.telefono) }}</mat-error>
+        </mat-form-field>
+        <div class="privacidad">
+          <mat-checkbox formControlName="aceptaPrivacidad"
+            >Acepto el aviso de privacidad</mat-checkbox
+          >
+          <p>
+            <a routerLink="/privacidad" target="_blank" rel="noopener"
+              >Leer el aviso de privacidad (Ley 29733; abre otra pestaña)</a
+            >
+          </p>
+          @if (
+            completar.controls.aceptaPrivacidad.invalid &&
+            completar.controls.aceptaPrivacidad.touched
+          ) {
+            <mat-error>Debe aceptar el aviso de privacidad.</mat-error>
+          }
+        </div>
+        @if (mensaje()) {
+          <app-estado-contenido tipo="error" [texto]="mensaje()" />
+        }
+        <button mat-flat-button type="submit" [disabled]="cargando()">
+          Crear cuenta y continuar
+        </button>
+      </form>
+    } @else {
+      <app-estado-contenido
+        tipo="aviso"
+        texto="Abra la página de su barbería para crear su cuenta"
+      />
+      <a mat-button routerLink="/registro" [queryParams]="returnUrl ? { returnUrl: returnUrl } : {}"
+        >Abrir página de registro</a
+      >
+    }
+  } @else if (resultado === 'vincular') {
+    @if (pendiente(); as cuenta) {
+      <p>
+        Ya existe una cuenta con {{ cuenta.correo }}. Escriba su contraseña de BarberTurno para
+        vincular Google.
+      </p>
+    }
+    <form
+      class="formulario"
+      [formGroup]="vincular"
+      (ngSubmit)="vincularGoogle()"
+      [attr.aria-busy]="cargando()"
+    >
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          type="password"
+          autocomplete="current-password"
+        />
+        <mat-error>{{ errorCampo(vincular.controls.password) }}</mat-error>
+      </mat-form-field>
+      @if (mensaje()) {
+        <app-estado-contenido tipo="error" [texto]="mensaje()" />
+      }
+      <button mat-flat-button type="submit" [disabled]="cargando()">Vincular Google</button>
+    </form>
+    <p class="ayuda">¿No recuerda su contraseña? Pida a su barbería que restablezca su acceso.</p>
+  } @else if (resultado === 'confirmar-vinculo') {
+    @if (pendiente(); as cuenta) {
+      <p>¿Vincular la cuenta de Google {{ cuenta.correo }} a su cuenta?</p>
+    }
+    @if (mensaje()) {
+      <app-estado-contenido tipo="error" [texto]="mensaje()" />
+    }
+    <div class="acciones">
+      <button mat-flat-button type="button" [disabled]="cargando()" (click)="confirmarGoogle()">
+        Vincular
+      </button>
+      <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+    </div>
+  }
+
+  @if (
+    resultado === 'cancelado' ||
+    resultado === 'error' ||
+    caducado() ||
+    (resultado &&
+      resultado !== 'ok' &&
+      resultado !== 'completar' &&
+      resultado !== 'vincular' &&
+      resultado !== 'confirmar-vinculo')
+  ) {
+    <div class="acciones">
+      <button mat-button type="button" (click)="volver()">Volver</button>
+      <button mat-button type="button" (click)="ingresarConCorreo()">Ingresar con correo</button>
+    </div>
+  }
+</app-composicion-acceso>

@@ -55,6 +55,10 @@ export class SesionService {
   actualizarPerfil(perfil: PerfilDto) {
     this.identidad.update((usuario) => (usuario ? { ...usuario, nombre: perfil.nombre } : null));
   }
+  /** Acepta una identidad devuelta por una operación autenticada de Google. */
+  aceptarIdentidad(usuario: UsuarioSesionDto) {
+    this.aceptar(usuario);
+  }
   generacionActual() {
     return this.generacion;
   }

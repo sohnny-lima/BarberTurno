@@ -59,4 +59,23 @@
     <p class="seguridad-texto">Cambie la contraseña con la que ingresa a BarberTurno.</p>
     <a mat-stroked-button routerLink="/cambiar-password">Cambiar contraseña</a>
   </app-seccion-formulario>
+  @if (googleHabilitado()) {
+    <app-seccion-formulario titulo="Cuentas vinculadas">
+      <p class="seguridad-texto">Google</p>
+      <p class="seguridad-texto">
+        Si ya vinculó su cuenta, puede entrar con Google desde Ingresar.
+      </p>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="googleCargando()"
+        (click)="vincularGoogle()"
+      >
+        {{ googleCargando() ? 'Abriendo Google…' : 'Vincular Google' }}
+      </button>
+      @if (googleMensaje()) {
+        <app-estado-contenido tipo="error" [texto]="googleMensaje()" />
+      }
+    </app-seccion-formulario>
+  }
 </section>

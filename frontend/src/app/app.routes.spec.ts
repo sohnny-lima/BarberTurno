@@ -33,7 +33,11 @@ describe('Rutas reales', () => {
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(RutasNegocio);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Ingresar y Registro consultan el proveedor de Google (V2-DA-129): no es objeto de estas pruebas.
+    for (const p of http.match('/api/auth/proveedores')) p.flush({ google: false });
+    http.verify();
+  });
   const identidad = {
     id: 1,
     nombre: 'Ficticio',
