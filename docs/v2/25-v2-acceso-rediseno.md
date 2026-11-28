@@ -112,7 +112,7 @@ Google solo dice quién es la persona: **nunca** concede membresías, fichas ni 
 | `POST /api/auth/google/vincular/confirmar` | D, con sesión y CSRF. Exige `pendiente.usuarioId` = el principal y una `tokenVersion` igual a la vigente; si no, 409 `CONFLICTO` sin vincular. Si el `sub` está en otra cuenta, 409 `IDENTIDAD_YA_VINCULADA` sin revelar cuál; si la cuenta ya tiene Google, 409 `CONFLICTO` |
 | `POST /api/n/{slug}/registro/google` `{telefono, aceptaPrivacidad}` | B, con CSRF. Crea en una transacción la cuenta sin contraseña, la identidad y la ficha en esa barbería, como `RegistroNegocioController`, e inicia sesión. Dos *callbacks* con el mismo `sub` dejan una sola cuenta (`UNIQUE`) |
 
-**Errores nuevos de `ErrorCodigo`:** `IDENTIDAD_YA_VINCULADA` y `CORREO_NO_VERIFICADO`. El pendiente ausente, caducado o manipulado da 404 `NO_ENCONTRADO`.
+**Errores nuevos de `ErrorCodigo`:** `IDENTIDAD_YA_VINCULADA` y `CORREO_NO_VERIFICADO`. El pendiente ausente, caducado o manipulado da 404 `NO_ENCONTRADO`. **Un solo uso:** el servidor no guarda estado, así que el pendiente se borra en el navegador al usarlo. Si alguien reenvía el valor copiado de una cookie ya usada (dentro de sus 10 min), la operación no crea ni vincula nada: responde 409 (`IDENTIDAD_YA_VINCULADA` o `CONFLICTO`) porque la identidad ya existe. Precisado el 28/11/2026 por las pruebas g147.
 
 **Fuera de la fase 1:** invitaciones con Google, desvincular (`DELETE`), C′, One Tap y verificación de marca.
 
