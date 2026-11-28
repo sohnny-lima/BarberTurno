@@ -87,6 +87,14 @@ Diseño de origen: propuesta 23 §3.2–§3.4, §6 y §9, con las correcciones d
 - **Inicio:** `GET /oauth2/authorization/google?returnUrl=<ruta relativa>`. Un `returnUrl` que no empiece por `/` o que empiece por `//` se descarta. El `returnUrl` y el propósito (`ENTRAR` o `VINCULAR`) viajan dentro de `BT_OAUTH`, nunca se reflejan sin validar.
 - **Resultado:** el *callback* nunca devuelve JSON. Redirige a la SPA `/acceso/google?resultado=<ok|completar|vincular|confirmar-vinculo|cancelado|error>[&returnUrl=…]` y emite `BT_SESION` (`Strict`) y `XSRF-TOKEN` solo en el resultado `ok`.
 - **Logs:** solo el id de usuario y el resultado, nunca `sub`, correo, códigos ni tokens.
+- **Un solo uso de `BT_OAUTH` (decisión del arquitecto, 28/11/2026, revisión Codex 169 #3):** la cookie se borra al leerla, pero el servidor no guarda estado. Una copia de su valor podría reconstruir la misma petición de autorización mientras no caduque (5 min). Se acepta sin estado consumible en el servidor por tres motivos:
+  1. Sin el `code` de Google, que es de un solo uso y está ligado a `redirect_uri` y al `code_verifier` (PKCE), la copia no sirve para nada.
+  2. El `nonce` del ID token debe coincidir con el de la cookie.
+  3. El robo de una cookie `HttpOnly` ya implica controlar el navegador.
+
+  Si un día se exigiera un uso único en el servidor, bastaría con una tabla de `state` consumidos con caducidad.
+- **`BT_GOOGLE_INICIO`** (propósito `VINCULAR`): se consume al iniciar la autorización. La confirmación final exige siempre la sesión de la misma cuenta con la misma `tokenVersion`.
+- **Desactivado** (`BT_GOOGLE_HABILITADO=false`): todos los endpoints de §4 responden 404, también los que consumen pendientes emitidos antes de desactivarlo.
 
 ### V2-DA-127 · Tabla `identidad_externa` y contraseña opcional (V119)
 - **Tabla:** `identidad_externa (id, usuario_id FK, proveedor CHECK ('GOOGLE'), sujeto varchar(255), correo_proveedor varchar(254), creado_en, ultimo_uso_en)`, con `UNIQUE (proveedor, sujeto)` y `UNIQUE (usuario_id, proveedor)`. Es una tabla de plataforma sin RLS, como `membresia`, y el rol de la aplicación solo tiene DML.
@@ -112,7 +120,7 @@ Google solo dice quién es la persona: **nunca** concede membresías, fichas ni 
 | `POST /api/auth/google/vincular/confirmar` | D, con sesión y CSRF. Exige `pendiente.usuarioId` = el principal y una `tokenVersion` igual a la vigente; si no, 409 `CONFLICTO` sin vincular. Si el `sub` está en otra cuenta, 409 `IDENTIDAD_YA_VINCULADA` sin revelar cuál; si la cuenta ya tiene Google, 409 `CONFLICTO` |
 | `POST /api/n/{slug}/registro/google` `{telefono, aceptaPrivacidad}` | B, con CSRF. Crea en una transacción la cuenta sin contraseña, la identidad y la ficha en esa barbería, como `RegistroNegocioController`, e inicia sesión. Dos *callbacks* con el mismo `sub` dejan una sola cuenta (`UNIQUE`) |
 
-**Errores nuevos de `ErrorCodigo`:** `IDENTIDAD_YA_VINCULADA` y `CORREO_NO_VERIFICADO`. El pendiente ausente, caducado o manipulado da 404 `NO_ENCONTRADO`. **Un solo uso:** el servidor no guarda estado, así que el pendiente se borra en el navegador al usarlo. Si alguien reenvía el valor copiado de una cookie ya usada (dentro de sus 10 min), la operación no crea ni vincula nada: responde 409 (`IDENTIDAD_YA_VINCULADA` o `CONFLICTO`) porque la identidad ya existe. Precisado el 28/11/2026 por las pruebas g147.
+**Errores nuevos de `ErrorCodigo`:** `IDENTIDAD_YA_VINCULADA` y `CORREO_NO_VERIFICADO`. El pendiente ausente, caducado o manipulado da 404 `NO_ENCONTRADO`. **Un solo uso:** el servidor no guarda estado, así que el pendiente se borra en el navegador cuando la operación termina bien (una contraseña incorrecta en C **no** lo consume, para poder corregirla dentro de los 10 min y con el límite RN-25). Si alguien reenvía el valor copiado de una cookie ya usada (dentro de sus 10 min), la operación no crea ni vincula nada: responde 409 (`IDENTIDAD_YA_VINCULADA` o `CONFLICTO`) porque la identidad ya existe. Precisado el 28/11/2026 por las pruebas g147.
 
 **Fuera de la fase 1:** invitaciones con Google, desvincular (`DELETE`), C′, One Tap y verificación de marca.
 
