@@ -17,13 +17,19 @@ describe('SesionService', () => {
   let sesion: SesionService;
   let http: HttpTestingController;
   beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     sesion = TestBed.inject(SesionService);
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
   function cargar(usuario = cliente) {
     sesion.cargar().subscribe();
     http.expectOne('/api/auth/sesion').flush(usuario);
@@ -45,6 +51,23 @@ describe('SesionService', () => {
     expect(next).toHaveBeenCalledWith(null);
     expect(sesion.autenticado()).toBe(false);
     expect(sesion.rol()).toBeNull();
+  });
+  it('un 401 de arranque sin identidad conserva únicamente el borrador de reserva', () => {
+    sessionStorage.setItem('barberturno.reserva', 'borrador anónimo');
+    sessionStorage.setItem('barberturno.otra-clave', 'privada');
+    localStorage.setItem('barberturno.ultima-barberia', 'sur');
+    sesion.cargar().subscribe();
+    http.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(sessionStorage.getItem('barberturno.reserva')).toBe('borrador anónimo');
+    expect(sessionStorage.getItem('barberturno.otra-clave')).toBeNull();
+    expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
+  });
+  it('un 401 tras cargar una identidad elimina también el borrador', () => {
+    cargar();
+    sessionStorage.setItem('barberturno.reserva', 'borrador');
+    sesion.cargar().subscribe();
+    http.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
   });
   it('cargar propaga fallos de red', () => {
     const error = vi.fn();
@@ -135,12 +158,14 @@ describe('SesionService', () => {
   });
   it('logout borra las señales al completar el servidor', () => {
     cargar();
+    sessionStorage.setItem('barberturno.reserva', 'borrador');
     sesion.logout().subscribe();
     const peticion = http.expectOne('/api/auth/logout');
     expect(peticion.request.method).toBe('POST');
     peticion.flush(null, { status: 204, statusText: 'No Content' });
     expect(sesion.usuario()).toBeNull();
     expect(sesion.debeCambiarPassword()).toBe(false);
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
   });
   it('logout entrega el resultado después de cerrar el historial de la cuenta', async () => {
     cargar();

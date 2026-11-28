@@ -74,9 +74,10 @@ export class SesionService {
     this.identidad.set(usuario);
   }
   limpiar() {
+    const conservarReserva = this.usuario() === null;
     this.generacion++;
     this.identidad.set(null);
-    this.negocio.limpiar();
+    this.negocio.limpiar({ conservarReserva });
     this.cierrePendiente = Promise.all([...this.limpiezas].map((limpiar) => limpiar())).then(
       () => undefined,
     );

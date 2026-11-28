@@ -317,11 +317,38 @@
             @if (!store.sesion.autenticado()) {
               <p>Para confirmar, ingrese o cree una cuenta. Conservaremos su selección.</p>
             }
+            @if (store.necesitaAlta()) {
+              <section class="alta-cliente" aria-label="Registro como cliente">
+                <p>
+                  Para reservar en {{ store.negocio.nombre() }}, regístrese como cliente con su
+                  cuenta {{ store.negocio.usuario()?.correo }}. La barbería verá su nombre, correo y
+                  teléfono.
+                </p>
+                <div class="acciones">
+                  <button
+                    mat-flat-button
+                    type="button"
+                    [disabled]="store.enviando()"
+                    (click)="store.registrarseYReservar()"
+                  >
+                    {{ store.enviando() ? 'Registrando…' : 'Registrarme y reservar' }}
+                  </button>
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="store.enviando()"
+                    (click)="store.cancelarAlta()"
+                  >
+                    Ahora no
+                  </button>
+                </div>
+              </section>
+            }
             <div
               class="acciones confirmacion"
               [class.barra-reserva]="movil() && store.paso() === 2"
             >
-              @if (store.negocio.rol() !== 'BARBERO') {
+              @if (store.negocio.rol() !== 'BARBERO' && !store.necesitaAlta()) {
                 <button
                   mat-flat-button
                   type="button"

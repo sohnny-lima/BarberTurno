@@ -7,10 +7,36 @@
   @if (!slugRegistro) {
     <app-estado-contenido
       tipo="aviso"
-      texto="Para crear su cuenta, abra la página de la barbería donde desea reservar. Si recibió una invitación, use su enlace."
+      texto="Las cuentas se crean desde la página de su barbería."
     />
+    @if (ultimaBarberia(); as slug) {
+      <button mat-flat-button type="button" (click)="abrirBarberia(slug)">Ir a {{ slug }}</button>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>Enlace o nombre corto de su barbería</mat-label>
+      <input
+        matInput
+        [formControl]="barberia"
+        type="text"
+        autocomplete="url"
+        aria-describedby="ayuda-barberia"
+      />
+      <mat-hint id="ayuda-barberia"
+        >Pegue el enlace de su barbería o escriba su nombre corto.</mat-hint
+      >
+      @if (barberia.hasError('formato')) {
+        <mat-error>Ingrese un nombre corto válido o el enlace de su barbería.</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="button" [disabled]="!slugEntrada()" (click)="abrirBarberia()">
+      Abrir barbería
+    </button>
     <a mat-button routerLink="/ingresar">Ya tengo una cuenta</a>
+    <p>¿Tiene una invitación? Abra el enlace que le enviaron.</p>
   } @else {
+    @if (urlVolverReserva) {
+      <a mat-button [routerLink]="urlVolverReserva">Volver a la reserva</a>
+    }
     <app-seccion-formulario>
       <form
         class="formulario"

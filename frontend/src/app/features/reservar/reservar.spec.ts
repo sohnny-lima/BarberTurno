@@ -180,6 +180,7 @@ describe('Vista de reserva guiada', () => {
         fecha,
         inicio: fecha + 'T10:00:00-05:00',
         barberoId: 2,
+        guardadoEn: Date.now(),
       }),
     );
     const f = preparar();

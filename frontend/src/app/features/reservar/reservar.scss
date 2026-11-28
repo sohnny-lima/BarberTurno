@@ -125,6 +125,21 @@ h3 {
   background: white;
   margin-bottom: 24px;
 }
+.alta-cliente {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--color-linea);
+  border-radius: 16px;
+  background: white;
+}
+.alta-cliente p {
+  margin-top: 0;
+}
+.alta-cliente .acciones {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
 .cita-actual p {
   margin: 0 0 4px;
   color: var(--color-texto-2);

@@ -32,9 +32,10 @@ describe('Ingreso desde la reserva guiada', () => {
     expect(
       f.nativeElement.querySelector('[formControlName=password]').getAttribute('autocomplete'),
     ).toBe('current-password');
-    expect(f.nativeElement.querySelector('a').getAttribute('href')).toBe(
+    expect(f.nativeElement.querySelector('a[href^="/registro"]').getAttribute('href')).toBe(
       '/registro?returnUrl=%2Fn%2Fprueba%2Freservar%3Freprogramar%3D7',
     );
+    expect(f.nativeElement.textContent).toContain('Volver a la reserva');
     f.componentInstance.formulario.setValue({
       correo: 'acceso@ejemplo.test',
       password: 'Ficticia12345',

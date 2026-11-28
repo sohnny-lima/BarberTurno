@@ -4,6 +4,9 @@
     subtitulo="Acceda a sus citas de la barbería."
     [ocultarEnMovil]="false"
   />
+  @if (urlVolverReserva) {
+    <a mat-button [routerLink]="urlVolverReserva">Volver a la reserva</a>
+  }
   <app-seccion-formulario>
     <form
       class="formulario"
@@ -39,7 +42,9 @@
       <div class="acciones-formulario">
         <button mat-flat-button type="submit" [disabled]="cargando()">
           {{ cargando() ? 'Ingresando…' : 'Ingresar' }}</button
-        ><a mat-button routerLink="/registro" [queryParams]="{ returnUrl }">Crear cuenta</a>
+        ><a mat-button routerLink="/registro" [queryParams]="{ returnUrl: returnUrlValidado }"
+          >Crear cuenta</a
+        >
       </div>
     </form>
   </app-seccion-formulario>

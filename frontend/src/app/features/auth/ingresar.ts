@@ -35,6 +35,8 @@ export class Ingresar {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
+  readonly returnUrlValidado = this.validarRetorno(this.returnUrl);
+  readonly urlVolverReserva = this.reservaDeRetorno();
   readonly cargando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;
@@ -45,6 +47,24 @@ export class Ingresar {
     }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
+  private validarRetorno(retorno: string | null) {
+    return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : null;
+  }
+  private reservaDeRetorno() {
+    if (!this.returnUrlValidado) return null;
+    try {
+      const segmentos = this.router.parseUrl(this.returnUrlValidado).root.children['primary']
+        ?.segments;
+      return !!segmentos &&
+        segmentos[0]?.path === 'n' &&
+        segmentos[1]?.path &&
+        segmentos[2]?.path === 'reservar'
+        ? this.returnUrlValidado
+        : null;
+    } catch {
+      return null;
+    }
+  }
   enviar() {
     if (this.cargando()) return;
     this.formulario.markAllAsTouched();
@@ -61,10 +81,8 @@ export class Ingresar {
         next: () => {
           this.formulario.controls.password.reset();
           void this.router.navigateByUrl(
-            !this.sesion.debeCambiarPassword() &&
-              this.returnUrl?.startsWith('/') &&
-              !this.returnUrl.startsWith('//')
-              ? this.returnUrl
+            !this.sesion.debeCambiarPassword() && this.returnUrlValidado
+              ? this.returnUrlValidado
               : this.sesion.inicio(),
           );
         },

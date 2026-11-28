@@ -39,9 +39,20 @@ export class Registro {
   private readonly destroyRef = inject(DestroyRef);
   private readonly negocio = inject(NegocioActual);
   private readonly retorno = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
+  private readonly retornoValidado = this.validarRetorno(this.retorno);
   readonly slugRegistro = this.barberiaDeRetorno();
+  readonly papelRegistro = this.papelDeRetorno();
+  readonly urlVolverReserva = this.reservaDeRetorno();
   readonly cargando = signal(false);
   readonly mensaje = signal('');
+  readonly barberia = new FormControl('', {
+    nonNullable: true,
+    validators: [
+      (control) =>
+        control.value && !this.slugDesdeTexto(control.value) ? { formato: true } : null,
+    ],
+  });
+  readonly ultimaBarberia = signal(this.leerUltimaBarberia());
   readonly errorCampo = errorCampo;
   readonly formulario = new FormGroup(
     {
@@ -67,9 +78,75 @@ export class Registro {
     { validators: confirmarPassword },
   );
   private barberiaDeRetorno() {
-    if (!this.retorno?.startsWith('/n/')) return null;
-    const segmentos = this.router.parseUrl(this.retorno).root.children['primary']?.segments;
-    return segmentos?.[1]?.path || null;
+    if (!this.retornoValidado) return null;
+    try {
+      const segmentos = this.router.parseUrl(this.retornoValidado).root.children['primary']
+        ?.segments;
+      if (!segmentos || segmentos[0]?.path !== 'n') return null;
+      const slug = segmentos[1]?.path;
+      return slug && this.esSlug(slug) ? slug : null;
+    } catch {
+      return null;
+    }
+  }
+  private validarRetorno(retorno: string | null) {
+    return retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : null;
+  }
+  private papelDeRetorno() {
+    if (!this.retornoValidado) return 'PERSONAL' as const;
+    try {
+      return this.router.parseUrl(this.retornoValidado).queryParams['papel'] === 'cliente'
+        ? ('CLIENTE' as const)
+        : ('PERSONAL' as const);
+    } catch {
+      return 'PERSONAL' as const;
+    }
+  }
+  private reservaDeRetorno() {
+    if (!this.retornoValidado || !this.slugRegistro) return null;
+    try {
+      const segmentos = this.router.parseUrl(this.retornoValidado).root.children['primary']
+        ?.segments;
+      return !!segmentos &&
+        segmentos[0]?.path === 'n' &&
+        segmentos[1]?.path === this.slugRegistro &&
+        segmentos[2]?.path === 'reservar'
+        ? this.retornoValidado
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  private leerUltimaBarberia() {
+    try {
+      const slug = localStorage.getItem('barberturno.ultima-barberia');
+      return slug && this.esSlug(slug) ? slug : null;
+    } catch {
+      return null;
+    }
+  }
+  private esSlug(slug: string) {
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  }
+  slugEntrada() {
+    return this.slugDesdeTexto(this.barberia.value);
+  }
+  private slugDesdeTexto(entrada: string) {
+    const texto = entrada.trim();
+    if (this.esSlug(texto)) return texto;
+    try {
+      const url = new URL(texto);
+      if (url.protocol !== 'https:') return null;
+      const segmentos = url.pathname.split('/').filter(Boolean);
+      const slug = segmentos[0] === 'n' ? segmentos[1] : null;
+      return slug && this.esSlug(slug) ? slug : null;
+    } catch {
+      return null;
+    }
+  }
+  abrirBarberia(slug = this.slugEntrada()) {
+    if (!slug || !this.esSlug(slug)) return;
+    void this.router.navigate(['/n', slug, 'reservar']);
   }
   enviar() {
     if (this.cargando()) return;
@@ -80,7 +157,7 @@ export class Registro {
     const datos = { nombre, correo, telefono, password, aceptaPrivacidad };
     this.cargando.set(true);
     this.mensaje.set('');
-    this.negocio.seleccionar(this.slugRegistro, 'CLIENTE');
+    this.negocio.seleccionar(this.slugRegistro, this.papelRegistro);
     this.sesion
       .registrar(datos)
       .pipe(
@@ -90,7 +167,11 @@ export class Registro {
       .subscribe({
         next: () => {
           this.formulario.reset();
-          void this.router.navigateByUrl(this.sesion.inicio());
+          void this.router.navigateByUrl(
+            !this.sesion.debeCambiarPassword() && this.retornoValidado
+              ? this.retornoValidado
+              : this.sesion.inicio(),
+          );
         },
         error: (error) => this.mensaje.set(mostrarErrores(this.formulario, error)),
       });

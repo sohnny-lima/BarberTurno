@@ -3,6 +3,7 @@ import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog, MatDialogConfig } from '@angular
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { BarberosApi } from '../../core/api/barberos-api';
+import { ClientesApi } from '../../core/api/clientes-api';
 import { DisponibilidadApi } from '../../core/api/disponibilidad-api';
 import { HorariosApi } from '../../core/api/horarios-api';
 import { NotificacionesApi } from '../../core/api/notificaciones-api';
@@ -20,6 +21,7 @@ import { EstadoContenido } from '../../shared/estado-contenido';
   imports: [RouterOutlet, RouterLink, MatButtonModule, CabeceraPagina, EstadoContenido],
   providers: [
     BarberosApi,
+    ClientesApi,
     DisponibilidadApi,
     HorariosApi,
     NotificacionesApi,
