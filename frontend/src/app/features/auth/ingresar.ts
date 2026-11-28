@@ -37,6 +37,9 @@ export class Ingresar {
   readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   readonly returnUrlValidado = this.validarRetorno(this.returnUrl);
   readonly urlVolverReserva = this.reservaDeRetorno();
+  /** Nombre corto de la barbería de retorno, solo para la tarjeta de contexto. */
+  readonly barberiaRetorno =
+    this.urlVolverReserva?.root.children['primary']?.segments[1]?.path ?? null;
   readonly cargando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;
