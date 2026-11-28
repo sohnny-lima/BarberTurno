@@ -435,7 +435,7 @@ describe('Vista de reserva guiada', () => {
       expect(anterior.querySelector('.oculto')).not.toBeNull();
       expect(f.nativeElement.querySelector('.resumen').textContent).toContain('40 minutos');
       expect(f.nativeElement.querySelector('.resumen').textContent).toContain('S/ 22.00');
-      expect(f.nativeElement.querySelector('h1').textContent).toBe('Reprogramar cita');
+      expect(f.nativeElement.querySelector('h1').textContent.trim()).toBe('Reprogramar cita');
       expect(f.nativeElement.textContent).toContain(
         'Se conservan el servicio, el precio y la duración',
       );
