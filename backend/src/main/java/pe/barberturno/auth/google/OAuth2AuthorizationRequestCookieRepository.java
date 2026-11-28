@@ -51,6 +51,8 @@ public class OAuth2AuthorizationRequestCookieRepository
 
     /**
      * Guarda la petición de autorización en la cookie BT_OAUTH o la borra si es nula.
+     * Si la petición corresponde a una vinculación o se señaló consumo de inicio, emite la eliminación
+     * de {@code BT_GOOGLE_INICIO} mediante {@link CookiesGoogle#borrarInicioVinculacion(HttpServletResponse)}.
      * @param authorizationRequest petición a persistir
      * @param request solicitud servlet
      * @param response salida que recibe Set-Cookie
@@ -60,6 +62,9 @@ public class OAuth2AuthorizationRequestCookieRepository
             HttpServletRequest request, HttpServletResponse response) {
         if (authorizationRequest == null) {
             cookies.borrarSolicitudOAuth(response);
+            if (Boolean.TRUE.equals(request.getAttribute(GoogleOAuth2AuthorizationRequestResolver.ATRIBUTO_CONSUMIR_INICIO))) {
+                cookies.borrarInicioVinculacion(response);
+            }
             return;
         }
         long exp = clock.instant().plus(Duration.ofMinutes(5)).getEpochSecond();
@@ -74,6 +79,11 @@ public class OAuth2AuthorizationRequestCookieRepository
                 exp
         );
         cookies.guardarSolicitudOAuth(estado, response);
+        if (Boolean.TRUE.equals(request.getAttribute(GoogleOAuth2AuthorizationRequestResolver.ATRIBUTO_CONSUMIR_INICIO))
+                || (authorizationRequest.getAttributes() != null
+                && "VINCULAR".equals(authorizationRequest.getAttributes().get("proposito")))) {
+            cookies.borrarInicioVinculacion(response);
+        }
     }
 
     /**

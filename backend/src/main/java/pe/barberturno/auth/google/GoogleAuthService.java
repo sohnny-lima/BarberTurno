@@ -111,8 +111,8 @@ public class GoogleAuthService {
             throw new NegocioException(ErrorCodigo.PROHIBIDO,
                     "El administrador de plataforma no puede vincular con Google.");
         }
-        if (pendienteUsuarioId == null || pendienteUsuarioId != usuario.getId()
-                || pendienteTokenVersion == null || pendienteTokenVersion != usuario.getTokenVersion()) {
+        if (pendienteUsuarioId == null || !Objects.equals(pendienteUsuarioId, usuario.getId())
+                || pendienteTokenVersion == null || !Objects.equals(pendienteTokenVersion, usuario.getTokenVersion())) {
             throw new NegocioException(ErrorCodigo.CONFLICTO,
                     "La sesión no coincide con la vinculación iniciada.");
         }
@@ -133,21 +133,23 @@ public class GoogleAuthService {
 
     /**
      * Crea en una transacción atómica la cuenta sin contraseña, la ficha local del cliente y la identidad externa (Caso B).
+     * Comprueba en primer término si la identidad de Google ya está vinculada para que la reutilización de un pendiente
+     * responda {@link ErrorCodigo#IDENTIDAD_YA_VINCULADA} en lugar de duplicidad de correo.
      * @param nombre nombre proporcionado por Google
      * @param correo correo verificado provisto por Google
      * @param telefono teléfono validado ingresado por el cliente
      * @param sub identificador inmutable de Google
      * @return usuario registrado
-     * @throws NegocioException si el correo o la identidad de Google ya se encuentran registrados
+     * @throws NegocioException si la identidad de Google ya se encuentra vinculada o el correo ya está registrado
      */
     @Transactional
     public Usuario registrarCliente(String nombre, String correo, String telefono, String sub) {
         String correoNorm = correo.toLowerCase(Locale.ROOT);
+        if (identidades.findByProveedorAndSujeto("GOOGLE", sub).isPresent()) {
+            throw new NegocioException(ErrorCodigo.IDENTIDAD_YA_VINCULADA, "Esta identidad de Google ya está vinculada.");
+        }
         if (usuarios.findByCorreo(correoNorm).isPresent()) {
             throw new NegocioException(ErrorCodigo.CORREO_DUPLICADO, "El correo ya está registrado.");
-        }
-        if (identidades.findByProveedorAndSujeto("GOOGLE", sub).isPresent()) {
-            throw new NegocioException(ErrorCodigo.IDENTIDAD_YA_VINCULADA, "Esta identidad de Google ya está registrada.");
         }
         var ahora = clock.instant();
         Usuario usuario = usuarios.saveAndFlush(Usuario.crearClienteSinPassword(nombre, correoNorm, telefono, ahora, ahora));

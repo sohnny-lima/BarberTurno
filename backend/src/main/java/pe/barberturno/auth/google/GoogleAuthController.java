@@ -80,12 +80,15 @@ public class GoogleAuthController {
      * @param actor usuario actualmente autenticado
      * @param response salida servlet que recibe la cookie firmada
      * @return DTO con la URL de autorización relativa
-     * @throws NegocioException si la sesión es inválida o el usuario es ADMIN_PLATAFORMA (403)
+     * @throws NegocioException si Google está deshabilitado (404), la sesión es inválida o el usuario es ADMIN_PLATAFORMA (403)
      */
     @PostMapping("/google/vinculacion")
     public ResponseEntity<VinculacionInicioDto> iniciarVinculacion(
             @AuthenticationPrincipal UsuarioAutenticado actor,
             HttpServletResponse response) {
+        if (!googleHabilitado) {
+            throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "Google no está habilitado.");
+        }
         if (actor == null) {
             throw new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida.");
         }
@@ -103,10 +106,13 @@ public class GoogleAuthController {
      * Permite a la SPA presentar el formulario correspondiente sin consumir la cookie.
      * @param request solicitud servlet que porta BT_GOOGLE_PENDIENTE
      * @return DTO con tipo, correo y nombre
-     * @throws NegocioException si la cookie no existe, expiró o está manipulada (404 NO_ENCONTRADO)
+     * @throws NegocioException si Google está deshabilitado (404), la cookie no existe, expiró o está manipulada (404 NO_ENCONTRADO)
      */
     @GetMapping("/google/pendiente")
     public PendienteGoogleDto pendiente(HttpServletRequest request) {
+        if (!googleHabilitado) {
+            throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "Google no está habilitado.");
+        }
         PendienteGoogleEstado estado = cookies.leerPendiente(request);
         if (estado == null) {
             throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "No hay una operación pendiente de Google.");
@@ -116,23 +122,29 @@ public class GoogleAuthController {
 
     /**
      * Vincula una cuenta existente con el correo verificado de Google previa comprobación de contraseña (Caso C).
+     * El pendiente solo se consume si la vinculación termina exitosamente. Con contraseña errónea se conserva
+     * la cookie y continúa aplicando el límite de reintentos RN-25.
      * Consigue sesión y renueva el token CSRF.
      * @param datos contraseña ingresada por el usuario
      * @param request solicitud servlet con la cookie pendiente
      * @param response salida servlet que recibe BT_SESION y XSRF-TOKEN
      * @return datos de sesión de la cuenta vinculada
-     * @throws NegocioException si no hay pendiente VINCULAR_CONTRASENA o fallan las credenciales
+     * @throws NegocioException si Google está deshabilitado (404), no hay pendiente VINCULAR_CONTRASENA o fallan las credenciales
      */
     @PostMapping("/google/vincular")
     public ResponseEntity<UsuarioSesionDto> vincular(
             @Valid @RequestBody VincularGoogleDto datos,
             HttpServletRequest request,
             HttpServletResponse response) {
-        PendienteGoogleEstado estado = cookies.consumirPendiente(request, response);
+        if (!googleHabilitado) {
+            throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "Google no está habilitado.");
+        }
+        PendienteGoogleEstado estado = cookies.leerPendiente(request);
         if (estado == null || !"VINCULAR_CONTRASENA".equals(estado.tipo())) {
             throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "No hay una vinculación pendiente de Google.");
         }
         Usuario usuario = googleAuthService.vincularConPassword(estado.correo(), datos.password(), estado.sub());
+        cookies.borrarPendiente(response);
         emisorSesion.emitirSesion(usuario, request, response);
         return ResponseEntity.ok(authService.sesion(usuario));
     }
@@ -144,13 +156,16 @@ public class GoogleAuthController {
      * @param request solicitud servlet con la cookie pendiente
      * @param response salida servlet que recibe BT_SESION y XSRF-TOKEN
      * @return datos de sesión de la cuenta vinculada
-     * @throws NegocioException si no hay pendiente VINCULAR_SESION o si la sesión cambió (409 CONFLICTO)
+     * @throws NegocioException si Google está deshabilitado (404), no hay pendiente VINCULAR_SESION o si la sesión cambió (409 CONFLICTO)
      */
     @PostMapping("/google/vincular/confirmar")
     public ResponseEntity<UsuarioSesionDto> confirmarVinculacion(
             @AuthenticationPrincipal UsuarioAutenticado actor,
             HttpServletRequest request,
             HttpServletResponse response) {
+        if (!googleHabilitado) {
+            throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "Google no está habilitado.");
+        }
         if (actor == null) {
             throw new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida.");
         }

@@ -1,6 +1,7 @@
 package pe.barberturno.auth.google;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -9,16 +10,28 @@ import org.springframework.security.oauth2.client.web.DefaultOAuth2Authorization
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import pe.barberturno.auth.google.dto.InicioVinculacionEstado;
 
 /**
  * Resolutor personalizado para peticiones de autorización OAuth2 de Google con PKCE (V2-DA-126).
  * Valida y preserva el parámetro returnUrl relativo (que no inicie con barra doble) y asocia
  * el propósito ENTRAR o VINCULAR leyendo la cookie efímera BT_GOOGLE_INICIO.
+ * Consume la cookie {@code BT_GOOGLE_INICIO} tras una lectura válida marcando la petición para su
+ * borrado en la respuesta servlet al guardar la autorización o emitiendo su expiración inmediata si
+ * el contexto web está disponible.
  * @author Sohnny Walter Lima Infanzón
- * @version 1.0
+ * @version 1.1
  */
 public class GoogleOAuth2AuthorizationRequestResolver implements OAuth2AuthorizationRequestResolver {
+
+    /**
+     * Atributo de la solicitud servlet que señala que una cookie {@code BT_GOOGLE_INICIO} válida
+     * fue leída y debe consumirse (borrarse) en la respuesta HTTP al persistir la petición.
+     */
+    public static final String ATRIBUTO_CONSUMIR_INICIO = "BT_CONSUMIR_INICIO";
 
     private final DefaultOAuth2AuthorizationRequestResolver delegado;
     private final CookiesGoogle cookies;
@@ -76,6 +89,7 @@ public class GoogleOAuth2AuthorizationRequestResolver implements OAuth2Authoriza
             atributos.put("returnUrl", returnUrl);
         }
         if (inicio != null && "VINCULAR".equals(inicio.proposito())) {
+            consumirInicio(request);
             atributos.put("proposito", "VINCULAR");
             atributos.put("usuarioId", inicio.usuarioId());
             atributos.put("tokenVersion", inicio.tokenVersion());
@@ -86,5 +100,20 @@ public class GoogleOAuth2AuthorizationRequestResolver implements OAuth2Authoriza
         return OAuth2AuthorizationRequest.from(peticion)
                 .attributes(attrs -> attrs.putAll(atributos))
                 .build();
+    }
+
+    private void consumirInicio(HttpServletRequest request) {
+        request.setAttribute(ATRIBUTO_CONSUMIR_INICIO, Boolean.TRUE);
+        try {
+            RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+            if (attrs instanceof ServletRequestAttributes sra) {
+                HttpServletResponse resp = sra.getResponse();
+                if (resp != null) {
+                    cookies.borrarInicioVinculacion(resp);
+                }
+            }
+        } catch (Exception ignored) {
+            // El borrado en respuesta se asegura en saveAuthorizationRequest
+        }
     }
 }
