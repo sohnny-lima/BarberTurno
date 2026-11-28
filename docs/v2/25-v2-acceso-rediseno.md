@@ -94,7 +94,7 @@ Diseño de origen: propuesta 23 §3.2–§3.4, §6 y §9, con las correcciones d
 
   Si un día se exigiera un uso único en el servidor, bastaría con una tabla de `state` consumidos con caducidad.
 - **`BT_GOOGLE_INICIO`** (propósito `VINCULAR`): se consume al iniciar la autorización. La confirmación final exige siempre la sesión de la misma cuenta con la misma `tokenVersion`.
-- **Desactivado** (`BT_GOOGLE_HABILITADO=false`): todos los endpoints de §4 responden 404, también los que consumen pendientes emitidos antes de desactivarlo.
+- **Desactivado** (`BT_GOOGLE_HABILITADO=false`): `GET /api/auth/proveedores` responde 200 con `google:false`. Los demás endpoints `/api/auth/google/**` y `POST /api/n/{slug}/registro/google` responden 404, también los que consumen pendientes emitidos antes de desactivarlo. Las rutas `/oauth2/**` y `/login/oauth2/**` siguen cerradas con 401 (V2-DA-123). Precisado por la revisión Codex 170.
 
 ### V2-DA-127 · Tabla `identidad_externa` y contraseña opcional (V119)
 - **Tabla:** `identidad_externa (id, usuario_id FK, proveedor CHECK ('GOOGLE'), sujeto varchar(255), correo_proveedor varchar(254), creado_en, ultimo_uso_en)`, con `UNIQUE (proveedor, sujeto)` y `UNIQUE (usuario_id, proveedor)`. Es una tabla de plataforma sin RLS, como `membresia`, y el rol de la aplicación solo tiene DML.
