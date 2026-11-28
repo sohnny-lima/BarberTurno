@@ -578,3 +578,11 @@
 
 ### V2-DA-87…96 · PWA y preparación de TWA (05/11/2026, V2-18; autorización del responsable)
 Detalle, alternativas y criterios en [`18-v2-18-pwa-twa.md`](18-v2-18-pwa-twa.md) §2. Resumen: **87** `@angular/service-worker` 22.2.1 oficial, solo en producción; **88** la caché guarda solo recursos públicos de la aplicación, sin `dataGroups` ni `/api`; **89** sin conexión no se encola ni se reintenta ninguna escritura; **90** las actualizaciones las acepta el usuario, con confirmación si hay formularios o diálogos; **91** Atrás cierra superposiciones mediante entradas de historial centralizadas, sin bucles; **92** teclado, bordes seguros, orientación libre y reflujo a 320 px; **93** limpieza de todo estado propio al cambiar de cuenta y reinicio por barbería; **94** manifest con identidad verde e iconos generados por guion; **95** Bubblewrap con valores de prueba marcados y `assetlinks.json` desde configuración (404 sin ella); **96** aviso de presupuesto inicial a 520 kB solo si lo exige el *service worker*. Alternativas descartadas: *service worker* a mano (más riesgo de cachear datos privados), Workbox (otra dependencia sin ventaja sobre la oficial), Capacitor (WebView propio: rompe cookies/CSRF de origen y duplica la aplicación), `assetlinks.json` estático en `public/` (llevaría una huella de prueba a cualquier despliegue).
+
+### V2-DA-121…125 · Acceso, reservas y base visual en blanco y negro (28/11/2026, V2-ACC/V2-UI; autorización del responsable)
+Detalle en [`25-v2-acceso-rediseno.md`](25-v2-acceso-rediseno.md) §2. Resumen:
+- **121** alta expresa como cliente en otra barbería con el endpoint existente (alta → sesión → reserva) y sin reactivar fichas;
+- **122** borrador de reserva anónimo, acotado y con caducidad (excepción a V2-DA-93);
+- **123** prefijos OAuth reservados en el *service worker* y en el servidor;
+- **124** salidas útiles en «Crear cuenta» sin barbería;
+- **125** paleta neutra sobre los tokens existentes y comparación local de títulos rectos y en cursiva.
