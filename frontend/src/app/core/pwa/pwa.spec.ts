@@ -19,7 +19,7 @@ import { SesionService } from '../auth/sesion-service';
 import { ReservaStore } from '../../features/reservar/reserva.store';
 
 describe('Selección pública e identidad', () => {
-  it('sin identidad cargada, limpiar conserva el borrador público', () => {
+  it('sin identidad cargada, limpiar borra el borrador público', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), ReservaStore],
     });
@@ -39,7 +39,7 @@ describe('Selección pública e identidad', () => {
     expect(sessionStorage.getItem('barberturno.reserva')).toBe('selección pública');
     expect(reserva.cliente()).toBeNull();
     TestBed.inject(SesionService).limpiar();
-    expect(sessionStorage.getItem('barberturno.reserva')).toBe('selección pública');
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
     expect(reserva.cliente()).toBeNull();
     TestBed.inject(HttpTestingController).verify();
   });

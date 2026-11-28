@@ -261,6 +261,19 @@ describe('Store de reserva guiada', () => {
     expect(store.franja()?.inicio).toBe(franjaPrueba.inicio);
     expect(sessionStorage.getItem('barberturno.reserva')).toBe(guardada);
   });
+  it('la selección guardada como visitante se restaura tras iniciar sesión', () => {
+    seleccion();
+    store.confirmar();
+    const guardada = sessionStorage.getItem('barberturno.reserva');
+    expect(guardada).not.toBeNull();
+    sesion('CLIENTE');
+    store.inicializar();
+    catalogos();
+    franjas();
+    expect(store.paso()).toBe(2);
+    expect(store.franja()?.inicio).toBe(franjaPrueba.inicio);
+    expect(store.barberoId()).toBe(2);
+  });
   it('borrador caducado por más de 2 horas se descarta sin consultar disponibilidad', () => {
     sessionStorage.setItem(
       'barberturno.reserva',
@@ -324,6 +337,20 @@ describe('Store de reserva guiada', () => {
     expect(router.navigate).toHaveBeenCalled();
     expect(store.mensaje()).toContain('no permite conservar');
   });
+  it('con sesión no escribe el borrador de reserva', () => {
+    sesion('CLIENTE', null);
+    sessionStorage.setItem('barberturno.reserva', '{"borrador":"autenticado"}');
+    store.inicializar();
+    catalogos();
+    store.elegirServicio(1);
+    franjas();
+    store.elegirFecha(fechaHoyLima(1));
+    franjas();
+    store.irPaso(1);
+    store.elegirFranja(store.franjas()[0]);
+    store.confirmar();
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+  });
   it('Ahora no cierra la tarjeta y no ejecuta el alta ni la reserva', () => {
     seleccion();
     sesion('CLIENTE', null);
@@ -365,6 +392,57 @@ describe('Store de reserva guiada', () => {
       queryParams: {},
       state: { avisoReserva: 'Reserva creada.' },
     });
+  });
+  it('alta aborta si la recarga devuelve otra cuenta', () => {
+    seleccion();
+    sesion('CLIENTE', null);
+    store.confirmar();
+    store.registrarseYReservar();
+    http
+      .expectOne('/api/n/prueba/clientes/alta')
+      .flush(
+        { id: 9, nombre: 'Ficticio', correo: 'prueba@ejemplo.test' },
+        { status: 201, statusText: 'Created' },
+      );
+    http.expectOne('/api/n/prueba/sesion').flush({
+      id: 99,
+      nombre: 'Otra cuenta',
+      correo: 'otra@ejemplo.test',
+      rol: 'CLIENTE',
+      debeCambiarPassword: false,
+    });
+    expect(store.necesitaAlta()).toBe(false);
+    expect(store.mensaje()).toBe('Su sesión cambió. Vuelva a iniciar sesión para continuar.');
+    expect(TestBed.inject(SesionService).usuario()).toBeNull();
+    http.expectNone('/api/n/prueba/reservas');
+  });
+  it('alta aborta si otra cuenta inicia sesión entre la recarga y la reserva', () => {
+    seleccion();
+    sesion('CLIENTE', null);
+    store.confirmar();
+    store.registrarseYReservar();
+    http
+      .expectOne('/api/n/prueba/clientes/alta')
+      .flush(
+        { id: 9, nombre: 'Ficticio', correo: 'prueba@ejemplo.test' },
+        { status: 201, statusText: 'Created' },
+      );
+    const recarga = http.expectOne('/api/n/prueba/sesion');
+    TestBed.inject(SesionService)
+      .login({ correo: 'otra@ejemplo.test', password: 'Ficticia12345' })
+      .subscribe();
+    http.expectOne('/api/auth/login').flush({
+      id: 99,
+      nombre: 'Otra cuenta',
+      correo: 'otra@ejemplo.test',
+      rol: 'CLIENTE',
+      debeCambiarPassword: false,
+    });
+    // El cambio de cuenta reinicia la barbería: la recarga en curso se cancela y no se reserva.
+    expect(recarga.cancelled).toBe(true);
+    expect(store.necesitaAlta()).toBe(false);
+    expect(store.enviando()).toBe(false);
+    http.expectNone('/api/n/prueba/reservas');
   });
   it('alta 409 con rol CLIENTE continúa a la reserva', () => {
     seleccion();

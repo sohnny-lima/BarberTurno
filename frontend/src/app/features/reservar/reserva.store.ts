@@ -149,6 +149,7 @@ export class ReservaStore {
             );
           }
         } else {
+          // El borrador solo lo escribe un visitante (V2-DA-122): tras iniciar sesión se restaura.
           if (this.asistida()) this.borrarSeleccion();
           else this.restaurar();
         }
@@ -291,6 +292,8 @@ export class ReservaStore {
     this.enviando.set(true);
     this.mensaje.set('');
     this.limiteReservas.set(false);
+    const idInicial = this.sesion.usuario()?.id ?? null;
+    const generacionInicial = this.sesion.generacionActual();
     const inicio = this.franja()!.inicio;
     const barberoId = this.barberoId()!;
     this.clientesApi
@@ -307,6 +310,17 @@ export class ReservaStore {
         switchMap(() => this.negocio.recargarSesion()),
         switchMap((usuario) => {
           if (!this.negocio.vigente(this.origen)) return EMPTY;
+          if (
+            usuario.id !== idInicial ||
+            this.sesion.generacionActual() !== generacionInicial ||
+            this.sesion.usuario()?.id !== idInicial
+          ) {
+            // limpiar() reinicia el store (cambios$): el aviso se publica después.
+            this.sesion.limpiar();
+            this.necesitaAlta.set(false);
+            this.mensaje.set('Su sesión cambió. Vuelva a iniciar sesión para continuar.');
+            return EMPTY;
+          }
           if (usuario.rol !== 'CLIENTE') {
             this.necesitaAlta.set(false);
             this.mensaje.set(
@@ -427,7 +441,7 @@ export class ReservaStore {
     );
   }
   private guardarSeleccion() {
-    if (this.reserva() || this.asistida()) {
+    if (this.reserva() || this.asistida() || this.sesion.autenticado()) {
       this.borrarSeleccion();
       return;
     }

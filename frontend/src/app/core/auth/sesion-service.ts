@@ -26,12 +26,13 @@ export class SesionService {
 
   cargar() {
     const generacion = this.generacion;
+    const habiaIdentidad = this.usuario() !== null;
     return this.api.sesion().pipe(
       filter(() => generacion === this.generacion),
       tap((usuario) => this.aceptar(usuario)),
       catchError((error: HttpErrorResponse) => {
         if (generacion !== this.generacion) return of(null);
-        this.limpiar();
+        this.limpiar({ conservarBorradorAnonimo: !habiaIdentidad });
         return error.status === 401 ? of(null) : throwError(() => error);
       }),
     );
@@ -73,8 +74,8 @@ export class SesionService {
     }
     this.identidad.set(usuario);
   }
-  limpiar() {
-    const conservarReserva = this.usuario() === null;
+  limpiar(opciones: { conservarBorradorAnonimo?: boolean } = {}) {
+    const conservarReserva = opciones.conservarBorradorAnonimo === true;
     this.generacion++;
     this.identidad.set(null);
     this.negocio.limpiar({ conservarReserva });
