@@ -45,7 +45,7 @@ legend {
 }
 .servicio:has(input:focus-visible),
 .profesional:has(input:focus-visible) {
-  outline: 2px solid var(--color-tinta);
+  outline: 3px solid var(--color-tinta);
   outline-offset: 2px;
 }
 .detalle,

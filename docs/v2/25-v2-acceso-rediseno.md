@@ -66,7 +66,7 @@ No hay directorio público de barberías.
 ### V2-DA-125 · Base visual neutra con nombres de tokens heredados
 - **Paleta:** la de 24 §6 en `tailwind.css`, con primitivas `--color-bt-*`. Los tokens semánticos existentes (incluidos los `verde*`) pasan a la paleta neutra sin renombrarse, para no tocar 20 hojas de estilo en esta etapa; se renombrarán al rediseñar cada pantalla.
 - **Bordes:** el de los controles es `#8A8A8A` (3,4:1, WCAG 1.4.11).
-- **Foco:** contorno de 2 px en negro.
+- **Foco:** contorno de 3 px en negro (estándar vigente que comprueban los E2E).
 - **Botones:** de Material en forma de píldora.
 - **Tipografía:** Figtree con cursiva.
 - **Comparación de títulos:** `html[data-titulos='cursiva'] .titulo-marca`, que se activa en local con `?titulos=cursiva` o `?titulos=rectos` (clave `bt-diseno.titulos`, que no se borra al cerrar sesión).
