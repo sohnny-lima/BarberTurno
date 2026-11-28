@@ -1,0 +1,1152 @@
+{
+  "a": {
+    "nombre": "A · Zinc + Figtree",
+    "base": "zinc",
+    "fuente": "Figtree",
+    "archivo": "figtree",
+    "caracter": "Cercana y redonda: botones en píldora, esquinas amplias y un gris apenas frío.",
+    "pesos": {
+      "titulo": 800,
+      "subtitulo": 700,
+      "cuerpo": 400,
+      "etiqueta": 600,
+      "boton": 650,
+      "cifra": 750
+    },
+    "tracking": {
+      "titulo": "-0.01em",
+      "cuerpo": "0em"
+    },
+    "radios": {
+      "control": 12,
+      "tarjeta": 16,
+      "dia": 14,
+      "dialogo": 20,
+      "panel": 20,
+      "boton": 999
+    },
+    "sombras": {
+      "tarjeta": "none",
+      "flotante": "0 1px 2px rgb(24 24 27 / 0.06), 0 8px 24px rgb(24 24 27 / 0.08)",
+      "dialogo": "0 24px 48px -12px rgb(24 24 27 / 0.28)"
+    },
+    "trazoIconos": 1.75,
+    "escala": {
+      "50": "#fafafa",
+      "100": "#f4f4f5",
+      "200": "#e4e4e7",
+      "300": "#d4d4d8",
+      "400": "#9f9fa9",
+      "450": "#888792",
+      "500": "#71717b",
+      "600": "#52525c",
+      "700": "#3f3f46",
+      "800": "#27272a",
+      "900": "#18181b",
+      "950": "#09090b",
+      "blanco": "#ffffff"
+    },
+    "roles": {
+      "fondo": "#fafafa",
+      "superficie": "#ffffff",
+      "superficie2": "#f4f4f5",
+      "barraLateral": "#ffffff",
+      "linea": "#e4e4e7",
+      "bordeControl": "#888792",
+      "tinta": "#09090b",
+      "texto2": "#52525c",
+      "texto3": "#71717b",
+      "textoDesactivado": "#9f9fa9",
+      "fondoDesactivado": "#f4f4f5",
+      "primario": "#18181b",
+      "primarioHover": "#27272a",
+      "primarioActivo": "#3f3f46",
+      "sobrePrimario": "#fafafa",
+      "secundario": "#f4f4f5",
+      "secundarioHover": "#e4e4e7",
+      "secundarioActivo": "#d4d4d8",
+      "foco": "#09090b",
+      "seleccionBorde": "#09090b",
+      "seleccionFondo": "#f4f4f5",
+      "confirmada": [
+        "#09090b",
+        "#f4f4f5"
+      ],
+      "cancelada": [
+        "#52525c",
+        "#ffffff"
+      ],
+      "velo": "#09090b"
+    },
+    "contraste": [
+      {
+        "uso": "Texto principal sobre fondo",
+        "frente": "#09090b",
+        "fondo": "#fafafa",
+        "ratio": 19.061142529601344,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre fondo",
+        "frente": "#52525c",
+        "fondo": "#fafafa",
+        "ratio": 7.396247420114023,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie",
+        "frente": "#09090b",
+        "fondo": "#ffffff",
+        "ratio": 19.895357656776593,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie",
+        "frente": "#52525c",
+        "fondo": "#ffffff",
+        "ratio": 7.719945827625962,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie 2 / barra activa suave",
+        "frente": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.10042426312613,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie 2 / barra activa suave",
+        "frente": "#52525c",
+        "fondo": "#f4f4f5",
+        "ratio": 7.0234623161340926,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre secundario en hover",
+        "frente": "#09090b",
+        "fondo": "#e4e4e7",
+        "ratio": 15.679494834599106,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre secundario en hover",
+        "frente": "#52525c",
+        "fondo": "#e4e4e7",
+        "ratio": 6.084075130281303,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario / marcador de posición sobre superficie",
+        "frente": "#71717b",
+        "fondo": "#ffffff",
+        "ratio": 4.827358601247048,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario sobre fondo",
+        "frente": "#71717b",
+        "fondo": "#fafafa",
+        "ratio": 4.624946780412645,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal: texto",
+        "frente": "#fafafa",
+        "fondo": "#18181b",
+        "ratio": 16.973898642198108,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal en hover",
+        "frente": "#fafafa",
+        "fondo": "#27272a",
+        "ratio": 14.270056301028625,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal activo",
+        "frente": "#fafafa",
+        "fondo": "#3f3f46",
+        "ratio": 10.005730898298847,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario: texto",
+        "frente": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.10042426312613,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario activo",
+        "frente": "#09090b",
+        "fondo": "#d4d4d8",
+        "ratio": 13.460987437168084,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón deshabilitado (exento, WCAG 1.4.3)",
+        "frente": "#71717b",
+        "fondo": "#f4f4f5",
+        "ratio": 4.391840562014776,
+        "minimo": 0
+      },
+      {
+        "uso": "Borde de campo sobre superficie",
+        "frente": "#888792",
+        "fondo": "#ffffff",
+        "ratio": 3.542807873549833,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de campo sobre fondo",
+        "frente": "#888792",
+        "fondo": "#fafafa",
+        "ratio": 3.394257444259904,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre superficie",
+        "frente": "#09090b",
+        "fondo": "#ffffff",
+        "ratio": 19.895357656776593,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre fondo",
+        "frente": "#09090b",
+        "fondo": "#fafafa",
+        "ratio": 19.061142529601344,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de selección sobre superficie",
+        "frente": "#09090b",
+        "fondo": "#ffffff",
+        "ratio": 19.895357656776593,
+        "minimo": 3
+      },
+      {
+        "uso": "Botón principal frente a superficie (forma)",
+        "frente": "#18181b",
+        "fondo": "#ffffff",
+        "ratio": 17.71676507806213,
+        "minimo": 3
+      },
+      {
+        "uso": "Cita confirmada",
+        "frente": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.10042426312613,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita cancelada",
+        "frente": "#52525c",
+        "fondo": "#ffffff",
+        "ratio": 7.719945827625962,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita pendiente",
+        "frente": "#92400e",
+        "fondo": "#fef3c7",
+        "ratio": 6.367237188363559,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita enAtencion",
+        "frente": "#1e40af",
+        "fondo": "#dbeafe",
+        "ratio": 7.149175584004714,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita completada",
+        "frente": "#166534",
+        "fondo": "#dcfce7",
+        "ratio": 6.4923831516894746,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita noAsistio",
+        "frente": "#991b1b",
+        "fondo": "#fee2e2",
+        "ratio": 6.802728419777387,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso error",
+        "frente": "#991b1b",
+        "fondo": "#fef2f2",
+        "ratio": 7.596644272500255,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso advertencia",
+        "frente": "#92400e",
+        "fondo": "#fffbeb",
+        "ratio": 6.837002380367332,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso exito",
+        "frente": "#166534",
+        "fondo": "#f0fdf4",
+        "ratio": 6.811651629293788,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso info",
+        "frente": "#1e40af",
+        "fondo": "#eff6ff",
+        "ratio": 8.014836919642205,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Mensaje de error de campo",
+        "frente": "#b91c1c",
+        "fondo": "#ffffff",
+        "ratio": 6.4700447145121895,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Gráfico, serie 1",
+        "frente": "#2370cd",
+        "fondo": "#ffffff",
+        "ratio": 4.917239631423114,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 2",
+        "frente": "#d9601f",
+        "fondo": "#ffffff",
+        "ratio": 3.7212421288246595,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 3",
+        "frente": "#00897a",
+        "fondo": "#ffffff",
+        "ratio": 4.32161699919122,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 4",
+        "frente": "#6a4ce2",
+        "fondo": "#ffffff",
+        "ratio": 5.607763844365084,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 5",
+        "frente": "#c2417a",
+        "fondo": "#ffffff",
+        "ratio": 4.8487494606740364,
+        "minimo": 3
+      }
+    ]
+  },
+  "b": {
+    "nombre": "B · Neutral + Inter",
+    "base": "neutral",
+    "fuente": "Inter",
+    "archivo": "inter",
+    "caracter": "Precisa y sobria: gris puro, esquinas contenidas, botones rectangulares y sin sombras en tarjetas.",
+    "pesos": {
+      "titulo": 700,
+      "subtitulo": 600,
+      "cuerpo": 400,
+      "etiqueta": 500,
+      "boton": 600,
+      "cifra": 600
+    },
+    "tracking": {
+      "titulo": "-0.022em",
+      "cuerpo": "-0.006em"
+    },
+    "radios": {
+      "control": 8,
+      "tarjeta": 12,
+      "dia": 10,
+      "dialogo": 14,
+      "panel": 14,
+      "boton": 8
+    },
+    "sombras": {
+      "tarjeta": "none",
+      "flotante": "0 4px 12px rgb(0 0 0 / 0.08)",
+      "dialogo": "0 16px 40px rgb(0 0 0 / 0.16)"
+    },
+    "trazoIconos": 1.5,
+    "escala": {
+      "50": "#fafafa",
+      "100": "#f5f5f5",
+      "200": "#e5e5e5",
+      "300": "#d4d4d4",
+      "400": "#a1a1a1",
+      "450": "#8a8a8a",
+      "500": "#737373",
+      "600": "#525252",
+      "700": "#404040",
+      "800": "#262626",
+      "900": "#171717",
+      "950": "#0a0a0a",
+      "blanco": "#ffffff"
+    },
+    "roles": {
+      "fondo": "#fafafa",
+      "superficie": "#ffffff",
+      "superficie2": "#f5f5f5",
+      "barraLateral": "#ffffff",
+      "linea": "#e5e5e5",
+      "bordeControl": "#8a8a8a",
+      "tinta": "#0a0a0a",
+      "texto2": "#525252",
+      "texto3": "#737373",
+      "textoDesactivado": "#a1a1a1",
+      "fondoDesactivado": "#f5f5f5",
+      "primario": "#171717",
+      "primarioHover": "#262626",
+      "primarioActivo": "#404040",
+      "sobrePrimario": "#fafafa",
+      "secundario": "#f5f5f5",
+      "secundarioHover": "#e5e5e5",
+      "secundarioActivo": "#d4d4d4",
+      "foco": "#0a0a0a",
+      "seleccionBorde": "#0a0a0a",
+      "seleccionFondo": "#f5f5f5",
+      "confirmada": [
+        "#0a0a0a",
+        "#f5f5f5"
+      ],
+      "cancelada": [
+        "#525252",
+        "#ffffff"
+      ],
+      "velo": "#0a0a0a"
+    },
+    "contraste": [
+      {
+        "uso": "Texto principal sobre fondo",
+        "frente": "#0a0a0a",
+        "fondo": "#fafafa",
+        "ratio": 18.96800669384249,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre fondo",
+        "frente": "#525252",
+        "fondo": "#fafafa",
+        "ratio": 7.486245829447108,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie",
+        "frente": "#0a0a0a",
+        "fondo": "#ffffff",
+        "ratio": 19.79814571052481,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie",
+        "frente": "#525252",
+        "fondo": "#ffffff",
+        "ratio": 7.81388303728913,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie 2 / barra activa suave",
+        "frente": "#0a0a0a",
+        "fondo": "#f5f5f5",
+        "ratio": 18.159588039824865,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie 2 / barra activa suave",
+        "frente": "#525252",
+        "fondo": "#f5f5f5",
+        "ratio": 7.16718116046155,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre secundario en hover",
+        "frente": "#0a0a0a",
+        "fondo": "#e5e5e5",
+        "ratio": 15.71666919225203,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre secundario en hover",
+        "frente": "#525252",
+        "fondo": "#e5e5e5",
+        "ratio": 6.203016009662825,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario / marcador de posición sobre superficie",
+        "frente": "#737373",
+        "fondo": "#ffffff",
+        "ratio": 4.741667181590045,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario sobre fondo",
+        "frente": "#737373",
+        "fondo": "#fafafa",
+        "ratio": 4.542848413958314,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal: texto",
+        "frente": "#fafafa",
+        "fondo": "#171717",
+        "ratio": 17.176123405576867,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal en hover",
+        "frente": "#fafafa",
+        "fondo": "#262626",
+        "ratio": 14.498978405673947,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal activo",
+        "frente": "#fafafa",
+        "fondo": "#404040",
+        "ratio": 9.933630231670431,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario: texto",
+        "frente": "#0a0a0a",
+        "fondo": "#f5f5f5",
+        "ratio": 18.159588039824865,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario activo",
+        "frente": "#0a0a0a",
+        "fondo": "#d4d4d4",
+        "ratio": 13.3566741430142,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón deshabilitado (exento, WCAG 1.4.3)",
+        "frente": "#737373",
+        "fondo": "#f5f5f5",
+        "ratio": 4.34923168556426,
+        "minimo": 0
+      },
+      {
+        "uso": "Borde de campo sobre superficie",
+        "frente": "#8a8a8a",
+        "fondo": "#ffffff",
+        "ratio": 3.4522201871078138,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de campo sobre fondo",
+        "frente": "#8a8a8a",
+        "fondo": "#fafafa",
+        "ratio": 3.307468112171167,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre superficie",
+        "frente": "#0a0a0a",
+        "fondo": "#ffffff",
+        "ratio": 19.79814571052481,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre fondo",
+        "frente": "#0a0a0a",
+        "fondo": "#fafafa",
+        "ratio": 18.96800669384249,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de selección sobre superficie",
+        "frente": "#0a0a0a",
+        "fondo": "#ffffff",
+        "ratio": 19.79814571052481,
+        "minimo": 3
+      },
+      {
+        "uso": "Botón principal frente a superficie (forma)",
+        "frente": "#171717",
+        "fondo": "#ffffff",
+        "ratio": 17.9278402530276,
+        "minimo": 3
+      },
+      {
+        "uso": "Cita confirmada",
+        "frente": "#0a0a0a",
+        "fondo": "#f5f5f5",
+        "ratio": 18.159588039824865,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita cancelada",
+        "frente": "#525252",
+        "fondo": "#ffffff",
+        "ratio": 7.81388303728913,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita pendiente",
+        "frente": "#92400e",
+        "fondo": "#fef3c7",
+        "ratio": 6.367237188363559,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita enAtencion",
+        "frente": "#1e40af",
+        "fondo": "#dbeafe",
+        "ratio": 7.149175584004714,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita completada",
+        "frente": "#166534",
+        "fondo": "#dcfce7",
+        "ratio": 6.4923831516894746,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita noAsistio",
+        "frente": "#991b1b",
+        "fondo": "#fee2e2",
+        "ratio": 6.802728419777387,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso error",
+        "frente": "#991b1b",
+        "fondo": "#fef2f2",
+        "ratio": 7.596644272500255,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso advertencia",
+        "frente": "#92400e",
+        "fondo": "#fffbeb",
+        "ratio": 6.837002380367332,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso exito",
+        "frente": "#166534",
+        "fondo": "#f0fdf4",
+        "ratio": 6.811651629293788,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso info",
+        "frente": "#1e40af",
+        "fondo": "#eff6ff",
+        "ratio": 8.014836919642205,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Mensaje de error de campo",
+        "frente": "#b91c1c",
+        "fondo": "#ffffff",
+        "ratio": 6.4700447145121895,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Gráfico, serie 1",
+        "frente": "#2370cd",
+        "fondo": "#ffffff",
+        "ratio": 4.917239631423114,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 2",
+        "frente": "#d9601f",
+        "fondo": "#ffffff",
+        "ratio": 3.7212421288246595,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 3",
+        "frente": "#00897a",
+        "fondo": "#ffffff",
+        "ratio": 4.32161699919122,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 4",
+        "frente": "#6a4ce2",
+        "fondo": "#ffffff",
+        "ratio": 5.607763844365084,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 5",
+        "frente": "#c2417a",
+        "fondo": "#ffffff",
+        "ratio": 4.8487494606740364,
+        "minimo": 3
+      }
+    ]
+  },
+  "c": {
+    "nombre": "C · Stone + Manrope",
+    "base": "stone",
+    "fuente": "Manrope",
+    "archivo": "manrope",
+    "caracter": "Cálida y editorial: gris piedra, letra ancha, sombras suaves y trazo de iconos firme.",
+    "pesos": {
+      "titulo": 800,
+      "subtitulo": 700,
+      "cuerpo": 500,
+      "etiqueta": 600,
+      "boton": 700,
+      "cifra": 800
+    },
+    "tracking": {
+      "titulo": "-0.02em",
+      "cuerpo": "0em"
+    },
+    "radios": {
+      "control": 10,
+      "tarjeta": 14,
+      "dia": 12,
+      "dialogo": 18,
+      "panel": 18,
+      "boton": 999
+    },
+    "sombras": {
+      "tarjeta": "0 1px 2px rgb(28 25 23 / 0.05)",
+      "flotante": "0 2px 6px rgb(28 25 23 / 0.06), 0 12px 28px rgb(28 25 23 / 0.08)",
+      "dialogo": "0 24px 56px -16px rgb(28 25 23 / 0.30)"
+    },
+    "trazoIconos": 2,
+    "escala": {
+      "50": "#fafaf9",
+      "100": "#f5f5f4",
+      "200": "#e7e5e4",
+      "300": "#d6d3d1",
+      "400": "#a6a09b",
+      "450": "#8f8883",
+      "500": "#79716b",
+      "600": "#57534d",
+      "700": "#44403b",
+      "800": "#292524",
+      "900": "#1c1917",
+      "950": "#0c0a09",
+      "blanco": "#ffffff"
+    },
+    "roles": {
+      "fondo": "#fafaf9",
+      "superficie": "#ffffff",
+      "superficie2": "#f5f5f4",
+      "barraLateral": "#ffffff",
+      "linea": "#e7e5e4",
+      "bordeControl": "#8f8883",
+      "tinta": "#0c0a09",
+      "texto2": "#57534d",
+      "texto3": "#79716b",
+      "textoDesactivado": "#a6a09b",
+      "fondoDesactivado": "#f5f5f4",
+      "primario": "#1c1917",
+      "primarioHover": "#292524",
+      "primarioActivo": "#44403b",
+      "sobrePrimario": "#fafaf9",
+      "secundario": "#f5f5f4",
+      "secundarioHover": "#e7e5e4",
+      "secundarioActivo": "#d6d3d1",
+      "foco": "#0c0a09",
+      "seleccionBorde": "#0c0a09",
+      "seleccionFondo": "#f5f5f4",
+      "confirmada": [
+        "#0c0a09",
+        "#f5f5f4"
+      ],
+      "cancelada": [
+        "#57534d",
+        "#ffffff"
+      ],
+      "velo": "#0c0a09"
+    },
+    "contraste": [
+      {
+        "uso": "Texto principal sobre fondo",
+        "frente": "#0c0a09",
+        "fondo": "#fafaf9",
+        "ratio": 18.915402049832682,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre fondo",
+        "frente": "#57534d",
+        "fondo": "#fafaf9",
+        "ratio": 7.31237853241171,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie",
+        "frente": "#0c0a09",
+        "fondo": "#ffffff",
+        "ratio": 19.755527314743425,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie",
+        "frente": "#57534d",
+        "fondo": "#ffffff",
+        "ratio": 7.6371569291640204,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre superficie 2 / barra activa suave",
+        "frente": "#0c0a09",
+        "fondo": "#f5f5f4",
+        "ratio": 18.10903517546063,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre superficie 2 / barra activa suave",
+        "frente": "#57534d",
+        "fondo": "#f5f5f4",
+        "ratio": 7.000650565653621,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto principal sobre secundario en hover",
+        "frente": "#0c0a09",
+        "fondo": "#e7e5e4",
+        "ratio": 15.734615879734083,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto secundario sobre secundario en hover",
+        "frente": "#57534d",
+        "fondo": "#e7e5e4",
+        "ratio": 6.082739720339682,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario / marcador de posición sobre superficie",
+        "frente": "#79716b",
+        "fondo": "#ffffff",
+        "ratio": 4.786490785656361,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Texto terciario sobre fondo",
+        "frente": "#79716b",
+        "fondo": "#fafaf9",
+        "ratio": 4.582940064117719,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal: texto",
+        "frente": "#fafaf9",
+        "fondo": "#1c1917",
+        "ratio": 16.744631340033816,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal en hover",
+        "frente": "#fafaf9",
+        "fondo": "#292524",
+        "ratio": 14.524099204796617,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón principal activo",
+        "frente": "#fafaf9",
+        "fondo": "#44403b",
+        "ratio": 9.845247125514819,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario: texto",
+        "frente": "#0c0a09",
+        "fondo": "#f5f5f4",
+        "ratio": 18.10903517546063,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón secundario activo",
+        "frente": "#0c0a09",
+        "fondo": "#d6d3d1",
+        "ratio": 13.262190687726887,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Botón deshabilitado (exento, WCAG 1.4.3)",
+        "frente": "#79716b",
+        "fondo": "#f5f5f4",
+        "ratio": 4.3875685332773395,
+        "minimo": 0
+      },
+      {
+        "uso": "Borde de campo sobre superficie",
+        "frente": "#8f8883",
+        "fondo": "#ffffff",
+        "ratio": 3.4899196988074968,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de campo sobre fondo",
+        "frente": "#8f8883",
+        "fondo": "#fafaf9",
+        "ratio": 3.3415070715581217,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre superficie",
+        "frente": "#0c0a09",
+        "fondo": "#ffffff",
+        "ratio": 19.755527314743425,
+        "minimo": 3
+      },
+      {
+        "uso": "Anillo de foco sobre fondo",
+        "frente": "#0c0a09",
+        "fondo": "#fafaf9",
+        "ratio": 18.915402049832682,
+        "minimo": 3
+      },
+      {
+        "uso": "Borde de selección sobre superficie",
+        "frente": "#0c0a09",
+        "fondo": "#ffffff",
+        "ratio": 19.755527314743425,
+        "minimo": 3
+      },
+      {
+        "uso": "Botón principal frente a superficie (forma)",
+        "frente": "#1c1917",
+        "fondo": "#ffffff",
+        "ratio": 17.48834208978778,
+        "minimo": 3
+      },
+      {
+        "uso": "Cita confirmada",
+        "frente": "#0c0a09",
+        "fondo": "#f5f5f4",
+        "ratio": 18.10903517546063,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita cancelada",
+        "frente": "#57534d",
+        "fondo": "#ffffff",
+        "ratio": 7.6371569291640204,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita pendiente",
+        "frente": "#92400e",
+        "fondo": "#fef3c7",
+        "ratio": 6.367237188363559,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita enAtencion",
+        "frente": "#1e40af",
+        "fondo": "#dbeafe",
+        "ratio": 7.149175584004714,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita completada",
+        "frente": "#166534",
+        "fondo": "#dcfce7",
+        "ratio": 6.4923831516894746,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Cita noAsistio",
+        "frente": "#991b1b",
+        "fondo": "#fee2e2",
+        "ratio": 6.802728419777387,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso error",
+        "frente": "#991b1b",
+        "fondo": "#fef2f2",
+        "ratio": 7.596644272500255,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso advertencia",
+        "frente": "#92400e",
+        "fondo": "#fffbeb",
+        "ratio": 6.837002380367332,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso exito",
+        "frente": "#166534",
+        "fondo": "#f0fdf4",
+        "ratio": 6.811651629293788,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Aviso info",
+        "frente": "#1e40af",
+        "fondo": "#eff6ff",
+        "ratio": 8.014836919642205,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Mensaje de error de campo",
+        "frente": "#b91c1c",
+        "fondo": "#ffffff",
+        "ratio": 6.4700447145121895,
+        "minimo": 4.5
+      },
+      {
+        "uso": "Gráfico, serie 1",
+        "frente": "#2370cd",
+        "fondo": "#ffffff",
+        "ratio": 4.917239631423114,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 2",
+        "frente": "#d9601f",
+        "fondo": "#ffffff",
+        "ratio": 3.7212421288246595,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 3",
+        "frente": "#00897a",
+        "fondo": "#ffffff",
+        "ratio": 4.32161699919122,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 4",
+        "frente": "#6a4ce2",
+        "fondo": "#ffffff",
+        "ratio": 5.607763844365084,
+        "minimo": 3
+      },
+      {
+        "uso": "Gráfico, serie 5",
+        "frente": "#c2417a",
+        "fondo": "#ffffff",
+        "ratio": 4.8487494606740364,
+        "minimo": 3
+      }
+    ]
+  },
+  "comunes": {
+    "estados": {
+      "pendiente": [
+        "#92400e",
+        "#fef3c7"
+      ],
+      "enAtencion": [
+        "#1e40af",
+        "#dbeafe"
+      ],
+      "completada": [
+        "#166534",
+        "#dcfce7"
+      ],
+      "noAsistio": [
+        "#991b1b",
+        "#fee2e2"
+      ]
+    },
+    "avisos": {
+      "error": [
+        "#991b1b",
+        "#fef2f2",
+        "#fecaca"
+      ],
+      "advertencia": [
+        "#92400e",
+        "#fffbeb",
+        "#fde68a"
+      ],
+      "exito": [
+        "#166534",
+        "#f0fdf4",
+        "#bbf7d0"
+      ],
+      "info": [
+        "#1e40af",
+        "#eff6ff",
+        "#bfdbfe"
+      ]
+    },
+    "errorCampo": "#b91c1c",
+    "graficos": [
+      "#2370cd",
+      "#d9601f",
+      "#00897a",
+      "#6a4ce2",
+      "#c2417a"
+    ],
+    "tamanos": {
+      "display": [
+        32,
+        38,
+        40,
+        46
+      ],
+      "titulo": [
+        28,
+        34
+      ],
+      "subtitulo": [
+        20,
+        28
+      ],
+      "seccion": [
+        17,
+        24
+      ],
+      "cuerpo": [
+        16,
+        24
+      ],
+      "pequeno": [
+        14,
+        20
+      ],
+      "etiqueta": [
+        13,
+        16
+      ],
+      "boton": [
+        15,
+        20
+      ],
+      "cifraGrande": [
+        36,
+        40
+      ],
+      "cifra": [
+        14,
+        20
+      ]
+    },
+    "espacios": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32,
+      40,
+      48,
+      64
+    ]
+  }
+}
