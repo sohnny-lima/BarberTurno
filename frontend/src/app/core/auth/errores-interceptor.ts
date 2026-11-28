@@ -31,7 +31,8 @@ export const erroresInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
       )
         return throwError(() => error);
       if (error.status === 401) {
-        sesion.limpiar();
+        // Un 401 sin identidad (visitante) solo conserva su borrador anónimo de reserva (V2-DA-122).
+        sesion.limpiar({ conservarBorradorAnonimo: !sesion.autenticado() });
         if (ruta !== '/api/auth/login' && ruta !== '/api/auth/sesion') {
           const retorno = router.url;
           void sesion.esperarLimpieza().then(() =>
