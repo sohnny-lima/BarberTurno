@@ -55,6 +55,11 @@ barberturno:
     habilitado: ${BT_GOOGLE_HABILITADO:false}
     client-id: ${BT_GOOGLE_CLIENT_ID:}
     client-secret: ${BT_GOOGLE_CLIENT_SECRET:}
+    issuer-uri: ${BT_GOOGLE_ISSUER_URI:}
+    authorization-uri: ${BT_GOOGLE_AUTHORIZATION_URI:}
+    token-uri: ${BT_GOOGLE_TOKEN_URI:}
+    jwk-set-uri: ${BT_GOOGLE_JWK_SET_URI:}
+    user-info-uri: ${BT_GOOGLE_USER_INFO_URI:}
   # V2-18 (V2-DA-95): asociación con la app Android (TWA); vacía = /.well-known/assetlinks.json responde 404.
   android:
     paquete: ${BT_TWA_PAQUETE:}

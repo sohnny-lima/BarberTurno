@@ -1,8 +1,10 @@
 package pe.barberturno.auth.google;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -11,6 +13,8 @@ import pe.barberturno.auth.AuditoriaGoogleService;
 import pe.barberturno.auth.AuthService;
 import pe.barberturno.auth.IdentidadExterna;
 import pe.barberturno.auth.IdentidadExternaRepository;
+import pe.barberturno.auth.google.dto.PendienteGoogleEstado;
+import pe.barberturno.auth.google.dto.ResultadoCallbackGoogle;
 import pe.barberturno.common.error.ErrorCodigo;
 import pe.barberturno.common.error.NegocioException;
 import pe.barberturno.customers.Cliente;
@@ -150,6 +154,113 @@ public class GoogleAuthService {
         clientes.saveAndFlush(new Cliente(usuario, ahora));
         identidades.saveAndFlush(new IdentidadExterna(usuario, "GOOGLE", sub, correoNorm, ahora));
         LOG.info("Registro de cliente con Google exitoso para usuario id={}.", usuario.getId());
+        return usuario;
+    }
+
+    /**
+     * Procesa de forma transaccional el retorno de Google OAuth2 clasificando y ejecutando
+     * los casos A, B, C o D según V2-DA-128.
+     * Actualiza {@code ultimo_uso_en} de la identidad federada en caso A.
+     * Exige {@code email_verified=true} para casos B, C y D; si no, devuelve error.
+     * Si la cuenta del mismo correo en caso C es {@code ADMIN_PLATAFORMA}, devuelve error.
+     *
+     * @param sub identificador inmutable de Google
+     * @param email correo provisto por Google
+     * @param emailVerified indicador de verificación de correo por Google
+     * @param name nombre público del perfil de Google
+     * @param proposito propósito de la petición ("ENTRAR" o "VINCULAR")
+     * @param usuarioId identificador de la cuenta en sesión (solo si propósito es "VINCULAR")
+     * @param tokenVersion versión del token de sesión (solo si propósito es "VINCULAR")
+     * @return resultado inmutable con la acción a seguir (ok, completar, vincular, confirmar-vinculo o error)
+     */
+    @Transactional
+    public ResultadoCallbackGoogle procesarCallback(String sub, String email, boolean emailVerified,
+            String name, String proposito, Long usuarioId, Integer tokenVersion) {
+        if (email == null || email.isBlank()) {
+            LOG.warn("Retorno de Google sin correo electrónico.");
+            return ResultadoCallbackGoogle.error();
+        }
+
+        // Caso D: propósito VINCULAR con sesión activa (exige email_verified=true)
+        if ("VINCULAR".equals(proposito)) {
+            if (!emailVerified) {
+                LOG.warn("Vinculación en sesión rechazada: correo de Google no verificado.");
+                return ResultadoCallbackGoogle.error();
+            }
+            long exp = clock.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+            PendienteGoogleEstado pendiente = new PendienteGoogleEstado(
+                    "VINCULAR_SESION", sub, email.toLowerCase(Locale.ROOT),
+                    name != null ? name : "", usuarioId, tokenVersion, exp);
+            LOG.info("Flujo Google D iniciado para usuario id={}.", usuarioId);
+            return ResultadoCallbackGoogle.confirmarVinculo(pendiente);
+        }
+
+        // Casos A, B y C
+        Optional<IdentidadExterna> optIdentidad = identidades.findByProveedorAndSujeto("GOOGLE", sub);
+
+        // Caso A: sub vinculado a una cuenta activa
+        if (optIdentidad.isPresent()) {
+            IdentidadExterna identidad = optIdentidad.get();
+            Usuario usuario = identidad.getUsuario();
+            if (!usuario.isActivo() || usuario.getRolPlataforma() == RolPlataforma.ADMIN_PLATAFORMA) {
+                LOG.warn("Acceso Google fallido para usuario id={}: inactivo o ADMIN_PLATAFORMA.", usuario.getId());
+                return ResultadoCallbackGoogle.error();
+            }
+            identidad.registrarUso(clock.instant());
+            identidades.save(identidad);
+            LOG.info("Acceso Google exitoso para usuario id={}.", usuario.getId());
+            return ResultadoCallbackGoogle.ok(usuario);
+        }
+
+        String correoNorm = email.toLowerCase(Locale.ROOT);
+        Optional<Usuario> optUsuario = usuarios.findByCorreo(correoNorm);
+
+        // Caso C: sub nuevo con cuenta existente con el mismo correo
+        if (optUsuario.isPresent()) {
+            Usuario usuario = optUsuario.get();
+            if (!usuario.isActivo() || usuario.getRolPlataforma() == RolPlataforma.ADMIN_PLATAFORMA) {
+                LOG.warn("Acceso Google rechazado: cuenta inactiva o ADMIN_PLATAFORMA.");
+                return ResultadoCallbackGoogle.error();
+            }
+            if (!emailVerified) {
+                LOG.warn("Acceso Google rechazado: correo no verificado.");
+                return ResultadoCallbackGoogle.error();
+            }
+            long exp = clock.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+            PendienteGoogleEstado pendiente = new PendienteGoogleEstado(
+                    "VINCULAR_CONTRASENA", sub, correoNorm, name != null ? name : "",
+                    null, null, exp);
+            LOG.info("Flujo Google C iniciado para cuenta existente.");
+            return ResultadoCallbackGoogle.vincular(pendiente);
+        }
+
+        // Caso B: sub nuevo y ninguna cuenta con ese correo
+        if (!emailVerified) {
+            LOG.warn("Acceso Google rechazado: correo no verificado.");
+            return ResultadoCallbackGoogle.error();
+        }
+        long exp = clock.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        PendienteGoogleEstado pendiente = new PendienteGoogleEstado(
+                "REGISTRO", sub, correoNorm, name != null ? name : "",
+                null, null, exp);
+        LOG.info("Flujo Google B iniciado para registro nuevo.");
+        return ResultadoCallbackGoogle.completar(pendiente);
+    }
+
+    /**
+     * Valida la cuenta activa del actor autenticado para iniciar el flujo de vinculación (Caso D).
+     * @param actorId identificador de la cuenta en sesión
+     * @return usuario persistido validado
+     * @throws NegocioException si la cuenta no existe o está inactiva (NO_AUTENTICADO) o es ADMIN_PLATAFORMA (PROHIBIDO)
+     */
+    @Transactional(readOnly = true)
+    public Usuario validarInicioVinculacion(long actorId) {
+        Usuario usuario = usuarios.findById(actorId).filter(Usuario::isActivo)
+                .orElseThrow(() -> new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida."));
+        if (usuario.getRolPlataforma() == RolPlataforma.ADMIN_PLATAFORMA) {
+            throw new NegocioException(ErrorCodigo.PROHIBIDO,
+                    "El administrador de plataforma no puede vincular con Google.");
+        }
         return usuario;
     }
 }

@@ -93,12 +93,7 @@ public class GoogleAuthController {
             throw new NegocioException(ErrorCodigo.PROHIBIDO,
                     "El administrador de plataforma no puede vincular con Google.");
         }
-        Usuario usuario = usuarios.findById(actor.id()).filter(Usuario::isActivo)
-                .orElseThrow(() -> new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida."));
-        if (usuario.getRolPlataforma() == RolPlataforma.ADMIN_PLATAFORMA) {
-            throw new NegocioException(ErrorCodigo.PROHIBIDO,
-                    "El administrador de plataforma no puede vincular con Google.");
-        }
+        Usuario usuario = googleAuthService.validarInicioVinculacion(actor.id());
         cookies.emitirInicioVinculacion(usuario.getId(), usuario.getTokenVersion(), response);
         return ResponseEntity.ok(new VinculacionInicioDto("/oauth2/authorization/google?returnUrl=/perfil"));
     }
