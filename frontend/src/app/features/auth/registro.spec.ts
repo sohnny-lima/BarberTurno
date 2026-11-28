@@ -30,6 +30,7 @@ describe('Formulario de registro', () => {
     fixture.detectChanges();
   });
   afterEach(() => {
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     sessionStorage.clear();
   });
@@ -64,7 +65,9 @@ describe('Formulario de registro', () => {
         .querySelector('[formControlName=password]')
         .getAttribute('aria-describedby'),
     ).toContain('ayuda-password');
-    expect(fixture.nativeElement.querySelector('img').getAttribute('alt')).toBe('');
+    expect(fixture.nativeElement.querySelector('.marca-barberturno').textContent.trim()).toBe(
+      'BarberTurno',
+    );
   });
   it('exige consentimiento antes de enviar', () => {
     rellenar();
@@ -170,7 +173,9 @@ describe('Formulario de registro', () => {
 
 describe('Registro sin barbería explícita', () => {
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
+    const http = TestBed.inject(HttpTestingController);
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
     localStorage.clear();
   });
   it.each([
@@ -245,7 +250,9 @@ describe('Registro sin barbería explícita', () => {
 
 describe('Retorno del registro a la barbería', () => {
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
+    const http = TestBed.inject(HttpTestingController);
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
     sessionStorage.clear();
   });
   it('usa el papel del returnUrl y conserva el borrador al seleccionarlo', () => {

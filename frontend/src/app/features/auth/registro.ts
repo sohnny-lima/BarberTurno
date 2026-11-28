@@ -14,6 +14,7 @@ import { finalize } from 'rxjs';
 import { SesionService } from '../../core/auth/sesion-service';
 import { confirmarPassword, errorCampo, mostrarErrores } from '../../shared/formulario';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
+import { BotonGoogle } from './boton-google';
 
 @Component({
   selector: 'app-registro',
@@ -28,6 +29,7 @@ import { NegocioActual } from '../../core/negocio/negocio-actual';
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
+    BotonGoogle,
   ],
   templateUrl: './registro.html',
   styleUrl: './acceso.scss',
@@ -39,7 +41,7 @@ export class Registro {
   private readonly destroyRef = inject(DestroyRef);
   private readonly negocio = inject(NegocioActual);
   private readonly retorno = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
-  private readonly retornoValidado = this.validarRetorno(this.retorno);
+  readonly retornoValidado = this.validarRetorno(this.retorno);
   readonly slugRegistro = this.barberiaDeRetorno();
   readonly papelRegistro = this.papelDeRetorno();
   readonly urlVolverReserva = this.reservaDeRetorno();

@@ -46,8 +46,8 @@ async function capturar(
       completado ? '✓' : String(index + 1),
     );
     if (completado) {
-      await expect(icono).toHaveCSS('background-color', 'rgb(227, 241, 234)');
-      await expect(icono).toHaveCSS('color', 'rgb(20, 92, 67)');
+      await expect(icono).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+      await expect(icono).toHaveCSS('color', 'rgb(255, 255, 255)');
     }
   }
   for (const servicio of await page.locator('app-agenda-cita .servicio').all()) {
@@ -147,7 +147,7 @@ async function focoVisible(control: Locator) {
   await expect(control, JSON.stringify(actual)).toBeFocused();
   await expect(control).toHaveCSS('outline-style', 'solid');
   await expect(control).toHaveCSS('outline-width', '3px');
-  await expect(control).toHaveCSS('outline-color', 'rgb(20, 92, 67)');
+  await expect(control).toHaveCSS('outline-color', 'rgb(10, 10, 10)');
 }
 async function tabular(page: Page, desde: Locator, hasta: Locator) {
   await page.bringToFront();
@@ -215,8 +215,11 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
   );
   await capturar(page, info, movil(page) ? 'Reservar360Paso1' : 'Reservar1440Paso1');
   await avanzar(page);
-  if (movil(page))
-    await expect(page.locator('.resumen-corto')).toHaveText('Elija una hora para continuar.');
+  if (movil(page)) {
+    await expect(page.locator('.resumen-corto')).toContainText(
+      /Corte clásico · S\/ \d+\.\d{2} · Elija una hora/,
+    );
+  }
   // Firefox también tabula el grupo desplazable; se verifica ese foco y el del primer día.
   if (movil(page) && info.project.use.browserName === 'firefox') {
     const dias = page.getByRole('group', { name: 'Días disponibles', exact: true });
@@ -239,10 +242,9 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
       weekday: 'long',
       day: 'numeric',
     }).format(new Date(fecha + 'T12:00:00-05:00'));
-    const intervalo = (await hora.getAttribute('aria-label'))!.replace('–', ' a ');
-    await expect(page.locator('.resumen-corto')).toHaveText(
-      dia + ', ' + intervalo + ' · Corte clásico',
-    );
+    const inicio = (await hora.locator('strong').textContent())!.trim();
+    await expect(page.locator('.resumen-corto')).toContainText('Corte clásico · S/');
+    await expect(page.locator('.resumen-corto')).toContainText(dia + ', ' + inicio);
   }
   await capturar(page, info, movil(page) ? 'Main' : 'Reservar1440');
   const siguiente = page.getByRole('button', { name: 'Siguiente', exact: true });
@@ -561,7 +563,7 @@ async function capturarFase2(
     estadoSimulado: estado === 'real' ? undefined : estado,
     camposOutline: true,
     versionNavegador: page.context().browser()!.version(),
-    focoVisible: { borde: '3px solid #145C43', desfase: '2px' },
+    focoVisible: { borde: '3px solid #0A0A0A', desfase: '2px' },
   };
   writeFileSync(ruta, JSON.stringify(auditoria, null, 2) + '\n');
 }

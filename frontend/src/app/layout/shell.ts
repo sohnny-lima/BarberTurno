@@ -36,9 +36,11 @@ import { TituloPagina } from '../shared/titulo-pagina';
 import { RegionMenu } from '../shared/region-menu';
 import { AvisosService } from '../core/notificaciones/avisos-service';
 
+const INICIO = { ruta: '/inicio', texto: 'Inicio' };
 const CUENTA = { ruta: '/perfil', texto: 'Mi cuenta' };
 const AGENDA = { ruta: '/agenda', texto: 'Agenda' };
 const ADMIN = [
+  INICIO,
   AGENDA,
   { ruta: '/reservar', texto: 'Reserva asistida' },
   { ruta: '/admin/servicios', texto: 'Servicios' },
@@ -287,6 +289,8 @@ export class Shell {
     }
   }
   icono(ruta: string) {
+    if (ruta.endsWith('/inicio'))
+      return 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10';
     if (ruta.endsWith('/equipo'))
       return 'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M5 21v-2a7 7 0 0 1 14 0v2M18 4a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-3-5';
     if (ruta.endsWith('/invitaciones')) return 'M3 5h18v14H3zM3 6l9 7 9-7';

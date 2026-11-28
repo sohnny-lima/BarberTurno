@@ -973,11 +973,9 @@ test('07 · registro con privacidad y edición persistente del perfil (CP-01)', 
   page,
 }, testInfo) => {
   await page.goto('/registro?returnUrl=/n/barberturno/reservar');
-  const fotoRegistro = page.locator('app-composicion-acceso img');
-  if ((page.viewportSize()?.width ?? 1440) >= 1024) {
-    await expect(fotoRegistro).toBeVisible();
-    expect((await fotoRegistro.boundingBox())!.height).toBeLessThanOrEqual(640);
-  } else await expect(fotoRegistro).toBeHidden();
+  // V2-UI: el acceso es una tarjeta con la marca, sin fotografía.
+  await expect(page.locator('app-composicion-acceso img')).toHaveCount(0);
+  await expect(page.locator('app-composicion-acceso .marca-barberturno')).toBeVisible();
   const correo = `registro-${testInfo.project.name}@ejemplo.test`;
   await page.getByLabel('Nombre', { exact: true }).fill('Cliente E2E de registro');
   await page.getByLabel('Correo', { exact: true }).fill(correo);

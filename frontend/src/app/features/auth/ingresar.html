@@ -1,12 +1,20 @@
 <app-composicion-acceso>
   <app-cabecera-pagina
+    class="titulo-marca"
     titulo="Iniciar sesión"
     subtitulo="Acceda a sus citas de la barbería."
     [ocultarEnMovil]="false"
   />
   @if (urlVolverReserva) {
+    <section class="contexto-reserva" aria-label="Contexto de la reserva">
+      <strong>Reservando en {{ barberiaRetorno }}</strong>
+    </section>
+  }
+  @if (urlVolverReserva) {
     <a mat-button [routerLink]="urlVolverReserva">Volver a la reserva</a>
   }
+  <app-boton-google [returnUrl]="returnUrlValidado" />
+  <p class="separador-google">o con su correo</p>
   <app-seccion-formulario>
     <form
       class="formulario"

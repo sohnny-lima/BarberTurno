@@ -1,0 +1,112 @@
+@if (cargando()) {
+  <app-estado-contenido tipo="carga" texto="Cargando inicio…" />
+} @else if (error()) {
+  <app-estado-contenido
+    tipo="error"
+    [texto]="error()"
+    reintento="Reintentar"
+    (reintentar)="cargar()"
+  />
+} @else {
+  <div class="panel-inicio">
+    @if (sinServiciosActivos()) {
+      <section class="tarjeta-para-empezar" aria-label="Primeros pasos en su barbería">
+        <h2>Para empezar</h2>
+        <ol class="pasos-empezar">
+          <li>
+            <a [routerLink]="negocio.ruta('admin/servicios')">1. Crear servicios</a>
+          </li>
+          <li>
+            <a [routerLink]="negocio.ruta('admin/horarios')">2. Definir horarios</a>
+          </li>
+          <li>
+            <a [routerLink]="negocio.ruta('reservar')">3. Compartir su página</a>
+          </li>
+        </ol>
+      </section>
+    }
+
+    <header class="cabecera-inicio">
+      <div class="titular">
+        <h1>{{ fraseTitulo() }}</h1>
+      </div>
+      <div class="acciones-principales">
+        <a mat-button class="boton-accion boton-primario" [routerLink]="negocio.ruta('reservar')">
+          Nueva cita
+        </a>
+        <a mat-button class="boton-accion boton-secundario" [routerLink]="negocio.ruta('agenda')">
+          Ver agenda
+        </a>
+      </div>
+    </header>
+
+    <div class="cuadricula-kpis">
+      @for (kpi of kpis(); track kpi.titulo) {
+        <section class="tarjeta-kpi">
+          <span class="kpi-titulo">{{ kpi.titulo }}</span>
+          <span class="cifra">{{ kpi.valor }}</span>
+        </section>
+      }
+    </div>
+
+    <div class="columnas-inferiores" [class.sin-pendientes]="porConfirmar() === 0">
+      <section class="lo-que-sigue" aria-label="Lo que sigue hoy">
+        <div class="cabecera-seccion">
+          <h2>Lo que sigue</h2>
+          <a [routerLink]="negocio.ruta('agenda')" class="enlace-seccion">Ver agenda</a>
+        </div>
+
+        @if (filas().length === 0) {
+          <app-estado-contenido tipo="vacio" texto="No hay citas para hoy.">
+            <a
+              mat-button
+              class="boton-accion boton-primario"
+              [routerLink]="negocio.ruta('reservar')"
+            >
+              Nueva cita
+            </a>
+          </app-estado-contenido>
+        } @else if (loQueSigue().length === 0) {
+          <p class="sin-citas">No hay citas pendientes por atender hoy.</p>
+        } @else {
+          <div class="lista-citas">
+            @for (cita of loQueSigue(); track cita.id) {
+              <article class="fila-cita">
+                <span class="cita-hora">{{ cita.inicio | fechaLima: 'hora' }}</span>
+                <div class="cita-datos">
+                  <strong class="cita-cliente">{{ cita.cliente.nombre }}</strong>
+                  <span class="cita-servicio-barbero">
+                    {{ cita.servicio.nombre }} · {{ cita.barbero.nombre }}
+                  </span>
+                </div>
+                <div class="cita-estado">
+                  <app-estado-reserva-chip [estado]="cita.estado" />
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="columna-secundaria">
+        @if (porConfirmar() > 0) {
+          <section class="requiere-atencion" aria-label="Requiere atención">
+            <h2>Requiere atención</h2>
+            <a
+              [routerLink]="negocio.ruta('agenda')"
+              class="aviso-pendiente"
+              aria-label="Citas pendientes de confirmación: ir a la agenda"
+            >
+              <span aria-hidden="true" class="aviso-simbolo">!</span>
+              <span class="aviso-texto">
+                {{ porConfirmar() }}
+                {{ porConfirmar() === 1 ? 'cita espera' : 'citas esperan' }} confirmación
+              </span>
+              <span aria-hidden="true" class="aviso-flecha">›</span>
+            </a>
+          </section>
+        }
+      </div>
+    </div>
+  </div>
+}

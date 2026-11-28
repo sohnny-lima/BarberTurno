@@ -401,6 +401,7 @@ describe('Shell adaptable', () => {
     [
       'ADMIN',
       [
+        'Inicio',
         'Agenda',
         'Reserva asistida',
         'Servicios',
@@ -423,6 +424,28 @@ describe('Shell adaptable', () => {
     expect(fixture.nativeElement.querySelector('[data-contador-avisos]').textContent).toContain(
       'Avisos sin leer: 3',
     );
+  });
+  it('el enlace Inicio es el primero para ADMIN y está ausente para CLIENTE y BARBERO', () => {
+    entrar('ADMIN');
+    const fAdmin = TestBed.createComponent(Shell);
+    fAdmin.detectChanges();
+    expect(fAdmin.componentInstance.enlaces()[0]).toEqual({
+      ruta: '/n/prueba/inicio',
+      texto: 'Inicio',
+    });
+    expect(fAdmin.componentInstance.icono('/n/prueba/inicio')).toBe(
+      'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10',
+    );
+
+    entrar('CLIENTE');
+    const fCliente = TestBed.createComponent(Shell);
+    fCliente.detectChanges();
+    expect(fCliente.componentInstance.enlaces().some((e) => e.texto === 'Inicio')).toBe(false);
+
+    entrar('BARBERO');
+    const fBarbero = TestBed.createComponent(Shell);
+    fBarbero.detectChanges();
+    expect(fBarbero.componentInstance.enlaces().some((e) => e.texto === 'Inicio')).toBe(false);
   });
   it.each([
     ['CLIENTE', false],
@@ -531,7 +554,7 @@ describe('Shell adaptable', () => {
     movil.next({ matches: true });
     const vista = TestBed.createComponent(Shell);
     vista.detectChanges();
-    const marca = vista.nativeElement.querySelector('.cabecera .titulo-marca') as HTMLElement;
+    const marca = vista.nativeElement.querySelector('.cabecera .marca [title]') as HTMLElement;
     expect(marca.title).toBe('Barbería ficticia');
     expect(marca.querySelector('.nombre-barberia')?.textContent).toBe('Barbería ficticia');
     expect(vista.nativeElement.querySelector('[aria-label="Abrir cuenta"]')).toBeNull();
@@ -600,7 +623,7 @@ describe('Shell adaptable', () => {
       'Mis citas Barbería ficticia',
     );
   });
-  it('el ADMIN puede cerrar explícitamente su cajón de ocho secciones', async () => {
+  it('el ADMIN puede cerrar explícitamente su cajón de nueve secciones', async () => {
     entrar('ADMIN');
     movil.next({ matches: true });
     const fixture = TestBed.createComponent(Shell);
@@ -609,7 +632,7 @@ describe('Shell adaptable', () => {
       .componentInstance as MatSidenav;
     await menu.open();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(8);
+    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(9);
     (fixture.nativeElement.querySelector('.cerrar-menu') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(menu.opened).toBe(false);

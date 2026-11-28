@@ -8,6 +8,8 @@ mat-sidenav-container,
 }
 mat-sidenav {
   width: 248px;
+  background: white;
+  border-right: 1px solid var(--color-linea);
 }
 .riel {
   display: flex;
@@ -34,7 +36,7 @@ mat-sidenav {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--color-verde);
+  background: var(--color-bt-gris-800);
   color: white;
   font-size: 24px;
 }
@@ -57,13 +59,32 @@ nav {
   padding: 12px;
   font-weight: 600;
 }
+.enlace:hover {
+  background: var(--color-bt-gris-100);
+}
 .activo {
-  background: var(--color-verde-claro);
-  color: var(--color-verde);
+  background: var(--color-tinta);
+  color: white;
+  border-radius: 999px;
+}
+.activo:hover {
+  background: var(--color-tinta);
+  color: white;
+}
+.enlace:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
 }
 .usuario,
 .barra-inferior {
   border-top: 1px solid var(--color-linea);
+}
+// En la barra inferior del celular, el activo es texto negro sobre píldora gris (prototipo); la
+// regla .barra-inferior a pisaría el blanco de .activo y dejaría gris sobre negro (axe, 1.4.3).
+.barra-inferior a.activo,
+.barra-inferior a.activo:hover {
+  background: var(--color-bt-gris-100);
+  color: var(--color-tinta);
 }
 .usuario {
   margin-top: auto;
@@ -91,8 +112,8 @@ nav {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--color-verde);
-  background: var(--color-verde-claro);
+  color: var(--color-bt-gris-800);
+  background: var(--color-bt-gris-100);
   font-size: 14px;
   font-weight: 700;
 }
@@ -147,7 +168,7 @@ footer {
   flex: 1;
   min-width: 0;
 }
-.titulo-marca {
+.cabecera .marca [title] {
   min-width: 0;
 }
 .titulo-pagina,
@@ -171,7 +192,7 @@ footer {
 [mat-menu-item]:focus-visible,
 [mat-menu-item].cdk-keyboard-focused,
 button.cdk-keyboard-focused {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-tinta);
   outline-offset: 2px;
 }
 [mat-menu-item] {
@@ -191,7 +212,7 @@ button.cdk-keyboard-focused {
   position: absolute;
   top: -6px;
   right: -8px;
-  background: var(--color-verde);
+  background: var(--color-bt-gris-800);
   color: white;
   border: 2px solid white;
   border-radius: 30px;

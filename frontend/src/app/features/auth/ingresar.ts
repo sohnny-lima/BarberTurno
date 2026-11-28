@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SesionService } from '../../core/auth/sesion-service';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
+import { BotonGoogle } from './boton-google';
 
 @Component({
   selector: 'app-ingresar',
@@ -25,6 +26,7 @@ import { errorCampo, mostrarErrores } from '../../shared/formulario';
     MatFormFieldModule,
     MatInputModule,
     RouterLink,
+    BotonGoogle,
   ],
   templateUrl: './ingresar.html',
   styleUrl: './acceso.scss',
@@ -37,6 +39,9 @@ export class Ingresar {
   readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   readonly returnUrlValidado = this.validarRetorno(this.returnUrl);
   readonly urlVolverReserva = this.reservaDeRetorno();
+  /** Nombre corto de la barbería de retorno, solo para la tarjeta de contexto. */
+  readonly barberiaRetorno =
+    this.urlVolverReserva?.root.children['primary']?.segments[1]?.path ?? null;
   readonly cargando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;

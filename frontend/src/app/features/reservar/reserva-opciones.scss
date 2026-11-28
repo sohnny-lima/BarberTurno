@@ -13,7 +13,7 @@ fieldset {
 .servicios,
 .opciones-profesionales {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 legend {
   font-size: 18px;
@@ -22,22 +22,34 @@ legend {
 }
 .servicio,
 .profesional {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  min-height: 72px;
+  padding: 12px 14px;
   border: 1px solid var(--color-borde-control);
-  border-radius: 12px;
-  background: white;
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-superficie);
   cursor: pointer;
   min-width: 0;
 }
-.elegido {
-  border-color: var(--color-verde);
-  background: var(--color-verde-claro);
+.servicio.elegido {
+  border: 2px solid var(--color-tinta);
+}
+.servicio.elegido input,
+.profesional.elegido input {
+  position: absolute;
+  right: 14px;
+  opacity: 0;
+}
+.servicio:has(input:focus-visible),
+.profesional:has(input:focus-visible) {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
 }
 .detalle,
-.profesional span:not(.iniciales) {
+.profesional > span:not(.iniciales):not(.marca-elegido) {
   display: grid;
   flex: 1;
   min-width: 0;
@@ -52,7 +64,7 @@ input {
   height: 22px;
   flex: 0 0 22px;
   margin: 0;
-  accent-color: var(--color-verde);
+  accent-color: var(--color-tinta);
 }
 .profesional input {
   order: 2;
@@ -65,8 +77,8 @@ input {
   flex: 0 0 44px;
   display: grid;
   place-items: center;
-  background: var(--color-verde-claro);
-  color: var(--color-verde);
+  background: var(--color-desactivado);
+  color: var(--color-tinta);
   border-radius: 50%;
   font-weight: 700;
 }
@@ -77,6 +89,18 @@ input {
 .precio {
   white-space: nowrap;
 }
+.marca-elegido {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background: var(--color-tinta);
+  color: var(--color-superficie);
+  font-size: 15px;
+  font-weight: 800;
+}
 .oculto {
   position: absolute;
   width: 1px;
@@ -85,33 +109,20 @@ input {
   clip-path: inset(50%);
 }
 @media (min-width: 768px) {
-  .servicios {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .opciones-profesionales {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .servicio {
+    display: flex;
     flex-wrap: wrap;
   }
 }
 @media (max-width: 767.98px) {
-  .servicios,
   .opciones-profesionales {
-    gap: 0;
-    border: 1px solid var(--color-linea);
-    border-radius: 16px;
-    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .servicio,
   .profesional {
-    border: 0;
-    border-radius: 0;
-    padding: 12px 14px;
-  }
-  .servicio + .servicio,
-  .profesional + .profesional {
-    border-top: 1px solid var(--color-linea);
+    min-height: 48px;
+    border-radius: var(--radius-pildora);
   }
   .icono {
     width: 36px;
@@ -121,17 +132,7 @@ input {
     gap: 8px;
   }
 }
-
-@media (min-width: 1200px) {
-  .opciones-profesionales {
-    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1200px) and (max-width: 1359.98px) {
-  .opciones-profesionales {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .profesional:first-child {
-    grid-column: 1 / -1;
-  }
+.profesional.elegido {
+  border: 2px solid var(--color-tinta);
+  background: var(--color-superficie);
 }

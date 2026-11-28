@@ -131,19 +131,17 @@ describe('Patrones de presentación verde', () => {
     expect(f.nativeElement.querySelector('h1')).toBeNull();
   });
 
-  it('la foto de acceso es decorativa, local y sin carga diferida', () => {
+  it('el acceso es una tarjeta con la marca y sin fotografía (V2-UI)', () => {
     const f = TestBed.createComponent(ComposicionAcceso);
     f.componentRef.setInput('registro', true);
     f.detectChanges();
-    const foto = f.nativeElement.querySelector('img');
-    expect(foto.getAttribute('alt')).toBe('');
-    expect(foto.getAttribute('src')).toBe('fotos/interior-vacio.webp');
-    expect(foto.hasAttribute('loading')).toBe(false);
+    expect(f.nativeElement.querySelector('img')).toBeNull();
+    expect(f.nativeElement.querySelector('.tarjeta-acceso .marca-barberturno')?.textContent).toBe(
+      'BarberTurno',
+    );
     expect(f.nativeElement.querySelector('.registro')).not.toBeNull();
-    expect(foto.style.maxHeight).toBe('640px');
     f.componentRef.setInput('registro', false);
     f.detectChanges();
-    expect(foto.style.maxHeight).toBe('');
     expect(f.nativeElement.querySelector('.registro')).toBeNull();
   });
 

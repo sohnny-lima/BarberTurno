@@ -13,6 +13,7 @@ import { PerfilApi } from '../../core/api/perfil-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { PerfilDto } from '../../core/modelos/identidad';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
+import { GoogleApi } from '../../core/api/google-api';
 
 @Component({
   selector: 'app-perfil',
@@ -33,10 +34,14 @@ import { errorCampo, mostrarErrores } from '../../shared/formulario';
 export class Perfil {
   private readonly api = inject(PerfilApi);
   private readonly sesion = inject(SesionService);
+  private readonly googleApi = inject(GoogleApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly cargando = signal(false);
   readonly disponible = signal(false);
   readonly mensaje = signal('');
+  readonly googleHabilitado = signal(false);
+  readonly googleCargando = signal(false);
+  readonly googleMensaje = signal('');
   readonly errorCampo = errorCampo;
   readonly formulario = new FormGroup({
     nombre: new FormControl('', {
@@ -51,6 +56,31 @@ export class Perfil {
   });
   constructor() {
     this.cargar();
+    this.consultarGoogle();
+  }
+  consultarGoogle() {
+    this.googleApi
+      .proveedores()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (proveedores) => this.googleHabilitado.set(proveedores.google),
+        error: () => this.googleHabilitado.set(false),
+      });
+  }
+  vincularGoogle() {
+    if (this.googleCargando()) return;
+    this.googleCargando.set(true);
+    this.googleMensaje.set('');
+    this.googleApi
+      .crearVinculacion()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.googleCargando.set(false)),
+      )
+      .subscribe({
+        next: ({ url }) => window.location.assign(url),
+        error: (error) => this.googleMensaje.set(mostrarErrores(new FormGroup({}), error)),
+      });
   }
   cargar() {
     if (this.cargando()) return;

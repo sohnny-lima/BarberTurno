@@ -9,8 +9,8 @@
   "orientation": "any",
   "lang": "es-PE",
   "dir": "ltr",
-  "theme_color": "#145c43",
-  "background_color": "#f6f8f7",
+  "theme_color": "#0A0A0A",
+  "background_color": "#F7F7F7",
   "icons": [
     {
       "src": "iconos/icono-192.png",

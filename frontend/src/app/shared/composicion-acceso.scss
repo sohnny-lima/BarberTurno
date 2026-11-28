@@ -2,39 +2,30 @@
   display: block;
 }
 .composicion {
-  max-width: 440px;
+  width: min(100%, 440px);
   margin-inline: auto;
+  padding-block: 24px;
 }
-.registro {
-  max-width: 520px;
-}
-.columna {
+.tarjeta-acceso {
   min-width: 0;
+  padding: 24px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-tarjeta);
 }
-img {
-  display: none;
+.marca-barberturno {
+  display: block;
+  margin-bottom: 20px;
+  color: var(--color-tinta);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .composicion {
-    display: grid;
-    grid-template-columns: 440px minmax(0, 1fr);
-    gap: 48px;
-    max-width: 1120px;
-    align-items: stretch;
+    width: min(100%, 440px);
   }
-  .registro {
-    grid-template-columns: 520px minmax(0, 1fr);
-  }
-  .registro img {
-    align-self: start;
-  }
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 520px;
-    max-height: 960px;
-    object-fit: cover;
-    border-radius: var(--radius-tarjeta);
+  .tarjeta-acceso {
+    padding: 32px;
   }
 }

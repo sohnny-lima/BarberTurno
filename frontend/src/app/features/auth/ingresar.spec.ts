@@ -5,7 +5,11 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { Ingresar } from './ingresar';
 
 describe('Ingreso desde la reserva guiada', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController);
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
+  });
   it('conserva el título visible, autocompletado, returnUrl y alerta al fallar', () => {
     TestBed.configureTestingModule({
       providers: [
