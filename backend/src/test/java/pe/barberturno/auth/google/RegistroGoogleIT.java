@@ -10,7 +10,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
-import pe.barberturno.auth.IdentidadExterna;
 import pe.barberturno.auth.google.dto.PendienteGoogleEstado;
 import pe.barberturno.users.Rol;
 import pe.barberturno.users.Usuario;
@@ -61,20 +60,17 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
         assertThat(creado.getPrivacidadAceptadaEn()).isEqualTo(reloj.instant());
 
         // Identidad federada vinculada a la cuenta
-        IdentidadExterna identidad = identidades.findByProveedorAndSujeto("GOOGLE", sub).orElseThrow();
-        assertThat(identidad.getUsuario().getId()).isEqualTo(creado.getId());
-        assertThat(identidad.getCorreoProveedor()).isEqualTo(correo);
+        var identidad = jdbc.queryForMap(
+                "select usuario_id, correo_proveedor from identidad_externa where proveedor='GOOGLE' and sujeto=?", sub);
+        assertThat(((Number) identidad.get("usuario_id")).longValue()).isEqualTo(creado.getId());
+        assertThat(identidad.get("correo_proveedor")).isEqualTo(correo);
 
         // Ficha local creada en el negocio 'a' de la ruta canónica
-        long fichasEnA = jdbc.queryForObject(
-                "SELECT count(*) FROM cliente WHERE negocio_id=? AND usuario_id=? AND activo=true",
-                Long.class, a, creado.getId());
+        long fichasEnA = contarFichas(a, creado.getId());
         assertThat(fichasEnA).isEqualTo(1L);
 
         // Garantía de aislamiento: NINGUNA ficha creada en el negocio 'b'
-        long fichasEnB = jdbc.queryForObject(
-                "SELECT count(*) FROM cliente WHERE negocio_id=? AND usuario_id=?",
-                Long.class, b, creado.getId());
+        long fichasEnB = contarFichas(b, creado.getId());
         assertThat(fichasEnB).isEqualTo(0L);
     }
 
@@ -143,7 +139,7 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
     }
 
     @Test
-    void registro_pendienteReutilizado_devuelve404() throws Exception {
+    void registro_pendienteReutilizado_devuelve409SinCrearCuentaNueva() throws Exception {
         String correo = "cliente.unsolo.uso@ejemplo.test";
         String sub = "sub-unsolo-uso";
 
@@ -151,18 +147,56 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
         http(sesion, "GET", "/api/auth/sesion", null, null);
 
         long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
-        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
-                "REGISTRO", sub, correo, "Un Solo Uso", null, null, exp));
+        PendienteGoogleEstado pendiente = new PendienteGoogleEstado(
+                "REGISTRO", sub, correo, "Un Solo Uso", null, null, exp);
+        fijarCookiePendiente(sesion, pendiente);
 
         String cuerpo = "{\"telefono\":\"999333444\",\"aceptaPrivacidad\":true}";
         HttpResponse<String> r1 = http(sesion, "POST", "/api/n/a/registro/google", cuerpo, token(sesion));
         assertThat(r1.statusCode()).isEqualTo(201);
 
-        // La respuesta borró la cookie de la sesión mediante Max-Age=0
-        // Una segunda petición sin la cookie pendiente da 404
+        long usuariosTrasPrimerRegistro = usuarios.count();
+        long identidadesTrasPrimerRegistro = identidades.count();
+
+        // Reenviar el valor de un pendiente ya usado responde 409 sin crear ni vincular nada
+        fijarCookiePendiente(sesion, pendiente);
         HttpResponse<String> r2 = http(sesion, "POST", "/api/n/a/registro/google", cuerpo, token(sesion));
-        assertThat(r2.statusCode()).isEqualTo(404);
+        assertThat(r2.statusCode()).isEqualTo(409);
         JsonNode json = mapper.readTree(r2.body());
+        assertThat(json.get("codigo").asText()).isIn("IDENTIDAD_YA_VINCULADA", "CORREO_DUPLICADO", "CONFLICTO");
+
+        // Garantía: no se crea un segundo usuario ni una segunda identidad
+        assertThat(usuarios.count()).isEqualTo(usuariosTrasPrimerRegistro);
+        assertThat(identidades.count()).isEqualTo(identidadesTrasPrimerRegistro);
+    }
+
+    @Test
+    void registro_sinCookiePendiente_devuelve404() throws Exception {
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        String cuerpo = "{\"telefono\":\"999333555\",\"aceptaPrivacidad\":true}";
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/n/a/registro/google", cuerpo, token(sesion));
+
+        assertThat(respuesta.statusCode()).isEqualTo(404);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("NO_ENCONTRADO");
+    }
+
+    @Test
+    void registro_pendienteCaducado_devuelve404() throws Exception {
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        long expPasada = reloj.instant().minus(Duration.ofMinutes(1)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "REGISTRO", "sub-caducado", "caducado@ejemplo.test", "Caducado", null, null, expPasada));
+
+        String cuerpo = "{\"telefono\":\"999333666\",\"aceptaPrivacidad\":true}";
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/n/a/registro/google", cuerpo, token(sesion));
+
+        assertThat(respuesta.statusCode()).isEqualTo(404);
+        JsonNode json = mapper.readTree(respuesta.body());
         assertThat(json.get("codigo").asText()).isEqualTo("NO_ENCONTRADO");
     }
 
@@ -236,5 +270,20 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
             controllerLogger.detachAppender(appender);
             appender.stop();
         }
+    }
+
+    /**
+     * Cuenta fichas activas dentro del ámbito RLS del negocio (sin él, cliente devuelve 0 filas).
+     * @param negocio negocio cuyo ámbito se fija en la transacción
+     * @param usuario cuenta cuyas fichas se cuentan
+     * @return número de fichas activas de la cuenta en ese negocio
+     */
+    private long contarFichas(long negocio, long usuario) {
+        return new org.springframework.transaction.support.TransactionTemplate(gestor).execute(tx -> {
+            jdbc.queryForObject("select set_config('app.negocio_id', ?, true)", String.class, String.valueOf(negocio));
+            return jdbc.queryForObject(
+                    "select count(*) from cliente where negocio_id=? and usuario_id=? and activo=true",
+                    Long.class, negocio, usuario);
+        });
     }
 }

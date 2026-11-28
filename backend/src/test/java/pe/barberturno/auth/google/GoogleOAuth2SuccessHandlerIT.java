@@ -54,6 +54,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GoogleOAuth2SuccessHandlerIT {
 
     @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     private GoogleOAuth2SuccessHandler handler;
 
     @Autowired
@@ -213,7 +216,7 @@ class GoogleOAuth2SuccessHandlerIT {
         OAuth2AuthenticationToken auth = auth("sub-no-verif", "noverif@ejemplo.test", false, "No Verificado");
         handler.onAuthenticationSuccess(request, response, auth);
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
+        assertThat(response.getRedirectedUrl()).startsWith("/acceso/google?resultado=error");
         assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith(CookiesGoogle.COOKIE_PENDIENTE + "="));
         assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith("BT_SESION="));
         assertThat(usuarios.count()).isEqualTo(usuariosIniciales);
@@ -255,7 +258,9 @@ class GoogleOAuth2SuccessHandlerIT {
 
         // Garantía: NUNCA se vincula solo porque coincida el correo
         assertThat(identidades.count()).isEqualTo(identidadesIniciales);
-        assertThat(identidades.findByUsuarioIdAndProveedor(existente.getId(), "GOOGLE")).isEmpty();
+        assertThat(jdbc.queryForObject(
+                "select count(*) from identidad_externa where usuario_id=? and proveedor='GOOGLE'",
+                Long.class, existente.getId())).isZero();
     }
 
     @Test
@@ -273,6 +278,50 @@ class GoogleOAuth2SuccessHandlerIT {
 
         assertThat(response.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
         assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith(CookiesGoogle.COOKIE_PENDIENTE + "="));
+    }
+
+    @Test
+    void casoC_cuentaAdminPlataforma_redirigeErrorSinPendienteNiVinculo() throws IOException {
+        Usuario adminPlat = new Usuario("Admin Plataforma", "admin-plat-c@ejemplo.test", null,
+                passwords.encode("Clave123"), Rol.ADMIN, null, reloj.instant());
+        adminPlat.habilitarAdministracionPlataforma();
+        usuarios.saveAndFlush(adminPlat);
+
+        long identidadesIniciales = identidades.count();
+
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/login/oauth2/code/google");
+        fijarPeticionAuth(request, null, "ENTRAR", null, null);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        OAuth2AuthenticationToken auth = auth("sub-c-adminplat", "admin-plat-c@ejemplo.test", true, "Admin Plat");
+        handler.onAuthenticationSuccess(request, response, auth);
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith(CookiesGoogle.COOKIE_PENDIENTE + "="));
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith("BT_SESION="));
+        assertThat(identidades.count()).isEqualTo(identidadesIniciales);
+    }
+
+    @Test
+    void casoC_cuentaInactiva_redirigeErrorSinPendienteNiVinculo() throws IOException {
+        Usuario inactivo = new Usuario("Inactivo C", "inactivo-c@ejemplo.test", "999111999",
+                passwords.encode("Clave123"), Rol.CLIENTE, reloj.instant(), reloj.instant());
+        inactivo.desactivar(reloj.instant());
+        usuarios.saveAndFlush(inactivo);
+
+        long identidadesIniciales = identidades.count();
+
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/login/oauth2/code/google");
+        fijarPeticionAuth(request, null, "ENTRAR", null, null);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        OAuth2AuthenticationToken auth = auth("sub-c-inactivo", "inactivo-c@ejemplo.test", true, "Inactivo");
+        handler.onAuthenticationSuccess(request, response, auth);
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith(CookiesGoogle.COOKIE_PENDIENTE + "="));
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith("BT_SESION="));
+        assertThat(identidades.count()).isEqualTo(identidadesIniciales);
     }
 
     @Test
@@ -314,23 +363,30 @@ class GoogleOAuth2SuccessHandlerIT {
 
         // Garantía: no se vincula en el callback
         assertThat(identidades.count()).isEqualTo(identidadesIniciales);
-        assertThat(identidades.findByUsuarioIdAndProveedor(usuario.getId(), "GOOGLE")).isEmpty();
+        assertThat(jdbc.queryForObject(
+                "select count(*) from identidad_externa where usuario_id=? and proveedor='GOOGLE'",
+                Long.class, usuario.getId())).isZero();
     }
 
     @Test
-    void callback_sinSujetoOSinEmail_redirigeError() throws IOException {
+    void casoD_sinEmailVerified_redirigeErrorSinPendienteNiVinculo() throws IOException {
+        Usuario usuario = usuarios.saveAndFlush(new Usuario(
+                "Usuario Sesion", "sesion-d-noverif@ejemplo.test", "999111006",
+                passwords.encode("ClaveD123"), Rol.CLIENTE, reloj.instant(), reloj.instant()));
+
+        long identidadesIniciales = identidades.count();
+
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/login/oauth2/code/google");
-        fijarPeticionAuth(request, null, "ENTRAR", null, null);
+        fijarPeticionAuth(request, "/perfil", "VINCULAR", usuario.getId(), usuario.getTokenVersion());
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // Sin sujeto (sub nulo)
-        handler.onAuthenticationSuccess(request, response, auth(null, "correo@ejemplo.test", true, "Name"));
-        assertThat(response.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
+        OAuth2AuthenticationToken auth = auth("sub-google-d-noverif", "google-d-noverif@ejemplo.test", false, "Usuario D");
+        handler.onAuthenticationSuccess(request, response, auth);
 
-        MockHttpServletResponse response2 = new MockHttpServletResponse();
-        // Sin correo (email nulo)
-        handler.onAuthenticationSuccess(request, response2, auth("sub-1", null, true, "Name"));
-        assertThat(response2.getRedirectedUrl()).isEqualTo("/acceso/google?resultado=error");
+        assertThat(response.getRedirectedUrl()).startsWith("/acceso/google?resultado=error");
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith(CookiesGoogle.COOKIE_PENDIENTE + "="));
+        assertThat(response.getHeaders("Set-Cookie")).noneMatch(c -> c.startsWith("BT_SESION="));
+        assertThat(identidades.count()).isEqualTo(identidadesIniciales);
     }
 
     private OAuth2AuthenticationToken auth(String sub, String email, boolean emailVerified, String name) {

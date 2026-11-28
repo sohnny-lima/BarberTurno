@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequ
 import pe.barberturno.auth.google.dto.InicioVinculacionEstado;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 /**
@@ -156,7 +157,14 @@ class GoogleOAuth2AuthorizationRequestResolverTest {
 
     @Test
     void resolve_rutaNoCoincidente_devuelveNull() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/oauth2/authorization/inexistente");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/otra/ruta");
         assertThat(resolver.resolve(request)).isNull();
+    }
+
+    @Test
+    void resolve_clienteInexistente_lanzaExcepcion() {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/oauth2/authorization/inexistente");
+        assertThatThrownBy(() -> resolver.resolve(request))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

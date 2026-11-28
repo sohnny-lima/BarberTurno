@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import pe.barberturno.auth.IdentidadExterna;
 import pe.barberturno.auth.google.dto.PendienteGoogleEstado;
@@ -141,9 +142,12 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
                 .anyMatch(c -> "BT_SESION".equals(c.getName()) && !c.getValue().isBlank());
 
         // Identidad federada vinculada en la base de datos
-        IdentidadExterna identidad = identidades.findByProveedorAndSujeto("GOOGLE", "sub-c-valido-1").orElseThrow();
-        assertThat(identidad.getUsuario().getId()).isEqualTo(usuario.getId());
-        assertThat(identidad.getCorreoProveedor()).isEqualTo(usuario.getCorreo());
+        List<Map<String, Object>> identidadesList = jdbc.queryForList(
+                "SELECT usuario_id, correo_proveedor FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto=?",
+                "sub-c-valido-1");
+        assertThat(identidadesList).hasSize(1);
+        assertThat(((Number) identidadesList.getFirst().get("usuario_id")).longValue()).isEqualTo(usuario.getId());
+        assertThat(identidadesList.getFirst().get("correo_proveedor")).isEqualTo(usuario.getCorreo());
 
         // Acción VINCULAR_GOOGLE registrada en auditoria_plataforma
         long auditoriasVinculacion = jdbc.queryForObject(
@@ -300,7 +304,10 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
         assertThat(json.get("codigo").asText()).isEqualTo("CONFLICTO");
 
         // Garantía: no se vinculó ninguna cuenta
-        assertThat(identidades.findByProveedorAndSujeto("GOOGLE", "sub-d-otro")).isEmpty();
+        long vinculados = jdbc.queryForObject(
+                "SELECT count(*) FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto=?",
+                Long.class, "sub-d-otro");
+        assertThat(vinculados).isZero();
     }
 
     @Test
@@ -391,9 +398,12 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
         JsonNode json = mapper.readTree(respuesta.body());
         assertThat(json.get("id").asLong()).isEqualTo(usuario.getId());
 
-        IdentidadExterna identidad = identidades.findByProveedorAndSujeto("GOOGLE", "sub-d-exito").orElseThrow();
-        assertThat(identidad.getUsuario().getId()).isEqualTo(usuario.getId());
-        assertThat(identidad.getCorreoProveedor()).isEqualTo("google.d@ejemplo.test");
+        List<Map<String, Object>> identidadesList = jdbc.queryForList(
+                "SELECT usuario_id, correo_proveedor FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto=?",
+                "sub-d-exito");
+        assertThat(identidadesList).hasSize(1);
+        assertThat(((Number) identidadesList.getFirst().get("usuario_id")).longValue()).isEqualTo(usuario.getId());
+        assertThat(identidadesList.getFirst().get("correo_proveedor")).isEqualTo("google.d@ejemplo.test");
 
         long auditorias = jdbc.queryForObject(
                 "SELECT count(*) FROM auditoria_plataforma WHERE actor_id=? AND accion='VINCULAR_GOOGLE' AND objetivo_id=?",
@@ -405,14 +415,20 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
     void permisosNoCambian_membresiasYFichasSiguenIgualTrasVincular() throws Exception {
         Usuario usuario = cuenta("permisos-intactos");
 
-        // Crear una membresía de BARBERO en negocio 'a' y una ficha local en 'a'
+        // Crear una membresía de BARBERO en negocio 'a' y una ficha local en 'a' bajo su contexto
         membresias.save(new Membresia(a, usuario.getId(), RolNegocio.BARBERO, reloj.instant()));
-        clientes.saveAndFlush(new Cliente(usuario, reloj.instant()));
+        new TransactionTemplate(gestor).executeWithoutResult(status -> {
+            jdbc.execute("SELECT set_config('app.negocio_id', '" + a + "', true)");
+            clientes.saveAndFlush(new Cliente(usuario, reloj.instant()));
+        });
 
         List<Map<String, Object>> membresiasPrevias = jdbc.queryForList(
                 "SELECT negocio_id, rol, estado FROM membresia WHERE usuario_id=? ORDER BY id", usuario.getId());
-        List<Map<String, Object>> clientesPrevios = jdbc.queryForList(
-                "SELECT negocio_id, activo, nombre FROM cliente WHERE usuario_id=? ORDER BY id", usuario.getId());
+        List<Map<String, Object>> clientesPrevios = new TransactionTemplate(gestor).execute(status -> {
+            jdbc.execute("SELECT set_config('app.negocio_id', '" + a + "', true)");
+            return jdbc.queryForList(
+                    "SELECT negocio_id, activo, nombre FROM cliente WHERE usuario_id=? ORDER BY id", usuario.getId());
+        });
 
         assertThat(membresiasPrevias).hasSize(1);
         assertThat(clientesPrevios).hasSize(1);
@@ -430,8 +446,11 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
         // Las membresías y fichas se mantienen exactamente iguales
         List<Map<String, Object>> membresiasPosteriores = jdbc.queryForList(
                 "SELECT negocio_id, rol, estado FROM membresia WHERE usuario_id=? ORDER BY id", usuario.getId());
-        List<Map<String, Object>> clientesPosteriores = jdbc.queryForList(
-                "SELECT negocio_id, activo, nombre FROM cliente WHERE usuario_id=? ORDER BY id", usuario.getId());
+        List<Map<String, Object>> clientesPosteriores = new TransactionTemplate(gestor).execute(status -> {
+            jdbc.execute("SELECT set_config('app.negocio_id', '" + a + "', true)");
+            return jdbc.queryForList(
+                    "SELECT negocio_id, activo, nombre FROM cliente WHERE usuario_id=? ORDER BY id", usuario.getId());
+        });
 
         assertThat(membresiasPosteriores).isEqualTo(membresiasPrevias);
         assertThat(clientesPosteriores).isEqualTo(clientesPrevios);
