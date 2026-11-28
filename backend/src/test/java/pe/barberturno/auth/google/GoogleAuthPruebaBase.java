@@ -48,7 +48,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.datasource.hikari.maximum-pool-size=2", "spring.datasource.hikari.minimum-idle=1",
         "barberturno.admin.correo=", "barberturno.admin.password=", "barberturno.admin.nombre=",
-        "barberturno.seguridad.cookie-secure=false"})
+        "barberturno.seguridad.cookie-secure=false",
+        "barberturno.google.habilitado=true",
+        "barberturno.google.client-id=fake-client-id",
+        "barberturno.google.client-secret=fake-client-secret"})
 @Import(RelojAjustable.Configuracion.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class GoogleAuthPruebaBase {
@@ -205,6 +208,17 @@ public abstract class GoogleAuthPruebaBase {
         String setCookie = mockResp.getHeader("Set-Cookie");
         HttpCookie cookie = HttpCookie.parse(setCookie).getFirst();
         sesion.cookies().getCookieStore().add(URI.create("http://127.0.0.1:" + puerto), cookie);
+    }
+
+    /**
+     * Extrae ruta y consulta de una redirección Location de origen local.
+     * @param location cabecera Location recibida
+     * @return ruta relativa y query string
+     */
+    protected String relativa(String location) {
+        URI uri = URI.create(location);
+        if (uri.isAbsolute()) assertThat(uri.getHost()).isIn("127.0.0.1", "localhost");
+        return uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
     }
 
     public record Sesion(CookieManager cookies, HttpClient cliente) {

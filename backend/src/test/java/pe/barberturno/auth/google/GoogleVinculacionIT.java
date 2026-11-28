@@ -31,11 +31,14 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
     // =========================================================================
 
     @Test
-    void vincular_sinCsrf_devuelve403() throws Exception {
+    void vincular_sinCsrf_devuelve403SinEfectos() throws Exception {
         Usuario usuario = cuenta("c-sin-csrf");
         Sesion sesion = anonima();
         // Obtener cookie XSRF-TOKEN mediante lectura anónima
         http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        long identidadesAntes = identidades.count();
+        long usuariosAntes = usuarios.count();
 
         fijarCookiePendiente(sesion, new PendienteGoogleEstado(
                 "VINCULAR_CONTRASENA", "sub-c-sin-csrf", usuario.getCorreo(), "Nombre", null, null,
@@ -46,6 +49,39 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
                 "{\"password\":\"" + CLAVE + "\"}", null);
 
         assertThat(respuesta.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void vincular_csrfIncorrecto_devuelve403SinEfectos() throws Exception {
+        Usuario usuario = cuenta("c-csrf-inv");
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        long identidadesAntes = identidades.count();
+        long usuariosAntes = usuarios.count();
+
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_CONTRASENA", "sub-c-csrf-inv", usuario.getCorreo(), "Nombre", null, null,
+                reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond()));
+
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/auth/google/vincular",
+                "{\"password\":\"" + CLAVE + "\"}", "csrf-incorrecto-falso");
+
+        assertThat(respuesta.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
     }
 
     @Test
@@ -157,6 +193,48 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
     }
 
     @Test
+    void vincular_passwordIncorrectaYSegundoIntentoCorrecto_vinculaYNoConsumePendienteEnElFallo() throws Exception {
+        Usuario usuario = cuenta("c-reintento");
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_CONTRASENA", "sub-c-reintento", usuario.getCorreo(), "Nombre C", null, null, exp));
+
+        // Primer intento con contraseña incorrecta
+        HttpResponse<String> r1 = http(sesion, "POST", "/api/auth/google/vincular",
+                "{\"password\":\"ClaveErronea123\"}", token(sesion));
+        assertThat(r1.statusCode()).isEqualTo(401);
+        JsonNode json1 = mapper.readTree(r1.body());
+        assertThat(json1.get("codigo").asText()).isEqualTo("CREDENCIALES_INVALIDAS");
+
+        // El pendiente NO se consumió: la cookie sigue vigente en la sesión
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_PENDIENTE.equals(c.getName()) && !c.getValue().isBlank());
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto='sub-c-reintento'",
+                Long.class)).isZero();
+
+        // Avanzar el reloj dentro del plazo de 10 minutos (1 minuto)
+        reloj.adelantar(Duration.ofMinutes(1));
+
+        // Segundo intento con la contraseña correcta reutilizando el mismo pendiente
+        HttpResponse<String> r2 = http(sesion, "POST", "/api/auth/google/vincular",
+                "{\"password\":\"" + CLAVE + "\"}", token(sesion));
+        assertThat(r2.statusCode()).isEqualTo(200);
+        JsonNode json2 = mapper.readTree(r2.body());
+        assertThat(json2.get("id").asLong()).isEqualTo(usuario.getId());
+
+        // Emitió sesión y vinculó en la base de datos
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> "BT_SESION".equals(c.getName()) && !c.getValue().isBlank());
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto='sub-c-reintento'",
+                Long.class)).isEqualTo(1L);
+    }
+
+    @Test
     void vincular_adminPlataforma_devuelve403() throws Exception {
         Usuario adminPlat = cuenta("c-adminplat");
         adminPlat.habilitarAdministracionPlataforma();
@@ -232,12 +310,29 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
     }
 
     @Test
-    void iniciarVinculacion_sinCsrf_devuelve403() throws Exception {
+    void iniciarVinculacion_sinCsrf_devuelve403SinEfectos() throws Exception {
         cuenta("d-sin-csrf");
         Sesion sesion = login("d-sin-csrf");
 
         HttpResponse<String> r = http(sesion, "POST", "/api/auth/google/vinculacion", null, null);
         assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> CookiesGoogle.COOKIE_INICIO.equals(c.getName()));
+    }
+
+    @Test
+    void iniciarVinculacion_csrfIncorrecto_devuelve403SinEfectos() throws Exception {
+        cuenta("d-csrf-inv");
+        Sesion sesion = login("d-csrf-inv");
+
+        HttpResponse<String> r = http(sesion, "POST", "/api/auth/google/vinculacion", null, "csrf-incorrecto-falso");
+        assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> CookiesGoogle.COOKIE_INICIO.equals(c.getName()));
     }
 
     @Test
@@ -274,12 +369,39 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
     }
 
     @Test
-    void confirmar_sinCsrf_devuelve403() throws Exception {
-        cuenta("d-conf-sin-csrf");
+    void confirmar_sinCsrf_devuelve403SinEfectos() throws Exception {
+        Usuario usuario = cuenta("d-conf-sin-csrf");
         Sesion sesion = login("d-conf-sin-csrf");
+        long identidadesAntes = identidades.count();
+
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_SESION", "sub-d-sin-csrf", "correo@ejemplo.test", "Nombre",
+                usuario.getId(), usuario.getTokenVersion(),
+                reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond()));
 
         HttpResponse<String> r = http(sesion, "POST", "/api/auth/google/vincular/confirmar", null, null);
         assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+    }
+
+    @Test
+    void confirmar_csrfIncorrecto_devuelve403SinEfectos() throws Exception {
+        Usuario usuario = cuenta("d-conf-csrf-inv");
+        Sesion sesion = login("d-conf-csrf-inv");
+        long identidadesAntes = identidades.count();
+
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_SESION", "sub-d-csrf-inv", "correo@ejemplo.test", "Nombre",
+                usuario.getId(), usuario.getTokenVersion(),
+                reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond()));
+
+        HttpResponse<String> r = http(sesion, "POST", "/api/auth/google/vincular/confirmar", null, "csrf-incorrecto-falso");
+        assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
     }
 
     @Test
@@ -454,5 +576,40 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
 
         assertThat(membresiasPosteriores).isEqualTo(membresiasPrevias);
         assertThat(clientesPosteriores).isEqualTo(clientesPrevios);
+    }
+
+    @Test
+    void confirmar_conIdMayorA127_vinculaAuditaYConservaSesion() throws Exception {
+        // Avanza la secuencia de usuario para que el id supere 127 (evita desbordamientos de tipos de 8 bits)
+        // setval exige UPDATE sobre la secuencia (el rol de la aplicación no lo tiene); nextval solo USAGE.
+        jdbc.queryForObject("SELECT max(v) FROM (SELECT nextval(pg_get_serial_sequence('usuario', 'id')) v "
+                + "FROM generate_series(1, 200)) s", Long.class);
+
+        Usuario usuario = cuenta("d-id-alto");
+        assertThat(usuario.getId()).isGreaterThan(127L);
+
+        Sesion sesion = login("d-id-alto");
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_SESION", "sub-d-id-alto", "alto@ejemplo.test", "Nombre Alto",
+                usuario.getId(), usuario.getTokenVersion(),
+                reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond()));
+
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/auth/google/vincular/confirmar",
+                null, token(sesion));
+
+        assertThat(respuesta.statusCode()).isEqualTo(200);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("id").asLong()).isEqualTo(usuario.getId());
+
+        List<Map<String, Object>> filas = jdbc.queryForList(
+                "SELECT usuario_id, correo_proveedor FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto=?",
+                "sub-d-id-alto");
+        assertThat(filas).hasSize(1);
+        assertThat(((Number) filas.getFirst().get("usuario_id")).longValue()).isEqualTo(usuario.getId());
+
+        long auditorias = jdbc.queryForObject(
+                "SELECT count(*) FROM auditoria_plataforma WHERE actor_id=? AND accion='VINCULAR_GOOGLE' AND objetivo_id=?",
+                Long.class, usuario.getId(), usuario.getId());
+        assertThat(auditorias).isEqualTo(1L);
     }
 }

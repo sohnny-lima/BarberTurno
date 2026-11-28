@@ -48,7 +48,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {
         "spring.datasource.hikari.maximum-pool-size=2", "spring.datasource.hikari.minimum-idle=1",
         "barberturno.admin.correo=", "barberturno.admin.password=", "barberturno.admin.nombre=",
-        "barberturno.seguridad.cookie-secure=false"})
+        "barberturno.seguridad.cookie-secure=false",
+        "barberturno.google.habilitado=true",
+        "barberturno.google.client-id=fake-client-id",
+        "barberturno.google.client-secret=fake-client-secret"})
 @Import(RelojAjustable.Configuracion.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GoogleOAuth2SuccessHandlerIT {

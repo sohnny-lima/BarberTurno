@@ -5,11 +5,16 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.JsonNode;
+import pe.barberturno.auth.IdentidadExterna;
 import pe.barberturno.auth.google.dto.PendienteGoogleEstado;
 import pe.barberturno.users.Rol;
 import pe.barberturno.users.Usuario;
@@ -163,11 +168,90 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
         HttpResponse<String> r2 = http(sesion, "POST", "/api/n/a/registro/google", cuerpo, token(sesion));
         assertThat(r2.statusCode()).isEqualTo(409);
         JsonNode json = mapper.readTree(r2.body());
-        assertThat(json.get("codigo").asText()).isIn("IDENTIDAD_YA_VINCULADA", "CORREO_DUPLICADO", "CONFLICTO");
+        assertThat(json.get("codigo").asText()).isEqualTo("IDENTIDAD_YA_VINCULADA");
 
         // Garantía: no se crea un segundo usuario ni una segunda identidad
         assertThat(usuarios.count()).isEqualTo(usuariosTrasPrimerRegistro);
         assertThat(identidades.count()).isEqualTo(identidadesTrasPrimerRegistro);
+    }
+
+    @Test
+    void registro_subYaVinculado_devuelve409IdentidadYaVinculadaAntesQueCorreoDuplicado() throws Exception {
+        String correo1 = "existente.sub@ejemplo.test";
+        String sub = "sub-ya-registrado-previo";
+        Usuario usuarioExistente = cuenta("existente-sub");
+        identidades.saveAndFlush(new IdentidadExterna(
+                usuarioExistente, "GOOGLE", sub, correo1, reloj.instant()));
+
+        // Intento con el mismo sub y el correo del usuario ya existente en la base de datos
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "REGISTRO", sub, usuarioExistente.getCorreo(), "Nombre", null, null, exp));
+
+        long usuariosAntes = usuarios.count();
+        long identidadesAntes = identidades.count();
+
+        HttpResponse<String> r = http(sesion, "POST", "/api/n/a/registro/google",
+                "{\"telefono\":\"999111888\",\"aceptaPrivacidad\":true}", token(sesion));
+
+        assertThat(r.statusCode()).isEqualTo(409);
+        JsonNode json = mapper.readTree(r.body());
+        // Regla: en Caso B, un sub ya vinculado da IDENTIDAD_YA_VINCULADA antes que CORREO_DUPLICADO
+        assertThat(json.get("codigo").asText()).isEqualTo("IDENTIDAD_YA_VINCULADA");
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+    }
+
+    @Test
+    void registro_sinCsrf_devuelve403SinEfectos() throws Exception {
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "REGISTRO", "sub-csrf-ausente", "sin.csrf@ejemplo.test", "Sin CSRF", null, null, exp));
+
+        long usuariosAntes = usuarios.count();
+        long identidadesAntes = identidades.count();
+
+        HttpResponse<String> r = http(sesion, "POST", "/api/n/a/registro/google",
+                "{\"telefono\":\"999222444\",\"aceptaPrivacidad\":true}", null);
+
+        assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void registro_csrfIncorrecto_devuelve403SinEfectos() throws Exception {
+        Sesion sesion = anonima();
+        http(sesion, "GET", "/api/auth/sesion", null, null);
+
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "REGISTRO", "sub-csrf-invalido", "csrf.inv@ejemplo.test", "CSRF Invalido", null, null, exp));
+
+        long usuariosAntes = usuarios.count();
+        long identidadesAntes = identidades.count();
+
+        HttpResponse<String> r = http(sesion, "POST", "/api/n/a/registro/google",
+                "{\"telefono\":\"999222555\",\"aceptaPrivacidad\":true}", "csrf-invalido-falso");
+
+        assertThat(r.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(r.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
     }
 
     @Test
@@ -270,6 +354,96 @@ class RegistroGoogleIT extends GoogleAuthPruebaBase {
             controllerLogger.detachAppender(appender);
             appender.stop();
         }
+    }
+
+    @Test
+    void registro_dosPeticionesSimultaneasConMismoPendiente_carreraDejaUnaSolaCuentaYFichaSinHuerfanos() throws Exception {
+        String sub = "sub-carrera-simultanea";
+        String correo = "carrera.concurrente@ejemplo.test";
+        String nombre = "Carrera Concurrente";
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        PendienteGoogleEstado pendiente = new PendienteGoogleEstado("REGISTRO", sub, correo, nombre, null, null, exp);
+
+        Sesion sesion1 = anonima();
+        http(sesion1, "GET", "/api/auth/sesion", null, null);
+        fijarCookiePendiente(sesion1, pendiente);
+        String csrf1 = token(sesion1);
+
+        Sesion sesion2 = anonima();
+        http(sesion2, "GET", "/api/auth/sesion", null, null);
+        fijarCookiePendiente(sesion2, pendiente);
+        String csrf2 = token(sesion2);
+
+        CountDownLatch largada = new CountDownLatch(1);
+        CountDownLatch terminado = new CountDownLatch(2);
+        AtomicReference<HttpResponse<String>> resp1Ref = new AtomicReference<>();
+        AtomicReference<HttpResponse<String>> resp2Ref = new AtomicReference<>();
+        AtomicReference<Throwable> error1Ref = new AtomicReference<>();
+        AtomicReference<Throwable> error2Ref = new AtomicReference<>();
+        String cuerpo = "{\"telefono\":\"999777888\",\"aceptaPrivacidad\":true}";
+
+        Thread hilo1 = new Thread(() -> {
+            try {
+                largada.await();
+                resp1Ref.set(http(sesion1, "POST", "/api/n/a/registro/google", cuerpo, csrf1));
+            } catch (Throwable t) {
+                error1Ref.set(t);
+            } finally {
+                terminado.countDown();
+            }
+        });
+
+        Thread hilo2 = new Thread(() -> {
+            try {
+                largada.await();
+                resp2Ref.set(http(sesion2, "POST", "/api/n/a/registro/google", cuerpo, csrf2));
+            } catch (Throwable t) {
+                error2Ref.set(t);
+            } finally {
+                terminado.countDown();
+            }
+        });
+
+        hilo1.start();
+        hilo2.start();
+        largada.countDown();
+        boolean completado = terminado.await(15, TimeUnit.SECONDS);
+        assertThat(completado).isTrue();
+        hilo1.join();
+        hilo2.join();
+
+        assertThat(error1Ref.get()).isNull();
+        assertThat(error2Ref.get()).isNull();
+
+        int status1 = resp1Ref.get().statusCode();
+        int status2 = resp2Ref.get().statusCode();
+        assertThat(List.of(status1, status2)).containsExactlyInAnyOrder(201, 409);
+
+        HttpResponse<String> resp409 = (status1 == 409) ? resp1Ref.get() : resp2Ref.get();
+        JsonNode json409 = mapper.readTree(resp409.body());
+        assertThat(json409.get("codigo").asText()).isIn("IDENTIDAD_YA_VINCULADA", "CORREO_DUPLICADO", "CONFLICTO");
+
+        // Verificación de integridad: exactamente una sola cuenta, una identidad y una ficha
+        Usuario usuarioCreado = usuarios.findByCorreo(correo).orElseThrow();
+        long totalUsuariosConCorreo = jdbc.queryForObject(
+                "SELECT count(*) FROM usuario WHERE correo=?", Long.class, correo);
+        assertThat(totalUsuariosConCorreo).isEqualTo(1L);
+
+        long identidadesConSub = jdbc.queryForObject(
+                "SELECT count(*) FROM identidad_externa WHERE proveedor='GOOGLE' AND sujeto=?", Long.class, sub);
+        assertThat(identidadesConSub).isEqualTo(1L);
+
+        long fichasEnA = contarFichas(a, usuarioCreado.getId());
+        assertThat(fichasEnA).isEqualTo(1L);
+
+        long fichasEnB = contarFichas(b, usuarioCreado.getId());
+        assertThat(fichasEnB).isEqualTo(0L);
+
+        // Sin usuario huérfano (la transacción fallida se revirtió por completo)
+        long usuariosHuerfanos = jdbc.queryForObject(
+                "SELECT count(*) FROM usuario WHERE correo=? AND id NOT IN (SELECT usuario_id FROM identidad_externa WHERE proveedor='GOOGLE')",
+                Long.class, correo);
+        assertThat(usuariosHuerfanos).isZero();
     }
 
     /**

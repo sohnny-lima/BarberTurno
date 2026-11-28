@@ -50,13 +50,20 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
     private static final HttpServer fakeServer;
     private static final int fakeServerPort;
     private static final JWSSigner signer;
+    private static final JWSSigner otroSigner;
     private static final String jwksJson;
+    private static final Map<String, String> codigosYChallenges = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static volatile String proximoSub = "sub-test";
     private static volatile String proximoEmail = "test@ejemplo.test";
     private static volatile boolean proximoEmailVerified = true;
     private static volatile String proximoName = "Nombre Test";
     private static volatile String proximoNonce = "nonce-test";
+    private static volatile JWSSigner proximoSigner;
+    private static volatile String proximoKeyId = "fake-key-id";
+    private static volatile String proximoIssuer = EMISOR_OIDC;
+    private static volatile String proximoAudience = "fake-google-client-id";
+    private static volatile Date proximoExpirationTime = null;
 
     static {
         try {
@@ -67,6 +74,12 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
             signer = new RSASSASigner(rsaJWK.toRSAPrivateKey());
             JWKSet jwkSet = new JWKSet(rsaJWK.toPublicJWK());
             jwksJson = jwkSet.toString();
+
+            RSAKey otraRsaJWK = new RSAKeyGenerator(2048)
+                    .keyID("otra-key-id")
+                    .algorithm(JWSAlgorithm.RS256)
+                    .generate();
+            otroSigner = new RSASSASigner(otraRsaJWK.toRSAPrivateKey());
 
             fakeServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             fakeServer.setExecutor(Executors.newCachedThreadPool());
@@ -90,23 +103,68 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
 
             fakeServer.createContext("/token", exchange -> {
                 try {
+                    String bodyStr = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                    Map<String, String> formParams = new HashMap<>();
+                    for (String par : bodyStr.split("&")) {
+                        String[] partes = par.split("=", 2);
+                        if (partes.length == 2) {
+                            formParams.put(URLDecoder.decode(partes[0], StandardCharsets.UTF_8),
+                                           URLDecoder.decode(partes[1], StandardCharsets.UTF_8));
+                        }
+                    }
+
+                    String code = formParams.get("code");
+                    String codeVerifier = formParams.get("code_verifier");
+
+                    // Comprobación estricta de PKCE: el código debe estar emitido y SHA256(code_verifier) == code_challenge
+                    String challengeEsperado = (code != null) ? codigosYChallenges.remove(code) : null;
+                    if (challengeEsperado == null || codeVerifier == null) {
+                        byte[] err = "{\"error\":\"invalid_grant\"}".getBytes(StandardCharsets.UTF_8);
+                        exchange.getResponseHeaders().set("Content-Type", "application/json");
+                        exchange.sendResponseHeaders(400, err.length);
+                        try (OutputStream os = exchange.getResponseBody()) {
+                            os.write(err);
+                        }
+                        return;
+                    }
+
+                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                    byte[] digest = md.digest(codeVerifier.getBytes(StandardCharsets.US_ASCII));
+                    String challengeCalculado = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
+
+                    if (!challengeEsperado.equals(challengeCalculado)) {
+                        byte[] err = "{\"error\":\"invalid_grant\"}".getBytes(StandardCharsets.UTF_8);
+                        exchange.getResponseHeaders().set("Content-Type", "application/json");
+                        exchange.sendResponseHeaders(400, err.length);
+                        try (OutputStream os = exchange.getResponseBody()) {
+                            os.write(err);
+                        }
+                        return;
+                    }
+
                     Instant ahora = RelojAjustable.INICIAL;
+                    Date expDate = (proximoExpirationTime != null)
+                            ? proximoExpirationTime
+                            : Date.from(ahora.plus(Duration.ofDays(365)));
+
                     JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                            .issuer(EMISOR_OIDC)
+                            .issuer(proximoIssuer)
                             .subject(proximoSub)
-                            .audience("fake-google-client-id")
+                            .audience(proximoAudience)
                             .claim("email", proximoEmail)
                             .claim("email_verified", proximoEmailVerified)
                             .claim("name", proximoName)
                             .claim("nonce", proximoNonce)
                             .issueTime(Date.from(ahora.minusSeconds(10)))
-                            .expirationTime(Date.from(ahora.plus(Duration.ofDays(365))))
+                            .expirationTime(expDate)
                             .build();
 
+                    JWSSigner actualSigner = (proximoSigner != null) ? proximoSigner : signer;
+                    String actualKeyId = (proximoKeyId != null) ? proximoKeyId : "fake-key-id";
                     SignedJWT signedJWT = new SignedJWT(
-                            new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("fake-key-id").build(),
+                            new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(actualKeyId).build(),
                             claims);
-                    signedJWT.sign(signer);
+                    signedJWT.sign(actualSigner);
                     String idToken = signedJWT.serialize();
 
                     String body = "{\"access_token\":\"fake-access-token\",\"token_type\":\"Bearer\",\"expires_in\":3600,\"scope\":\"openid email profile\",\"id_token\":\""
@@ -173,6 +231,12 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         proximoEmailVerified = true;
         proximoName = "Nombre Test";
         proximoNonce = "nonce-test";
+        proximoSigner = signer;
+        proximoKeyId = "fake-key-id";
+        proximoIssuer = EMISOR_OIDC;
+        proximoAudience = "fake-google-client-id";
+        proximoExpirationTime = null;
+        codigosYChallenges.clear();
     }
 
     @Test
@@ -220,8 +284,9 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         proximoName = "Cliente Vinculado A";
         proximoNonce = inicio.nonce();
 
+        String codeA = emitirCodigo(inicio.codeChallenge());
         HttpResponse<String> callback = http(sesion, "GET",
-                "/login/oauth2/code/google?code=codigo-valido-a&state=" + inicio.state(), null, null);
+                "/login/oauth2/code/google?code=" + codeA + "&state=" + inicio.state(), null, null);
 
         assertThat(callback.statusCode()).isEqualTo(302);
         String location = relativa(callback.headers().firstValue("Location").orElseThrow());
@@ -259,8 +324,9 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         proximoName = "Nuevo B Real";
         proximoNonce = inicio.nonce();
 
+        String codeB = emitirCodigo(inicio.codeChallenge());
         HttpResponse<String> callback = http(sesion, "GET",
-                "/login/oauth2/code/google?code=codigo-valido-b&state=" + inicio.state(), null, null);
+                "/login/oauth2/code/google?code=" + codeB + "&state=" + inicio.state(), null, null);
 
         assertThat(callback.statusCode()).isEqualTo(302);
         String location = relativa(callback.headers().firstValue("Location").orElseThrow());
@@ -306,8 +372,9 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         proximoName = "Nonce Invalido";
         proximoNonce = inicio.nonce() + "-alterado";
 
+        String codeNonce = emitirCodigo(inicio.codeChallenge());
         HttpResponse<String> callback = http(sesion, "GET",
-                "/login/oauth2/code/google?code=codigo-nonce-inv&state=" + inicio.state(), null, null);
+                "/login/oauth2/code/google?code=" + codeNonce + "&state=" + inicio.state(), null, null);
 
         assertThat(callback.statusCode()).isEqualTo(302);
         String location = relativa(callback.headers().firstValue("Location").orElseThrow());
@@ -343,9 +410,10 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         proximoName = "Reutilizar";
         proximoNonce = inicio.nonce();
 
+        String code1 = emitirCodigo(inicio.codeChallenge());
         // Primer retorno exitoso: consume la cookie BT_OAUTH
         HttpResponse<String> r1 = http(sesion, "GET",
-                "/login/oauth2/code/google?code=codigo-1&state=" + inicio.state(), null, null);
+                "/login/oauth2/code/google?code=" + code1 + "&state=" + inicio.state(), null, null);
         assertThat(r1.statusCode()).isEqualTo(302);
         assertThat(relativa(r1.headers().firstValue("Location").orElseThrow()))
                 .isEqualTo("/acceso/google?resultado=completar&returnUrl=%2Fn%2Fa%2Freservar");
@@ -358,7 +426,131 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         assertThat(locationR2).startsWith("/acceso/google?resultado=error");
     }
 
-    private record DatosInicioAuth(String state, String nonce, String location) {
+    @Test
+    void inicioAutorizacion_conCookieInicio_consumeCookieInicioConMaxAgeCero() throws Exception {
+        Usuario usuario = cuenta("inicio-consumo");
+        Sesion sesion = login("inicio-consumo");
+        fijarCookieInicio(sesion, usuario.getId(), usuario.getTokenVersion());
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_INICIO.equals(c.getName()));
+
+        HttpResponse<String> resp = http(sesion, "GET", "/oauth2/authorization/google?returnUrl=/perfil", null, null);
+        assertThat(resp.statusCode()).isEqualTo(302);
+
+        List<String> setCookies = resp.headers().allValues("Set-Cookie");
+        assertThat(setCookies).anyMatch(c -> c.startsWith(CookiesGoogle.COOKIE_INICIO + "=")
+                && (c.contains("Max-Age=0") || c.contains("max-age=0")));
+        assertThat(setCookies).anyMatch(c -> c.startsWith(CookiesGoogle.COOKIE_OAUTH + "="));
+    }
+
+    @Test
+    void callback_codeVerifierIncorrecto_terminaEnResultadoErrorSinSesion() throws Exception {
+        Sesion sesion = anonima();
+        DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
+
+        // Emitimos el código ligado a un code_challenge alterado
+        String codeInvalido = emitirCodigo(inicio.codeChallenge() + "-alterado-pkce");
+
+        HttpResponse<String> callback = http(sesion, "GET",
+                "/login/oauth2/code/google?code=" + codeInvalido + "&state=" + inicio.state(), null, null);
+
+        assertThat(callback.statusCode()).isEqualTo(302);
+        String location = relativa(callback.headers().firstValue("Location").orElseThrow());
+        assertThat(location).startsWith("/acceso/google?resultado=error");
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void callback_tokenFirmaConOtraClave_terminaEnResultadoErrorSinSesion() throws Exception {
+        Sesion sesion = anonima();
+        DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
+
+        proximoSigner = otroSigner;
+        proximoKeyId = "otra-key-id";
+        proximoNonce = inicio.nonce();
+        String code = emitirCodigo(inicio.codeChallenge());
+
+        HttpResponse<String> callback = http(sesion, "GET",
+                "/login/oauth2/code/google?code=" + code + "&state=" + inicio.state(), null, null);
+
+        assertThat(callback.statusCode()).isEqualTo(302);
+        String location = relativa(callback.headers().firstValue("Location").orElseThrow());
+        assertThat(location).startsWith("/acceso/google?resultado=error");
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void callback_tokenIssuerAjeno_terminaEnResultadoErrorSinSesion() throws Exception {
+        Sesion sesion = anonima();
+        DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
+
+        proximoIssuer = "https://emisor-ajeno.ejemplo.test";
+        proximoNonce = inicio.nonce();
+        String code = emitirCodigo(inicio.codeChallenge());
+
+        HttpResponse<String> callback = http(sesion, "GET",
+                "/login/oauth2/code/google?code=" + code + "&state=" + inicio.state(), null, null);
+
+        assertThat(callback.statusCode()).isEqualTo(302);
+        String location = relativa(callback.headers().firstValue("Location").orElseThrow());
+        assertThat(location).startsWith("/acceso/google?resultado=error");
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void callback_tokenAudienceAjeno_terminaEnResultadoErrorSinSesion() throws Exception {
+        Sesion sesion = anonima();
+        DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
+
+        proximoAudience = "cliente-ajeno-no-autorizado";
+        proximoNonce = inicio.nonce();
+        String code = emitirCodigo(inicio.codeChallenge());
+
+        HttpResponse<String> callback = http(sesion, "GET",
+                "/login/oauth2/code/google?code=" + code + "&state=" + inicio.state(), null, null);
+
+        assertThat(callback.statusCode()).isEqualTo(302);
+        String location = relativa(callback.headers().firstValue("Location").orElseThrow());
+        assertThat(location).startsWith("/acceso/google?resultado=error");
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void callback_tokenExpirado_terminaEnResultadoErrorSinSesion() throws Exception {
+        Sesion sesion = anonima();
+        DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
+
+        proximoExpirationTime = Date.from(RelojAjustable.INICIAL.minus(Duration.ofHours(2)));
+        proximoNonce = inicio.nonce();
+        String code = emitirCodigo(inicio.codeChallenge());
+
+        HttpResponse<String> callback = http(sesion, "GET",
+                "/login/oauth2/code/google?code=" + code + "&state=" + inicio.state(), null, null);
+
+        assertThat(callback.statusCode()).isEqualTo(302);
+        String location = relativa(callback.headers().firstValue("Location").orElseThrow());
+        assertThat(location).startsWith("/acceso/google?resultado=error");
+
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    private static String emitirCodigo(String codeChallenge) {
+        String code = "code-" + java.util.UUID.randomUUID();
+        codigosYChallenges.put(code, codeChallenge);
+        return code;
+    }
+
+    private record DatosInicioAuth(String state, String nonce, String codeChallenge, String location) {
     }
 
     private DatosInicioAuth iniciarAutorizacion(Sesion sesion, String returnUrl) throws Exception {
@@ -369,9 +561,11 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         Map<String, String> params = extraerParametros(location);
         String state = params.get("state");
         String nonce = params.get("nonce");
+        String codeChallenge = params.get("code_challenge");
         assertThat(state).isNotBlank();
         assertThat(nonce).isNotBlank();
-        return new DatosInicioAuth(state, nonce, location);
+        assertThat(codeChallenge).isNotBlank();
+        return new DatosInicioAuth(state, nonce, codeChallenge, location);
     }
 
     private Map<String, String> extraerParametros(String uriCompleta) {
@@ -387,16 +581,5 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
             }
         }
         return params;
-    }
-
-    /**
-     * Tomcat puede devolver la redirección con el origen completo; solo se admite el mismo origen.
-     * @param location cabecera Location recibida
-     * @return ruta y consulta, sin el origen
-     */
-    private String relativa(String location) {
-        URI uri = URI.create(location);
-        if (uri.isAbsolute()) assertThat(uri.getHost()).isIn("127.0.0.1", "localhost");
-        return uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
     }
 }
