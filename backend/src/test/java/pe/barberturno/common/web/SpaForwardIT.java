@@ -88,7 +88,8 @@ class SpaForwardIT {
     @ParameterizedTest
     @ValueSource(strings = {"/api/n/barberturno/x", "/api", "/api/perfil", "/api/n/barberturno/reservas", "/api/n/barberturno/reservas/mias",
             "/api/n/barberturno/notificaciones", "/api/n/barberturno/usuarios", "/api/n/barberturno/reportes/resumen", "/actuator/env",
-            "/v3/api-docs", "/swagger-ui", "/swagger-ui/index.html"})
+            "/v3/api-docs", "/swagger-ui", "/swagger-ui/index.html", "/oauth2/authorization/google", "/oauth2",
+            "/login/oauth2/code/google", "/login/oauth2"})
     void consultarRutaProtegida_sinSesionConHtml_sigueCerrada(String ruta) throws Exception {
         mvc.perform(get(ruta).accept("text/html"))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.codigo").value("NO_AUTENTICADO"))
