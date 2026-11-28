@@ -75,9 +75,7 @@ describe('Inicio del panel de administración', () => {
     const nativo = fixture.nativeElement as HTMLElement;
 
     // Título de frase
-    expect(nativo.querySelector('.titulo-marca')?.textContent).toContain(
-      '2 citas hoy, 1 por confirmar',
-    );
+    expect(nativo.querySelector('h1')?.textContent).toContain('2 citas hoy, 1 por confirmar');
 
     // Cuatro tarjetas de cifras
     const tarjetasKpi = nativo.querySelectorAll('.tarjeta-kpi');
@@ -134,10 +132,11 @@ describe('Inicio del panel de administración', () => {
 
     const nativo = fixture.nativeElement as HTMLElement;
 
-    expect(nativo.querySelector('.titulo-marca')?.textContent).toContain(
-      '0 citas hoy, 0 por confirmar',
-    );
+    expect(nativo.querySelector('h1')?.textContent).toContain('0 citas hoy, 0 por confirmar');
     expect(nativo.querySelector('.requiere-atencion')).toBeNull();
+    expect(nativo.querySelector('.columnas-inferiores')?.classList.contains('sin-pendientes')).toBe(
+      true,
+    );
 
     // Estado vacío visible
     const estadoVacio = nativo.querySelector('.lo-que-sigue app-estado-contenido');
@@ -184,9 +183,7 @@ describe('Inicio del panel de administración', () => {
     fixture.detectChanges();
 
     expect(nativo.querySelector('app-estado-contenido[tipo="error"]')).toBeNull();
-    expect(nativo.querySelector('.titulo-marca')?.textContent).toContain(
-      '1 cita hoy, 1 por confirmar',
-    );
+    expect(nativo.querySelector('h1')?.textContent).toContain('1 cita hoy, 1 por confirmar');
   });
 
   it('muestra la tarjeta Para empezar con tres pasos enlazados en una barbería sin servicios activos', () => {
@@ -243,9 +240,7 @@ describe('Inicio del panel de administración', () => {
 
     const nativo = fixture.nativeElement as HTMLElement;
     expect(nativo.querySelector('.tarjeta-para-empezar')).toBeNull();
-    expect(nativo.querySelector('.titulo-marca')?.textContent).toContain(
-      '1 cita hoy, 1 por confirmar',
-    );
+    expect(nativo.querySelector('h1')?.textContent).toContain('1 cita hoy, 1 por confirmar');
     expect(nativo.querySelector('app-estado-contenido[tipo="error"]')).toBeNull();
   });
 });

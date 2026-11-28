@@ -554,7 +554,7 @@ describe('Shell adaptable', () => {
     movil.next({ matches: true });
     const vista = TestBed.createComponent(Shell);
     vista.detectChanges();
-    const marca = vista.nativeElement.querySelector('.cabecera .titulo-marca') as HTMLElement;
+    const marca = vista.nativeElement.querySelector('.cabecera .marca [title]') as HTMLElement;
     expect(marca.title).toBe('Barbería ficticia');
     expect(marca.querySelector('.nombre-barberia')?.textContent).toBe('Barbería ficticia');
     expect(vista.nativeElement.querySelector('[aria-label="Abrir cuenta"]')).toBeNull();

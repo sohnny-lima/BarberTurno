@@ -1,13 +1,11 @@
 <section class="reservar" [attr.aria-busy]="store.cargando()">
   @if (!store.asistida() && !store.reserva() && store.paso() === 0) {
     <header class="cabecera-barberia">
-      <span class="marca-reserva">BarberTurno</span>
       <p class="nombre-barberia titulo-marca">{{ store.negocio.nombre() }}</p>
       <p>Elija su servicio, día y hora. Pago presencial en la barbería.</p>
     </header>
   }
   <h1
-    class="titulo-marca"
     [class.inicio-publico]="!store.asistida() && !store.reserva() && store.paso() === 0"
     [class.oculto]="movil() && store.sesion.autenticado()"
   >
@@ -185,19 +183,15 @@
                           [attr.aria-pressed]="store.franja()?.inicio === franja.inicio"
                           [disabled]="store.enviando()"
                           (click)="store.elegirFranja(franja)"
-                          [attr.aria-label]="
-                            (franja.inicio | fechaLima: 'hora') +
-                            '–' +
-                            (franja.fin | fechaLima: 'hora')
-                          "
+                          [attr.aria-label]="etiquetaFranja(franja)"
                         >
                           <strong>{{ franja.inicio | fechaLima: 'hora' }}</strong>
                           @if (store.preferencia() === null) {
-                            <small>
-                              @for (id of franja.barberoIds; track id; let ultimo = $last) {
-                                {{ nombreBarbero(id).split(' ')[0] }}{{ ultimo ? '' : ', ' }}
-                              }
-                            </small>
+                            @if (franja.barberoIds.length > 1) {
+                              <small>{{ franja.barberoIds.length }} disponibles</small>
+                            } @else if (franja.barberoIds.length === 1) {
+                              <small>{{ nombreBarbero(franja.barberoIds[0]) }}</small>
+                            }
                           }
                         </button>
                       }
@@ -212,19 +206,17 @@
             <p class="ayuda">Todas las horas corresponden a Lima.</p>
             <div class="acciones barra-reserva" [hidden]="!movil()">
               @if (store.servicio(); as servicio) {
-                <span class="servicio-barra"
-                  >{{ servicio.nombre }} ·
-                  <span class="cifra">S/ {{ servicio.precio.toFixed(2) }}</span></span
-                >
+                <span class="resumen-corto">
+                  {{ servicio.nombre }} · S/ {{ servicio.precio.toFixed(2) }} ·
+                  @if (store.franja(); as franja) {
+                    {{ diaSeleccionado(franja.inicio) }}, {{ franja.inicio | fechaLima: 'hora' }}–{{
+                      franja.fin | fechaLima: 'hora'
+                    }}
+                  } @else {
+                    Elija una hora
+                  }
+                </span>
               }
-              <span class="resumen-corto">
-                @if (store.franja(); as franja) {
-                  {{ diaSeleccionado(franja.inicio) }}, {{ franja.inicio | fechaLima: 'hora' }} a
-                  {{ franja.fin | fechaLima: 'hora' }} · {{ store.servicio()?.nombre }}
-                } @else {
-                  Elija una hora para continuar.
-                }
-              </span>
               <button
                 mat-flat-button
                 type="button"
@@ -232,14 +224,6 @@
                 [disabled]="!store.pasoDosCompleto() || store.enviando()"
               >
                 Siguiente
-              </button>
-              <button
-                mat-button
-                type="button"
-                (click)="store.irPaso(0)"
-                [disabled]="store.enviando()"
-              >
-                Cambiar servicio o profesional
               </button>
             </div>
           </div>

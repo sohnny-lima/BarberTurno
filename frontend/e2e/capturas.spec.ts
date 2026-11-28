@@ -215,8 +215,11 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
   );
   await capturar(page, info, movil(page) ? 'Reservar360Paso1' : 'Reservar1440Paso1');
   await avanzar(page);
-  if (movil(page))
-    await expect(page.locator('.resumen-corto')).toHaveText('Elija una hora para continuar.');
+  if (movil(page)) {
+    await expect(page.locator('.resumen-corto')).toContainText(
+      /Corte clásico · S\/ \d+\.\d{2} · Elija una hora/,
+    );
+  }
   // Firefox también tabula el grupo desplazable; se verifica ese foco y el del primer día.
   if (movil(page) && info.project.use.browserName === 'firefox') {
     const dias = page.getByRole('group', { name: 'Días disponibles', exact: true });
@@ -239,10 +242,9 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
       weekday: 'long',
       day: 'numeric',
     }).format(new Date(fecha + 'T12:00:00-05:00'));
-    const intervalo = (await hora.getAttribute('aria-label'))!.replace('–', ' a ');
-    await expect(page.locator('.resumen-corto')).toHaveText(
-      dia + ', ' + intervalo + ' · Corte clásico',
-    );
+    const inicio = (await hora.locator('strong').textContent())!.trim();
+    await expect(page.locator('.resumen-corto')).toContainText('Corte clásico · S/');
+    await expect(page.locator('.resumen-corto')).toContainText(dia + ', ' + inicio);
   }
   await capturar(page, info, movil(page) ? 'Main' : 'Reservar1440');
   const siguiente = page.getByRole('button', { name: 'Siguiente', exact: true });

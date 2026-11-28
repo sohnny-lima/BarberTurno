@@ -28,7 +28,7 @@
 
     <header class="cabecera-inicio">
       <div class="titular">
-        <h1 class="titulo-marca">{{ fraseTitulo() }}</h1>
+        <h1>{{ fraseTitulo() }}</h1>
       </div>
       <div class="acciones-principales">
         <a mat-button class="boton-accion boton-primario" [routerLink]="negocio.ruta('reservar')">
@@ -49,7 +49,7 @@
       }
     </div>
 
-    <div class="columnas-inferiores">
+    <div class="columnas-inferiores" [class.sin-pendientes]="porConfirmar() === 0">
       <section class="lo-que-sigue" aria-label="Lo que sigue hoy">
         <div class="cabecera-seccion">
           <h2>Lo que sigue</h2>

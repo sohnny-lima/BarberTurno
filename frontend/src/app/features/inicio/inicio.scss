@@ -87,6 +87,7 @@
 }
 
 .boton-primario {
+  min-height: 48px;
   background: var(--color-tinta);
   color: #ffffff;
   border: 1px solid var(--color-tinta);
@@ -102,7 +103,7 @@
   border: 1px solid var(--color-linea);
 
   &:hover {
-    background: var(--color-verde-claro);
+    background: var(--color-bt-gris-100);
   }
 }
 
@@ -141,6 +142,9 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
+}
+.columnas-inferiores.sin-pendientes {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .lo-que-sigue,

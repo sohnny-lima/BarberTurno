@@ -23,6 +23,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { FranjaDto } from '../../core/modelos/reservas';
 import { fechaCivil, fechaDatepicker, limitesDatepicker } from '../../core/tiempo/fecha-datepicker';
 import { FechaLimaPipe } from '../../core/tiempo/fecha-lima-pipe';
 import { fechaPresentacion } from '../../shared/fecha-presentacion';
@@ -97,6 +98,12 @@ export class Reservar {
           ? 'Elija el día y la hora.'
           : 'Elija servicio, día y hora. Pago presencial en la barbería.',
   );
+  private readonly formatoHoraFranja = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   readonly fechaCompleta = (fecha: string) =>
     new Intl.DateTimeFormat('es-PE', {
       timeZone: 'America/Lima',
@@ -126,6 +133,15 @@ export class Reservar {
     ];
   });
   readonly fechaLegible = fechaPresentacion;
+  readonly etiquetaFranja = (franja: FranjaDto) => {
+    const profesionales = franja.barberoIds.map((id) => this.nombreBarbero(id)).join(', ');
+    return (
+      this.formatoHoraFranja.format(new Date(franja.inicio)) +
+      '–' +
+      this.formatoHoraFranja.format(new Date(franja.fin)) +
+      (profesionales ? ', profesionales disponibles: ' + profesionales : '')
+    );
+  };
   readonly diaSeleccionado = (inicio: string) =>
     new Intl.DateTimeFormat('es-PE', {
       timeZone: 'America/Lima',

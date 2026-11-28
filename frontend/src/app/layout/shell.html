@@ -115,7 +115,7 @@
         @if (!navegacionCompleta()) {
           <span class="marca"
             ><span aria-hidden="true" class="simbolo">✂</span>
-            <span class="titulo-marca" [title]="negocio.nombre() ?? 'BarberTurno'"
+            <span [title]="negocio.nombre() ?? 'BarberTurno'"
               >BarberTurno
               @if (negocio.nombre()) {
                 <small class="nombre-barberia">{{ negocio.nombre() }}</small>

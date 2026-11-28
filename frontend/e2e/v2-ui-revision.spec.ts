@@ -73,7 +73,7 @@ test('capturas de revisión del rediseño', async ({ page }) => {
     await capturar(page, `07-ingresar-con-seleccion${sufijo}`);
     await ingresar(page, 'encargado@ejemplo.test');
     await page.goto('/n/barberturno/inicio');
-    await expect(page.locator('.titulo-marca').first()).toBeVisible();
+    await expect(page.locator('main h1').first()).toBeVisible();
     await capturar(page, `08-panel-inicio${sufijo}`);
     await page.goto('/n/barberturno/agenda');
     await capturar(page, `09-panel-agenda-base${sufijo}`);

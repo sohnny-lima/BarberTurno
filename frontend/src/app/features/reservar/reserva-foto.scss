@@ -12,9 +12,6 @@ img {
   object-fit: cover;
   border-radius: 16px 16px 0 0;
 }
-figcaption {
-  display: none;
-}
 @media (max-width: 767.98px) {
   figure {
     margin-bottom: 20px;
@@ -22,19 +19,5 @@ figcaption {
   img {
     height: 148px;
     border-radius: 16px;
-  }
-  figcaption {
-    display: block;
-    position: absolute;
-    inset: auto 0 0;
-    padding: 36px 16px 16px;
-    color: var(--color-superficie);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-    // El fundido termina antes del texto (padding superior de 36 px): el blanco queda siempre
-    // sobre tinta opaca y no depende de la zona clara de la foto (contraste medido en V2-07.6c).
-    background: linear-gradient(transparent, var(--color-tinta) 45%);
-    border-radius: 0 0 16px 16px;
   }
 }

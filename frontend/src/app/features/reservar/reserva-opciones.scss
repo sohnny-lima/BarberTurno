@@ -22,6 +22,7 @@ legend {
 }
 .servicio,
 .profesional {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -36,8 +37,19 @@ legend {
 .servicio.elegido {
   border: 2px solid var(--color-tinta);
 }
+.servicio.elegido input,
+.profesional.elegido input {
+  position: absolute;
+  right: 14px;
+  opacity: 0;
+}
+.servicio:has(input:focus-visible),
+.profesional:has(input:focus-visible) {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}
 .detalle,
-.profesional span:not(.iniciales) {
+.profesional > span:not(.iniciales):not(.marca-elegido) {
   display: grid;
   flex: 1;
   min-width: 0;

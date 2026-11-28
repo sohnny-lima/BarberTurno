@@ -91,6 +91,9 @@
         (change)="store.elegirPreferencia(null)"
       />
       <span><strong>Sin preferencia</strong><small>Ve las horas de todos</small></span>
+      @if (store.preferencia() === null) {
+        <span class="marca-elegido" aria-hidden="true">✓</span>
+      }
     </label>
     @for (barbero of store.barberos(); track barbero.id) {
       <label class="profesional" [class.elegido]="store.preferencia() === barbero.id">
@@ -107,6 +110,9 @@
           ><strong>{{ barbero.nombre }}</strong
           ><small>{{ barbero.especialidad }}</small></span
         >
+        @if (store.preferencia() === barbero.id) {
+          <span class="marca-elegido" aria-hidden="true">✓</span>
+        }
       </label>
     }
   </div>

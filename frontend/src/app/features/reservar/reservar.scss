@@ -14,13 +14,6 @@
 .cabecera-barberia {
   margin-bottom: 20px;
 }
-.marca-reserva {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--color-texto-2);
-  font-size: 13px;
-  font-weight: 800;
-}
 .nombre-barberia {
   margin: 0;
   color: var(--color-tinta);
@@ -31,7 +24,7 @@
   margin: 8px 0 0;
   color: var(--color-texto-2);
 }
-h1.titulo-marca {
+h1 {
   font-size: 28px;
   line-height: 36px;
 }
@@ -114,7 +107,7 @@ small {
   border-color: var(--color-tinta);
 }
 .elegido small {
-  color: var(--color-verde-texto-claro);
+  color: var(--color-bt-gris-100);
 }
 .horas {
   min-height: 200px;
@@ -150,13 +143,16 @@ h3 {
   font-size: 15px;
   font-weight: 700;
 }
+.franja small {
+  overflow-wrap: anywhere;
+}
 .franja.elegido {
   background: var(--color-tinta);
   color: var(--color-superficie);
   border-color: var(--color-tinta);
 }
 .franja.elegido small {
-  color: var(--color-verde-texto-claro);
+  color: var(--color-bt-gris-100);
 }
 .cita-actual {
   padding: 16px;
@@ -253,8 +249,7 @@ h3 {
 .acciones[hidden] {
   display: none;
 }
-.resumen-corto,
-.servicio-barra {
+.resumen-corto {
   display: none;
 }
 @media (max-width: 1199.98px) {
@@ -314,7 +309,7 @@ h3 {
     left: 0;
     right: 0;
     margin: 0;
-    padding: 12px 16px max(12px, var(--borde-inf));
+    padding: 8px 16px max(8px, var(--borde-inf));
     background: var(--color-superficie);
     border-top: 1px solid var(--color-linea);
     z-index: 4;
@@ -326,19 +321,18 @@ h3 {
     flex: auto;
   }
   .barra-reserva:has(.resumen-corto) {
-    gap: 4px;
-  }
-  .servicio-barra {
-    display: block;
-    font-size: 14px;
-    font-weight: 800;
+    gap: 8px;
+    align-items: stretch;
   }
   .resumen-corto {
     display: block;
-    font-size: 14px;
-    color: var(--color-texto-2);
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .reservar:has(.barra-reserva) {
-    padding-bottom: 190px;
+    padding-bottom: 112px;
   }
 }
