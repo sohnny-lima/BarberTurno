@@ -39,6 +39,7 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
 
         long identidadesAntes = identidades.count();
         long usuariosAntes = usuarios.count();
+        long fichasAntes = contarTotalFichas(a);
 
         fijarCookiePendiente(sesion, new PendienteGoogleEstado(
                 "VINCULAR_CONTRASENA", "sub-c-sin-csrf", usuario.getCorreo(), "Nombre", null, null,
@@ -54,6 +55,9 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
 
         assertThat(identidades.count()).isEqualTo(identidadesAntes);
         assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(contarTotalFichas(a)).isEqualTo(fichasAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_PENDIENTE.equals(c.getName()) && !c.getValue().isBlank());
         assertThat(sesion.cookies().getCookieStore().getCookies())
                 .noneMatch(c -> "BT_SESION".equals(c.getName()));
     }
@@ -66,6 +70,7 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
 
         long identidadesAntes = identidades.count();
         long usuariosAntes = usuarios.count();
+        long fichasAntes = contarTotalFichas(a);
 
         fijarCookiePendiente(sesion, new PendienteGoogleEstado(
                 "VINCULAR_CONTRASENA", "sub-c-csrf-inv", usuario.getCorreo(), "Nombre", null, null,
@@ -80,8 +85,82 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
 
         assertThat(identidades.count()).isEqualTo(identidadesAntes);
         assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(contarTotalFichas(a)).isEqualTo(fichasAntes);
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_PENDIENTE.equals(c.getName()) && !c.getValue().isBlank());
         assertThat(sesion.cookies().getCookieStore().getCookies())
                 .noneMatch(c -> "BT_SESION".equals(c.getName()));
+    }
+
+    @Test
+    void vincular_conSesionIniciada_sinCsrf_devuelve403SinEfectosNiConsumirPendiente() throws Exception {
+        Usuario usuarioSesion = cuenta("c-sesion-sincsrf");
+        Sesion sesion = login("c-sesion-sincsrf");
+
+        long identidadesAntes = identidades.count();
+        long usuariosAntes = usuarios.count();
+        long fichasAntes = contarTotalFichas(a);
+
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_CONTRASENA", "sub-c-sesion-sincsrf", usuarioSesion.getCorreo(), "Nombre C Sin CSRF", null, null, exp));
+
+        // POST sin cabecera X-XSRF-TOKEN
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/auth/google/vincular",
+                "{\"password\":\"" + CLAVE + "\"}", null);
+
+        assertThat(respuesta.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(contarTotalFichas(a)).isEqualTo(fichasAntes);
+
+        // No consume el pendiente en la sesión ni en la respuesta
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_PENDIENTE.equals(c.getName()) && !c.getValue().isBlank());
+        assertThat(respuesta.headers().allValues("Set-Cookie"))
+                .noneMatch(h -> h.contains(CookiesGoogle.COOKIE_PENDIENTE + "="));
+
+        // Conserva la sesión activa existente
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> "BT_SESION".equals(c.getName()) && !c.getValue().isBlank());
+    }
+
+    @Test
+    void vincular_conSesionIniciada_csrfIncorrecto_devuelve403SinEfectosNiConsumirPendiente() throws Exception {
+        Usuario usuarioSesion = cuenta("c-sesion-csrfinv");
+        Sesion sesion = login("c-sesion-csrfinv");
+
+        long identidadesAntes = identidades.count();
+        long usuariosAntes = usuarios.count();
+        long fichasAntes = contarTotalFichas(a);
+
+        long exp = reloj.instant().plus(Duration.ofMinutes(10)).getEpochSecond();
+        fijarCookiePendiente(sesion, new PendienteGoogleEstado(
+                "VINCULAR_CONTRASENA", "sub-c-sesion-csrfinv", usuarioSesion.getCorreo(), "Nombre C CSRF Invalido", null, null, exp));
+
+        HttpResponse<String> respuesta = http(sesion, "POST", "/api/auth/google/vincular",
+                "{\"password\":\"" + CLAVE + "\"}", "csrf-incorrecto-falso");
+
+        assertThat(respuesta.statusCode()).isEqualTo(403);
+        JsonNode json = mapper.readTree(respuesta.body());
+        assertThat(json.get("codigo").asText()).isEqualTo("PROHIBIDO");
+
+        assertThat(identidades.count()).isEqualTo(identidadesAntes);
+        assertThat(usuarios.count()).isEqualTo(usuariosAntes);
+        assertThat(contarTotalFichas(a)).isEqualTo(fichasAntes);
+
+        // No consume el pendiente en la sesión ni en la respuesta
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> CookiesGoogle.COOKIE_PENDIENTE.equals(c.getName()) && !c.getValue().isBlank());
+        assertThat(respuesta.headers().allValues("Set-Cookie"))
+                .noneMatch(h -> h.contains(CookiesGoogle.COOKIE_PENDIENTE + "="));
+
+        // Conserva la sesión activa existente
+        assertThat(sesion.cookies().getCookieStore().getCookies())
+                .anyMatch(c -> "BT_SESION".equals(c.getName()) && !c.getValue().isBlank());
     }
 
     @Test
@@ -611,5 +690,17 @@ class GoogleVinculacionIT extends GoogleAuthPruebaBase {
                 "SELECT count(*) FROM auditoria_plataforma WHERE actor_id=? AND accion='VINCULAR_GOOGLE' AND objetivo_id=?",
                 Long.class, usuario.getId(), usuario.getId());
         assertThat(auditorias).isEqualTo(1L);
+    }
+
+    /**
+     * Cuenta fichas de cliente en el negocio dentro de una transacción con ámbito RLS fijado.
+     * @param negocio identificador del negocio
+     * @return total de registros en la tabla cliente para ese negocio
+     */
+    private long contarTotalFichas(long negocio) {
+        return new TransactionTemplate(gestor).execute(status -> {
+            jdbc.queryForObject("select set_config('app.negocio_id', ?, true)", String.class, String.valueOf(negocio));
+            return jdbc.queryForObject("select count(*) from cliente where negocio_id=?", Long.class, negocio);
+        });
     }
 }

@@ -449,6 +449,7 @@ public class GoogleCallbackRealIT extends GoogleAuthPruebaBase {
         Sesion sesion = anonima();
         DatosInicioAuth inicio = iniciarAutorizacion(sesion, "/n/a/reservar");
 
+        proximoNonce = inicio.nonce();
         // Emitimos el código ligado a un code_challenge alterado
         String codeInvalido = emitirCodigo(inicio.codeChallenge() + "-alterado-pkce");
 
