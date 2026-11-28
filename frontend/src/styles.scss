@@ -7,6 +7,13 @@
   font-weight: 300 900;
   src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-italic.woff2') format('woff2');
+}
 
 :root {
   --borde-sup: env(safe-area-inset-top, 0px);
@@ -50,10 +57,10 @@ html {
       filled-container-height: 48px,
       outlined-container-height: 44px,
       text-container-height: 44px,
-      filled-container-shape: var(--radius-control),
-      outlined-container-shape: var(--radius-control),
+      filled-container-shape: 999px,
+      outlined-container-shape: 999px,
       text-container-shape: var(--radius-control),
-      text-label-text-color: var(--color-verde),
+      text-label-text-color: var(--color-tinta),
       filled-disabled-container-color: var(--color-desactivado),
       filled-disabled-label-text-color: var(--color-texto-2),
       outlined-disabled-label-text-color: var(--color-texto-2),
@@ -69,7 +76,7 @@ html {
     (
       outlined-container-shape: var(--radius-control),
       outlined-outline-color: var(--color-borde-control),
-      outlined-focus-outline-color: var(--color-verde),
+      outlined-focus-outline-color: var(--color-tinta),
       outlined-label-text-color: var(--color-texto-2),
     )
   );
@@ -91,7 +98,8 @@ body {
   box-sizing: border-box;
 }
 a {
-  color: var(--color-verde);
+  color: var(--color-tinta);
+  text-decoration: underline;
 }
 // Las cuatro últimas: Material anula el contorno en esos controles (`.mdc-button` también en
 // los enlaces con aspecto de botón) con igual especificidad.
@@ -104,21 +112,23 @@ button[mat-stroked-button]:focus-visible,
 .mat-mdc-slide-toggle .mdc-switch:focus-visible,
 mat-step-header.mat-step-header:focus-visible,
 .mat-mdc-menu-item.mat-mdc-menu-item:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 2px solid var(--color-tinta);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }
 // El grupo de botones y la cabecera de pestañas recortan lo que sobresale: contorno hacia dentro.
 .mat-button-toggle .mat-button-toggle-button:focus-visible,
 .mat-mdc-tab.mdc-tab:focus-visible {
-  outline: 3px solid var(--color-verde);
-  outline-offset: -3px;
+  outline: 2px solid var(--color-tinta);
+  outline-offset: -2px;
 }
 input[matInput]:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 2px solid var(--color-tinta);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
 }
 h1 {
-  font: 700 28px/36px var(--font-cuerpo);
+  font: 800 28px/36px var(--font-cuerpo);
   margin: 0 0 12px;
 }
 h2 {
@@ -132,6 +142,18 @@ p {
 button,
 input {
   font: inherit;
+}
+.titulo-marca {
+  font-weight: 850;
+  letter-spacing: -0.01em;
+}
+html[data-titulos='cursiva'] .titulo-marca {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.cifra {
+  font-variant-numeric: tabular-nums;
 }
 .pagina-identidad {
   max-width: 660px;
@@ -183,14 +205,14 @@ input {
 mat-snack-bar-container {
   @include mat.snack-bar-overrides(
     (
-      container-color: var(--color-tinta),
-      supporting-text-color: white,
-      button-color: var(--color-verde-texto-claro),
+      container-color: var(--color-bt-negro),
+      supporting-text-color: var(--color-bt-blanco),
+      button-color: var(--color-bt-gris-300),
     )
   );
   @include mat.button-overrides(
     (
-      text-label-text-color: var(--color-verde-texto-claro),
+      text-label-text-color: var(--color-bt-gris-300),
     )
   );
 }
@@ -306,7 +328,7 @@ html {
     (
       container-color: var(--color-superficie),
       container-shape: var(--radius-dialogo),
-      container-elevation-shadow: 0 16px 48px rgba(23, 34, 30, 0.2),
+      container-elevation-shadow: 0 16px 48px rgba(10, 10, 10, 0.2),
       subhead-font: var(--font-cuerpo),
       subhead-size: 22px,
       subhead-weight: 700,

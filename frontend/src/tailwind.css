@@ -3,36 +3,61 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @source "./app";
 @theme static {
-  --color-fondo: #f6f8f7;
-  --color-superficie: #ffffff;
-  --color-tinta: #17221e;
-  --color-texto-2: #5b6b65;
-  --color-verde: #145c43;
-  --color-verde-hover: #0f4d37;
-  --color-verde-claro: #e3f1ea;
-  --color-verde-texto-claro: #d7ebe1;
-  --color-linea: #e1e7e4;
-  --color-borde-control: #c9d6d0;
-  --color-desactivado: #e7ecea;
-  --color-pendiente: #7a4a00;
-  --color-pendiente-fondo: #fcefd4;
-  --color-confirmada: #0f4d37;
-  --color-confirmada-fondo: #e3f1ea;
-  --color-en-atencion: #1c4f7c;
-  --color-en-atencion-fondo: #e1edf8;
-  --color-completada: #3f4b46;
-  --color-completada-fondo: #ecefee;
-  --color-no-asistio: #9a261d;
-  --color-no-asistio-fondo: #fbe6e4;
-  --color-cancelada: #9a261d;
-  --color-cancelada-fondo: #fbe6e4;
-  --color-riesgo-borde: #ebc7c3;
-  --color-error-texto: #7a1f17;
-  --color-aviso-fondo: #fcefd4;
-  --color-aviso-texto: #5c3a00;
+  /* Primitivas de la paleta neutra (V2-UI E4 §6) */
+  --color-bt-negro: #0a0a0a;
+  --color-bt-gris-800: #262626;
+  --color-bt-gris-700: #404040;
+  --color-bt-gris-600: #525252;
+  --color-bt-gris-500: #6b6b6b;
+  --color-bt-gris-400: #a3a3a3;
+  /* Borde de controles: 3,4:1 sobre blanco (WCAG 1.4.11); el gris-300 queda para separadores. */
+  --color-bt-gris-450: #8a8a8a;
+  --color-bt-gris-300: #d4d4d4;
+  --color-bt-gris-200: #e5e5e5;
+  --color-bt-gris-100: #f2f2f2;
+  --color-bt-gris-50: #f7f7f7;
+  --color-bt-blanco: #ffffff;
+
+  /*
+   * Tokens semánticos reasignados a la nueva paleta blanco, negro y grises.
+   * Los nombres verde* se conservan por compatibilidad con el código actual
+   * y se renombrarán al rediseñar las pantallas.
+   */
+  --color-fondo: var(--color-bt-gris-50);
+  --color-superficie: var(--color-bt-blanco);
+  --color-tinta: var(--color-bt-negro);
+  --color-texto-2: var(--color-bt-gris-600);
+  --color-verde: var(--color-bt-negro);
+  --color-verde-hover: var(--color-bt-gris-800);
+  --color-verde-claro: var(--color-bt-gris-100);
+  --color-verde-texto-claro: var(--color-bt-gris-300);
+  --color-linea: var(--color-bt-gris-200);
+  --color-borde-control: var(--color-bt-gris-450);
+  --color-desactivado: var(--color-bt-gris-100);
+
+  /* Estados (§6) */
+  --color-pendiente: #92400e;
+  --color-pendiente-fondo: #fef3c7;
+  --color-confirmada: #0a0a0a;
+  --color-confirmada-fondo: #f2f2f2;
+  --color-en-atencion: #1e40af;
+  --color-en-atencion-fondo: #dbeafe;
+  --color-completada: #166534;
+  --color-completada-fondo: #dcfce7;
+  --color-cancelada: #525252;
+  --color-cancelada-fondo: #ffffff;
+  --color-no-asistio: #991b1b;
+  --color-no-asistio-fondo: #fee2e2;
+  --color-riesgo-borde: #fecaca;
+  --color-error-texto: #991b1b;
+  --color-aviso-fondo: #fef3c7;
+  --color-aviso-texto: #92400e;
+
   --font-cuerpo: 'Figtree Variable', system-ui, sans-serif;
   --radius-tarjeta: 16px;
   --radius-control: 12px;
   --radius-dia: 14px;
   --radius-dialogo: 20px;
+  --radius-panel: 20px;
+  --radius-pildora: 999px;
 }
