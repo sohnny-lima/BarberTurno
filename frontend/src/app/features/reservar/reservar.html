@@ -1,5 +1,18 @@
 <section class="reservar" [attr.aria-busy]="store.cargando()">
-  <h1 [class.oculto]="movil() && store.sesion.autenticado()">{{ titulo() }}</h1>
+  @if (!store.asistida() && !store.reserva() && store.paso() === 0) {
+    <header class="cabecera-barberia">
+      <span class="marca-reserva">BarberTurno</span>
+      <p class="nombre-barberia titulo-marca">{{ store.negocio.nombre() }}</p>
+      <p>Elija su servicio, día y hora. Pago presencial en la barbería.</p>
+    </header>
+  }
+  <h1
+    class="titulo-marca"
+    [class.inicio-publico]="!store.asistida() && !store.reserva() && store.paso() === 0"
+    [class.oculto]="movil() && store.sesion.autenticado()"
+  >
+    {{ titulo() }}
+  </h1>
   <p class="subtitulo">{{ subtitulo() }} Todas las horas corresponden a Lima.</p>
   @if (store.mensaje() && store.paso() !== 1) {
     <ng-container [ngTemplateOutlet]="alerta" />
@@ -66,7 +79,7 @@
         }
         <mat-step
           [label]="
-            movil() ? (store.reserva() ? 'Profesional' : 'Servicio') : 'Servicio y profesional'
+            store.reserva() ? (movil() ? 'Profesional' : 'Servicio y profesional') : 'Servicio'
           "
           [completed]="store.pasoUnoCompleto()"
           [editable]="!store.enviando()"
@@ -198,6 +211,12 @@
             </section>
             <p class="ayuda">Todas las horas corresponden a Lima.</p>
             <div class="acciones barra-reserva" [hidden]="!movil()">
+              @if (store.servicio(); as servicio) {
+                <span class="servicio-barra"
+                  >{{ servicio.nombre }} ·
+                  <span class="cifra">S/ {{ servicio.precio.toFixed(2) }}</span></span
+                >
+              }
               <span class="resumen-corto">
                 @if (store.franja(); as franja) {
                   {{ diaSeleccionado(franja.inicio) }}, {{ franja.inicio | fechaLima: 'hora' }} a
@@ -261,7 +280,7 @@
                       </div>
                       <div>
                         <dt>Precio</dt>
-                        <dd>S/ {{ servicio.precio.toFixed(2) }}</dd>
+                        <dd class="cifra">S/ {{ servicio.precio.toFixed(2) }}</dd>
                       </div>
                     </dl>
                   </div>

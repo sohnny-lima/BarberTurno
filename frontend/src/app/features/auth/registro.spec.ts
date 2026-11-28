@@ -64,7 +64,9 @@ describe('Formulario de registro', () => {
         .querySelector('[formControlName=password]')
         .getAttribute('aria-describedby'),
     ).toContain('ayuda-password');
-    expect(fixture.nativeElement.querySelector('img').getAttribute('alt')).toBe('');
+    expect(fixture.nativeElement.querySelector('.marca-barberturno').textContent.trim()).toBe(
+      'BarberTurno',
+    );
   });
   it('exige consentimiento antes de enviar', () => {
     rellenar();

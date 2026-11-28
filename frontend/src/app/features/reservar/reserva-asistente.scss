@@ -9,16 +9,18 @@ app-reservar app-reserva-asistente {
       header-label-text-size: 14px,
       header-selected-state-label-text-color: var(--color-verde),
       header-height: 80px,
-      header-icon-background-color: white,
+      header-icon-background-color: var(--color-superficie),
       header-icon-foreground-color: var(--color-texto-2),
-      header-done-state-icon-background-color: var(--color-verde-claro),
-      header-done-state-icon-foreground-color: var(--color-verde),
+      header-selected-state-icon-background-color: var(--color-tinta),
+      header-selected-state-icon-foreground-color: var(--color-superficie),
+      header-done-state-icon-background-color: var(--color-tinta),
+      header-done-state-icon-foreground-color: var(--color-superficie),
       header-edit-state-icon-background-color: var(--color-verde-claro),
       header-edit-state-icon-foreground-color: var(--color-verde),
     )
   );
   .mat-step-icon:has(.indicador-pendiente) {
-    background-color: white;
+    background-color: var(--color-superficie);
     color: var(--color-texto-2);
   }
   .mat-horizontal-content-container {
@@ -61,7 +63,7 @@ app-reservar app-reserva-asistente {
       border: 1px solid var(--color-borde-control);
     }
     .mat-step-icon-selected {
-      border-color: var(--color-verde);
+      border-color: var(--color-tinta);
     }
   }
 }

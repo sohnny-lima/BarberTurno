@@ -9,7 +9,8 @@
     <h3>{{ reserva.servicio.nombre }}</h3>
 
     <p>
-      {{ reserva.duracionMin }} minutos · S/ {{ reserva.precioRef.toFixed(2) }} · Pago presencial
+      {{ reserva.duracionMin }} minutos ·
+      <span class="cifra">S/ {{ reserva.precioRef.toFixed(2) }}</span> · Pago presencial
     </p>
     <p>Se conservan el servicio, el precio y la duración de su cita.</p>
   </div>
@@ -40,11 +41,18 @@
           ><strong>{{ servicio.nombre }}</strong
           ><small>{{ servicio.duracionMin }} min</small></span
         >
-        <strong class="precio">S/ {{ servicio.precio.toFixed(2) }}</strong>
+        <strong class="precio cifra">S/ {{ servicio.precio.toFixed(2) }}</strong>
+        @if (store.servicioId() === servicio.id) {
+          <span class="marca-elegido" aria-hidden="true">✓</span>
+          <span class="oculto" [id]="'estado-servicio-' + servicio.id">Seleccionado</span>
+        }
         <input
           type="radio"
           name="servicio"
           [attr.aria-label]="servicio.nombre"
+          [attr.aria-describedby]="
+            store.servicioId() === servicio.id ? 'estado-servicio-' + servicio.id : null
+          "
           [checked]="store.servicioId() === servicio.id"
           [disabled]="store.enviando()"
           (change)="store.elegirServicio(servicio.id)"
