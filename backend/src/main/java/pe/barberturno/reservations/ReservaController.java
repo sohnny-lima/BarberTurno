@@ -19,7 +19,7 @@ import pe.barberturno.reservations.dto.*;
 /**
  * Rutas RF-08/09/10/11/12/13/17 con sesión, CSRF en escrituras y autorización en servidor.
  * @author Sohnny Walter Lima Infanzón
- * @version 1.0
+ * @version 2.0
  */
 @RestController
 public class ReservaController {
@@ -82,6 +82,8 @@ public class ReservaController {
      * @param servicioId servicio opcional
      * @param estado estado opcional
      * @param clienteId propietario opcional exclusivo de ADMIN
+     * @param q búsqueda opcional por nombre de ficha, teléfono o código; solo ADMIN
+     * @param fichaId ficha local opcional del negocio actual; solo ADMIN
      * @param pagina índice desde cero, predeterminado 0
      * @param tamano tamaño 1 a 100, predeterminado 20
      * @param parametros valores HTTP originales para rechazar filtros presentes vacíos
@@ -94,10 +96,12 @@ public class ReservaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) Long barberoId, @RequestParam(required = false) Long servicioId,
             @RequestParam(required = false) EstadoReserva estado, @RequestParam(required = false) Long clienteId,
+            @RequestParam(required = false) String q, @RequestParam(required = false) Long fichaId,
             @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamano,
             @RequestParam Map<String, String> parametros) {
         validarVacios(parametros);
-        return consultas.listar(actor, desde, hasta, barberoId, servicioId, estado, clienteId, pagina, tamano);
+        return consultas.listar(actor, desde, hasta, barberoId, servicioId, estado, clienteId, pagina, tamano,
+                q, fichaId);
     }
 
     /**
@@ -167,7 +171,8 @@ public class ReservaController {
     }
 
     private static void validarVacios(Map<String, String> parametros) {
-        for (String clave : new String[]{"estado", "desde", "hasta", "barberoId", "servicioId", "clienteId", "pagina", "tamano"}) {
+        for (String clave : new String[]{"estado", "desde", "hasta", "barberoId", "servicioId", "clienteId",
+                "fichaId", "pagina", "tamano"}) {
             if (parametros.containsKey(clave) && parametros.get(clave).isBlank()) {
                 throw new NegocioException(ErrorCodigo.VALIDACION, "El parámetro " + clave + " no puede estar vacío.");
             }

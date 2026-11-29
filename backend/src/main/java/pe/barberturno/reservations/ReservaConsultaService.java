@@ -20,7 +20,7 @@ import pe.barberturno.users.Rol;
 /**
  * Consultas RF-11/13/17 con autorización en servidor, fechas de Lima y proyección mínima RNF-12.
  * @author Sohnny Walter Lima Infanzón
- * @version 1.0
+ * @version 2.0
  */
 @Service
 @Transactional(readOnly = true)
@@ -66,7 +66,7 @@ public class ReservaConsultaService {
             LocalDate desde, LocalDate hasta, int pagina, int tamano) {
         if (actor.rol() != Rol.CLIENTE) throw prohibido();
         ReservaFiltros.validarRango(desde, hasta, false);
-        return consultar(actor, actor.id(), null, null, estado, desde, hasta, pagina, tamano);
+        return consultar(actor, actor.id(), null, null, estado, desde, hasta, pagina, tamano, null, null);
     }
 
     /**
@@ -86,15 +86,48 @@ public class ReservaConsultaService {
      */
     public PaginaDto<ReservaDto> listar(UsuarioAutenticado actor, LocalDate desde, LocalDate hasta,
             Long barberoId, Long servicioId, EstadoReserva estado, Long clienteId, int pagina, int tamano) {
+        return listar(actor, desde, hasta, barberoId, servicioId, estado, clienteId, pagina, tamano, null, null);
+    }
+
+    /**
+     * Consulta la agenda con búsqueda literal o ficha local; solo ADMIN puede usar esos filtros adicionales.
+     * Las búsquedas se normalizan antes de validar y las fichas ajenas quedan excluidas por negocioId y RLS.
+     * @param actor identidad vigente del personal
+     * @param desde primer día obligatorio
+     * @param hasta último día obligatorio; máximo 366 días inclusivos
+     * @param barberoId perfil opcional para ADMIN o el propio para BARBERO
+     * @param servicioId servicio opcional
+     * @param estado estado opcional
+     * @param clienteId propietario opcional exclusivo de ADMIN
+     * @param pagina índice desde cero
+     * @param tamano cantidad entre 1 y 100
+     * @param q búsqueda opcional de 2 a 60 caracteres en el nombre, teléfono o código de reserva
+     * @param fichaId ficha local opcional del negocio actual, exclusiva de ADMIN
+     * @return página autorizada ordenada por inicio e identidad
+     * @throws NegocioException si un filtro excede permisos, q/fichaId/página son inválidos o el rango es inválido
+     */
+    public PaginaDto<ReservaDto> listar(UsuarioAutenticado actor, LocalDate desde, LocalDate hasta,
+            Long barberoId, Long servicioId, EstadoReserva estado, Long clienteId, int pagina, int tamano,
+            String q, Long fichaId) {
+        String texto = q == null || q.isBlank() ? null : q.trim();
         if (actor.rol() == Rol.BARBERO) {
             long propio = actor.barberoId().orElseThrow(ReservaConsultaService::prohibido);
-            if (clienteId != null || barberoId != null && barberoId != propio) throw prohibido();
+            if (clienteId != null || fichaId != null || texto != null
+                    || barberoId != null && barberoId != propio) throw prohibido();
             barberoId = propio;
         } else if (actor.rol() != Rol.ADMIN) {
             throw prohibido();
         }
+        if (texto != null && (texto.length() < 2 || texto.length() > 60)) {
+            throw new NegocioException(ErrorCodigo.VALIDACION,
+                    "La búsqueda debe tener entre 2 y 60 caracteres.");
+        }
+        if (fichaId != null && fichaId <= 0) {
+            throw new NegocioException(ErrorCodigo.VALIDACION, "La ficha debe ser válida.");
+        }
         ReservaFiltros.validarRango(desde, hasta, true);
-        return consultar(actor, clienteId, barberoId, servicioId, estado, desde, hasta, pagina, tamano);
+        return consultar(actor, clienteId, barberoId, servicioId, estado, desde, hasta, pagina, tamano,
+                texto, fichaId);
     }
 
     /**
@@ -125,12 +158,14 @@ public class ReservaConsultaService {
     }
 
     private PaginaDto<ReservaDto> consultar(UsuarioAutenticado actor, Long clienteId, Long barberoId,
-            Long servicioId, EstadoReserva estado, LocalDate desde, LocalDate hasta, int pagina, int tamano) {
+            Long servicioId, EstadoReserva estado, LocalDate desde, LocalDate hasta, int pagina, int tamano,
+            String q, Long fichaId) {
         if (pagina < 0 || tamano < 1 || tamano > 100) {
             throw new NegocioException(ErrorCodigo.VALIDACION,
                     "La página debe ser al menos 0 y el tamaño debe estar entre 1 y 100.");
         }
-        var filtros = ReservaFiltros.criterio(negocio.negocioActual().orElseThrow(), clienteId, barberoId, servicioId, estado, desde, hasta);
+        var filtros = ReservaFiltros.criterio(negocio.negocioActual().orElseThrow(), clienteId, barberoId,
+                servicioId, estado, desde, hasta, fichaId, q);
         var resultado = reservas.findAll(filtros, PageRequest.of(pagina, tamano, Sort.by("inicio", "id")));
         var ahora = reloj.instant();
         var parametros = reglasNegocio.reservas();
