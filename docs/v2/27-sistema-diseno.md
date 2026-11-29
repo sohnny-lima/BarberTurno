@@ -61,7 +61,7 @@ Horas, importes, códigos BT y conteos: siempre `tabular-nums`. Mayúsculas solo
 - **Controles:** objetivo táctil ≥ `--alto-control` (44); acción principal `--alto-accion` (48).
 
 ## 5. Patrones de componentes
-- **Botones (jerarquía):** una acción principal por vista (`mat-flat-button`, píldora negra); secundarias `mat-stroked-button` (píldora contorneada) o tonal; terciarias `mat-button`; riesgo con la clase `.riesgo`. Hover/activo/foco/desactivado los aplica `styles.scss`.
+- **Botones (jerarquía):** una acción principal por vista (`mat-flat-button`, píldora negra); secundarias `mat-stroked-button` (píldora contorneada) o tonal; terciarias `mat-button`; riesgo con la clase `.riesgo` (texto o contorno rojo; en la confirmación de una acción destructiva, `mat-flat-button class="riesgo"`: relleno rojo). Hover/activo/foco/desactivado los aplica `styles.scss`.
 - **Cabecera de página:** `h1` + línea de contexto `--fuente-pequeno` en `--color-texto-2` + acciones a la derecha (en el celular, debajo y a todo el ancho).
 - **Tarjeta:** `.tarjeta` o `background: --color-superficie; border: 1px solid --color-linea; border-radius: --radius-tarjeta;` relleno 20–24 (16 en el celular). Título `h3` o `--fuente-seccion`.
 - **Listas y tablas:** filas de ≥ 56 px separadas por `--color-linea`; cabecera `--fuente-etiqueta` en `--color-texto-2` sobre `--color-superficie-2`; *hover* `--color-superficie-2`; cifras alineadas a la derecha con `tabular-nums`. En el celular, la tabla pasa a tarjetas-fila (patrón `lista-adaptable`).

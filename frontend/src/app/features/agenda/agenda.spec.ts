@@ -415,19 +415,18 @@ describe('Agenda operativa', () => {
       const botones = Array.from(detalle.querySelectorAll('app-agenda-acciones button')).map((b) =>
         (b as HTMLElement).textContent?.trim(),
       );
-      expect(botones).toEqual(
-        escritorio ? ['Iniciar atención', 'Reprogramar', ''] : ['Iniciar atención', ''],
-      );
+      // El panel de detalle tiene sitio en cualquier ancho: principal y Reprogramar como botones.
+      expect(botones).toEqual(['Iniciar atención', 'Reprogramar', '']);
       const mas = detalle.querySelector('.mas') as HTMLButtonElement;
       expect(mas.getAttribute('aria-label')).toBe('Más acciones para BT-101');
       mas.click();
       await fixture.whenStable();
       const items = Array.from(document.querySelectorAll('[role="menuitem"]'));
-      expect(items.map((n) => n.textContent?.trim())).toEqual(
-        escritorio
-          ? ['No asistió', 'Cancelar', 'Ver cambios']
-          : ['No asistió', 'Reprogramar', 'Cancelar', 'Ver cambios'],
-      );
+      expect(items.map((n) => n.textContent?.trim())).toEqual([
+        'No asistió',
+        'Cancelar',
+        'Ver cambios',
+      ]);
       (items.at(-1) as HTMLButtonElement).click();
       expect(open).toHaveBeenCalledWith(
         AuditoriaDialogo,
@@ -435,7 +434,7 @@ describe('Agenda operativa', () => {
       );
     },
   );
-  it('Semana en tarjetas lleva la principal al menú y mantiene teléfono con destino original', async () => {
+  it('en la semana, el detalle ofrece la principal como botón y el teléfono con destino original', async () => {
     const fixture = crear();
     fixture.componentInstance.formulario.controls.vista.setValue('semana');
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-11' });
@@ -451,11 +450,19 @@ describe('Agenda operativa', () => {
     const enlace = detalle.querySelector('a[href^="tel:"]') as HTMLAnchorElement;
     expect(enlace.textContent.trim()).toBe('987 412 036');
     expect(enlace.getAttribute('href')).toBe('tel:987412036');
-    expect(detalle.textContent).not.toContain('Confirmar');
+    const confirmar = Array.from(detalle.querySelectorAll('app-agenda-acciones button')).find(
+      (b) => b.textContent?.trim() === 'Confirmar',
+    ) as HTMLButtonElement;
+    expect(confirmar).toBeDefined();
     detalle.querySelector('.mas')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.whenStable();
-    const confirmar = document.querySelector('[role="menuitem"]') as HTMLButtonElement;
-    expect(confirmar.textContent?.trim()).toBe('Confirmar');
+    // La principal no se duplica en el menú.
+    expect(
+      Array.from(document.querySelectorAll('[role="menuitem"]')).map((n) => n.textContent?.trim()),
+    ).not.toContain('Confirmar');
+    (document.querySelector('[role="menuitem"]') as HTMLElement | null)?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     confirmar.click();
     expect(open).toHaveBeenCalledWith(
       TransicionDialogo,

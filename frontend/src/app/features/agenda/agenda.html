@@ -411,8 +411,8 @@
     <app-agenda-acciones
       [reserva]="reserva"
       [admin]="admin()"
-      [escritorio]="escritorio()"
-      [semana]="vista() === 'semana'"
+      [escritorio]="true"
+      [semana]="false"
       [barberosDisponibles]="!!barberos().length"
       (transicion)="transicionar(reserva, $event)"
       (cancelar)="cancelar(reserva)"

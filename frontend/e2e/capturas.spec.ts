@@ -424,10 +424,8 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
   await focoVisible(mas);
-  if (movil(page)) await mas.press('Enter');
-  const reprogramar = movil(page)
-    ? page.getByRole('menuitem', { name: 'Reprogramar', exact: true })
-    : cita.getByRole('button', { name: 'Reprogramar', exact: true });
+  // En el panel de detalle, Reprogramar es un botón en cualquier ancho (V2-UI E6).
+  const reprogramar = cita.getByRole('button', { name: 'Reprogramar', exact: true });
   await reprogramar.focus();
   await reprogramar.press('Enter');
   const dialogo = page.getByRole('dialog');

@@ -364,8 +364,14 @@ svg:not(.trazo-propio) [stroke]:not([stroke='none']) {
       text-label-text-color: var(--color-riesgo),
       outlined-label-text-color: var(--color-riesgo),
       outlined-outline-color: var(--color-riesgo-borde),
+      filled-container-color: var(--color-riesgo),
+      filled-label-text-color: var(--color-sobre-principal),
     )
   );
+}
+// Confirmación destructiva (cancelar una cita, desactivar): botón relleno rojo (6,5:1 con el texto).
+button[mat-flat-button].riesgo:not(:disabled):hover {
+  background-color: var(--color-error-texto);
 }
 mat-snack-bar-container {
   @include mat.snack-bar-overrides(

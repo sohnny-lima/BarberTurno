@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, sesionApi } from './fixture';
 
@@ -7,7 +7,7 @@ import { test, expect, sesionApi } from './fixture';
  * Recorrido de TODAS las pantallas existentes con el sistema de diseño A (V2-UI E6, docs/v2/27).
  * Por pantalla: captura de página completa, sin desborde horizontal y sin infracciones graves de axe
  * (comprobaciones blandas: el recorrido sigue y el informe las lista todas). Deja PNG en
- * tmp/capturas-rediseno/<proyecto>/ y el inventario en tmp/capturas-rediseno/inventario-<proyecto>.json.
+ * tmp/capturas-rediseno/<proyecto>/ y el inventario en tmp/capturas-rediseno/inventario-<proyecto>.jsonl.
  * Datos de la semilla demo, ficticios; reloj fijo del fixture (28/09/2026 09:00 Lima).
  */
 interface Fila {
@@ -18,7 +18,6 @@ interface Fila {
   desborde: boolean;
   axe: string[];
 }
-const inventario: Fila[] = [];
 const carpeta = () => `tmp/capturas-rediseno/${test.info().project.name}`;
 
 async function entrar(page: Page, correo: string) {
@@ -59,7 +58,13 @@ async function capturar(page: Page, pantalla: string, perfil: string) {
   const axe = (await new AxeBuilder({ page }).analyze()).violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
-  inventario.push({ pantalla, perfil, ruta: new URL(page.url()).pathname, ancho, desborde, axe });
+  const fila: Fila = { pantalla, perfil, ruta: new URL(page.url()).pathname, ancho, desborde, axe };
+  // Una línea por pantalla: sobrevive a los reinicios del proceso de pruebas tras un fallo.
+  mkdirSync('tmp/capturas-rediseno', { recursive: true });
+  appendFileSync(
+    `tmp/capturas-rediseno/inventario-${test.info().project.name}.jsonl`,
+    JSON.stringify(fila) + '\n',
+  );
   expect.soft(desborde, `${pantalla}: desborde horizontal`).toBe(false);
   expect.soft(axe, `${pantalla}: axe`).toEqual([]);
   const superpuesta =
@@ -121,14 +126,6 @@ async function abrirCita(page: Page) {
   await expect(page.locator('[data-detalle-cita]')).toBeVisible();
 }
 
-test.afterAll(() => {
-  mkdirSync('tmp/capturas-rediseno', { recursive: true });
-  writeFileSync(
-    `tmp/capturas-rediseno/inventario-${test.info().project.name}.json`,
-    JSON.stringify(inventario, null, 2),
-  );
-});
-
 test('visitante: acceso, registro, privacidad, reserva y estados', async ({ page }) => {
   test.setTimeout(300_000);
   mkdirSync(carpeta(), { recursive: true });
@@ -153,6 +150,9 @@ test('visitante: acceso, registro, privacidad, reserva y estados', async ({ page
   await capturar(page, '09-barberia-inexistente', perfil);
   await page.goto('/invitacion/token-que-no-existe');
   await capturar(page, '10-invitacion-invalida', perfil);
+  await page.goto('/una-ruta-que-no-existe');
+  await expect(page.locator('main')).toBeVisible();
+  await capturar(page, '11-ruta-desconocida', perfil);
 });
 
 test('cliente: Mis citas, avisos, cancelar, reprogramar, perfil y barberías', async ({ page }) => {
@@ -182,6 +182,9 @@ test('cliente: Mis citas, avisos, cancelar, reprogramar, perfil y barberías', a
   await capturar(page, '26-sus-barberias', perfil);
   await page.goto('/cambiar-password');
   await capturar(page, '27-cambiar-contrasena', perfil);
+  await page.goto('/n/barberturno/configuracion');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await capturar(page, '28-sin-acceso-en-barberia', perfil);
 });
 
 test('barbero: agenda del día, detalle, semana y cuenta', async ({ page }) => {
@@ -220,6 +223,23 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
   await page.goto('/n/barberturno/agenda');
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await capturar(page, '42-agenda-dia', perfil);
+  await page.getByLabel('Fecha de Lima', { exact: true }).fill('2026-12-25');
+  await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+  await capturar(page, '42b-agenda-vacia', perfil);
+  await page.route('**/api/n/barberturno/reservas?*', (r) =>
+    r.fulfill({
+      status: 503,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ detail: 'Agenda temporalmente no disponible.' }),
+    }),
+  );
+  await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
+  await expect(page.locator('app-agenda [role="alert"]').first()).toBeVisible();
+  await capturar(page, '42c-agenda-error', perfil);
+  await page.unroute('**/api/n/barberturno/reservas?*');
+  await page.goto('/n/barberturno/agenda');
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await abrirCita(page);
   await capturar(page, '43-agenda-detalle', perfil);
   const detalle = page.locator('[data-detalle-cita]');
@@ -244,7 +264,10 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
   await page.getByRole('radio', { name: 'Semana', exact: true }).click();
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await capturar(page, '48-agenda-semana', perfil);
-  await recorrerReserva(page, '49-reserva-asistida', perfil);
+  // Reserva asistida: cuatro pasos, empieza por el cliente.
+  await page.goto('/n/barberturno/reservar');
+  await expect(page.locator('mat-step-header')).toHaveCount(4);
+  await capturar(page, '49-reserva-asistida-1-cliente', perfil);
   for (const [n, ruta, boton] of [
     ['50-servicios', 'admin/servicios', 'Nuevo servicio'],
     ['52-barberos', 'admin/barberos', 'Nuevo barbero'],
@@ -269,6 +292,10 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
     await page.goto('/n/barberturno/' + ruta);
     await expect(page.locator('main h1').first()).toBeVisible();
     await capturar(page, n, perfil);
+    if (n === '59-whatsapp' && (await abrirSiExiste(page.locator('main a[href*="/whatsapp/"]')))) {
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await capturar(page, '59b-whatsapp-conversacion', perfil);
+    }
   }
   await page.goto('/negocios');
   await capturar(page, '61-sus-barberias-propietario', perfil);
