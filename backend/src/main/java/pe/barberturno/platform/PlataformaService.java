@@ -88,12 +88,14 @@ public class PlataformaService {
         auditar(actor.id(), "LISTAR_NEGOCIOS", null, null);
         return filas.stream().map(f -> {
             long id = ((Number) f[0]).longValue();
-            var suscripcion = suscripciones.consultar(id);
-            var vence = suscripcion.modalidad() == pe.barberturno.billing.Modalidad.PRUEBA
-                    ? suscripcion.pruebaFin() : suscripcion.periodoFin();
+            // Estado calculado con las columnas del JOIN, sin una consulta por negocio (revisión g168-1).
+            var modalidad = pe.barberturno.billing.Modalidad.valueOf((String) f[6]);
+            var estado = suscripciones.estadoDe(modalidad, f[7], f[8]);
+            var limite = suscripciones.instanteDe(modalidad == pe.barberturno.billing.Modalidad.PRUEBA ? f[7] : f[8]);
+            var vence = limite == null ? null : pe.barberturno.common.time.TiempoNegocio.aLima(limite);
             return new NegocioPlataformaDto(id, (String) f[1], (String) f[2],
                     EstadoNegocio.valueOf((String) f[3]), ((Number) f[4]).longValue(),
-                    suscripcion.plan(), suscripcion.estado(), vence);
+                    pe.barberturno.billing.Plan.valueOf((String) f[5]), estado, vence);
         }).toList();
     }
 

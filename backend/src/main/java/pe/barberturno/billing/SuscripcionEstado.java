@@ -51,9 +51,10 @@ public final class SuscripcionEstado {
         Objects.requireNonNull(limite);
         Objects.requireNonNull(ahora);
         if (!ahora.isBefore(limite)) return 0;
-        long segundos = Duration.between(ahora, limite).getSeconds();
-        return Math.toIntExact((segundos + Duration.ofDays(1).getSeconds() - 1)
-                / Duration.ofDays(1).getSeconds());
+        Duration restante = Duration.between(ahora, limite);
+        long dias = restante.toDays();
+        // Redondeo hacia arriba sin perder fracciones de segundo (revisión Codex 175-6).
+        return Math.toIntExact(restante.minusDays(dias).isZero() ? dias : dias + 1);
     }
 
     /**

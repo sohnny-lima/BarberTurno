@@ -47,6 +47,9 @@ class SuscripcionEstadoTest {
         assertThat(SuscripcionEstado.diasRestantes(FIN.plusSeconds(1), FIN)).isEqualTo(1);
         assertThat(SuscripcionEstado.diasRestantes(FIN, FIN)).isZero();
         assertThat(SuscripcionEstado.diasRestantes(FIN.minusSeconds(1), FIN)).isZero();
+        assertThat(SuscripcionEstado.diasRestantes(FIN.plusMillis(500), FIN)).isEqualTo(1);
+        assertThat(SuscripcionEstado.diasRestantes(FIN.plus(java.time.Duration.ofDays(1)).plusMillis(500), FIN)).isEqualTo(2);
+        assertThat(SuscripcionEstado.diasRestantes(FIN.plus(java.time.Duration.ofDays(1)), FIN)).isEqualTo(1);
     }
 
     @Test

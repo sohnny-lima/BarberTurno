@@ -12,7 +12,7 @@ public enum EstadoSuscripcion {
     EN_PRUEBA,
     /** Dentro de un periodo pagado. */
     ACTIVA,
-    /** Periodo pagado vencido, aún dentro de la gracia de solo lecturas y cancelaciones permitidas. */
+    /** Periodo pagado vencido hace menos de los días de gracia: sigue operativa, con aviso de pago pendiente. */
     EN_GRACIA,
     /** Sin periodo operativo vigente. */
     VENCIDA

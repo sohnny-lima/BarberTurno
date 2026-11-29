@@ -26,10 +26,16 @@ public enum Plan {
         this.funciones = Set.copyOf(funciones);
     }
 
-    /** @return precio mensual en céntimos de sol peruano */
+    /**
+     * Precio mensual publicado, con IGV incluido según la matriz comercial.
+     * @return precio mensual en céntimos de sol peruano
+     */
     public int precioCentimos() { return precioCentimos; }
 
-    /** @return máximo de barberos activos admitido por el plan */
+    /**
+     * Tope del plan que se combina con el límite configurado por el negocio.
+     * @return máximo de barberos activos admitido por el plan
+     */
     public int limiteBarberos() { return limiteBarberos; }
 
     /**
@@ -38,6 +44,9 @@ public enum Plan {
      */
     public boolean vendible() { return vendible; }
 
-    /** @return funciones incluidas en el catálogo, en orden de declaración */
+    /**
+     * Funciones que el servidor permite usar con este plan.
+     * @return funciones incluidas en el catálogo, en orden de declaración
+     */
     public Set<Funcion> funciones() { return funciones; }
 }

@@ -39,9 +39,11 @@ public class SuscripcionService {
     /**
      * Recibe persistencia de plataforma, reloj y duraciones comerciales configurables.
      * @param entidades consultas transaccionales con negocio explícito
+     * @param usuarios bloqueo de la cuenta propietaria antes de aplicar la regla de una prueba por cuenta
      * @param clock fuente única del tiempo
      * @param diasPrueba duración exacta de prueba en días de 24 horas
      * @param diasGracia duración de gracia posterior a un periodo pagado
+     * @param registroAbierto si se publica el alta pública de dueños en el catálogo de planes
      */
     public SuscripcionService(EntityManager entidades, UsuarioRepository usuarios, Clock clock,
             @Value("${barberturno.saas.dias-prueba:7}") int diasPrueba,
@@ -280,6 +282,25 @@ public class SuscripcionService {
     public boolean registroAbierto() {
         return registroAbierto;
     }
+
+    /**
+     * Calcula el estado efectivo a partir de columnas ya leídas, sin otra consulta (listado de plataforma).
+     * @param modalidad modalidad guardada en {@code suscripcion}
+     * @param pruebaFin fin de la prueba leído de la base, en cualquier tipo temporal de JDBC, o {@code null}
+     * @param periodoFin fin del periodo pagado leído de la base, o {@code null}
+     * @return estado vigente según el Clock y los días de gracia configurados
+     */
+    public EstadoSuscripcion estadoDe(Modalidad modalidad, Object pruebaFin, Object periodoFin) {
+        return SuscripcionEstado.calcular(modalidad, instante(pruebaFin), instante(periodoFin), clock.instant(),
+                diasGracia);
+    }
+
+    /**
+     * Convierte un valor temporal de una consulta nativa en un instante absoluto.
+     * @param valor {@code Instant}, {@code Timestamp} u {@code OffsetDateTime} leído de la base, o {@code null}
+     * @return el instante equivalente, o {@code null}
+     */
+    public Instant instanteDe(Object valor) { return instante(valor); }
 
     private Registro leer(long negocioId) {
         var filas = entidades.createNativeQuery("""

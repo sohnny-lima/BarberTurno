@@ -17,7 +17,8 @@ CREATE TABLE suscripcion (
         OR (prueba_inicio IS NOT NULL AND prueba_fin > prueba_inicio)),
     CONSTRAINT suscripcion_pagada_coherente CHECK (modalidad <> 'PAGADA' OR periodo_fin IS NOT NULL)
 );
-CREATE INDEX suscripcion_prueba_por_ix ON suscripcion (prueba_por) WHERE prueba_por IS NOT NULL;
+-- Una prueba gratuita por cuenta también en el esquema (defensa en profundidad, revisión g168-2).
+CREATE UNIQUE INDEX suscripcion_prueba_por_uk ON suscripcion (prueba_por) WHERE prueba_por IS NOT NULL;
 INSERT INTO suscripcion (negocio_id, plan, modalidad, creada_en, actualizada_en)
 SELECT id, 'PRO', 'PILOTO', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM negocio;
 
@@ -77,6 +78,8 @@ ALTER TABLE auditoria_plataforma ADD CONSTRAINT auditoria_plataforma_destino_coh
 );
 
 REVOKE DELETE ON suscripcion, pago_suscripcion FROM "${rolAplicacion}";
+-- El histórico de pagos es inmutable para la aplicación (revisión Codex 175-1).
+REVOKE UPDATE ON pago_suscripcion FROM "${rolAplicacion}";
 GRANT SELECT, INSERT, UPDATE ON suscripcion TO "${rolAplicacion}";
 GRANT SELECT, INSERT ON pago_suscripcion TO "${rolAplicacion}";
 GRANT USAGE, SELECT ON SEQUENCE pago_suscripcion_id_seq TO "${rolAplicacion}";
