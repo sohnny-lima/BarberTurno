@@ -67,8 +67,10 @@ async function capturar(page: Page, pantalla: string, perfil: string) {
   );
   expect.soft(desborde, `${pantalla}: desborde horizontal`).toBe(false);
   expect.soft(axe, `${pantalla}: axe`).toEqual([]);
+  // Diálogos, menús y el panel u hoja de detalle (fijos): se captura la ventana tal cual; ampliarla
+  // al alto del contenido dejaba la hoja inferior al final de la imagen (revisión visual g164).
   const superpuesta =
-    (await page.locator('.cdk-overlay-pane').filter({ visible: true }).count()) > 0;
+    (await page.locator('.cdk-overlay-pane, [data-detalle-cita]').filter({ visible: true }).count()) > 0;
   const original = page.viewportSize()!;
   if (!superpuesta) {
     const alto = await page.evaluate(() => {

@@ -709,3 +709,15 @@
   align-items: center;
   min-height: var(--alto-control);
 }
+
+/* A 360 px los siete días con su hueco no caben (356 de 328 px): se reparte el ancho y se reduce el
+   hueco para que el domingo no quede cortado (revisión visual c018). */
+@media (max-width: 399.98px) {
+  .tira-semana {
+    gap: var(--espacio-1);
+  }
+  .tira-semana button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
