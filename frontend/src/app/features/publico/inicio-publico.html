@@ -1,0 +1,65 @@
+<app-composicion-acceso>
+  <app-cabecera-pagina
+    class="titulo-marca"
+    titulo="Encontrar su barbería"
+    subtitulo="Reserve un turno desde el enlace de su barbería."
+    [ocultarEnMovil]="false"
+  />
+  @if (ultimaBarberia(); as ultima) {
+    <section class="tarjeta-retorno" aria-label="Última barbería visitada">
+      <div class="retorno-datos">
+        <span class="etiqueta">Última barbería visitada</span>
+        <strong>{{ ultima.nombre }}</strong>
+      </div>
+      <a mat-flat-button [routerLink]="ultima.ruta">Volver a {{ ultima.nombre }}</a>
+    </section>
+  }
+  <form class="formulario" (ngSubmit)="buscar()" [attr.aria-busy]="buscando()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Enlace o nombre de la barbería</mat-label>
+      <input
+        matInput
+        [formControl]="barberia"
+        type="text"
+        maxlength="254"
+        autocomplete="off"
+        enterkeyhint="go"
+      />
+      <mat-hint class="ayuda-barberia">Use el enlace o el nombre corto de su barbería.</mat-hint>
+      <mat-error>{{ errorBarberia() }}</mat-error>
+    </mat-form-field>
+    @if (ultimaBarberia()) {
+      <button mat-stroked-button type="submit" [disabled]="buscando()">
+        {{ buscando() ? 'Buscando…' : 'Buscar' }}
+      </button>
+    } @else {
+      <button mat-flat-button type="submit" [disabled]="buscando()">
+        {{ buscando() ? 'Buscando…' : 'Buscar' }}
+      </button>
+    }
+  </form>
+  <div class="acciones-acceso">
+    <a mat-stroked-button routerLink="/ingresar">Ingresar</a>
+    <a mat-stroked-button routerLink="/registro">Crear cuenta</a>
+  </div>
+  <section class="como-funciona" aria-labelledby="titulo-como-funciona">
+    <h2 id="titulo-como-funciona">Cómo funciona</h2>
+    <ol class="pasos">
+      <li>
+        <span class="paso-numero cifra" aria-hidden="true">1</span>
+        <span>Pida el enlace a su barbería</span>
+      </li>
+      <li>
+        <span class="paso-numero cifra" aria-hidden="true">2</span>
+        <span>Elija servicio, barbero y hora</span>
+      </li>
+      <li>
+        <span class="paso-numero cifra" aria-hidden="true">3</span>
+        <span>Reciba la confirmación</span>
+      </li>
+    </ol>
+  </section>
+  <div class="pie-inicio">
+    <a routerLink="/privacidad">Privacidad</a>
+  </div>
+</app-composicion-acceso>

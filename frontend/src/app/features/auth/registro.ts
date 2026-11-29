@@ -22,6 +22,7 @@ import { NegocioPublicoApi } from '../../core/api/negocio-publico-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { confirmarPassword, errorCampo, mostrarErrores } from '../../shared/formulario';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
+import { esSlug, slugDesdeTexto } from '../../core/negocio/slug';
 import { BotonGoogle } from './boton-google';
 
 @Component({
@@ -60,8 +61,7 @@ export class Registro implements OnInit {
   readonly barberia = new FormControl('', {
     nonNullable: true,
     validators: [
-      (control) =>
-        control.value && !this.slugDesdeTexto(control.value) ? { formato: true } : null,
+      (control) => (control.value && !slugDesdeTexto(control.value) ? { formato: true } : null),
     ],
   });
   readonly ultimaBarberia = signal(this.leerUltimaBarberia());
@@ -107,7 +107,7 @@ export class Registro implements OnInit {
         ?.segments;
       if (!segmentos || segmentos[0]?.path !== 'n') return null;
       const slug = segmentos[1]?.path;
-      return slug && this.esSlug(slug) ? slug : null;
+      return slug && esSlug(slug) ? slug : null;
     } catch {
       return null;
     }
@@ -143,32 +143,16 @@ export class Registro implements OnInit {
   private leerUltimaBarberia() {
     try {
       const slug = localStorage.getItem('barberturno.ultima-barberia');
-      return slug && this.esSlug(slug) ? slug : null;
+      return slug && esSlug(slug) ? slug : null;
     } catch {
       return null;
     }
-  }
-  private esSlug(slug: string) {
-    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
   }
   slugEntrada() {
-    return this.slugDesdeTexto(this.barberia.value);
-  }
-  private slugDesdeTexto(entrada: string) {
-    const texto = entrada.trim();
-    if (this.esSlug(texto)) return texto;
-    try {
-      const url = new URL(texto);
-      if (url.protocol !== 'https:') return null;
-      const segmentos = url.pathname.split('/').filter(Boolean);
-      const slug = segmentos[0] === 'n' ? segmentos[1] : null;
-      return slug && this.esSlug(slug) ? slug : null;
-    } catch {
-      return null;
-    }
+    return slugDesdeTexto(this.barberia.value);
   }
   abrirBarberia(slug = this.slugEntrada()) {
-    if (!slug || !this.esSlug(slug)) return;
+    if (!slug || !esSlug(slug)) return;
     void this.router.navigate(['/n', slug, 'reservar']);
   }
   enviar() {
