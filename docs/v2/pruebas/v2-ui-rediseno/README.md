@@ -22,20 +22,43 @@
 | Prueba | Resultado |
 |---|---|
 | `npm run lint` (ESLint, `tsc` de los E2E y `comprobar-estilos.mjs`) | OK; sin valores visuales escritos a mano en `src/app` |
-| Unitarias (`ng test`) | 724 de 724 (los 5 de la preferencia de cursiva retirada ya no existen; hay pruebas nuevas de la Agenda, la leyenda, cancelar, Google y los estados vacíos) |
+| Unitarias (`ng test`) | **724 de 724** (se retiraron las 5 de la preferencia de cursiva; hay pruebas nuevas de la Agenda —posición, carriles, bloqueos de varios días, carrera de carga, cancelación, filtro A→B→Todos, foco, semana—, de la leyenda, de cancelar, de Google y de los estados vacíos) |
 | Build de producción | OK, sin avisos de presupuesto |
-| Recorrido de pantallas `e2e/v2-ui-rediseno.spec.ts` | Véase [`inventario.md`](inventario.md): pantallas en 390, 360 y 1440 px, con desborde horizontal y axe (serious/critical) comprobados en cada una |
-| E2E de regresión (`recorrido`, `v2-11-bandeja`, `v2-acc-segunda-barberia`; Chromium y Firefox, 1440 y 360) | Véase §3 |
+| Recorrido de pantallas `e2e/v2-ui-rediseno.spec.ts` | **15 de 15**: 58 pantallas o estados en 390 y 360 px y 56 en 1440 px, **sin desborde horizontal y sin infracciones graves o críticas de axe**. Detalle en [`inventario.md`](inventario.md) |
+| E2E de regresión (`recorrido`, `v2-11-bandeja`, `v2-acc-segunda-barberia`; Chromium y Firefox, 1440 y 360) | **96 de 96** sobre el commit final (véase §3) |
+| E2E de la PWA (`playwright.pwa.config.ts`) | **30 de 30** (manifest `#09090B`/`#FAFAFA`, reflujo a 320 px, zoom al 200 %, axe y objetivos táctiles) |
 | APK de prueba (`android/generar.ps1 -Clave prueba`) | Firmada con la clave de **prueba** en `D:\Android\barberturno-twa-rediseno`: `themeColor` y `navigationColor` `#09090B`, fondo `#FAFAFA`, icono nuevo. **No se probó en un dispositivo**, porque no había ninguno conectado. La APK de distribución no se regeneró. |
 
 ## 3. Regresión funcional
-(Se completa con el resultado de la ejecución final.)
+La batería cubre la reserva en tres pasos, la reprogramación y la cancelación del cliente, las transiciones de la Agenda (iniciar, completar, confirmar), la reprogramación y la auditoría del administrador, los horarios y bloqueos, los reportes y su exportación, los permisos (cliente expulsado de la administración, barbero sin cancelar ni reprogramar, 404 ante recursos ajenos), la bandeja de WhatsApp y la **separación entre barberías** (segunda barbería con la misma cuenta, aislamiento 404). No se cambió ninguna llamada a la API ni ninguna regla: los permisos siguen viniendo de `reserva.permisos`.
+
+Resultado sobre el commit final: **96 de 96** en Chromium y Firefox, a 1440 y 360 px.
+- **Corregido durante la verificación:**
+  - prueba 12: los días vacíos de la semana no se veían en el celular;
+  - prueba 13: el salto al contenido quedaba bajo la cabecera con la barra inferior nueva;
+  - PWA CP-8: el `h1` oculto de 0 px;
+  - prueba 03: un localizador del E2E.
+- **Intermitente, ya existía:** la prueba 04 midió una vez el formulario de rango de bloqueos justo después de cambiar el tamaño de la ventana (30 px de ancho) y superó en las otras dos ejecuciones de su proyecto.
 
 ## 4. Revisión visual independiente
-(Se completa con el resultado de g156.)
+- **Gemini g156:** aprobado, sobre 22 capturas (acceso, Mis citas, Inicio y administración).
+- **Gemini g156b:** revisó las 88 restantes, con la Agenda, el visitante y la reserva. Encontró 3 hallazgos, todos corregidos:
+  - citas de 30 minutos con la tercera línea cortada;
+  - el panel de detalle sobre la cabecera;
+  - el foco rectangular dentro de campos redondeados. El foco de 3 px se mantiene, con las esquinas redondeadas.
+
+  Uno de sus puntos («el panel tapa columnas») no se reproduce en las capturas: la agenda ya deja sitio al panel.
+- **Revisiones de código:**
+  - Codex 171 (base y bloques de Gemini): 2 hallazgos;
+  - Gemini g152 (Agenda): 7 hallazgos;
+  - Codex 172 (correcciones de Claude en la Agenda): 7 hallazgos;
+  - Gemini g153b (esqueleto y gestión) y g154b (acceso): aprobados.
+
+  Todos los hallazgos se corrigieron, con pruebas.
 
 ## 5. Límites conocidos
 - **Pantallas que no existen y no se crearon:** el inicio público, la recuperación de contraseña por correo, la lista de citas, la lista de clientes, Caja y Comisiones. Este encargo cubre las funciones existentes; la «recuperación» que existe es la contraseña temporal más «Cambiar contraseña».
+- **Prueba intermitente:** la prueba 04 (véase §3).
 - **Estados de Google:** «completar», «vincular» y «confirmar» requieren el flujo real de Google, que no está configurado (D2/D3). Solo se capturó el estado de error.
 - **Agenda:**
   - en la tira de la semana del celular, los días no marcan si tienen citas, porque solo se cargan las del día elegido;

@@ -679,6 +679,8 @@
 }
 .bloque-cita.medio .icono-estado {
   display: inline;
+  flex-shrink: 0;
+  overflow: visible;
 }
 /* Teléfono del detalle: objetivo táctil de 44 px. */
 .detalle-cita a.telefono {
