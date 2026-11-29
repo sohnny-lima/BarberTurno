@@ -5,22 +5,20 @@
 .panel-inicio {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--espacio-6);
 }
-
 .tarjeta-para-empezar {
-  background: var(--color-superficie, #ffffff);
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
-  padding: 20px;
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-5);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--espacio-3);
 
   h2 {
     margin: 0;
-    font-size: 18px;
-    font-weight: 800;
+    font: var(--fuente-seccion);
   }
 
   .pasos-empezar {
@@ -29,14 +27,14 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--espacio-2);
 
     a {
       display: inline-flex;
       align-items: center;
-      min-height: 44px;
+      min-height: var(--alto-control);
       color: var(--color-tinta);
-      font-weight: 700;
+      font: var(--fuente-cuerpo-fuerte);
       text-decoration: underline;
       text-underline-offset: 4px;
 
@@ -51,35 +49,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--espacio-4);
   flex-wrap: wrap;
 
   .titular {
     flex: 1;
-    min-width: 240px;
+    min-width: 0;
 
     h1 {
       margin: 0;
-      font-size: 28px;
-      line-height: 1.25;
-      font-weight: 850;
-      letter-spacing: -0.02em;
+      font: var(--fuente-titulo);
+      letter-spacing: var(--tracking-titulo);
     }
   }
 
   .acciones-principales {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--espacio-3);
   }
 }
 
 .boton-accion {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  font-weight: 800;
+  min-height: var(--alto-control);
+  min-width: var(--alto-control);
+  padding-inline: var(--espacio-5);
+  border-radius: var(--radius-pildora);
+  font: var(--fuente-boton);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,19 +83,19 @@
 }
 
 .boton-primario {
-  min-height: 48px;
-  background: var(--color-tinta);
-  color: #ffffff;
-  border: 1px solid var(--color-tinta);
+  min-height: var(--alto-accion);
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border: 1px solid var(--color-principal);
 
   &:hover {
-    background: #262626;
+    background: var(--color-principal-hover);
   }
 }
 
 .boton-secundario {
-  background: var(--color-superficie, #ffffff);
-  color: var(--color-tinta);
+  background: var(--color-superficie);
+  color: var(--color-principal);
   border: 1px solid var(--color-linea);
 
   &:hover {
@@ -110,27 +106,24 @@
 .cuadricula-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--espacio-4);
 }
-
 .tarjeta-kpi {
-  background: var(--color-superficie, #ffffff);
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-5);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--espacio-2);
 
   .kpi-titulo {
-    font-size: 14px;
-    font-weight: 800;
+    font: var(--fuente-etiqueta);
     color: var(--color-texto-2);
   }
 
   .cifra {
-    font-size: 36px;
-    font-weight: 900;
+    font: var(--fuente-cifra-grande);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     line-height: 1.1;
@@ -140,7 +133,7 @@
 .columnas-inferiores {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--espacio-4);
   align-items: start;
 }
 .columnas-inferiores.sin-pendientes {
@@ -149,16 +142,16 @@
 
 .lo-que-sigue,
 .requiere-atencion {
-  background: var(--color-superficie, #ffffff);
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-5);
 }
 
 .lo-que-sigue {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--espacio-4);
 
   .cabecera-seccion {
     display: flex;
@@ -167,16 +160,14 @@
 
     h2 {
       margin: 0;
-      font-size: 18px;
-      font-weight: 850;
+      font: var(--fuente-seccion);
     }
 
     .enlace-seccion {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--color-tinta);
+      font: var(--fuente-pequeno-fuerte);
+      color: var(--color-principal);
       text-decoration: none;
-      min-height: 44px;
+      min-height: var(--alto-control);
       display: inline-flex;
       align-items: center;
 
@@ -188,9 +179,9 @@
 
   .sin-citas {
     margin: 0;
-    font-size: 15px;
+    font: var(--fuente-cuerpo);
     color: var(--color-texto-2);
-    padding: 12px 0;
+    padding: var(--espacio-3) 0;
   }
 
   .lista-citas {
@@ -201,10 +192,10 @@
 
   .fila-cita {
     display: grid;
-    grid-template-columns: 80px minmax(0, 1fr) auto;
-    gap: 16px;
+    grid-template-columns: var(--espacio-16) minmax(0, 1fr) auto;
+    gap: var(--espacio-4);
     align-items: center;
-    padding: 14px 0;
+    padding: var(--espacio-3) 0;
     border-bottom: 1px solid var(--color-linea);
 
     &:last-child {
@@ -212,27 +203,25 @@
     }
 
     .cita-hora {
-      font-size: 16px;
-      font-weight: 850;
+      font: var(--fuente-cuerpo-fuerte);
       font-variant-numeric: tabular-nums;
     }
 
     .cita-datos {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: var(--espacio-1);
       min-width: 0;
 
       .cita-cliente {
-        font-size: 15px;
-        font-weight: 800;
+        font: var(--fuente-cuerpo-fuerte);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       .cita-servicio-barbero {
-        font-size: 13px;
+        font: var(--fuente-etiqueta);
         color: var(--color-texto-2);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -245,55 +234,52 @@
 .columna-secundaria {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--espacio-4);
 }
 
 .requiere-atencion {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--espacio-3);
 
   h2 {
     margin: 0;
-    font-size: 18px;
-    font-weight: 850;
+    font: var(--fuente-seccion);
   }
 
   .aviso-pendiente {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 14px;
+    gap: var(--espacio-3);
+    padding: var(--espacio-3) var(--espacio-4);
+    border-radius: var(--radius-dia);
     background: var(--color-pendiente-fondo);
     border: 1px solid var(--color-pendiente);
     color: var(--color-pendiente);
     text-decoration: none;
-    font-weight: 800;
-    min-height: 48px;
+    font: var(--fuente-pequeno-fuerte);
+    min-height: var(--alto-accion);
 
     .aviso-simbolo {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: var(--icono-tamano-grande);
+      height: var(--icono-tamano-grande);
       border-radius: 50%;
       background: var(--color-pendiente);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 900;
+      color: var(--color-sobre-principal);
+      font: var(--fuente-pequeno-fuerte);
       flex-shrink: 0;
     }
 
     .aviso-texto {
       flex: 1;
-      font-size: 14px;
+      font: var(--fuente-pequeno);
     }
 
     .aviso-flecha {
-      font-size: 18px;
-      font-weight: 850;
+      font: var(--fuente-seccion);
     }
 
     &:hover {
@@ -308,7 +294,7 @@
     align-items: stretch;
 
     .titular h1 {
-      font-size: 24px;
+      font: var(--fuente-titulo);
     }
 
     .acciones-principales {
@@ -322,15 +308,15 @@
 
   .cuadricula-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--espacio-2);
   }
 
   .tarjeta-kpi {
-    padding: 14px;
-    border-radius: 16px;
+    padding: var(--espacio-3);
+    border-radius: var(--radius-tarjeta);
 
     .cifra {
-      font-size: 26px;
+      font: var(--fuente-cifra-grande);
     }
   }
 
@@ -339,7 +325,7 @@
   }
 
   .fila-cita {
-    grid-template-columns: 68px minmax(0, 1fr) auto;
-    gap: 10px;
+    grid-template-columns: var(--espacio-16) minmax(0, 1fr) auto;
+    gap: var(--espacio-2);
   }
 }

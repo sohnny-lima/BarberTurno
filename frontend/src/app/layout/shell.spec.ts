@@ -585,17 +585,37 @@ describe('Shell adaptable', () => {
   it.each([
     ['CLIENTE', ['Reservar', 'Mis citas', 'Mi cuenta']],
     ['BARBERO', ['Agenda', 'Mi cuenta']],
-    ['ADMIN', []],
+    ['ADMIN', ['Inicio', 'Agenda', 'Reserva', 'Más']],
   ] as [Rol, string[]][])('barra inferior y cuenta móvil de %s', async (rol, enlaces) => {
     entrar(rol);
     movil.next({ matches: true });
     const fixture = TestBed.createComponent(Shell);
     fixture.detectChanges();
     expect(
-      [...fixture.nativeElement.querySelectorAll('.barra-inferior a')].map((a) =>
-        (a as HTMLElement).textContent?.trim(),
+      [...fixture.nativeElement.querySelectorAll('.barra-inferior a, .barra-inferior button')].map(
+        (a) => (a as HTMLElement).textContent?.trim(),
       ),
     ).toEqual(enlaces);
+    if (rol === 'ADMIN') {
+      const mas = fixture.nativeElement.querySelector(
+        '.barra-inferior button',
+      ) as HTMLButtonElement;
+      const cajon = fixture.debugElement.query(By.directive(MatSidenav))
+        .componentInstance as MatSidenav;
+      expect(mas.getAttribute('aria-label')).toMatch(/^Más/);
+      expect(mas.getAttribute('aria-expanded')).toBe('false');
+      expect(mas.getAttribute('aria-controls')).toBe('menu-principal');
+      mas.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(mas.getAttribute('aria-expanded')).toBe('true');
+      expect(cajon.opened).toBe(true);
+      mas.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(mas.getAttribute('aria-expanded')).toBe('false');
+      expect(cajon.opened).toBe(false);
+    }
     (
       fixture.nativeElement.querySelector('[aria-label="Abrir cuenta"]') as HTMLButtonElement
     ).click();

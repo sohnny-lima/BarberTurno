@@ -34,9 +34,9 @@ import { EstadoContenido } from './estado-contenido';
     .enlace {
       font-family: monospace;
       overflow-wrap: anywhere;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--color-fondo);
+      padding: var(--espacio-4);
+      border-radius: var(--radius-control);
+      background: var(--color-superficie-2);
     }
     span {
       display: block;

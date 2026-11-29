@@ -111,7 +111,6 @@ export class Shell {
       this.movil() &&
       !this.teclado.abierto() &&
       this.navegacionCompleta() &&
-      this.negocio.rol() !== 'ADMIN' &&
       !this.zonaPlataforma(),
   );
   readonly puedePlataforma = computed(
@@ -185,6 +184,26 @@ export class Shell {
         ];
     }
   });
+  readonly enlacesDia = computed(() =>
+    this.enlaces().filter((enlace) =>
+      ['/inicio', '/agenda', '/reservar'].some((ruta) => enlace.ruta.endsWith(ruta)),
+    ),
+  );
+  readonly enlacesBarberia = computed(() =>
+    this.enlaces().filter((enlace) =>
+      [
+        '/admin/servicios',
+        '/admin/barberos',
+        '/admin/horarios',
+        '/admin/reportes',
+        '/usuarios',
+        '/equipo',
+        '/invitaciones',
+        '/whatsapp',
+        '/configuracion',
+      ].some((ruta) => enlace.ruta.endsWith(ruta)),
+    ),
+  );
   readonly nombreRol = computed(() => {
     if (!this.negocio.slug())
       return this.puedePlataforma() ? 'Administración de la plataforma' : '';
