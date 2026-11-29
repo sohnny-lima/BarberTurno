@@ -138,6 +138,10 @@ describe('Shell adaptable', () => {
     const vista = TestBed.createComponent(Shell);
     const textos = vista.componentInstance.enlaces().map((e) => e.texto);
     expect(textos.includes('Equipo')).toBe(rolNegocio !== 'BARBERO');
+    expect(textos.includes('Clientes')).toBe(rolNegocio !== 'BARBERO');
+    expect(textos.includes('Citas')).toBe(rolNegocio !== 'BARBERO');
+    // La barra inferior del celular no pasa de cuatro destinos: Citas y Clientes quedan en «Más».
+    expect(vista.componentInstance.enlacesInferiores().map((e) => e.texto)).not.toContain('Clientes');
     expect(textos.includes('Invitaciones')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('WhatsApp')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('Configuración')).toBe(rolNegocio === 'PROPIETARIO');
@@ -403,6 +407,7 @@ describe('Shell adaptable', () => {
       [
         'Inicio',
         'Agenda',
+        'Citas',
         'Reserva asistida',
         'Servicios',
         'Barberos',
@@ -643,7 +648,7 @@ describe('Shell adaptable', () => {
       'Mis citas Barbería ficticia',
     );
   });
-  it('el ADMIN puede cerrar explícitamente su cajón de nueve secciones', async () => {
+  it('el ADMIN puede cerrar explícitamente su cajón de diez secciones', async () => {
     entrar('ADMIN');
     movil.next({ matches: true });
     const fixture = TestBed.createComponent(Shell);
@@ -652,7 +657,7 @@ describe('Shell adaptable', () => {
       .componentInstance as MatSidenav;
     await menu.open();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(9);
+    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(10);
     (fixture.nativeElement.querySelector('.cerrar-menu') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(menu.opened).toBe(false);

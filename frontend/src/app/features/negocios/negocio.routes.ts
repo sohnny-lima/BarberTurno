@@ -29,6 +29,20 @@ export const rutasNegocio: Routes = [
     data: { titulo: 'Agenda' },
   },
   {
+    path: 'clientes',
+    canActivate: [gestionGuard(['PROPIETARIO', 'ENCARGADO'])],
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('../clientes/clientes').then((modulo) => modulo.Clientes),
+    data: { titulo: 'Clientes' },
+  },
+  {
+    path: 'clientes/:id',
+    canActivate: [gestionGuard(['PROPIETARIO', 'ENCARGADO'])],
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('../clientes/cliente-ficha').then((modulo) => modulo.ClienteFicha),
+    data: { titulo: 'Cliente' },
+  },
+  {
     path: 'admin/servicios',
     canActivate: [rolGuard(['ADMIN'])],
     runGuardsAndResolvers: 'always',

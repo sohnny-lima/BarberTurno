@@ -32,10 +32,12 @@ export const rutasShell: Routes = [
     canActivate: [
       () => {
         const sesion = inject(SesionService);
-        return inject(Router).parseUrl(sesion.autenticado() ? sesion.inicio() : '/ingresar');
+        // Sin sesión, «/» es el inicio público (V2-DA-137); con sesión, el inicio de su papel.
+        return sesion.autenticado() ? inject(Router).parseUrl(sesion.inicio()) : true;
       },
     ],
-    loadComponent: proximamente,
+    loadComponent: () =>
+      import('./features/publico/inicio-publico').then((modulo) => modulo.InicioPublico),
   },
   {
     path: 'ingresar',

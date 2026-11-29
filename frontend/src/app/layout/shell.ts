@@ -193,6 +193,12 @@ export class Shell {
       ),
     ),
   );
+  /** Barra inferior del ADMIN en el celular: como máximo cuatro destinos; Citas y Clientes van en «Más». */
+  readonly enlacesInferiores = computed(() =>
+    this.enlacesDia().filter(
+      (enlace) => !['/citas', '/clientes'].some((ruta) => enlace.ruta.endsWith(ruta)),
+    ),
+  );
   readonly enlacesBarberia = computed(() =>
     this.enlaces().filter((enlace) =>
       [

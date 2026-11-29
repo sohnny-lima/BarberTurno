@@ -300,7 +300,7 @@
     @if (tieneBarraInferior()) {
       <nav class="barra-inferior" aria-label="Navegación inferior">
         @if (negocio.rol() === 'ADMIN') {
-          @for (enlace of enlacesDia(); track enlace.ruta) {
+          @for (enlace of enlacesInferiores(); track enlace.ruta) {
             <a
               [routerLink]="enlace.ruta"
               [queryParams]="parametrosEnlace(enlace.ruta)"
