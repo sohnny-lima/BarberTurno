@@ -78,12 +78,6 @@
     Actualizar
   </button>
 </form>
-@if (errorBarberos()) {
-  <div class="alerta" role="alert">
-    <p>{{ errorBarberos() }}</p>
-    <button mat-button (click)="cargarBarberos()">Reintentar carga de barberos</button>
-  </div>
-}
 @if (vista() === 'semana') {
   <p class="periodo">
     Periodo: {{ fecha(grupos()[0].instante) }} al
@@ -92,6 +86,22 @@
 }
 @if (!cargando() && !mensaje()) {
   <p class="resumen-conteos"><span class="sr-only">Resumen de citas: </span>{{ resumen() }}</p>
+}
+<div class="estado-filtros" aria-label="Resumen de estados">
+  @for (grupo of conteos(); track grupo.estado) {
+    <span class="resumen-estado" [attr.data-estado]="grupo.estado">
+      {{ grupo.nombre }} <strong>{{ grupo.total }}</strong>
+    </span>
+  }
+</div>
+@if (errorBarberos()) {
+  <div class="alerta" role="alert">
+    <p>{{ errorBarberos() }}</p>
+    <button mat-button (click)="cargarBarberos()">Reintentar carga de barberos</button>
+  </div>
+}
+@if (avisoHorarios()) {
+  <div class="aviso aviso-advertencia" role="status">{{ avisoHorarios() }}</div>
 }
 <div class="linea-tiempo" aria-live="polite" [attr.aria-busy]="cargando()">
   @if (cargando()) {
@@ -102,91 +112,290 @@
       <button mat-button (click)="cargar()">Reintentar</button>
     </div>
   } @else {
-    @for (bloque of bloques(); track bloque.dias[0].fecha) {
-      @if (!bloque.filas.length && vista() === 'semana') {
-        <section
-          class="dias-vacios"
-          [attr.aria-label]="
-            'Agenda del ' +
-            bloque.dias[0].fecha +
-            ' al ' +
-            bloque.dias[bloque.dias.length - 1].fecha
-          "
-        >
-          <h2>{{ diasVacios(bloque.dias) }}</h2>
-          <span>· sin citas</span>
-        </section>
-      } @else {
-        <section [attr.aria-label]="'Agenda del ' + bloque.dias[0].fecha">
-          <h2 class="dia">
-            {{ fecha(bloque.dias[0].instante) }}
-            @if (vista() === 'semana') {
-              <span
-                >{{ bloque.filas.length }} {{ bloque.filas.length === 1 ? 'cita' : 'citas' }}</span
-              >
-            }
-          </h2>
-          @if (!bloque.filas.length) {
-            <p role="status">Sin citas para este día.</p>
-          }
-          <div
-            [class.tabla]="escritorio() && bloque.filas.length"
-            [class.semanal]="vista() === 'semana'"
-            [attr.role]="escritorio() && bloque.filas.length ? 'table' : null"
-            [attr.aria-label]="
-              escritorio() && bloque.filas.length ? 'Citas del ' + bloque.dias[0].fecha : null
-            "
+    @if (movil()) {
+      <div class="tira-semana" aria-label="Días de la semana">
+        @for (dia of grupos(); track dia.fecha) {
+          <button
+            type="button"
+            [class.elegido]="dia.fecha === formulario.controls.fecha.value"
+            [attr.aria-pressed]="dia.fecha === formulario.controls.fecha.value"
+            (click)="formulario.controls.fecha.setValue(dia.fecha); cargar()"
           >
-            @if (escritorio() && bloque.filas.length) {
-              <div class="columnas" role="row">
-                @for (
-                  columna of ['Hora', 'Cliente', 'Servicio', 'Barbero', 'Estado', 'Acciones'];
-                  track columna
-                ) {
-                  <span role="columnheader">{{ columna }}</span>
-                }
-              </div>
+            <span>{{ diaNumero(dia.fecha) }}</span>
+            @if (dia.filas.length) {
+              <i aria-hidden="true"></i>
             }
-            @for (reserva of bloque.filas; track reserva.id; let indice = $index) {
-              @if (posicionAhora() === indice) {
-                <div [attr.role]="escritorio() && bloque.filas.length ? 'row' : null">
-                  <div
-                    [attr.role]="escritorio() && bloque.filas.length ? 'cell' : null"
-                    [attr.aria-colspan]="escritorio() && bloque.filas.length ? 6 : null"
-                  >
-                    <div class="ahora" role="status">Ahora</div>
-                  </div>
-                </div>
-              }
-              <app-agenda-cita
-                [reserva]="reserva"
-                [escritorio]="escritorio()"
-                [semana]="vista() === 'semana'"
-                [admin]="admin()"
-                [todos]="todos()"
-                [barberosDisponibles]="!!barberos().length"
-                (transicion)="transicionar(reserva, $event)"
-                (cancelar)="cancelar(reserva)"
-                (reprogramar)="reprogramar(reserva)"
-                (cambios)="verCambios(reserva)"
-              />
-            }
-            @if (posicionAhora() === bloque.filas.length) {
-              <div [attr.role]="escritorio() && bloque.filas.length ? 'row' : null">
-                <div
-                  [attr.role]="escritorio() && bloque.filas.length ? 'cell' : null"
-                  [attr.aria-colspan]="escritorio() && bloque.filas.length ? 6 : null"
-                >
-                  <div class="ahora" role="status">Ahora</div>
-                </div>
-              </div>
+          </button>
+        }
+      </div>
+      @if (vista() === 'dia') {
+        @if (siguiente(); as siguiente) {
+          <button
+            type="button"
+            class="tarjeta-siguiente"
+            [attr.data-codigo]="siguiente.codigo"
+            (click)="seleccionar(siguiente, $event)"
+          >
+            <span class="sobrerotulo">Siguiente</span>
+            <strong>{{ horaInstante(siguiente.inicio) }}</strong>
+            <span>{{ siguiente.cliente.nombre }}</span>
+            <small>{{ siguiente.servicio.nombre }}</small>
+          </button>
+        }
+        @if (bloques()[0]?.filas.length) {
+          @if (periodo().desde === hoy) {
+            <div class="ahora" role="status">Ahora</div>
+          }
+          <div class="lista-movil">
+            @for (reserva of bloques()[0].filas; track reserva.id) {
+              <button
+                type="button"
+                class="cita-movil"
+                [attr.data-codigo]="reserva.codigo"
+                [attr.aria-label]="etiquetaCita(reserva)"
+                (click)="seleccionar(reserva, $event)"
+              >
+                <strong class="hora-movil">{{ horaInstante(reserva.inicio) }}</strong>
+                <span class="barra-estado" [attr.data-estado]="reserva.estado"></span>
+                <span class="texto-cita">
+                  <strong>{{ reserva.cliente.nombre }}</strong>
+                  <small>{{ reserva.servicio.nombre }}</small>
+                  @if (todos()) {
+                    <small>con {{ reserva.barbero.nombre }}</small>
+                  }
+                </span>
+              </button>
             }
           </div>
-        </section>
+        } @else {
+          <p role="status">Sin citas para este día.</p>
+          @if (admin()) {
+            <a mat-stroked-button [href]="negocio.ruta('reservar')">Nueva cita</a>
+          }
+        }
+      } @else {
+        @for (bloque of bloques(); track bloque.dias[0].fecha) {
+          @if (bloque.filas.length) {
+            @for (dia of bloque.dias; track dia.fecha) {
+              <section class="dia-movil">
+                <h2>{{ fecha(dia.instante) }}</h2>
+                @for (reserva of dia.filas; track reserva.id) {
+                  <button
+                    type="button"
+                    class="cita-movil"
+                    [attr.data-codigo]="reserva.codigo"
+                    [attr.aria-label]="etiquetaCita(reserva)"
+                    (click)="seleccionar(reserva, $event)"
+                  >
+                    <strong class="hora-movil">{{ horaInstante(reserva.inicio) }}</strong>
+                    <span class="barra-estado" [attr.data-estado]="reserva.estado"></span>
+                    <span class="texto-cita">
+                      <strong>{{ reserva.cliente.nombre }}</strong>
+                      <small>{{ reserva.servicio.nombre }}</small>
+                    </span>
+                  </button>
+                }
+              </section>
+            }
+          } @else {
+            <p
+              class="dias-vacios"
+              role="status"
+              [attr.aria-label]="
+                'Agenda del ' +
+                bloque.dias[0].fecha +
+                ' al ' +
+                bloque.dias[bloque.dias.length - 1].fecha
+              "
+            >
+              {{ diasVacios(bloque.dias) }} · sin citas
+            </p>
+          }
+        }
       }
+    } @else if (vista() === 'dia') {
+      <section class="agenda-dia" [attr.aria-label]="'Agenda del ' + periodo().desde">
+        <div class="cabecera-cuadricula">
+          <span></span>
+          @for (barbero of barberosVisibles(); track barbero.id) {
+            <div class="cabecera-barbero">
+              <span class="avatar">{{ iniciales(barbero.nombre) }}</span>
+              <span
+                ><strong>{{ barbero.nombre }}</strong
+                ><small>{{ citasBarbero(barbero.id).length }} citas</small></span
+              >
+            </div>
+          }
+        </div>
+        <div class="cuadricula" [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6">
+          <div class="eje-horas">
+            @for (minuto of horas(); track minuto) {
+              <span [style.top.px]="(minuto - rangoHoras().desde) * 1.6">{{
+                horaEtiqueta(minuto)
+              }}</span>
+            }
+          </div>
+          @for (barbero of barberosVisibles(); track barbero.id) {
+            <div class="columna-barbero">
+              @for (jornada of jornadas(barbero.id, periodo().desde); track jornada.horaInicio) {
+                <div
+                  class="jornada"
+                  [style.top.px]="(minutosHora(jornada.horaInicio) - rangoHoras().desde) * 1.6"
+                  [style.height.px]="
+                    (minutosHora(jornada.horaFin) - minutosHora(jornada.horaInicio)) * 1.6
+                  "
+                ></div>
+              }
+              @for (bloqueo of bloqueos(barbero.id, periodo().desde); track bloqueo.id) {
+                <div
+                  class="bloqueo"
+                  [attr.title]="bloqueo.motivo"
+                  [style.top.px]="(bloqueo.desde - rangoHoras().desde) * 1.6"
+                  [style.height.px]="(bloqueo.hasta - bloqueo.desde) * 1.6"
+                >
+                  {{ bloqueo.motivo }}
+                </div>
+              }
+              @for (reserva of citasBarbero(barbero.id); track reserva.id) {
+                @let datos = posicion(reserva);
+                @let carril = carrilesPorId().get(reserva.id);
+                <button
+                  type="button"
+                  class="bloque-cita"
+                  [attr.data-codigo]="reserva.codigo"
+                  [attr.data-estado]="reserva.estado"
+                  [attr.aria-label]="etiquetaCita(reserva)"
+                  [style.top.px]="datos.top"
+                  [style.height.px]="datos.height"
+                  [style.left.%]="carril ? carril.lane * (100 / carril.lanes) : 0"
+                  [style.width.%]="carril ? 100 / carril.lanes : 100"
+                  (click)="seleccionar(reserva, $event)"
+                >
+                  <strong
+                    >{{ horaInstante(reserva.inicio) }}–{{ horaInstante(reserva.fin) }}</strong
+                  >
+                  <span>{{ reserva.cliente.nombre }}</span>
+                  <small>{{ reserva.servicio.nombre }}</small>
+                </button>
+              }
+            </div>
+          }
+          @if (periodo().desde === hoy) {
+            <div
+              class="ahora-cuadricula"
+              [style.top.px]="(minutoAhora() - rangoHoras().desde) * 1.6"
+            >
+              <span role="status">Ahora {{ horaActualLima() }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="agenda-semana" [attr.aria-label]="'Agenda semanal'">
+        @for (dia of grupos(); track dia.fecha) {
+          <div class="dia-semana">
+            <header>
+              <strong>{{ dia.fecha.slice(8, 10) }}</strong
+              ><span>{{ fecha(dia.instante) }}</span>
+            </header>
+            <div class="columna-semana">
+              @for (reserva of dia.filas; track reserva.id) {
+                @let datos = posicion(reserva);
+                @let carril = carrilesPorId().get(reserva.id);
+                <button
+                  type="button"
+                  class="bloque-cita"
+                  [attr.data-codigo]="reserva.codigo"
+                  [attr.data-estado]="reserva.estado"
+                  [attr.aria-label]="etiquetaCita(reserva)"
+                  [style.top.px]="datos.top"
+                  [style.height.px]="datos.height"
+                  [style.left.%]="carril ? carril.lane * (100 / carril.lanes) : 0"
+                  [style.width.%]="carril ? 100 / carril.lanes : 100"
+                  (click)="seleccionar(reserva, $event)"
+                >
+                  <strong>{{ horaInstante(reserva.inicio) }}</strong>
+                  <span>{{ reserva.cliente.nombre }}</span>
+                  @if (todos()) {
+                    <small>{{ reserva.barbero.nombre }}</small>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </section>
     }
   }
 </div>
+
+@if (detalle(); as reserva) {
+  <aside
+    class="detalle-cita"
+    role="dialog"
+    data-detalle-cita
+    [attr.aria-label]="'Detalle de la cita ' + reserva.codigo"
+  >
+    <header>
+      <div>
+        <span class="sobrerotulo">{{ reserva.codigo }}</span>
+        <h2>Cita {{ reserva.codigo }}</h2>
+      </div>
+      <button
+        mat-stroked-button
+        type="button"
+        aria-label="Cerrar detalle"
+        (click)="cerrarDetalle()"
+      >
+        Cerrar
+      </button>
+    </header>
+    <app-estado-reserva-chip [estado]="reserva.estado" />
+    <dl>
+      <div>
+        <dt>Cliente</dt>
+        <dd>{{ reserva.cliente.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Teléfono</dt>
+        <dd>
+          @if (reserva.cliente.telefono; as numero) {
+            <a class="telefono cifra" [href]="'tel:' + numero">{{ telefono(numero) }}</a>
+          } @else {
+            Sin teléfono registrado
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Servicio</dt>
+        <dd>{{ reserva.servicio.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Barbero</dt>
+        <dd>{{ reserva.barbero.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Horario</dt>
+        <dd>{{ horaInstante(reserva.inicio) }}–{{ horaInstante(reserva.fin) }}</dd>
+      </div>
+      <div>
+        <dt>Precio de referencia</dt>
+        <dd>S/ {{ reserva.precioRef }}</dd>
+      </div>
+    </dl>
+    <app-agenda-acciones
+      [reserva]="reserva"
+      [admin]="admin()"
+      [escritorio]="escritorio()"
+      [semana]="vista() === 'semana'"
+      [barberosDisponibles]="!!barberos().length"
+      (transicion)="transicionar(reserva, $event)"
+      (cancelar)="cancelar(reserva)"
+      (reprogramar)="reprogramar(reserva)"
+      (cambios)="verCambios(reserva)"
+    />
+  </aside>
+}
 
 @if (negocio.usuario()?.barberoId) {
   <app-whatsapp-profesional />

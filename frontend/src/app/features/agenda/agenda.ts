@@ -24,25 +24,46 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { EMPTY, expand, finalize, map, Observable, reduce, Subscription } from 'rxjs';
+import {
+  EMPTY,
+  expand,
+  finalize,
+  map,
+  Observable,
+  reduce,
+  Subscription,
+  catchError,
+  forkJoin,
+  of,
+} from 'rxjs';
 import { BarberosApi } from '../../core/api/barberos-api';
 import { ReservasApi } from '../../core/api/reservas-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { BarberoDto } from '../../core/modelos/catalogo';
+import { BloqueoDto, JornadaDto } from '../../core/modelos/horarios';
 import { EstadoTransicion, ReservaDto } from '../../core/modelos/reservas';
+import { HorariosApi } from '../../core/api/horarios-api';
 import { AvisosService } from '../../core/notificaciones/avisos-service';
 import { fechaHoyLima, instanteLima } from '../../core/tiempo/instante-lima';
 import { semanaLima, sumarDias } from '../../core/tiempo/semana-lima';
 import { ESTADOS_RESERVA } from '../../shared/estado-reserva-chip';
 import { TituloPagina } from '../../shared/titulo-pagina';
 import { ReservaEsqueleto } from '../reservar/reserva-esqueleto';
-import { AgendaCita } from './agenda-cita';
+import { AgendaAcciones } from './agenda-acciones';
+import { EstadoReservaChip } from '../../shared/estado-reserva-chip';
 import { WhatsAppProfesional } from './whatsapp-profesional';
 import { mostrarErrores } from '../../shared/formulario';
 import { CancelarDialogo } from '../mis-citas/cancelar-dialogo';
 import { AuditoriaDialogo } from './auditoria-dialogo';
 import { ReprogramarDialogo } from './reprogramar-dialogo';
 import { ACCIONES_TRANSICION, ResultadoAgenda, TransicionDialogo } from './transicion-dialogo';
+import {
+  bloqueosDelDia,
+  carrilesCitas,
+  jornadasDelDia,
+  instanteMinutos,
+  posicionCita,
+} from './agenda-diseno';
 
 interface GrupoAgenda {
   fecha: string;
@@ -68,18 +89,21 @@ const fechaValida: ValidatorFn = (control) => {
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    AgendaCita,
+    AgendaAcciones,
+    EstadoReservaChip,
     WhatsAppProfesional,
     ReservaEsqueleto,
   ],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
+  host: { '(keydown.escape)': 'cerrarDetalle()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Agenda {
   readonly negocio = inject(NegocioActual);
   private readonly api = inject(ReservasApi);
   private readonly barberosApi = inject(BarberosApi);
+  private readonly horariosApi = inject(HorariosApi);
   private readonly dialogos = inject(MatDialog);
   private readonly snackbar = inject(MatSnackBar);
   private readonly avisos = inject(AvisosService);
@@ -88,6 +112,12 @@ export class Agenda {
   readonly escritorio = toSignal(
     inject(BreakpointObserver)
       .observe('(min-width: 1200px)')
+      .pipe(map((estado) => estado.matches)),
+    { initialValue: false },
+  );
+  readonly movil = toSignal(
+    inject(BreakpointObserver)
+      .observe('(max-width: 767.98px)')
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );
@@ -106,11 +136,75 @@ export class Agenda {
   });
   readonly barberos = signal<BarberoDto[]>([]);
   readonly filas = signal<ReservaDto[]>([]);
+  readonly jornadasPorBarbero = signal<Record<number, JornadaDto[]>>({});
+  readonly bloqueosPorBarbero = signal<Record<number, BloqueoDto[]>>({});
+  readonly avisoHorarios = signal('');
+  readonly detalle = signal<ReservaDto | null>(null);
+  private origenDetalle?: HTMLElement;
   readonly cargando = signal(false);
   readonly mensaje = signal('');
   readonly errorBarberos = signal('');
   readonly periodo = signal({ desde: fechaHoyLima(), hasta: fechaHoyLima() });
   readonly todos = signal(true);
+  readonly barberosVisibles = computed(() => {
+    if (!this.admin()) {
+      const id = this.negocio.usuario()?.barberoId;
+      if (!id) return [];
+      const reserva = this.filas().find((fila) => fila.barbero.id === id);
+      return [{ id, nombre: reserva?.barbero.nombre ?? 'Mi agenda', activo: true }];
+    }
+    const { barberoId } = this.formulario.getRawValue();
+    if (barberoId !== null) {
+      const elegido = this.barberos().find((barbero) => barbero.id === barberoId);
+      return elegido ? [elegido] : [];
+    }
+    const ids = new Set(this.filas().map((fila) => fila.barbero.id));
+    return this.barberos().filter((barbero) => barbero.activo || ids.has(barbero.id));
+  });
+  /** Carril de cada cita: por día y barbero en la vista diaria, por día en la semanal (citas de varios barberos). */
+  readonly carrilesPorId = computed(() => {
+    const semana = this.vista() === 'semana';
+    const grupos = new Map<string, ReservaDto[]>();
+    for (const reserva of this.filas()) {
+      const clave =
+        fechaHoyLima(0, new Date(reserva.inicio)) + (semana ? '' : '#' + reserva.barbero.id);
+      grupos.set(clave, [...(grupos.get(clave) ?? []), reserva]);
+    }
+    const resultado = new Map<number, { lane: number; lanes: number }>();
+    for (const filas of grupos.values())
+      for (const [id, carril] of carrilesCitas(filas)) resultado.set(id, carril);
+    return resultado;
+  });
+  readonly rangoHoras = computed(() => {
+    let desde = 480;
+    let hasta = 1200;
+    for (const jornadas of Object.values(this.jornadasPorBarbero()))
+      for (const jornada of jornadas) {
+        desde = Math.min(desde, Math.floor(this.minutosHora(jornada.horaInicio) / 30) * 30);
+        hasta = Math.max(hasta, Math.ceil(this.minutosHora(jornada.horaFin) / 30) * 30);
+      }
+    for (const reserva of this.filas()) {
+      desde = Math.min(desde, Math.floor(instanteMinutos(reserva.inicio) / 30) * 30);
+      hasta = Math.max(hasta, Math.ceil(instanteMinutos(reserva.fin) / 30) * 30);
+    }
+    return { desde: Math.max(0, desde), hasta: Math.min(1440, hasta) };
+  });
+  readonly siguiente = computed(() => {
+    if (this.periodo().desde !== this.hoy) return null;
+    const ahora = Date.now();
+    return (
+      this.filas()
+        .filter((reserva) => reserva.estado !== 'CANCELADA')
+        .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))
+        .find((reserva) => Date.parse(reserva.fin) > ahora) ?? null
+    );
+  });
+  readonly horas = computed(() => {
+    const { desde, hasta } = this.rangoHoras();
+    const lista: number[] = [];
+    for (let minuto = desde; minuto <= hasta; minuto += 30) lista.push(minuto);
+    return lista;
+  });
   readonly acciones = Object.entries(ACCIONES_TRANSICION) as [EstadoTransicion, string][];
   readonly grupos = computed(() => {
     const { desde, hasta } = this.periodo();
@@ -172,6 +266,69 @@ export class Agenda {
     );
     return nombres.length > 2 ? `${nombres[0]} al ${nombres.at(-1)}` : nombres.join(' y ');
   }
+  horaEtiqueta(minuto: number) {
+    const horas = Math.floor(minuto / 60);
+    const minutos = minuto % 60;
+    return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
+  }
+  horaInstante(instante: string) {
+    return this.horaEtiqueta(instanteMinutos(instante));
+  }
+  /** Teléfono peruano de nueve dígitos agrupado de tres en tres; otros formatos, tal cual. */
+  telefono(numero: string) {
+    return /^\d{9}$/.test(numero) ? numero.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : numero;
+  }
+  diaNumero(fecha: string) {
+    return fecha.slice(8, 10);
+  }
+  minutosHora(hora: string) {
+    const [horas, minutos] = hora.split(':').map(Number);
+    return horas * 60 + (minutos || 0);
+  }
+  /** Minuto actual en Lima, para la línea «Ahora» de la cuadrícula. */
+  minutoAhora() {
+    return instanteMinutos(new Date(Date.now()).toISOString());
+  }
+  /** Nombre accesible de un bloque: horario, cliente, servicio (con barbero si se ven todos) y estado. */
+  etiquetaCita(reserva: ReservaDto) {
+    const barbero = this.todos() ? ' con ' + reserva.barbero.nombre : '';
+    return (
+      `${this.horaInstante(reserva.inicio)} a ${this.horaInstante(reserva.fin)}, ` +
+      `${reserva.cliente.nombre}, ${reserva.servicio.nombre}${barbero}, ${ESTADOS_RESERVA[reserva.estado]}`
+    );
+  }
+  horaActualLima() {
+    const partes = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Lima',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date(Date.now()));
+    const hora = partes.find((parte) => parte.type === 'hour')?.value ?? '00';
+    const minuto = partes.find((parte) => parte.type === 'minute')?.value ?? '00';
+    return `${hora}:${minuto}`;
+  }
+  citasBarbero(barberoId: number) {
+    return this.filas().filter((reserva) => reserva.barbero.id === barberoId);
+  }
+  posicion(reserva: ReservaDto) {
+    return posicionCita(reserva.inicio, reserva.fin, this.rangoHoras().desde);
+  }
+  jornadas(barberoId: number, fecha: string) {
+    return jornadasDelDia(this.jornadasPorBarbero()[barberoId] ?? [], fecha);
+  }
+  bloqueos(barberoId: number, fecha: string) {
+    return bloqueosDelDia(this.bloqueosPorBarbero()[barberoId] ?? [], fecha);
+  }
+  iniciales(nombre: string) {
+    return nombre
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((parte) => parte[0])
+      .join('')
+      .toUpperCase();
+  }
   readonly posicionAhora = computed(() => {
     const periodo = this.periodo();
     if (periodo.desde !== this.hoy || periodo.hasta !== this.hoy) return -1;
@@ -225,6 +382,10 @@ export class Agenda {
     this.periodo.set(periodo);
     this.todos.set(this.admin() && barberoId === null);
     this.filas.set([]);
+    this.detalle.set(null);
+    this.jornadasPorBarbero.set({});
+    this.bloqueosPorBarbero.set({});
+    this.avisoHorarios.set('');
     this.mensaje.set('');
     this.cargando.set(true);
     const consulta = {
@@ -246,12 +407,68 @@ export class Agenda {
         finalize(() => this.cargando.set(false)),
       )
       .subscribe({
-        next: (filas) =>
-          this.filas.set(
-            filas.sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || a.id - b.id),
-          ),
+        next: (filas) => {
+          const ordenadas = filas.sort(
+            (a, b) => Date.parse(a.inicio) - Date.parse(b.inicio) || a.id - b.id,
+          );
+          this.filas.set(ordenadas);
+          this.cargarHorarios();
+        },
         error: (error) => this.mensaje.set(mostrarErrores(this.formulario, error)),
       });
+  }
+  private cargarHorarios() {
+    const ids = this.admin()
+      ? this.barberosVisibles().map((barbero) => barbero.id)
+      : [this.negocio.usuario()?.barberoId].filter((id): id is number => !!id);
+    if (!ids.length) return;
+    const periodo = this.periodo();
+    let fallos = 0;
+    const peticiones = ids.map((id) =>
+      forkJoin({
+        jornadas: this.horariosApi
+          .jornadas(id)
+          .pipe(catchError(() => (fallos++, of(null as JornadaDto[] | null)))),
+        bloqueos: this.horariosApi
+          .bloqueos(id, periodo.desde, periodo.hasta)
+          .pipe(catchError(() => (fallos++, of(null as BloqueoDto[] | null)))),
+      }),
+    );
+    forkJoin(peticiones)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((resultados) => {
+        const jornadas: Record<number, JornadaDto[]> = {};
+        const bloqueos: Record<number, BloqueoDto[]> = {};
+        ids.forEach((id, indice) => {
+          const resultado = resultados[indice];
+          if (!resultado) return;
+          if (resultado.jornadas) jornadas[id] = resultado.jornadas;
+          if (resultado.bloqueos) bloqueos[id] = resultado.bloqueos;
+        });
+        this.jornadasPorBarbero.set(jornadas);
+        this.bloqueosPorBarbero.set(bloqueos);
+        this.avisoHorarios.set(
+          fallos ? 'Los horarios no están disponibles; se muestran las citas sin sombreado.' : '',
+        );
+      });
+  }
+  seleccionar(reserva: ReservaDto, evento: Event) {
+    const origen = evento.currentTarget;
+    if (!(origen instanceof HTMLElement)) {
+      throw new TypeError('El origen del detalle debe ser un elemento HTML.');
+    }
+    this.origenDetalle = origen;
+    this.detalle.set(reserva);
+  }
+  cerrarDetalle() {
+    this.detalle.set(null);
+    queueMicrotask(() => this.origenDetalle?.focus());
+  }
+  onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && this.detalle()) {
+      event.preventDefault();
+      this.cerrarDetalle();
+    }
   }
   transicionar(reserva: ReservaDto, estado: EstadoTransicion) {
     if (!reserva.permisos.transiciones.includes(estado)) return;
