@@ -18,6 +18,8 @@ import pe.barberturno.platform.MembresiaRepository;
 import pe.barberturno.platform.RolPlataforma;
 import pe.barberturno.whatsapp.dto.CanalWhatsAppDto;
 import pe.barberturno.whatsapp.dto.RegistrarCanalWhatsAppDto;
+import pe.barberturno.billing.Funcion;
+import pe.barberturno.billing.PoliticaPlan;
 
 /**
  * Alta manual, consulta y desconexión del canal de WhatsApp de un negocio por la plataforma (V2-DA-56).
@@ -34,6 +36,7 @@ public class CanalWhatsAppService {
     private final Clock clock;
     private final EjecutorEnNegocio ejecutor;
     private final TransactionTemplate transaccion;
+    private final PoliticaPlan politicaPlan;
 
     /**
      * Recibe la persistencia de plataforma y el reloj inyectado.
@@ -43,10 +46,11 @@ public class CanalWhatsAppService {
      * @param clock reloj del servidor
      * @param ejecutor delimita el negocio antes de comprobar conversaciones protegidas por RLS
      * @param gestor gestor que abre la transacción del registro en ese negocio
+     * @param politicaPlan comprueba que el plan permite WhatsApp
      */
     public CanalWhatsAppService(EntityManager entidades, CanalWhatsAppRepository canales,
             MembresiaRepository membresias, Clock clock, EjecutorEnNegocio ejecutor,
-            PlatformTransactionManager gestor) {
+            PlatformTransactionManager gestor, PoliticaPlan politicaPlan) {
         this.entidades = entidades;
         this.canales = canales;
         this.membresias = membresias;
@@ -54,6 +58,7 @@ public class CanalWhatsAppService {
         this.ejecutor = ejecutor;
         this.transaccion = new TransactionTemplate(gestor);
         this.transaccion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.politicaPlan = politicaPlan;
     }
 
     /**
@@ -76,7 +81,8 @@ public class CanalWhatsAppService {
      * @param actor identidad con rol de plataforma revalidado
      * @return canal resultante
      * @throws NegocioException PROHIBIDO sin administración de plataforma; NO_ENCONTRADO si no existe el negocio;
-     *         NEGOCIO_SUSPENDIDO si está suspendido; CONFLICTO si no tiene propietario activo o se intenta
+     *         FUNCION_NO_INCLUIDA si el plan no permite WhatsApp; NEGOCIO_SUSPENDIDO si está suspendido;
+     *         CONFLICTO si no tiene propietario activo o se intenta
      *         sustituir el número de un canal con conversaciones;
      *         NUMERO_WHATSAPP_EN_USO si el número pertenece a otro negocio (también ante una carrera, por el índice único)
      */
@@ -91,6 +97,7 @@ public class CanalWhatsAppService {
         if ("SUSPENDIDO".equals(estado)) {
             throw new NegocioException(ErrorCodigo.NEGOCIO_SUSPENDIDO, "El negocio está suspendido.");
         }
+        politicaPlan.exigir(negocioId, Funcion.WHATSAPP);
         if (membresias.contarPropietariosActivos(negocioId) == 0) {
             throw new NegocioException(ErrorCodigo.CONFLICTO, "El negocio no tiene propietario activo.");
         }

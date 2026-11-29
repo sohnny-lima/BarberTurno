@@ -109,6 +109,11 @@ class ClienteListaIT {
                 sentencia.executeUpdate();
             }
         }
+        jdbc.update("""
+                INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
+                SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug IN ('a','b')
+                ON CONFLICT (negocio_id) DO NOTHING
+                """);
         a = directorio.buscar("a").orElseThrow();
         b = directorio.buscar("b").orElseThrow();
         SqlPruebas.limpiar();

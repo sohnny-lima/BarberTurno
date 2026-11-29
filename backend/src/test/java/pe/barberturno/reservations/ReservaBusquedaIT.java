@@ -172,7 +172,15 @@ class ReservaBusquedaIT extends ReservaPruebaBase {
             }
             try (var resultado = sentencia.executeQuery()) {
                 resultado.next();
-                return resultado.getLong(1);
+                long id = resultado.getLong(1);
+                try (var suscripcion = conexion.prepareStatement("""
+                        INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
+                        VALUES (?,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
+                        """)) {
+                    suscripcion.setLong(1, id);
+                    suscripcion.executeUpdate();
+                }
+                return id;
             }
         }
     }

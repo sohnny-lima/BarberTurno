@@ -37,6 +37,7 @@ public class CookieBearerTokenResolver implements BearerTokenResolver {
                 || "/api/auth/recuperacion/validar".equals(ruta)
                 || "/api/auth/recuperacion/confirmar".equals(ruta)
                 || "/api/registro".equals(ruta) || ruta.matches("/api/invitaciones/[A-Za-z0-9_-]+/registro")
+                || "/api/registro-negocio".equals(ruta)
                 || "/api/auth/google/vincular".equals(ruta)
                 || "/api/registro/google".equals(ruta) || ruta.matches("/api/n/[^/]+/registro/google"))) return null;
         if (request.getCookies() == null) return null;

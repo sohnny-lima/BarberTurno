@@ -98,6 +98,11 @@ class RutasServidorRealIT {
                 sentencia.executeUpdate();
             }
         }
+        jdbc.update("""
+                INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
+                SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug IN ('a','b')
+                ON CONFLICT (negocio_id) DO NOTHING
+                """);
         for (String slug : List.of("a", "b")) {
             en(slug, () -> jdbc.update("""
                     insert into servicio(nombre,descripcion,duracion_min,precio,creado_en,actualizado_en)

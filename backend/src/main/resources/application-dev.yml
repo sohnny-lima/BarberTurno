@@ -19,6 +19,8 @@ logging:
     pe.barberturno: DEBUG
 
 barberturno:
+  saas:
+    registro-abierto: true
   correo:
     url-publica: ${BT_URL_PUBLICA:http://localhost:8081}
   tenancy:

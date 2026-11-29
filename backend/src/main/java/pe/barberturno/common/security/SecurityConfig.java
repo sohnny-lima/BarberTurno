@@ -29,6 +29,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import pe.barberturno.common.error.ErrorCodigo;
 import pe.barberturno.common.tenancy.*;
+import pe.barberturno.billing.PoliticaPlan;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 /**
@@ -102,6 +103,7 @@ public class SecurityConfig {
      * @param respuestas errores RFC 9457
      * @param cookies política compartida de borrado de sesión que conserva los atributos de emisión
      * @param csrf repositorio compartido de CSRF para la SPA y los cambios explícitos de sesión
+     * @param politicaPlan evaluación de vigencia de suscripciones para escrituras
      * @param apiDocsHabilitada habilitación de OpenAPI
      * @param swaggerHabilitado habilitación de Swagger
      * @param clientRegistrationRepository repositorio opcional de registros de cliente OAuth2
@@ -116,6 +118,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment entorno, UsuarioJwtConverter converter,
             ContextoNegocio contexto, DirectorioNegocios directorio,
             RespuestaSeguridad respuestas, CookieSesion cookies, CookieCsrfTokenRepository csrf,
+            PoliticaPlan politicaPlan,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsHabilitada,
             @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerHabilitado,
             Optional<ClientRegistrationRepository> clientRegistrationRepository,
@@ -184,7 +187,7 @@ public class SecurityConfig {
         http.addFilterBefore(new ResolutorNegocio(contexto, directorio, respuestas,
                         entorno.acceptsProfiles(Profiles.of("twilio"))), SecurityContextHolderFilter.class)
                 .addFilterAfter(new PasswordTemporalFilter(respuestas), BearerTokenAuthenticationFilter.class)
-                .addFilterAfter(new RolNegocioFilter(contexto, respuestas, directorio), PasswordTemporalFilter.class)
+                .addFilterAfter(new RolNegocioFilter(contexto, respuestas, directorio, politicaPlan), PasswordTemporalFilter.class)
                 .addFilterAfter(new SpaForwardFilter(), AuthorizationFilter.class)
                 .authorizeHttpRequests(permisos -> {
                     permisos.requestMatchers("/api/plataforma", "/api/plataforma/**").hasRole("ADMIN_PLATAFORMA");
@@ -206,12 +209,17 @@ public class SecurityConfig {
                         permisos.requestMatchers("/oauth2/authorization/**", "/login/oauth2/code/**").permitAll();
                     }
                     permisos.requestMatchers(HttpMethod.GET, "/api/auth/proveedores", "/api/auth/google/pendiente").permitAll();
-                    permisos.requestMatchers(HttpMethod.POST, "/api/registro", "/api/registro/google", "/api/auth/login",
+                    permisos.requestMatchers(HttpMethod.GET, "/api/planes").permitAll();
+                    permisos.requestMatchers(HttpMethod.POST, "/api/registro", "/api/registro-negocio",
+                            "/api/registro/google", "/api/auth/login",
                             "/api/auth/logout", "/api/auth/google/vincular", "/api/auth/recuperacion",
                             "/api/auth/recuperacion/validar", "/api/auth/recuperacion/confirmar").permitAll();
                     permisos.requestMatchers(HttpMethod.POST, "/api/auth/google/vinculacion", "/api/auth/google/vincular/confirmar").authenticated();
                     permisos.requestMatchers(HttpMethod.GET, "/api/auth/sesion", "/api/sesion").permitAll();
                     permisos.requestMatchers(HttpMethod.GET, "/api/mis-negocios").authenticated();
+                    permisos.requestMatchers(HttpMethod.POST, "/api/mis-negocios").authenticated();
+                    permisos.requestMatchers(HttpMethod.GET, "/api/suscripcion").hasRole("ADMIN");
+                    permisos.requestMatchers(HttpMethod.POST, "/api/suscripcion/cancelacion").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/invitaciones/{token}").permitAll();
                     permisos.requestMatchers(HttpMethod.POST, "/api/invitaciones/{token}/registro").permitAll();
                     permisos.requestMatchers(HttpMethod.POST, "/api/invitaciones/{token}/aceptacion").authenticated();

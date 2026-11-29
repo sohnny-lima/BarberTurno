@@ -204,6 +204,11 @@ class MotivoRevocacionIT {
             assertThat(sentencia.executeUpdate()).isEqualTo(1);
         }
     }
+    jdbc.update("""
+            INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
+            SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug IN ('a','b')
+            ON CONFLICT (negocio_id) DO NOTHING
+            """);
 
     private java.sql.Connection propietario() throws Exception {
         var conexion = DriverManager.getConnection(entorno.getRequiredProperty("spring.datasource.url"),

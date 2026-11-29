@@ -7,6 +7,7 @@ import java.time.Duration;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pe.barberturno.billing.PoliticaPlan;
 
 /**
  * Lee reglas del negocio de la transacción, sin caché ni parámetros globales de reserva (V2-DA-30).
@@ -20,17 +21,21 @@ public class ReglasNegocioService {
     private final EntityManager entidades;
     private final RejillaReserva rejilla;
     private final Validator validador;
+    private final PoliticaPlan politicaPlan;
 
     /**
      * Prepara la lectura dentro de la transacción del servicio llamador.
      * @param entidades sesión sometida a la guarda de V2-DA-23
      * @param rejilla único parámetro que sigue siendo global
      * @param validador validaciones conservadas de ParametrosReserva
+     * @param politicaPlan cupo superior del plan activo
      */
-    public ReglasNegocioService(EntityManager entidades, RejillaReserva rejilla, Validator validador) {
+    public ReglasNegocioService(EntityManager entidades, RejillaReserva rejilla, Validator validador,
+            PoliticaPlan politicaPlan) {
         this.entidades = entidades;
         this.rejilla = rejilla;
         this.validador = validador;
+        this.politicaPlan = politicaPlan;
     }
 
     /**
@@ -59,8 +64,11 @@ public class ReglasNegocioService {
      * @throws jakarta.persistence.NoResultException si falta contexto o negocio
      */
     public int limiteBarberosActivos() {
-        return ((Number) entidades.createNativeQuery(
+        int limiteNegocio = ((Number) entidades.createNativeQuery(
                 "select limite_barberos_activos from negocio where id=app_negocio_actual()", Integer.class)
                 .getSingleResult()).intValue();
+        long negocioId = ((Number) entidades.createNativeQuery("select app_negocio_actual()", Long.class)
+                .getSingleResult()).longValue();
+        return Math.min(limiteNegocio, politicaPlan.limiteBarberos(negocioId));
     }
 }

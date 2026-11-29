@@ -248,6 +248,10 @@ class LimpiezaDemoIT {
     private long negocioReal(Connection c) {
         var j = jdbc(c);
         long id = j.queryForObject("insert into negocio(slug,nombre,creado_en,actualizado_en) values ('real-ficticio','Negocio ficticio conservado',current_timestamp,current_timestamp) returning id", Long.class);
+        j.update("""
+                insert into suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
+                values (?,'PRO','PILOTO',current_timestamp,current_timestamp)
+                """, id);
         contexto(c, id);
         j.update("insert into usuario(nombre,correo,telefono,privacidad_aceptada_en,password_hash,rol,creado_en,actualizado_en) select 'Persona ficticia','persona-ficticia@example.org','999000164',current_timestamp,password_hash,'CLIENTE',current_timestamp,current_timestamp from usuario where correo=?", ADMIN);
         j.update("insert into membresia(negocio_id,usuario_id,rol,creado_en,actualizado_en) select ?,id,'PROPIETARIO',current_timestamp,current_timestamp from usuario where correo='persona-ficticia@example.org'", id);
