@@ -4,8 +4,8 @@
 }
 ul {
   display: grid;
-  gap: 12px;
-  margin: 20px 0 0;
+  gap: var(--espacio-3);
+  margin: var(--espacio-5) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -14,10 +14,11 @@ li {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-control);
+  background: var(--color-superficie);
   overflow-wrap: anywhere;
 }
 p {
@@ -26,8 +27,13 @@ p {
 .fechas,
 .vacio {
   color: var(--color-texto-2);
-  font: 400 14px/20px var(--font-cuerpo);
+  font: var(--fuente-pequeno);
 }
 .fechas {
-  margin-bottom: 8px;
+  margin-bottom: var(--espacio-2);
+  font-variant-numeric: tabular-nums;
+}
+.motivo {
+  font: var(--fuente-cuerpo-fuerte);
+  color: var(--color-tinta);
 }

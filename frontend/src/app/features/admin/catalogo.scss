@@ -5,17 +5,19 @@
 .tabla-contenedor {
   max-width: 100%;
   overflow-x: auto;
-  margin-top: 24px;
-  border: 1px solid #d8e3e6;
-  border-radius: 10px;
-  background: white;
+  margin-top: var(--espacio-6);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-superficie);
 }
 table {
   width: 100%;
   min-width: 700px;
 }
 th {
-  background: #e7f0f3;
+  font: var(--fuente-etiqueta);
+  color: var(--color-texto-2);
+  background: var(--color-superficie-2);
 }
 td {
   max-width: 260px;
@@ -25,24 +27,26 @@ td:last-child {
   min-width: 210px;
 }
 .estado {
-  display: inline-block;
-  padding: 5px 10px;
-  background: #dcefe8;
-  color: #155740;
-  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  background: var(--color-completada-fondo);
+  color: var(--color-completada);
+  border-radius: var(--radius-pildora);
+  font: var(--fuente-etiqueta);
 }
 .inactivo {
-  background: #edf0f2;
-  color: #43515c;
+  background: var(--color-superficie-2);
+  color: var(--color-texto-2);
 }
 tr[matNoDataRow] td {
-  padding: 24px;
+  padding: var(--espacio-6);
 }
 .acciones {
   align-items: center;
 }
 @media (max-width: 767.98px) {
   .tabla-contenedor {
-    margin-top: 16px;
+    margin-top: var(--espacio-4);
   }
 }

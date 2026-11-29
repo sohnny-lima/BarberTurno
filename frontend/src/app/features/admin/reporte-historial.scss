@@ -7,23 +7,29 @@ table {
   border-collapse: collapse;
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
+  border-radius: var(--radius-tarjeta);
+  overflow: hidden;
 }
 caption {
   text-align: left;
-  padding: 12px;
+  padding: var(--espacio-3);
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
 }
 thead th {
-  font: 600 14px/20px var(--font-cuerpo);
+  font: var(--fuente-etiqueta);
   color: var(--color-texto-2);
-  background: var(--color-fondo);
+  background: var(--color-superficie-2);
 }
 tr {
   height: 56px;
 }
+tbody tr:hover {
+  background: var(--color-superficie-2);
+}
 th,
 td {
-  padding: 12px;
+  padding: var(--espacio-3);
   text-align: left;
   border-bottom: 1px solid var(--color-linea);
   overflow-wrap: anywhere;
@@ -31,7 +37,7 @@ td {
 }
 .ficha {
   min-width: 0;
-  padding: 16px;
+  padding: var(--espacio-4);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
   background: var(--color-superficie);
@@ -40,16 +46,16 @@ td {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--espacio-2);
 }
 h3 {
   margin: 0;
-  font: 700 16px/24px var(--font-cuerpo);
+  font: var(--fuente-seccion);
   overflow-wrap: anywhere;
 }
 p {
-  margin: 8px 0 0;
-  font: 400 14px/20px var(--font-cuerpo);
+  margin: var(--espacio-2) 0 0;
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
   overflow-wrap: anywhere;
 }

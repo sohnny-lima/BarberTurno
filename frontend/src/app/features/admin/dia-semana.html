@@ -1,5 +1,10 @@
-<section class="dia" [attr.aria-label]="dia()">
-  <h3>{{ dia() }}</h3>
+<section class="dia" [class.dia-libre]="!filas().length" [attr.aria-label]="dia()">
+  <div class="dia-cabecera">
+    <h3>{{ dia() }}</h3>
+    <span class="estado-dia" [class.inactivo]="!filas().length" aria-hidden="true">{{
+      filas().length ? 'Activo' : 'Día libre'
+    }}</span>
+  </div>
   @for (fila of filas(); track fila; let i = $index) {
     <div class="intervalo" [formGroup]="fila">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -8,7 +13,14 @@
             {{ i + 1 }}</span
           ></mat-label
         >
-        <input matInput type="time" formControlName="horaInicio" step="60" enterkeyhint="next" />
+        <input
+          matInput
+          class="cifra"
+          type="time"
+          formControlName="horaInicio"
+          step="60"
+          enterkeyhint="next"
+        />
         @if (fila.controls.horaInicio.invalid && fila.controls.horaInicio.touched) {
           <mat-error>{{ errorCampo(fila.controls.horaInicio) }}</mat-error>
         }
@@ -19,7 +31,14 @@
             {{ i + 1 }}</span
           ></mat-label
         >
-        <input matInput type="time" formControlName="horaFin" step="60" enterkeyhint="next" />
+        <input
+          matInput
+          class="cifra"
+          type="time"
+          formControlName="horaFin"
+          step="60"
+          enterkeyhint="next"
+        />
         @if (fila.controls.horaFin.invalid && fila.controls.horaFin.touched) {
           <mat-error>{{ errorCampo(fila.controls.horaFin) }}</mat-error>
         }
@@ -31,7 +50,16 @@
         [attr.aria-label]="'Quitar intervalo ' + (i + 1) + ' del ' + dia()"
         (click)="quitar.emit(fila)"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
         <span class="texto-quitar">Quitar</span>
       </button>
       @if (fila.errors && fila.touched) {
@@ -47,7 +75,16 @@
     (click)="agregar.emit()"
     [attr.aria-label]="'Añadir intervalo al ' + dia()"
   >
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
     Añadir intervalo
   </button>
 </section>

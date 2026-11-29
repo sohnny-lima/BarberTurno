@@ -414,6 +414,30 @@ describe('Reportes e historial operativo', () => {
       expect(barra.max).toBe(12);
       expect(barra.labels![0]).toBe(label);
     }
+    expect(dom.querySelectorAll('.leyenda')).toHaveLength(0);
+  });
+
+  it('asigna series de gráfico 1..5 en orden fijo y muestra leyenda con dos o más series', () => {
+    const f = crear(false);
+    const { resumen, historial } = pendientes();
+    resumen.flush({
+      ...RESUMEN,
+      porServicio: [
+        { id: 1, nombre: 'Corte', total: 6 },
+        { id: 2, nombre: 'Barba', total: 4 },
+        { id: 3, nombre: 'Cejas', total: 2 },
+      ],
+    });
+    historial.flush(PAGINA);
+    f.detectChanges();
+    const dom = f.nativeElement as HTMLElement;
+    const seccionServicio = dom.querySelector('[aria-labelledby="por-servicio"]')!;
+    expect(seccionServicio.querySelectorAll('.leyenda li')).toHaveLength(3);
+    expect(
+      Array.from(seccionServicio.querySelectorAll('.grupo'), (g) => g.getAttribute('data-serie')),
+    ).toEqual(['1', '2', '3']);
+    const seccionProfesional = dom.querySelector('[aria-labelledby="por-profesional"]')!;
+    expect(seccionProfesional.querySelector('.leyenda')).toBeNull();
   });
 
   it('la carga se anuncia y el error general permite reintentar desde su alerta', () => {

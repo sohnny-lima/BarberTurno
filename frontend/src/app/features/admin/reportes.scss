@@ -4,39 +4,48 @@
   display: block;
   min-width: 0;
 }
+.ayuda {
+  font: var(--fuente-pequeno);
+  color: var(--color-texto-2);
+  margin: 0 0 var(--espacio-2);
+}
 .tarjeta {
-  margin: 0 0 24px;
+  margin: 0 0 var(--espacio-6);
 }
 .filtros {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--espacio-4);
 }
 .acciones-formulario {
+  margin-top: var(--espacio-4);
   justify-content: flex-end;
 }
 .periodo {
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
-  margin: 0 0 20px;
+  margin: 0 0 var(--espacio-5);
 }
 .conciliacion {
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
 }
 .conciliacion[role='alert'] {
   color: var(--color-error-texto);
-  background: var(--color-no-asistio-fondo);
-  border-radius: 12px;
-  padding: 16px;
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radius-control);
+  padding: var(--espacio-4);
 }
 .desgloses {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin: 24px 0;
+  gap: var(--espacio-4);
+  margin: var(--espacio-6) 0;
 }
 h2 {
-  font: 700 18px/24px var(--font-cuerpo);
-  margin: 0 0 8px;
+  font: var(--fuente-subtitulo);
+  margin: 0 0 var(--espacio-2);
 }
 @media (min-width: 768px) {
   .filtros,

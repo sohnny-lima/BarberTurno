@@ -14,10 +14,11 @@
 </app-cabecera-pagina>
 <form class="tarjeta" [formGroup]="formulario" (ngSubmit)="aplicar()">
   <div class="filtros">
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Desde</mat-label>
       <input
         matInput
+        class="cifra"
         type="date"
         formControlName="desde"
         aria-describedby="error-periodo"
@@ -25,10 +26,11 @@
       />
       <mat-error>Ingrese una fecha válida.</mat-error>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Hasta</mat-label>
       <input
         matInput
+        class="cifra"
         type="date"
         formControlName="hasta"
         aria-describedby="error-periodo"
@@ -36,7 +38,7 @@
       />
       <mat-error>Ingrese una fecha válida.</mat-error>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Servicio</mat-label>
       <mat-select formControlName="servicioId">
         <mat-option [value]="null">Todos</mat-option>
@@ -47,7 +49,7 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Profesional</mat-label>
       <mat-select formControlName="barberoId">
         <mat-option [value]="null">Todos</mat-option>
@@ -104,7 +106,7 @@
 }
 @if (resumen(); as datos) {
   @if (filtrosAplicados(); as filtros) {
-    <p class="periodo">
+    <p class="periodo cifra">
       Periodo aplicado: {{ instanteLima(filtros.desde, '00:00') | fechaLima: 'fecha' }} al
       {{ instanteLima(filtros.hasta, '00:00') | fechaLima: 'fecha' }}.
     </p>

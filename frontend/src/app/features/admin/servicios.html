@@ -42,11 +42,11 @@
     </ng-container>
     <ng-container matColumnDef="duracion">
       <th mat-header-cell *matHeaderCellDef>Duración</th>
-      <td mat-cell *matCellDef="let fila">{{ fila.duracionMin }} min</td>
+      <td mat-cell *matCellDef="let fila" class="cifra">{{ fila.duracionMin }} min</td>
     </ng-container>
     <ng-container matColumnDef="precio">
-      <th mat-header-cell *matHeaderCellDef>Precio</th>
-      <td mat-cell *matCellDef="let fila">
+      <th mat-header-cell *matHeaderCellDef class="columna-derecha">Precio</th>
+      <td mat-cell *matCellDef="let fila" class="cifra columna-derecha">
         {{ fila.precio | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}
       </td>
     </ng-container>
@@ -81,7 +81,7 @@
         }}</span>
       </div>
       <p class="ayuda">{{ fila.descripcion }}</p>
-      <p class="datos">
+      <p class="datos cifra">
         {{ fila.duracionMin }} min · {{ fila.precio | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}
       </p>
       <div class="acciones-fila">

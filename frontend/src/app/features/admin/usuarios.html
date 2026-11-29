@@ -66,8 +66,10 @@
             <strong>{{ u.nombre }}</strong>
             <p class="ayuda">{{ u.correo }}</p>
           </td>
-          <td>{{ u.telefono || '—' }}</td>
-          <td>{{ nombresRol[u.rol] }}</td>
+          <td class="cifra">{{ u.telefono || '—' }}</td>
+          <td>
+            <span class="chip-rol" [attr.data-rol]="u.rol">{{ nombresRol[u.rol] }}</span>
+          </td>
           <td>
             <ng-container
               [ngTemplateOutlet]="acceso"
@@ -97,8 +99,10 @@
         }}</span>
       </div>
       <p class="ayuda">{{ u.correo }}</p>
-      <p class="datos">Teléfono: {{ u.telefono || '—' }}</p>
-      <p class="datos">{{ nombresRol[u.rol] }}</p>
+      <p class="datos cifra">Teléfono: {{ u.telefono || '—' }}</p>
+      <p class="datos">
+        <span class="chip-rol" [attr.data-rol]="u.rol">{{ nombresRol[u.rol] }}</span>
+      </p>
       <ng-container [ngTemplateOutlet]="password" [ngTemplateOutletContext]="{ $implicit: u }" />
       <div class="acciones-fila">
         <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: u }" />
