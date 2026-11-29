@@ -46,8 +46,8 @@ async function capturar(
       completado ? '✓' : String(index + 1),
     );
     if (completado) {
-      await expect(icono).toHaveCSS('background-color', 'rgb(10, 10, 10)');
-      await expect(icono).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(icono).toHaveCSS('background-color', 'rgb(24, 24, 27)');
+      await expect(icono).toHaveCSS('color', 'rgb(250, 250, 250)');
     }
   }
   for (const servicio of await page.locator('app-agenda-cita .servicio').all()) {
@@ -147,7 +147,7 @@ async function focoVisible(control: Locator) {
   await expect(control, JSON.stringify(actual)).toBeFocused();
   await expect(control).toHaveCSS('outline-style', 'solid');
   await expect(control).toHaveCSS('outline-width', '3px');
-  await expect(control).toHaveCSS('outline-color', 'rgb(10, 10, 10)');
+  await expect(control).toHaveCSS('outline-color', 'rgb(9, 9, 11)');
 }
 async function tabular(page: Page, desde: Locator, hasta: Locator) {
   await page.bringToFront();
@@ -563,7 +563,7 @@ async function capturarFase2(
     estadoSimulado: estado === 'real' ? undefined : estado,
     camposOutline: true,
     versionNavegador: page.context().browser()!.version(),
-    focoVisible: { borde: '3px solid #0A0A0A', desfase: '2px' },
+    focoVisible: { borde: '3px solid #09090B', desfase: '2px' },
   };
   writeFileSync(ruta, JSON.stringify(auditoria, null, 2) + '\n');
 }
@@ -869,7 +869,7 @@ test('fase 2: usuarios, filtros compactos, acciones y confirmación de riesgo', 
   await page.getByRole('button', { name: 'Desactivar Carlos', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Desactivar Carlos', exact: true });
   const desactivar = dialogo.getByRole('button', { name: 'Desactivar', exact: true });
-  await expect(desactivar).toHaveCSS('color', 'rgb(154, 38, 29)');
+  await expect(desactivar).toHaveCSS('color', 'rgb(185, 28, 28)');
   await capturarFase2(page, info, 'DialogoRiesgo', desactivar);
   await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
 });

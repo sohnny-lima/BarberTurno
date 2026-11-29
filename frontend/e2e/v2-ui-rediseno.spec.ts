@@ -1,0 +1,305 @@
+import AxeBuilder from '@axe-core/playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
+import { test, expect, sesionApi } from './fixture';
+
+/**
+ * Recorrido de TODAS las pantallas existentes con el sistema de diseño A (V2-UI E6, docs/v2/27).
+ * Por pantalla: captura de página completa, sin desborde horizontal y sin infracciones graves de axe
+ * (comprobaciones blandas: el recorrido sigue y el informe las lista todas). Deja PNG en
+ * tmp/capturas-rediseno/<proyecto>/ y el inventario en tmp/capturas-rediseno/inventario-<proyecto>.json.
+ * Datos de la semilla demo, ficticios; reloj fijo del fixture (28/09/2026 09:00 Lima).
+ */
+interface Fila {
+  pantalla: string;
+  perfil: string;
+  ruta: string;
+  ancho: number;
+  desborde: boolean;
+  axe: string[];
+}
+const inventario: Fila[] = [];
+const carpeta = () => `tmp/capturas-rediseno/${test.info().project.name}`;
+
+async function entrar(page: Page, correo: string) {
+  const api = await sesionApi(correo);
+  try {
+    await page.context().clearCookies();
+    await page.context().addCookies((await api.storageState()).cookies);
+  } finally {
+    await api.dispose();
+  }
+}
+
+async function estable(page: Page) {
+  await page.mouse.move(0, 0);
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('main app-estado-contenido .esqueletos')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images).map((i) => i.decode().catch(() => undefined)));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
+  await page.waitForTimeout(250);
+}
+
+/** Captura la pantalla tal cual (diálogos y cajones) o ampliada al alto del contenido. */
+async function capturar(page: Page, pantalla: string, perfil: string) {
+  await estable(page);
+  const ancho = page.viewportSize()!.width;
+  const desborde = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  const axe = (await new AxeBuilder({ page }).analyze()).violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+  inventario.push({ pantalla, perfil, ruta: new URL(page.url()).pathname, ancho, desborde, axe });
+  expect.soft(desborde, `${pantalla}: desborde horizontal`).toBe(false);
+  expect.soft(axe, `${pantalla}: axe`).toEqual([]);
+  const superpuesta =
+    (await page.locator('.cdk-overlay-pane').filter({ visible: true }).count()) > 0;
+  const original = page.viewportSize()!;
+  if (!superpuesta) {
+    const alto = await page.evaluate(() => {
+      const contenido = document.querySelector('mat-sidenav-content');
+      return Math.ceil(
+        Math.max(
+          document.documentElement.scrollHeight,
+          contenido ? contenido.scrollHeight + innerHeight - contenido.clientHeight : 0,
+        ),
+      );
+    });
+    if (alto > original.height) await page.setViewportSize({ width: original.width, height: alto });
+    await page.evaluate(() => new Promise((listo) => requestAnimationFrame(listo)));
+  }
+  await page.screenshot({ path: `${carpeta()}/${pantalla}.png` });
+  await page.setViewportSize(original);
+}
+
+async function cerrarDialogo(page: Page) {
+  await page.keyboard.press('Escape');
+  await expect(page.locator('mat-dialog-container')).toHaveCount(0);
+}
+
+async function abrirSiExiste(boton: Locator) {
+  if (await boton.count()) {
+    await boton.first().click();
+    return true;
+  }
+  return false;
+}
+
+async function recorrerReserva(page: Page, prefijo: string, perfil: string) {
+  await page.goto('/n/barberturno/reservar');
+  await expect(page.locator('mat-step-header')).toHaveCount(3);
+  await capturar(page, `${prefijo}-1-servicio`, perfil);
+  await page.getByRole('radio').first().check();
+  await capturar(page, `${prefijo}-1-servicio-elegido`, perfil);
+  await page.getByRole('button', { name: 'Elegir fecha y hora', exact: true }).click();
+  const dias = page.locator('button[data-dia]');
+  for (let i = 0; i < (await dias.count()); i++) {
+    await dias.nth(i).click();
+    await expect(page.locator('section.horas')).toHaveAttribute('aria-busy', 'false');
+    if (await page.locator('button.franja').count()) break;
+  }
+  await capturar(page, `${prefijo}-2-dia-hora`, perfil);
+  await page.locator('button.franja').first().click();
+  await expect(page.locator('[data-paso="2"]')).toBeVisible();
+  await capturar(page, `${prefijo}-3-confirmar`, perfil);
+}
+
+/** Abre el detalle de la primera cita visible de la agenda (cuadrícula o lista). */
+async function abrirCita(page: Page) {
+  const bloque = page.locator('[data-codigo]').filter({ visible: true }).first();
+  await bloque.click();
+  await expect(page.locator('[data-detalle-cita]')).toBeVisible();
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.afterAll(async ({}, info) => {
+  mkdirSync('tmp/capturas-rediseno', { recursive: true });
+  writeFileSync(
+    `tmp/capturas-rediseno/inventario-${info.project.name}.json`,
+    JSON.stringify(inventario, null, 2),
+  );
+});
+
+test('visitante: acceso, registro, privacidad, reserva y estados', async ({ page }) => {
+  test.setTimeout(300_000);
+  mkdirSync(carpeta(), { recursive: true });
+  const perfil = 'visitante';
+  await page.goto('/ingresar');
+  await capturar(page, '01-ingresar', perfil);
+  await page.goto('/ingresar?returnUrl=%2Fn%2Fbarberturno%2Freservar');
+  await expect(page.getByLabel('Contexto de la reserva')).toBeVisible();
+  await capturar(page, '02-ingresar-con-barberia', perfil);
+  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await capturar(page, '03-ingresar-errores', perfil);
+  await page.goto('/registro');
+  await capturar(page, '04-registro-sin-barberia', perfil);
+  await page.goto('/registro?returnUrl=%2Fn%2Fbarberturno%2Freservar');
+  await capturar(page, '05-registro-con-barberia', perfil);
+  await page.goto('/acceso/google?resultado=error');
+  await capturar(page, '06-acceso-google-error', perfil);
+  await page.goto('/privacidad');
+  await capturar(page, '07-privacidad', perfil);
+  await recorrerReserva(page, '08-reserva', perfil);
+  await page.goto('/n/no-existe/reservar');
+  await capturar(page, '09-barberia-inexistente', perfil);
+  await page.goto('/invitacion/token-que-no-existe');
+  await capturar(page, '10-invitacion-invalida', perfil);
+});
+
+test('cliente: Mis citas, avisos, cancelar, reprogramar, perfil y barberías', async ({ page }) => {
+  test.setTimeout(300_000);
+  mkdirSync(carpeta(), { recursive: true });
+  const perfil = 'cliente';
+  await entrar(page, 'cliente@ejemplo.test');
+  await page.goto('/n/barberturno/mis-citas');
+  await expect(page.locator('h1').first()).toBeVisible();
+  await capturar(page, '20-mis-citas', perfil);
+  if (await abrirSiExiste(page.getByRole('button', { name: /^Avisos/ }))) {
+    await capturar(page, '21-avisos', perfil);
+    await cerrarDialogo(page);
+  }
+  if (await abrirSiExiste(page.getByRole('button', { name: 'Cancelar', exact: true }))) {
+    await capturar(page, '22-cancelar-cita', perfil);
+    await cerrarDialogo(page);
+  }
+  if (await abrirSiExiste(page.getByRole('link', { name: 'Reprogramar', exact: true }))) {
+    await expect(page.locator('h1').first()).toBeVisible();
+    await capturar(page, '23-reprogramar-cliente', perfil);
+  }
+  await recorrerReserva(page, '24-reserva-cliente', perfil);
+  await page.goto('/perfil');
+  await capturar(page, '25-perfil', perfil);
+  await page.goto('/negocios');
+  await capturar(page, '26-sus-barberias', perfil);
+  await page.goto('/cambiar-password');
+  await capturar(page, '27-cambiar-contrasena', perfil);
+});
+
+test('barbero: agenda del día, detalle, semana y cuenta', async ({ page }) => {
+  test.setTimeout(300_000);
+  mkdirSync(carpeta(), { recursive: true });
+  const perfil = 'barbero';
+  await entrar(page, 'carlos@ejemplo.test');
+  await page.goto('/n/barberturno/agenda');
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+  await capturar(page, '30-agenda-barbero-dia', perfil);
+  await abrirCita(page);
+  await capturar(page, '31-agenda-barbero-detalle', perfil);
+  await page.keyboard.press('Escape');
+  await page.getByRole('group', { name: 'Vista de la agenda' }).getByText('Semana').click();
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+  await capturar(page, '32-agenda-barbero-semana', perfil);
+  await page.goto('/perfil');
+  await capturar(page, '33-perfil-barbero', perfil);
+});
+
+test('propietario: panel, agenda, reserva asistida, administración y gestión', async ({ page }) => {
+  test.setTimeout(600_000);
+  mkdirSync(carpeta(), { recursive: true });
+  const perfil = 'propietario';
+  await entrar(page, 'encargado@ejemplo.test');
+  await page.goto('/n/barberturno/inicio');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await capturar(page, '40-inicio', perfil);
+  if (page.viewportSize()!.width < 768) {
+    if (await abrirSiExiste(page.getByRole('button', { name: /^(Más|Abrir menú)$/ }))) {
+      await capturar(page, '41-menu-celular', perfil);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await page.goto('/n/barberturno/agenda');
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+  await capturar(page, '42-agenda-dia', perfil);
+  await abrirCita(page);
+  await capturar(page, '43-agenda-detalle', perfil);
+  const detalle = page.locator('[data-detalle-cita]');
+  if (await abrirSiExiste(detalle.getByRole('button', { name: 'Reprogramar', exact: true }))) {
+    await capturar(page, '44-agenda-reprogramar', perfil);
+    await cerrarDialogo(page);
+  }
+  if (await abrirSiExiste(detalle.getByRole('button', { name: /^Más acciones para / }))) {
+    await capturar(page, '45-agenda-mas-acciones', perfil);
+    if (await abrirSiExiste(page.getByRole('menuitem', { name: 'Ver cambios', exact: true }))) {
+      await capturar(page, '46-agenda-cambios', perfil);
+      await cerrarDialogo(page);
+    } else await page.keyboard.press('Escape');
+  }
+  if (
+    await abrirSiExiste(detalle.getByRole('button', { name: /^(Iniciar atención|Confirmar)$/ }))
+  ) {
+    await capturar(page, '47-agenda-transicion', perfil);
+    await cerrarDialogo(page);
+  }
+  await page.goto('/n/barberturno/agenda');
+  await page.getByRole('group', { name: 'Vista de la agenda' }).getByText('Semana').click();
+  await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+  await capturar(page, '48-agenda-semana', perfil);
+  await recorrerReserva(page, '49-reserva-asistida', perfil);
+  for (const [n, ruta, boton] of [
+    ['50-servicios', 'admin/servicios', 'Nuevo servicio'],
+    ['52-barberos', 'admin/barberos', 'Nuevo barbero'],
+  ] as const) {
+    await page.goto('/n/barberturno/' + ruta);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await capturar(page, n, perfil);
+    if (await abrirSiExiste(page.getByRole('button', { name: boton, exact: true }))) {
+      await capturar(page, n.replace(/^(\d+)/, (d) => String(Number(d) + 1)) + '-dialogo', perfil);
+      await cerrarDialogo(page);
+    }
+  }
+  for (const [n, ruta] of [
+    ['54-horarios', 'admin/horarios'],
+    ['55-reportes', 'admin/reportes'],
+    ['56-usuarios', 'admin/usuarios'],
+    ['57-equipo', 'equipo'],
+    ['58-invitaciones', 'invitaciones'],
+    ['59-whatsapp', 'whatsapp'],
+    ['60-configuracion', 'configuracion'],
+  ] as const) {
+    await page.goto('/n/barberturno/' + ruta);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await capturar(page, n, perfil);
+  }
+  await page.goto('/negocios');
+  await capturar(page, '61-sus-barberias-propietario', perfil);
+});
+
+test('multirol y plataforma: selección de barbería y papel, negocios de la plataforma', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  mkdirSync(carpeta(), { recursive: true });
+  await entrar(page, 'multirol@ejemplo.test');
+  await page.goto('/negocios');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await capturar(page, '70-multirol-barberias', 'multirol');
+  if (await abrirSiExiste(page.getByRole('button', { name: /^Entrar/ }))) {
+    if (await page.locator('mat-dialog-container').count()) {
+      await capturar(page, '71-multirol-papel', 'multirol');
+      await cerrarDialogo(page);
+    }
+  }
+  await entrar(page, 'plataforma@ejemplo.test');
+  await page.goto('/plataforma/negocios');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await capturar(page, '80-plataforma-negocios', 'plataforma');
+  if (
+    await abrirSiExiste(page.getByRole('button', { name: /^(Nueva barbería|Nuevo negocio|Crear)/ }))
+  ) {
+    if (await page.locator('mat-dialog-container').count()) {
+      await capturar(page, '81-plataforma-alta', 'plataforma');
+      await cerrarDialogo(page);
+    }
+  }
+});

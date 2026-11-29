@@ -211,8 +211,8 @@ test.describe('CP-7 · Instalabilidad y Manifest PWA', () => {
     expect(manifest.orientation).toBe('any');
     expect(manifest.lang).toBe('es-PE');
     expect(manifest.dir).toBe('ltr');
-    expect(manifest.theme_color).toBe('#0A0A0A');
-    expect(manifest.background_color).toBe('#f6f8f7');
+    expect(manifest.theme_color).toBe('#09090B');
+    expect(manifest.background_color).toBe('#FAFAFA');
     expect(manifest.screenshots).toBeUndefined();
     expect(manifest.shortcuts).toBeUndefined();
     expect(manifest.related_applications).toBeUndefined();
@@ -266,7 +266,7 @@ test.describe('CP-7 · Instalabilidad y Manifest PWA', () => {
     await expect(manifestLink).toHaveAttribute('href', 'manifest.webmanifest');
 
     const themeColor = page.locator('meta[name="theme-color"]');
-    await expect(themeColor).toHaveAttribute('content', '#0A0A0A');
+    await expect(themeColor).toHaveAttribute('content', '#09090B');
 
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute('content', 'Reservas y turnos para barberías');
