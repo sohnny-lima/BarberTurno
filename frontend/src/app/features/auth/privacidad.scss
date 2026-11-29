@@ -7,14 +7,14 @@ section {
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
-  padding: 24px;
+  padding: var(--espacio-6);
 }
 p {
-  font: 400 16px/26px var(--font-cuerpo);
+  font: var(--fuente-cuerpo);
 }
 @media (max-width: 767.98px) {
   section {
-    padding: 16px;
+    padding: var(--espacio-4);
   }
 }
 

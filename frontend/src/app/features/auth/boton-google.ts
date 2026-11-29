@@ -41,14 +41,14 @@ import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: var(--espacio-2);
       width: 100%;
-      min-height: 48px;
+      min-height: var(--alto-accion);
       border: 1px solid var(--color-borde-control);
-      border-radius: 999px;
-      background: white;
+      border-radius: var(--radius-pildora);
+      background: var(--color-superficie);
       color: var(--color-tinta);
-      font-weight: 700;
+      font: var(--fuente-boton);
       text-decoration: none;
     }
     .logo-google {
@@ -57,8 +57,7 @@ import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
     .aviso-navegador-interno {
       margin: 0;
       color: var(--color-texto-2);
-      font-size: 14px;
-      line-height: 20px;
+      font: var(--fuente-pequeno);
       text-align: center;
     }
   `,
