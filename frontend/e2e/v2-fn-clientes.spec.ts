@@ -63,6 +63,9 @@ for (const viewport of [
 
     const campoBusqueda = page.getByLabel('Buscar por nombre o teléfono', { exact: true });
     await campoBusqueda.fill('Luis');
+    // El reloj fijo del fixture (setFixedTime) congela Date.now y debounceTime no vence en el E2E;
+    // la búsqueda automática a los 300 ms la cubren las unitarias. Aquí se envía con Intro.
+    await campoBusqueda.press('Enter');
     await expect(page).toHaveURL(/q=Luis/);
     await expect(page.getByRole('link', { name: 'Ver ficha de Luis', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver ficha de Ana', exact: true })).toHaveCount(0);

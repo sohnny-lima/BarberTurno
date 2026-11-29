@@ -164,6 +164,14 @@ export class NegocioActual {
             clave === 'barberturno.reserva'
           )
             continue;
+          // Un visitante sin identidad conserva también el nombre corto público de su última barbería
+          // (inicio público, V2-DA-137); al cerrar una sesión sí se olvida.
+          if (
+            opciones.conservarReserva &&
+            nombre === 'localStorage' &&
+            clave === 'barberturno.ultima-barberia'
+          )
+            continue;
           if (clave.startsWith('barberturno.')) almacen.removeItem(clave);
         }
       } catch {

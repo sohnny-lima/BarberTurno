@@ -1508,7 +1508,10 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestr
       expect(caja!.x).toBeLessThanOrEqual(1);
       expect(caja!.x + caja!.width).toBeGreaterThanOrEqual(width - 1);
       // Llega abajo del todo o, en el celular, hasta la barra inferior.
-      const barra = await page.locator('.barra-inferior').boundingBox();
+      // La barra inferior solo existe por debajo de 768 px.
+      const barra = (await page.locator('.barra-inferior').count())
+        ? await page.locator('.barra-inferior').boundingBox()
+        : null;
       expect(caja!.y + caja!.height).toBeGreaterThanOrEqual((barra?.y ?? 900) - 1);
     }
     await revisar(page, testInfo, `agenda-${width}`);

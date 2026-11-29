@@ -263,4 +263,13 @@ describe('Contexto multinegocio y transporte', () => {
     expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
     expect(sesion.autenticado()).toBe(false);
   });
+  it('el visitante sin identidad conserva su última barbería; la sesión cerrada la olvida', () => {
+    localStorage.setItem('barberturno.ultima-barberia', 'a');
+    localStorage.setItem('barberturno.otra', 'x');
+    TestBed.inject(NegocioActual).limpiar({ conservarReserva: true });
+    expect(localStorage.getItem('barberturno.ultima-barberia')).toBe('a');
+    expect(localStorage.getItem('barberturno.otra')).toBeNull();
+    TestBed.inject(NegocioActual).limpiar();
+    expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
+  });
 });

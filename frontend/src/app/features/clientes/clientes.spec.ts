@@ -100,6 +100,19 @@ describe('Lista de clientes', () => {
     );
   });
 
+  it('al escribir en el campo (evento input del DOM) busca tras 300 ms', () => {
+    vi.useFakeTimers();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const f = preparar();
+    const campo = (f.nativeElement as HTMLElement).querySelector('input[type="search"]') as HTMLInputElement;
+    campo.value = 'Luis';
+    campo.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.advanceTimersByTime(350);
+    const peticion = http.expectOne((r) => r.url === '/api/n/prueba/clientes');
+    expect(peticion.request.params.get('q')).toBe('Luis');
+    peticion.flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
+  });
+
   it('espera 300 ms al escribir, ignora 1 carácter, conserva q y activos en la URL y cancela la petición anterior', () => {
     vi.useFakeTimers();
     const router = TestBed.inject(Router);

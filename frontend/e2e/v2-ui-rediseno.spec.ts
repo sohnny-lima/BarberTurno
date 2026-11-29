@@ -407,6 +407,7 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
     await capturar(page, '101-citas-filtros-celular', perfil);
   }
   await page.getByLabel('Buscar por cliente, teléfono o código').fill('Ana');
+  await page.getByLabel('Buscar por cliente, teléfono o código').press('Enter');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
   await capturar(page, '102-citas-busqueda', perfil);
   const fila = page.getByRole('button', { name: /^Abrir cita BT-/ }).filter({ visible: true });
@@ -417,6 +418,7 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
     await page.keyboard.press('Escape');
   }
   await page.getByLabel('Buscar por cliente, teléfono o código').fill('zzzz-sin-resultados');
+  await page.getByLabel('Buscar por cliente, teléfono o código').press('Enter');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
   await capturar(page, '104-citas-sin-resultados', perfil);
   await page.goto('/n/barberturno/clientes');
