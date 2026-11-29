@@ -1,6 +1,17 @@
 spring:
   application:
     name: barberturno
+  mail:
+    host: ${BT_MAIL_HOST:}
+    port: ${BT_MAIL_PORT:587}
+    username: ${BT_MAIL_USER:}
+    password: ${BT_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   datasource:
     hikari:
       connection-init-sql: SET lock_timeout = '5s'
@@ -71,6 +82,10 @@ barberturno:
     max-activas-por-cliente: 3
     confirmacion-manual: false
     tolerancia-inicio-min: 15
+  correo:
+    url-publica: ${BT_URL_PUBLICA:}
+    buzon-local: ${BT_CORREO_BUZON:}
+    remitente: ${BT_MAIL_REMITENTE:}
   # V2-08: secretos solo por el entorno; vacíos, el webhook falla cerrado (V2-DA-55).
   whatsapp:
     verify-token: ${BT_WHATSAPP_VERIFY_TOKEN:}

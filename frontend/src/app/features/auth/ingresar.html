@@ -43,6 +43,12 @@
         />
         <mat-error>{{ errorCampo(formulario.controls.password) }}</mat-error>
       </mat-form-field>
+      <a
+        mat-button
+        routerLink="/recuperar"
+        [queryParams]="{ correo: formulario.controls.correo.value || null }"
+        >¿Olvidó su contraseña?</a
+      >
       @if (mensaje()) {
         <app-estado-contenido tipo="error" [texto]="mensaje()" />
       }
