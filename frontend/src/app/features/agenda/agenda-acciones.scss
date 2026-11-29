@@ -3,26 +3,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--espacio-2);
 }
 .mas {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
+  width: var(--alto-control);
+  min-width: var(--alto-control);
+  height: var(--alto-control);
   padding: 0;
-  flex: 0 0 44px;
+  flex: 0 0 var(--alto-control);
 }
 button {
-  min-height: 44px;
+  min-height: var(--alto-control);
 }
 [mat-menu-item]:focus-visible,
 button.cdk-keyboard-focused {
-  outline: 3px solid var(--color-principal);
-  outline-offset: 2px;
+  outline: var(--espacio-1) solid var(--color-foco);
+  outline-offset: var(--espacio-1);
 }
 [mat-menu-item] {
-  margin-inline: 6px;
-  width: calc(100% - 12px);
+  margin-inline: var(--espacio-1);
+  width: calc(100% - var(--espacio-3));
 }
 @media (max-width: 1199.98px) {
   .principal {

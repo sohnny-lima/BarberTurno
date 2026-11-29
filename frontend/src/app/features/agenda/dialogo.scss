@@ -1,5 +1,5 @@
 h2[mat-dialog-title] {
-  font: 700 22px/28px var(--font-cuerpo);
+  font: var(--fuente-subtitulo);
 }
 p {
   color: var(--color-texto-2);
@@ -7,14 +7,14 @@ p {
 }
 p[role='alert'] {
   color: var(--color-error-texto);
-  background: var(--color-no-asistio-fondo);
-  padding: 12px;
-  border-radius: 12px;
+  background: var(--color-error-fondo);
+  padding: var(--espacio-3);
+  border-radius: var(--radius-control);
 }
 mat-dialog-actions {
-  gap: 8px;
-  padding-block: 16px;
+  gap: var(--espacio-2);
+  padding-block: var(--espacio-4);
 }
 mat-dialog-actions button {
-  min-height: 44px;
+  min-height: var(--alto-control);
 }
