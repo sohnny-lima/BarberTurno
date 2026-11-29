@@ -57,7 +57,10 @@ describe('Agenda operativa', () => {
             observe: vi.fn((consulta: string) =>
               ancho.pipe(
                 map((valor) => ({
-                  matches: consulta === '(min-width: 1200px)' ? valor >= 1200 : valor <= 767.98,
+                  // Interpreta la consulta real: (min-width: N) o (max-width: N).
+                  matches: consulta.startsWith('(min-width')
+                    ? valor >= parseFloat(consulta.slice(12))
+                    : valor <= parseFloat(consulta.slice(12)),
                 })),
               ),
             ),
@@ -105,6 +108,19 @@ describe('Agenda operativa', () => {
     fixture.detectChanges();
     return fixture.nativeElement.querySelector('[data-detalle-cita]') as HTMLElement;
   }
+  it.each([
+    [800, false],
+    [1023, false],
+    [1024, true],
+    [1440, true],
+  ])('a %i px, con el detalle abierto, la agenda deja sitio al panel: %s', (valor, sitio) => {
+    ancho.next(valor);
+    const fixture = crear();
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
+    fixture.componentInstance.filas.set([{ ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' }]);
+    expect(abrirDetalle(fixture)).not.toBeNull();
+    expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(sitio);
+  });
   it.each([360, 1440])('abre el detalle desde el bloque de cita, ancho=%s', (valor) => {
     ancho.next(valor);
     rol.set('BARBERO');

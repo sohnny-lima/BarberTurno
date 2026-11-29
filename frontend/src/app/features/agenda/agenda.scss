@@ -664,7 +664,37 @@
 .bloque-cita.compacto small {
   display: none;
 }
-/* Escritorio: con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
+/* Tableta (768-1023 px): el detalle es una hoja inferior, como en el celular; no tapa columnas
+   a media altura. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .detalle-cita {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    max-height: min(70dvh, calc(100dvh - var(--espacio-16)));
+    padding-bottom: calc(var(--espacio-5) + var(--borde-inf));
+    border-bottom: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+  .detalle-cita header {
+    position: sticky;
+    top: calc(var(--espacio-5) * -1);
+    background: var(--color-superficie);
+    padding-top: var(--espacio-2);
+  }
+}
+/* Desde 1024 px, con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .detalle-cita {
+    width: calc(var(--espacio-16) * 5);
+  }
+  :host(.con-detalle) {
+    display: block;
+    padding-right: calc(var(--espacio-16) * 5 + var(--espacio-5));
+  }
+}
 @media (min-width: 1200px) {
   :host(.con-detalle) {
     display: block;
