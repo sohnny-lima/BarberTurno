@@ -250,6 +250,8 @@ main#contenido:focus-visible {
   outline-offset: -2px;
 }
 input[matInput]:focus-visible {
+  // Mismo foco de 3 px, con las esquinas redondeadas del campo (revisión visual g156b).
+  border-radius: var(--radius-pequeno);
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-superficie);

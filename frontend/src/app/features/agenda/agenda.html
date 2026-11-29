@@ -284,7 +284,8 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
-                  [class.compacto]="datos.height < 48"
+                  [class.compacto]="datos.height < 40"
+                  [class.medio]="datos.height < 72"
                   [style.left]="
                     'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
                   "
@@ -365,7 +366,8 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
-                  [class.compacto]="datos.height < 48"
+                  [class.compacto]="datos.height < 40"
+                  [class.medio]="datos.height < 72"
                   [style.left]="
                     'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
                   "

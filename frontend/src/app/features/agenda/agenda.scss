@@ -281,7 +281,8 @@
   position: fixed;
   z-index: 20;
   right: var(--espacio-5);
-  top: var(--espacio-8);
+  /* Debajo de la cabecera superior (campana y cuenta). */
+  top: calc(var(--espacio-16) + var(--espacio-2));
   bottom: var(--espacio-5);
   width: calc(var(--espacio-16) * 6);
   overflow-y: auto;
@@ -656,8 +657,10 @@
   flex-shrink: 0;
   overflow: visible;
 }
-.bloque-cita.compacto small,
-.bloque-cita.compacto .estado-bloque {
+/* Citas de menos de 45 min: sin línea de estado (el símbolo pasa a la primera línea);
+   de menos de 25 min: solo la primera línea. */
+.bloque-cita.medio .estado-bloque,
+.bloque-cita.compacto small {
   display: none;
 }
 /* Escritorio: con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
@@ -673,7 +676,7 @@
 .bloque-cita .icono-estado {
   display: none;
 }
-.bloque-cita.compacto .icono-estado {
+.bloque-cita.medio .icono-estado {
   display: inline;
 }
 /* Teléfono del detalle: objetivo táctil de 44 px. */
