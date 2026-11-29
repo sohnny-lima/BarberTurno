@@ -628,6 +628,31 @@ describe('Agenda operativa', () => {
     await fixture.whenStable();
     expect(document.activeElement).toBe(otro);
   });
+  it('las columnas siguen el filtro aplicado: A, luego B, luego Todos (Codex 172)', () => {
+    TestBed.inject(NegocioActual).actualizarSesion(usuarioNegocio('ADMIN'));
+    const f = TestBed.createComponent(Agenda);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=true').flush([
+      { id: 3, nombre: 'Ana', activo: true },
+      { id: 4, nombre: 'Beto', activo: true },
+    ]);
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+    const nombres = () => f.componentInstance.barberosVisibles().map((b) => b.nombre);
+    expect(nombres()).toEqual(['Ana', 'Beto']);
+    for (const [id, esperado] of [
+      [3, ['Ana']],
+      [4, ['Beto']],
+      [null, ['Ana', 'Beto']],
+    ] as const) {
+      f.componentInstance.formulario.controls.barberoId.setValue(id);
+      f.componentInstance.cargar();
+      http
+        .expectOne((r) => r.url === '/api/n/prueba/reservas')
+        .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+      expect(nombres()).toEqual(esperado);
+    }
+  });
   it('cierra el detalle con Esc y devuelve el foco al bloque de cita', async () => {
     const fixture = crear();
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });

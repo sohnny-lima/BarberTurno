@@ -156,6 +156,8 @@ export class Agenda {
   readonly errorBarberos = signal('');
   readonly periodo = signal({ desde: fechaHoyLima(), hasta: fechaHoyLima() });
   readonly todos = signal(true);
+  /** Barbero del filtro de la última carga (null = todos): manda en las columnas visibles. */
+  readonly barberoCargado = signal<number | null>(null);
   readonly barberosVisibles = computed(() => {
     if (!this.admin()) {
       const id = this.negocio.usuario()?.barberoId;
@@ -163,7 +165,7 @@ export class Agenda {
       const reserva = this.filas().find((fila) => fila.barbero.id === id);
       return [{ id, nombre: reserva?.barbero.nombre ?? 'Mi agenda', activo: true }];
     }
-    const { barberoId } = this.formulario.getRawValue();
+    const barberoId = this.barberoCargado();
     if (barberoId !== null) {
       const elegido = this.barberos().find((barbero) => barbero.id === barberoId);
       return elegido ? [elegido] : [];
@@ -218,16 +220,10 @@ export class Agenda {
   /** Los siete días de la semana de la fecha elegida, para la tira del celular. */
   readonly tira = computed(() => {
     const { desde, hasta } = semanaLima(this.periodo().desde);
-    const dias: { fecha: string; nombre: string; etiqueta: string; conCitas: boolean }[] = [];
-    for (let fecha = desde; fecha <= hasta; fecha = sumarDias(fecha, 1)) {
-      const conCitas = this.filas().some((r) => fechaHoyLima(0, new Date(r.inicio)) === fecha);
-      dias.push({
-        fecha,
-        nombre: fechaPresentacion(fecha, 'dia').replace(/.$/, ''),
-        etiqueta: fechaPresentacion(fecha) + (conCitas ? ', con citas' : ''),
-        conCitas,
-      });
-    }
+    // Solo se cargan las citas del día elegido: la tira no marca días con citas (sería engañoso).
+    const dias: { fecha: string; nombre: string; etiqueta: string }[] = [];
+    for (let fecha = desde; fecha <= hasta; fecha = sumarDias(fecha, 1))
+      dias.push({ fecha, nombre: this.diaCorto(fecha), etiqueta: fechaPresentacion(fecha) });
     return dias;
   });
   readonly nombres = ESTADOS_RESERVA;
@@ -425,6 +421,7 @@ export class Agenda {
     const periodo = vista === 'semana' ? semanaLima(fecha) : { desde: fecha, hasta: fecha };
     this.periodo.set(periodo);
     this.todos.set(this.admin() && barberoId === null);
+    this.barberoCargado.set(this.admin() ? barberoId : null);
     this.filas.set([]);
     this.detalle.set(null);
     this.jornadasPorBarbero.set({});

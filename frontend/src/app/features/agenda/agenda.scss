@@ -660,3 +660,18 @@
     padding-right: calc(var(--espacio-16) * 6 + var(--espacio-5));
   }
 }
+
+/* Citas cortas: el símbolo del estado sigue en la primera línea (nunca solo color); en las demás
+   lo muestra la línea de estado completa. */
+.bloque-cita .icono-estado {
+  display: none;
+}
+.bloque-cita.compacto .icono-estado {
+  display: inline;
+}
+/* Teléfono del detalle: objetivo táctil de 44 px. */
+.detalle-cita a.telefono {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+}

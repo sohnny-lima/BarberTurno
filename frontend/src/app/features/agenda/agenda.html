@@ -125,9 +125,6 @@
           >
             <small aria-hidden="true">{{ dia.nombre }}</small>
             <span aria-hidden="true">{{ diaNumero(dia.fecha) }}</span>
-            @if (dia.conCitas) {
-              <i aria-hidden="true"></i>
-            }
           </button>
         }
       </div>
@@ -295,6 +292,9 @@
                   (click)="seleccionar(reserva, $event)"
                 >
                   <span class="linea">
+                    <span class="icono-estado" aria-hidden="true">{{
+                      iconos[reserva.estado]
+                    }}</span>
                     <strong class="cifra">{{ horaInstante(reserva.inicio) }}</strong>
                     <span class="cliente">{{ reserva.cliente.nombre }}</span>
                   </span>
@@ -338,7 +338,8 @@
         </div>
         @for (dia of grupos(); track dia.fecha) {
           <div class="dia-semana" [class.hoy]="dia.fecha === hoy">
-            <header [attr.aria-label]="fecha(dia.instante)">
+            <header>
+              <span class="sr-only">{{ fecha(dia.instante) }}</span>
               <strong aria-hidden="true">{{ diaNumero(dia.fecha) }}</strong
               ><span aria-hidden="true">{{ diaCorto(dia.fecha) }}</span>
             </header>
@@ -372,6 +373,9 @@
                   (click)="seleccionar(reserva, $event)"
                 >
                   <span class="linea">
+                    <span class="icono-estado" aria-hidden="true">{{
+                      iconos[reserva.estado]
+                    }}</span>
                     <strong class="cifra">{{ horaInstante(reserva.inicio) }}</strong>
                     <span class="cliente">{{ reserva.cliente.nombre }}</span>
                   </span>
@@ -395,7 +399,7 @@
 @if (detalle(); as reserva) {
   <aside
     class="detalle-cita"
-    role="dialog"
+    role="region"
     data-detalle-cita
     [attr.aria-label]="'Detalle de la cita ' + reserva.codigo"
   >
