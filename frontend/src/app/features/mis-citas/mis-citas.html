@@ -43,15 +43,15 @@
       id="filtros-citas"
       [class.abiertos]="filtrosAbiertos()"
     >
-      <mat-form-field subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Desde</mat-label
         ><input matInput type="date" formControlName="desde" enterkeyhint="next" />
       </mat-form-field>
-      <mat-form-field subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Hasta</mat-label
         ><input matInput type="date" formControlName="hasta" enterkeyhint="done" />
       </mat-form-field>
-      <mat-form-field subscriptSizing="dynamic">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Estado</mat-label>
         <mat-select formControlName="estado">
           <mat-option value="">Todos los estados</mat-option>
@@ -69,7 +69,7 @@
       @if (cargando()) {
         <app-reserva-esqueleto texto="Cargando citas…" />
       } @else if (mensaje()) {
-        <div class="alerta" role="alert">
+        <div class="alerta aviso aviso-error" role="alert">
           <p><strong>No se pudieron cargar las citas.</strong> {{ mensaje() }}</p>
           <button mat-button (click)="cargar()">Reintentar</button>
         </div>

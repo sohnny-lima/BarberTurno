@@ -6,7 +6,7 @@ app-reservar app-reserva-asistente {
     (
       container-color: transparent,
       header-label-text-font: var(--font-cuerpo),
-      header-label-text-size: 14px,
+      header-label-text-size: var(--texto-pequeno),
       header-selected-state-label-text-color: var(--color-principal),
       header-height: 80px,
       header-icon-background-color: var(--color-superficie),
@@ -29,8 +29,8 @@ app-reservar app-reserva-asistente {
   @media (max-width: 767.98px) {
     @include mat.stepper-overrides(
       (
-        header-label-text-size: 12px,
-        header-selected-state-label-text-size: 12px,
+        header-label-text-size: var(--texto-mini),
+        header-selected-state-label-text-size: var(--texto-mini),
         header-height: 64px,
       )
     );

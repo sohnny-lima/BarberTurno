@@ -23,6 +23,25 @@ export type ResultadoCancelacion = 'cancelada' | 'actualizada';
     MatInputModule,
   ],
   templateUrl: './cancelar-dialogo.html',
+  styles: [
+    `
+      mat-dialog-content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-3);
+      }
+      mat-dialog-content > p:first-child {
+        margin: 0;
+        color: var(--color-texto-2);
+      }
+      mat-form-field {
+        width: 100%;
+      }
+      mat-dialog-actions {
+        gap: var(--espacio-2);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CancelarDialogo {

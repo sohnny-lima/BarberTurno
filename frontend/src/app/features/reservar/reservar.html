@@ -1,7 +1,7 @@
 <section class="reservar" [attr.aria-busy]="store.cargando()">
   @if (!store.asistida() && !store.reserva() && store.paso() === 0) {
     <header class="cabecera-barberia">
-      <p class="nombre-barberia titulo-marca">{{ store.negocio.nombre() }}</p>
+      <p class="nombre-barberia titulo-marca titulo-display">{{ store.negocio.nombre() }}</p>
       <p>Elija su servicio, día y hora. Pago presencial en la barbería.</p>
     </header>
   }

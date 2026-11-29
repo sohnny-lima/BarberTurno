@@ -12,38 +12,36 @@
   white-space: nowrap;
 }
 .cabecera-barberia {
-  margin-bottom: 20px;
+  margin-bottom: var(--espacio-5);
 }
 .nombre-barberia {
   margin: 0;
   color: var(--color-tinta);
-  font-size: 34px;
-  line-height: 1.08;
+  font: var(--fuente-display);
+  letter-spacing: var(--tracking-titulo);
 }
 .cabecera-barberia p:last-child {
-  margin: 8px 0 0;
+  margin: var(--espacio-2) 0 0;
   color: var(--color-texto-2);
 }
 h1 {
-  font-size: 28px;
-  line-height: 36px;
+  font: var(--fuente-titulo);
 }
 h1.inicio-publico {
-  margin-bottom: 12px;
-  font-size: 18px;
-  line-height: 24px;
+  margin-bottom: var(--espacio-3);
+  font: var(--fuente-seccion);
 }
 .cabecera-barberia + h1 + .subtitulo {
   display: none;
 }
 .subtitulo {
   color: var(--color-texto-2);
-  margin: 0 0 16px;
+  margin: 0 0 var(--espacio-4);
 }
 .distribucion {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 24px;
+  gap: var(--espacio-6);
   align-items: start;
   max-width: 960px;
   margin-inline: auto;
@@ -55,7 +53,7 @@ h1.inicio-publico {
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
-  padding: 24px;
+  padding: var(--espacio-6);
 }
 .confirmar .paso {
   background: transparent;
@@ -67,15 +65,15 @@ h1.inicio-publico {
 }
 mat-form-field {
   width: 100%;
-  margin-top: 16px;
+  margin-top: var(--espacio-4);
 }
 mat-select:focus-visible {
-  outline: 3px solid var(--color-tinta);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
 .dias {
   display: flex;
-  gap: 8px;
+  gap: var(--espacio-2);
   overflow-x: auto;
   padding: 5px;
   margin: -5px;
@@ -93,18 +91,22 @@ mat-select:focus-visible {
   color: var(--color-tinta);
   cursor: pointer;
 }
+.dia:not(.elegido):not(:disabled):hover {
+  background: var(--color-secundario);
+}
 small {
-  font-size: 13px;
-  font-weight: 400;
+  font: var(--fuente-etiqueta);
+  font-weight: var(--peso-cuerpo);
   color: var(--color-texto-2);
 }
 .dia strong {
-  font-size: 20px;
+  font: var(--fuente-subtitulo);
+  font-variant-numeric: tabular-nums;
 }
 .elegido {
-  background: var(--color-tinta);
-  color: var(--color-superficie);
-  border-color: var(--color-tinta);
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border-color: var(--color-principal);
 }
 .elegido small {
   color: var(--color-sobre-principal);
@@ -112,23 +114,22 @@ small {
 .horas {
   min-height: 200px;
   border-top: 1px solid var(--color-linea);
-  margin-top: 24px;
-  padding-top: 8px;
+  margin-top: var(--espacio-6);
+  padding-top: var(--espacio-2);
 }
 h3 {
-  font-size: 13px;
-  font-weight: 800;
+  font: var(--fuente-mini);
   color: var(--color-texto-2);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .rejilla-horas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--espacio-2);
 }
 .franja {
-  min-height: 48px;
+  min-height: var(--alto-accion);
   min-width: 0;
   border: 1px solid var(--color-borde-control);
   border-radius: var(--radius-pildora);
@@ -138,32 +139,36 @@ h3 {
   place-content: center;
   padding: 6px;
   cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.franja:not(.elegido):not(:disabled):hover {
+  background: var(--color-secundario);
 }
 .franja strong {
-  font-size: 15px;
-  font-weight: 700;
+  font: var(--fuente-boton);
+  font-variant-numeric: tabular-nums;
 }
 .franja small {
   overflow-wrap: anywhere;
 }
 .franja.elegido {
-  background: var(--color-tinta);
-  color: var(--color-superficie);
-  border-color: var(--color-tinta);
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border-color: var(--color-principal);
 }
 .franja.elegido small {
   color: var(--color-sobre-principal);
 }
 .cita-actual {
-  padding: 16px;
+  padding: var(--espacio-4);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
   background: var(--color-superficie);
-  margin-bottom: 24px;
+  margin-bottom: var(--espacio-6);
 }
 .alta-cliente {
-  margin: 20px 0;
-  padding: 20px;
+  margin: var(--espacio-5) 0;
+  padding: var(--espacio-5);
   border: 1px solid var(--color-tinta);
   border-radius: var(--radius-tarjeta);
   background: var(--color-superficie);
@@ -173,7 +178,7 @@ h3 {
 }
 .alta-cliente .acciones {
   display: flex;
-  gap: 8px;
+  gap: var(--espacio-2);
   margin-bottom: 0;
 }
 .alta-cliente .acciones button[mat-button] {
@@ -181,7 +186,7 @@ h3 {
   text-underline-offset: 3px;
 }
 .cita-actual p {
-  margin: 0 0 4px;
+  margin: 0 0 var(--espacio-1);
   color: var(--color-texto-2);
 }
 .resumen {
@@ -193,7 +198,7 @@ h3 {
   grid-template-columns: 240px minmax(0, 1fr);
 }
 .tique-banda {
-  padding: 20px 24px;
+  padding: var(--espacio-5) var(--espacio-6);
 }
 .resumen .tique-banda {
   background: var(--color-superficie);
@@ -209,7 +214,7 @@ h3 {
   position: relative;
   border-top: 0;
   border-left: 2px dashed var(--color-linea);
-  padding: 20px 24px;
+  padding: var(--espacio-5) var(--espacio-6);
 }
 .tique-cuerpo::before,
 .tique-cuerpo::after {
@@ -228,23 +233,23 @@ h3 {
   bottom: -10px;
 }
 .resumen h2 {
-  font-size: 20px;
+  font: var(--fuente-subtitulo);
   margin: 0;
 }
 .datos-turno {
   display: flex;
-  gap: 20px;
+  gap: var(--espacio-5);
   margin-bottom: 0;
 }
 .datos-turno dt {
-  font-size: 13px;
+  font: var(--fuente-etiqueta);
   color: var(--color-texto-2);
 }
 .datos-turno dd {
   margin: 0;
 }
 .acciones {
-  margin: 20px 0;
+  margin: var(--espacio-5) 0;
 }
 .acciones[hidden] {
   display: none;
@@ -255,16 +260,12 @@ h3 {
 @media (max-width: 1199.98px) {
   .distribucion {
     grid-template-columns: minmax(0, 1fr) 260px;
-    gap: 16px;
+    gap: var(--espacio-4);
   }
 }
 @media (max-width: 767.98px) {
   .cabecera-barberia {
-    margin-bottom: 16px;
-  }
-  .nombre-barberia {
-    font-size: 28px;
-    line-height: 1.1;
+    margin-bottom: var(--espacio-4);
   }
   .subtitulo {
     display: none;
@@ -286,7 +287,7 @@ h3 {
   .tique-cuerpo {
     border-left: 0;
     border-top: 2px dashed var(--color-linea);
-    padding: 16px;
+    padding: var(--espacio-4);
   }
   .tique-cuerpo::before,
   .tique-cuerpo::after {
@@ -309,26 +310,27 @@ h3 {
     left: 0;
     right: 0;
     margin: 0;
-    padding: 8px 16px max(8px, var(--borde-inf));
+    padding: var(--espacio-2) var(--espacio-4) max(var(--espacio-2), var(--borde-inf));
     background: var(--color-superficie);
     border-top: 1px solid var(--color-linea);
+    box-shadow: var(--sombra-flotante);
     z-index: 4;
     flex-direction: column;
   }
   .barra-reserva > button {
     width: 100%;
-    min-height: 48px;
+    min-height: var(--alto-accion);
     flex: auto;
   }
   .barra-reserva:has(.resumen-corto) {
-    gap: 8px;
+    gap: var(--espacio-2);
     align-items: stretch;
   }
   .resumen-corto {
     display: block;
     overflow: hidden;
-    font-size: 13px;
-    line-height: 18px;
+    font: var(--fuente-etiqueta);
+    font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
