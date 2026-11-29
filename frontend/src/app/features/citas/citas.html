@@ -87,7 +87,9 @@
 @if (errorBarberos()) {
   <div class="aviso aviso-error" role="alert">
     <p>{{ errorBarberos() }}</p>
-    <button mat-button type="button" (click)="cargarBarberos()">Reintentar carga de barberos</button>
+    <button mat-button type="button" (click)="cargarBarberos()">
+      Reintentar carga de barberos
+    </button>
   </div>
 }
 
@@ -104,7 +106,9 @@
   } @else if (!filas().length) {
     <app-estado-contenido
       tipo="vacio"
-      [texto]="busquedaActiva() ? 'No hay citas para esta búsqueda.' : 'No hay citas en este rango.'"
+      [texto]="
+        busquedaActiva() ? 'No hay citas para esta búsqueda.' : 'No hay citas en este rango.'
+      "
     />
   } @else {
     <app-lista-adaptable nombre="Citas y acciones" [tabla]="tabla" [tarjetas]="tarjetas" />
@@ -164,22 +168,26 @@
 
 <ng-template #tarjetas>
   @for (reserva of filas(); track reserva.id) {
-    <button
-      type="button"
-      class="tarjeta-cita"
-      [attr.data-codigo]="reserva.codigo"
-      [attr.aria-label]="'Abrir cita ' + reserva.codigo + ', ' + reserva.cliente.nombre"
-      (click)="seleccionar(reserva, $event)"
-    >
-      <span class="cabecera-cita">
-        <strong class="cifra">{{ reserva.inicio | fechaLima }}</strong>
-        <app-estado-reserva-chip [estado]="reserva.estado" />
-      </span>
-      <span class="cliente-cita">{{ reserva.cliente.nombre }}</span>
-      <span>{{ reserva.inicio | fechaLima: 'hora' }} · {{ reserva.servicio.nombre }}</span>
-      <span class="secundario">Con {{ reserva.barbero.nombre }}</span>
-      <span class="precio cifra">{{ reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}</span>
-    </button>
+    <div role="listitem">
+      <button
+        type="button"
+        class="tarjeta-cita"
+        [attr.data-codigo]="reserva.codigo"
+        [attr.aria-label]="'Abrir cita ' + reserva.codigo + ', ' + reserva.cliente.nombre"
+        (click)="seleccionar(reserva, $event)"
+      >
+        <span class="cabecera-cita">
+          <strong class="cifra">{{ reserva.inicio | fechaLima }}</strong>
+          <app-estado-reserva-chip [estado]="reserva.estado" />
+        </span>
+        <span class="cliente-cita">{{ reserva.cliente.nombre }}</span>
+        <span>{{ reserva.inicio | fechaLima: 'hora' }} · {{ reserva.servicio.nombre }}</span>
+        <span class="secundario">Con {{ reserva.barbero.nombre }}</span>
+        <span class="precio cifra">{{
+          reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE'
+        }}</span>
+      </button>
+    </div>
   }
 </ng-template>
 

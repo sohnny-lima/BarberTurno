@@ -383,7 +383,9 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
   const antes = new Set(readdirSync(process.env['BT_CORREO_BUZON']!));
   await page.getByLabel('Correo').fill('cliente@ejemplo.test');
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(page.locator('main').getByRole('status')).toContainText('Si ese correo tiene una cuenta');
+  await expect(page.locator('main').getByRole('status')).toContainText(
+    'Si ese correo tiene una cuenta',
+  );
   await capturar(page, '94-recuperar-enviado', 'visitante');
   const token = await tokenDelBuzon(antes);
   await page.goto(`/restablecer#${token}`);
@@ -391,6 +393,7 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
   await capturar(page, '95-restablecer', 'visitante');
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
   await capturar(page, '96-restablecer-errores', 'visitante');
+  await page.goto('/');
   await page.goto('/restablecer#enlace-que-no-sirve');
   await expect(page.getByRole('alert')).toContainText('Este enlace ya no sirve');
   await capturar(page, '97-restablecer-enlace-vencido', 'visitante');
@@ -399,13 +402,15 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
   const perfil = 'propietario';
   await entrar(page, 'encargado@ejemplo.test');
   await page.goto('/n/barberturno/citas');
-  await expect(page.getByLabel('Buscar por cliente, teléfono o código')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Citas', exact: true })).toBeVisible();
   await capturar(page, '100-citas', perfil);
-  const abrirFiltros = page.getByRole('button', { name: /filtros/i });
-  if (page.viewportSize()!.width < 768 && (await abrirFiltros.count())) {
-    await abrirFiltros.first().click();
+  // En el celular los filtros empiezan plegados.
+  const abrirFiltros = page.getByRole('button', { name: 'Mostrar filtros', exact: true });
+  if (await abrirFiltros.isVisible()) {
+    await abrirFiltros.click();
     await capturar(page, '101-citas-filtros-celular', perfil);
   }
+  await expect(page.getByLabel('Buscar por cliente, teléfono o código')).toBeVisible();
   await page.getByLabel('Buscar por cliente, teléfono o código').fill('Ana');
   await page.getByLabel('Buscar por cliente, teléfono o código').press('Enter');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
