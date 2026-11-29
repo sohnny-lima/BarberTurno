@@ -22,12 +22,17 @@ public final class LimpiezaBaseDatos {
                 throw new IllegalStateException("Destino de limpieza no autorizado.");
             }
             consulta.execute("""
-                TRUNCATE notificacion, auditoria_reserva, reserva, bloqueo,
+                TRUNCATE pago_suscripcion, suscripcion, notificacion, auditoria_reserva, reserva, bloqueo,
                     jornada, barbero, servicio, usuario, canal_whatsapp, evento_whatsapp_entrante,
                     mensaje_whatsapp, conversacion, turno_ia, llamada_ia, uso_ia, identidad_externa
                     RESTART IDENTITY CASCADE
                 """);
             consulta.execute("DELETE FROM negocio WHERE id <> 1");
+            consulta.execute("""
+                    INSERT INTO suscripcion (negocio_id, plan, modalidad, creada_en, actualizada_en)
+                    SELECT id, 'PRO', 'PILOTO', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                    FROM negocio WHERE id = 1 ON CONFLICT (negocio_id) DO NOTHING
+                    """);
         } catch (java.sql.SQLException fallo) {
             throw new IllegalStateException("No se pudo limpiar la base v2 de pruebas.", fallo);
         }

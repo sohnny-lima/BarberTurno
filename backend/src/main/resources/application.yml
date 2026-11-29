@@ -64,6 +64,10 @@ springdoc:
     enabled: false
 
 barberturno:
+  saas:
+    registro-abierto: false
+    dias-prueba: 7
+    dias-gracia: 3
   # V2-ACC E11 (V2-DA-126): acceso y vinculación con Google OAuth2; desactivado por defecto sin variables.
   google:
     habilitado: ${BT_GOOGLE_HABILITADO:false}

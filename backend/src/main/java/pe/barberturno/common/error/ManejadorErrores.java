@@ -270,6 +270,7 @@ public class ManejadorErrores {
         if ("23505".equals(postgres.getSQLState())) {
             return switch (restriccion) {
                 case "usuario_correo_uk" -> ErrorCodigo.CORREO_DUPLICADO;
+                case "suscripcion_prueba_por_uk" -> ErrorCodigo.PRUEBA_YA_USADA;
                 case "servicio_nombre_uk" -> ErrorCodigo.NOMBRE_DUPLICADO;
                 case "canal_whatsapp_numero_uk" -> ErrorCodigo.NUMERO_WHATSAPP_EN_USO;
                 default -> ErrorCodigo.CONFLICTO;
