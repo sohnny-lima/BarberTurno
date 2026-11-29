@@ -140,14 +140,14 @@ public class DatosPilotoService {
                 values ('elegant', 'Barbería Elegant', 'America/Lima', 30, false, :ahora, :ahora)
                 on conflict (slug) do nothing
                 """).setParameter("ahora", ahora).executeUpdate();
-        // SAAS-S1: suscripción PILOTO del negocio recién creado
+        // La suscripción PILOTO la crea el disparador negocio_suscripcion_inicial (V121, V2-DA-144).
 
         entidades.createNativeQuery("""
                 insert into negocio (slug, nombre, zona_horaria, horizonte_dias, confirmacion_manual, creado_en, actualizado_en)
                 values ('kusi', 'Barbería Kusi', 'America/Lima', 30, false, :ahora, :ahora)
                 on conflict (slug) do nothing
                 """).setParameter("ahora", ahora).executeUpdate();
-        // SAAS-S1: suscripción PILOTO del negocio recién creado
+        // La suscripción PILOTO la crea el disparador negocio_suscripcion_inicial (V121, V2-DA-144).
 
         String hash = passwords.encode(password);
 
