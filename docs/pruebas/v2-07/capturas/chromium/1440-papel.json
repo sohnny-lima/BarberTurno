@@ -28,7 +28,7 @@
     "reglas": {
       "superadas": 32,
       "violadas": 0,
-      "incompletas": 1,
+      "incompletas": 2,
       "inaplicables": 57
     },
     "seriasOCriticas": 0,
@@ -43,9 +43,29 @@
           "#cdk-overlay-0 > .cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(1)",
           "#cdk-overlay-0 > .cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(3)"
         ]
+      },
+      {
+        "id": "color-contrast",
+        "impacto": "serious",
+        "nodos": [
+          ".marca-elegida"
+        ]
       }
     ],
-    "contrasteManual": []
+    "contrasteManual": [
+      {
+        "selector": ".marca-elegida",
+        "componente": "span.marca-elegida",
+        "estado": "normal",
+        "color": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.1,
+        "minimo": 4.5,
+        "exento": false,
+        "cumple": true,
+        "imagen": false
+      }
+    ]
   },
   "disposicion": "sin desbordamiento; escritorio sin barra móvil ni superposición del riel"
 }

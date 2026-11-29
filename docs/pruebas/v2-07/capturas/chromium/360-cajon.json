@@ -20,16 +20,16 @@
   },
   "contencion": {
     "ambito": "mat-sidenav",
-    "pulsaciones": 16
+    "pulsaciones": 18
   },
   "ruta": "/n/barberturno/agenda",
   "axe": {
     "version": "4.13.0",
     "reglas": {
-      "superadas": 27,
+      "superadas": 30,
       "violadas": 0,
-      "incompletas": 3,
-      "inaplicables": 61
+      "incompletas": 2,
+      "inaplicables": 58
     },
     "seriasOCriticas": 0,
     "total": 0,
@@ -39,15 +39,8 @@
         "id": "aria-hidden-focus",
         "impacto": "serious",
         "nodos": [
-          ".cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(2)",
-          ".cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(4)"
-        ]
-      },
-      {
-        "id": "color-contrast",
-        "impacto": "serious",
-        "nodos": [
-          ".usuario > div > strong"
+          ".cdk-focus-trap-anchor.cdk-visually-hidden:nth-child(2)",
+          ".cdk-focus-trap-anchor.cdk-visually-hidden:nth-child(4)"
         ]
       },
       {
@@ -58,20 +51,7 @@
         ]
       }
     ],
-    "contrasteManual": [
-      {
-        "selector": ".usuario > div > strong",
-        "componente": "strong.",
-        "estado": "normal",
-        "color": "#17221e",
-        "fondo": "#ffffff",
-        "ratio": 16.36,
-        "minimo": 4.5,
-        "exento": false,
-        "cumple": true,
-        "imagen": false
-      }
-    ]
+    "contrasteManual": []
   },
   "disposicion": "sin desbordamiento; escritorio sin barra móvil ni superposición del riel"
 }

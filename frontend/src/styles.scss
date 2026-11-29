@@ -574,6 +574,11 @@ app-shell .barra-inferior {
   .con-barra-inferior mat-sidenav-content {
     scroll-padding-bottom: calc(72px + var(--borde-inf));
   }
+  // Con barra inferior, el que se desplaza es mat-sidenav-content: el salto al contenido no debe
+  // dejar <main> debajo de la cabecera fija (E2E 13; nuevo con la barra inferior del propietario).
+  .con-barra-inferior mat-sidenav-content {
+    scroll-padding-top: 72px;
+  }
   body:has(.con-barra-inferior) .aviso-transitorio {
     margin-bottom: calc(72px + var(--borde-inf));
   }

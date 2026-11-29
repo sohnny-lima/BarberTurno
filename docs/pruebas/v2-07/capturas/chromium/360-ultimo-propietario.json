@@ -26,9 +26,9 @@
   "axe": {
     "version": "4.13.0",
     "reglas": {
-      "superadas": 29,
+      "superadas": 28,
       "violadas": 0,
-      "incompletas": 2,
+      "incompletas": 1,
       "inaplicables": 60
     },
     "seriasOCriticas": 0,
@@ -40,45 +40,12 @@
         "impacto": "serious",
         "nodos": [
           "app-root",
-          ".cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(1)",
-          ".cdk-focus-trap-anchor.cdk-visually-hidden[aria-hidden=\"true\"]:nth-child(3)"
-        ]
-      },
-      {
-        "id": "color-contrast",
-        "impacto": "serious",
-        "nodos": [
-          "p:nth-child(1)",
-          ".mensaje"
+          ".cdk-focus-trap-anchor.cdk-visually-hidden:nth-child(1)",
+          ".cdk-focus-trap-anchor.cdk-visually-hidden:nth-child(3)"
         ]
       }
     ],
-    "contrasteManual": [
-      {
-        "selector": "p:nth-child(1)",
-        "componente": "p.",
-        "estado": "normal",
-        "color": "#5b6b65",
-        "fondo": "#ffffff",
-        "ratio": 5.62,
-        "minimo": 4.5,
-        "exento": false,
-        "cumple": true,
-        "imagen": false
-      },
-      {
-        "selector": ".mensaje",
-        "componente": "p.mensaje",
-        "estado": "normal",
-        "color": "#7a1f17",
-        "fondo": "#fbe6e4",
-        "ratio": 8.62,
-        "minimo": 4.5,
-        "exento": false,
-        "cumple": true,
-        "imagen": false
-      }
-    ]
+    "contrasteManual": []
   },
   "disposicion": "sin desbordamiento; escritorio sin barra móvil ni superposición del riel"
 }

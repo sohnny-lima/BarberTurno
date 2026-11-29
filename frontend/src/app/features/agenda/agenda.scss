@@ -338,8 +338,8 @@
 }
 .sr-only {
   position: absolute;
-  width: 0;
-  height: 0;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -356,10 +356,11 @@
   .actualizar {
     display: none;
   }
+  /* Oculto a la vista (la cabecera muestra «Agenda»), visible para lectores: 1 px, no 0. */
   h1 {
     position: absolute;
-    width: 0;
-    height: 0;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
