@@ -107,14 +107,25 @@ app-cita-detalle {
 }
 @media (min-width: 1200px) {
   .filtros {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.5fr)
-      minmax(0, 1fr) minmax(0, 0.9fr) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filtros > mat-form-field:first-of-type {
+    grid-column: span 2;
+  }
+  .filtros > button[type='submit'] {
+    grid-column: 4;
+    justify-self: end;
   }
   :host(.con-detalle) {
     padding-right: calc(var(--espacio-16) * 6 + var(--espacio-5));
   }
-  /* Con el panel abierto queda menos ancho: los filtros pasan a dos filas sin cortar etiquetas. */
   :host(.con-detalle) .filtros {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :host(.con-detalle) .filtros > mat-form-field:first-of-type {
+    grid-column: 1 / -1;
+  }
+  :host(.con-detalle) .filtros > button[type='submit'] {
+    grid-column: 2;
   }
 }
