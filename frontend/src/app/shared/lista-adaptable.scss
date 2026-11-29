@@ -6,7 +6,7 @@
 .tarjetas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--espacio-4);
 }
 @media (min-width: 768px) {
   .tarjetas {

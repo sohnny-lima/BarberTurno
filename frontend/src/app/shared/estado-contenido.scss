@@ -1,6 +1,6 @@
 :host {
   display: block;
-  margin-block: 20px;
+  margin-block: var(--espacio-5);
 }
 .oculto {
   position: absolute;
@@ -11,26 +11,27 @@
 }
 .esqueletos {
   display: grid;
-  gap: 16px;
+  gap: var(--espacio-4);
 }
 .esqueletos span {
-  height: 80px;
+  height: var(--espacio-16);
   background: var(--color-fondo-desactivado);
   border-radius: var(--radius-control);
 }
 .formulario span {
-  height: 56px;
+  height: var(--alto-accion);
 }
 .error,
 .aviso,
 .vacio {
-  padding: 16px;
+  padding: var(--espacio-4);
   border-radius: var(--radius-control);
   overflow-wrap: anywhere;
 }
 .error {
   color: var(--color-error-texto);
-  background: var(--color-no-asistio-fondo);
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
 }
 .aviso {
   color: var(--color-aviso-texto);
@@ -45,5 +46,5 @@ p {
   margin: 0;
 }
 button {
-  margin-top: 8px;
+  margin-top: var(--espacio-2);
 }

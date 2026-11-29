@@ -5,15 +5,15 @@
     min-width: 0;
   }
   .ayuda {
-    font: 400 13px/18px var(--font-cuerpo);
+    font: var(--fuente-pequeno);
     color: var(--color-texto-2);
-    margin: 0 0 8px;
+    margin: 0 0 var(--espacio-2);
   }
   .acciones-formulario {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--espacio-2);
   }
   @media (max-width: 767.98px) {
     .acciones-formulario {

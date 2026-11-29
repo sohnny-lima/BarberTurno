@@ -32,23 +32,24 @@ import { EntradaNegocio } from '../features/negocios/entrada-negocio';
     section {
       display: grid;
       border: 1px solid var(--color-linea);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 16px;
+      border-radius: var(--radius-control);
+      padding: var(--espacio-3);
+      margin-top: var(--espacio-4);
       background: var(--color-superficie);
     }
     strong {
-      font-size: 16px;
-      line-height: 24px;
+      font: var(--fuente-cuerpo-fuerte);
       overflow-wrap: anywhere;
     }
     span {
       color: var(--color-texto-2);
-      font-size: 14px;
+      font: var(--fuente-pequeno);
     }
     a,
     button {
-      min-height: 44px;
+      min-height: var(--alto-control);
+      justify-self: start;
+      color: var(--color-principal);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
