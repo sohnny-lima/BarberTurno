@@ -2,7 +2,7 @@
   <app-cabecera-pagina
     class="titulo-marca"
     titulo="Acceso con Google"
-    subtitulo="Complete el acceso a BarberTurno."
+    [subtitulo]="'Complete el acceso a ' + marca.nombre + '.'"
     [ocultarEnMovil]="false"
   />
 
@@ -84,7 +84,7 @@
   } @else if (resultado === 'vincular') {
     @if (pendiente(); as cuenta) {
       <p>
-        Ya existe una cuenta con {{ cuenta.correo }}. Escriba su contraseña de BarberTurno para
+        Ya existe una cuenta con {{ cuenta.correo }}. Escriba su contraseña de {{ marca.nombre }} para
         vincular Google.
       </p>
     }

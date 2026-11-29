@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -34,6 +35,7 @@ import { ComposicionAcceso } from '../../shared/composicion-acceso';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccesoGoogle {
+  protected readonly marca = MARCA;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(GoogleApi);

@@ -1,3 +1,4 @@
+import { MARCA } from '../core/marca/marca';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -137,7 +138,7 @@ describe('Patrones de presentación verde', () => {
     f.detectChanges();
     expect(f.nativeElement.querySelector('img')).toBeNull();
     expect(f.nativeElement.querySelector('.tarjeta-acceso .marca-barberturno')?.textContent).toBe(
-      'BarberTurno',
+      MARCA.nombre,
     );
     expect(f.nativeElement.querySelector('.registro')).not.toBeNull();
     f.componentRef.setInput('registro', false);

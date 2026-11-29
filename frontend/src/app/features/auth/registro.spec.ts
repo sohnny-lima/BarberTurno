@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -85,7 +86,7 @@ describe('Formulario de registro', () => {
         .getAttribute('aria-describedby'),
     ).toContain('ayuda-password');
     expect(fixture.nativeElement.querySelector('.marca-barberturno').textContent.trim()).toBe(
-      'BarberTurno',
+      MARCA.nombre,
     );
   });
   it('exige consentimiento antes de enviar', () => {

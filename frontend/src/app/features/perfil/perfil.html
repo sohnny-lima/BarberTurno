@@ -56,7 +56,7 @@
     </form>
   </app-seccion-formulario>
   <app-seccion-formulario titulo="Seguridad">
-    <p class="seguridad-texto">Cambie la contraseña con la que ingresa a BarberTurno.</p>
+    <p class="seguridad-texto">Cambie la contraseña con la que ingresa a {{ marca.nombre }}.</p>
     <a mat-stroked-button routerLink="/cambiar-password">Cambiar contraseña</a>
   </app-seccion-formulario>
   @if (googleHabilitado()) {

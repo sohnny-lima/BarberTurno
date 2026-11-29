@@ -12,7 +12,7 @@
     [opened]="!movil() && navegacionCompleta()"
   >
     <div class="riel">
-      <div class="marca"><span aria-hidden="true" class="simbolo">✂</span> BarberTurno</div>
+      <div class="marca"><span aria-hidden="true" class="simbolo">✂</span> {{ marca.nombre }}</div>
       @if (movil()) {
         <button mat-button class="cerrar-menu" (click)="menu.close()">Cerrar menú</button>
       }
@@ -190,8 +190,8 @@
         @if (!navegacionCompleta()) {
           <span class="marca"
             ><span aria-hidden="true" class="simbolo">✂</span>
-            <span [title]="negocio.nombre() ?? 'BarberTurno'"
-              >BarberTurno
+            <span [title]="negocio.nombre() ?? marca.nombre"
+              >{{ marca.nombre }}
               @if (negocio.nombre()) {
                 <small class="nombre-barberia">{{ negocio.nombre() }}</small>
               }
@@ -295,8 +295,16 @@
         >Avisos sin leer: {{ avisos.noLeidas() }}</span
       >
     }
+    @if (negocio.rol() === 'ADMIN') {
+      <app-aviso-suscripcion />
+    }
     <main #contenido id="contenido" tabindex="-1"><router-outlet /></main>
-    <footer>BarberTurno · Reservas y turnos para barberías</footer>
+    <footer>
+      {{ marca.nombre }} · {{ marca.eslogan }}
+      @if (!sesion.autenticado()) {
+        · <a routerLink="/para-barberias">¿Tiene una barbería?</a>
+      }
+    </footer>
     @if (tieneBarraInferior()) {
       <nav class="barra-inferior" aria-label="Navegación inferior">
         @if (negocio.rol() === 'ADMIN') {

@@ -111,6 +111,18 @@ export const rutasNegocio: Routes = [
     runGuardsAndResolvers: 'always',
     loadComponent: () => import('../gestion/configuracion').then((m) => m.Configuracion),
   },
+  {
+    path: 'plan',
+    canActivate: [gestionGuard(['PROPIETARIO', 'ENCARGADO'])],
+    loadComponent: () => import('../suscripcion/su-plan').then((m) => m.SuPlan),
+    data: { titulo: 'Su plan' },
+  },
+  {
+    path: 'primeros-pasos',
+    canActivate: [gestionGuard(['PROPIETARIO', 'ENCARGADO'])],
+    loadComponent: () => import('../suscripcion/primeros-pasos').then((m) => m.PrimerosPasos),
+    data: { titulo: 'Primeros pasos' },
+  },
   { path: 'sin-acceso', loadComponent: () => import('./sin-acceso').then((m) => m.SinAcceso) },
   { path: '**', redirectTo: 'sin-acceso' },
 ];

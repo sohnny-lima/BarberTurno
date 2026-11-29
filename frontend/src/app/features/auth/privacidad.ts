@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { RouterLink } from '@angular/router';
       datos: <a href="mailto:limasoin.sli@gmail.com">limasoin.sli@gmail.com</a>.
     </p>
     <p>
-      Al crear su cuenta, BarberTurno trata su nombre, correo, teléfono y contraseña (la contraseña
+      Al crear su cuenta, {{ marca.nombre }} trata su nombre, correo, teléfono y contraseña (la contraseña
       se guarda de forma irreversible). Al reservar, registra la barbería, el servicio, el
       profesional, la fecha y el estado de sus citas.
     </p>
@@ -45,4 +46,6 @@ import { RouterLink } from '@angular/router';
   styleUrl: './privacidad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Privacidad {}
+export class Privacidad {
+  protected readonly marca = MARCA;
+}

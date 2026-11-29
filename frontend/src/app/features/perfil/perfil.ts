@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { SeccionFormulario } from '../../shared/seccion-formulario';
 import { EstadoContenido } from '../../shared/estado-contenido';
@@ -32,6 +33,7 @@ import { GoogleApi } from '../../core/api/google-api';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Perfil {
+  protected readonly marca = MARCA;
   private readonly api = inject(PerfilApi);
   private readonly sesion = inject(SesionService);
   private readonly googleApi = inject(GoogleApi);

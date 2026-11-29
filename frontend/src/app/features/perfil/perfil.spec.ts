@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -78,7 +79,7 @@ describe('Perfil propio', () => {
       'Cambiar contraseña',
     );
     expect(f.nativeElement.textContent).toContain(
-      'Cambie la contraseña con la que ingresa a BarberTurno.',
+      `Cambie la contraseña con la que ingresa a ${MARCA.nombre}.`,
     );
   });
 

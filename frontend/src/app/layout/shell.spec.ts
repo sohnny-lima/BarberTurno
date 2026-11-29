@@ -19,6 +19,17 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { SesionService } from '../core/auth/sesion-service';
 import { Rol } from '../core/modelos/identidad';
 import { Shell } from './shell';
+import { Component } from '@angular/core';
+import { AvisoSuscripcion } from '../features/suscripcion/aviso-suscripcion';
+
+/** Sustituto del aviso de suscripción: sus peticiones se prueban en su propio spec. */
+@Component({ selector: 'app-aviso-suscripcion', template: '' })
+class AvisoSuscripcionVacio {}
+const sinAvisoSuscripcion = () =>
+  TestBed.overrideComponent(Shell, {
+    remove: { imports: [AvisoSuscripcion] },
+    add: { imports: [AvisoSuscripcionVacio] },
+  });
 import { TituloPagina } from '../shared/titulo-pagina';
 import { AvisosDialogo } from './avisos-dialogo';
 
@@ -27,6 +38,7 @@ describe('Shell adaptable', () => {
   let movil: BehaviorSubject<{ matches: boolean }>;
   beforeEach(() => {
     movil = new BehaviorSubject<{ matches: boolean }>({ matches: false });
+    sinAvisoSuscripcion();
     TestBed.configureTestingModule({
       imports: [Shell],
       providers: [
@@ -751,6 +763,7 @@ describe('Avisos del barbero desde la cabecera', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    sinAvisoSuscripcion();
     TestBed.configureTestingModule({
       imports: [Shell],
       providers: [

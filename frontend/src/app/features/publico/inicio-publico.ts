@@ -29,7 +29,7 @@ const ERROR_NO_ENCONTRADA = 'No encontramos esa barbería. Revise el enlace que 
 const ERROR_RED = 'No pudimos consultar la barbería. Intente nuevamente.';
 
 /**
- * Portada pública de BarberTurno para visitantes sin sesión iniciada (`/`).
+ * Portada pública de la aplicación para visitantes sin sesión iniciada (`/`).
  *
  * Permite volver a la última barbería visitada, abrir una barbería mediante su enlace o nombre
  * corto sin exponer un directorio público, o acceder a las pantallas de ingreso y registro.

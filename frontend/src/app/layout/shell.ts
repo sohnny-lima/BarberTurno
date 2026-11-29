@@ -5,6 +5,8 @@ import { RutasNegocio } from '../core/negocio/rutas-negocio';
 import { NegocioActual } from '../core/negocio/negocio-actual';
 import { NOMBRES_PAPEL } from '../core/modelos/negocios';
 import { BarberiaActual } from './barberia-actual';
+import { MARCA } from '../core/marca/marca';
+import { AvisoSuscripcion } from '../features/suscripcion/aviso-suscripcion';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -56,6 +58,7 @@ const ADMIN = [
   selector: 'app-shell',
   imports: [
     AvisosPwa,
+    AvisoSuscripcion,
     BarberiaActual,
     MatButtonModule,
     MatMenuModule,
@@ -104,6 +107,8 @@ export class Shell {
     ),
     { initialValue: this.router.url },
   );
+  /** Nombre comercial central (V2-DA-150). */
+  readonly marca = MARCA;
   readonly navegacionCompleta = computed(
     () => this.sesion.autenticado() && !this.sesion.debeCambiarPassword(),
   );
@@ -127,7 +132,7 @@ export class Shell {
     const ruta = this.ruta().split('?')[0];
     if (ruta.endsWith('/reservar'))
       return this.negocio.rol() === 'ADMIN' ? 'Reserva asistida' : 'Reservar un turno';
-    return this.enlaces().find((enlace) => enlace.ruta === ruta)?.texto ?? 'BarberTurno';
+    return this.enlaces().find((enlace) => enlace.ruta === ruta)?.texto ?? MARCA.nombre;
   });
   readonly iniciales = computed(() =>
     (this.sesion.usuario()?.nombre ?? '')
@@ -173,7 +178,10 @@ export class Shell {
               ]
             : []),
           ...(this.negocio.usuario()?.rolNegocio === 'PROPIETARIO'
-            ? [{ ruta: '/configuracion', texto: 'Configuración' }]
+            ? [
+                { ruta: '/plan', texto: 'Su plan' },
+                { ruta: '/configuracion', texto: 'Configuración' },
+              ]
             : []),
           CUENTA,
         ]);
@@ -325,6 +333,7 @@ export class Shell {
     if (ruta.endsWith('/invitaciones')) return 'M3 5h18v14H3zM3 6l9 7 9-7';
     if (ruta.endsWith('/whatsapp'))
       return 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z';
+    if (ruta.endsWith('/plan')) return 'M3 6h18v12H3zM3 10h18M7 15h4';
     if (ruta.endsWith('/configuracion'))
       return 'M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0';
     if (ruta.startsWith('/plataforma') || ruta === '/negocios')
