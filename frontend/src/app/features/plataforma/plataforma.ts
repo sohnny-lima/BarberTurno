@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 import { finalize, map } from 'rxjs';
 import { PlataformaApi } from '../../core/api/plataforma-api';
 import { NegocioPlataformaDto } from '../../core/modelos/plataforma';
+import { FechaLimaPipe } from '../../core/tiempo/fecha-lima-pipe';
 import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { ConfirmarEstadoDialogo } from '../../shared/confirmar-estado-dialogo';
 import { EnlaceInvitacion } from '../../shared/enlace-invitacion';
@@ -15,6 +16,7 @@ import { EstadoContenido } from '../../shared/estado-contenido';
 import { mostrarErrores } from '../../shared/formulario';
 import { ListaAdaptable } from '../../shared/lista-adaptable';
 import { AltaNegocio } from './alta-negocio';
+import { SuscripcionNegocio } from './suscripcion-negocio';
 
 @Component({
   selector: 'app-plataforma',
@@ -25,6 +27,7 @@ import { AltaNegocio } from './alta-negocio';
     CabeceraPagina,
     EnlaceInvitacion,
     EstadoContenido,
+    FechaLimaPipe,
     ListaAdaptable,
   ],
   templateUrl: './plataforma.html',
@@ -56,6 +59,18 @@ export class Plataforma {
         next: (filas) => this.filas.set(filas),
         error: (error) => this.mensaje.set(mostrarErrores(new FormGroup({}), error)),
       });
+  }
+  nombrePlan(plan: NegocioPlataformaDto['plan']) {
+    return plan === 'PLUS' ? 'Plus' : 'Pro';
+  }
+  nombreEstadoSuscripcion(estado: NegocioPlataformaDto['estadoSuscripcion']) {
+    return {
+      PILOTO: 'Piloto',
+      EN_PRUEBA: 'En prueba',
+      ACTIVA: 'Activa',
+      EN_GRACIA: 'En gracia',
+      VENCIDA: 'Vencida',
+    }[estado];
   }
   crear() {
     if (this.operando()) return;
@@ -118,6 +133,26 @@ export class Plataforma {
       true,
       () => this.api.revocar(fila.id),
     );
+  }
+  administrarSuscripcion(fila: NegocioPlataformaDto) {
+    if (this.operando()) return;
+    this.dialogos
+      .open(SuscripcionNegocio, {
+        data: {
+          id: fila.id,
+          nombre: fila.nombre,
+          estadoSuscripcion: fila.estadoSuscripcion,
+        },
+        width: '680px',
+        maxWidth: 'calc(100vw - 32px)',
+        maxHeight: 'calc(100dvh - 32px)',
+        autoFocus: 'first-tabbable',
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((cambio) => {
+        if (cambio) this.cargar();
+      });
   }
   private confirmar(
     fila: NegocioPlataformaDto,

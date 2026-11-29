@@ -33,6 +33,9 @@
     <thead>
       <tr>
         <th>Nombre</th>
+        <th>Plan</th>
+        <th>Estado de suscripción</th>
+        <th>Vence</th>
         <th>Estado</th>
         <th>Miembros activos</th>
         <th>Acciones</th>
@@ -45,6 +48,9 @@
             <strong>{{ fila.nombre }}</strong>
             <p class="ayuda">/n/{{ fila.slug }}</p>
           </td>
+          <td>{{ nombrePlan(fila.plan) }}</td>
+          <td>{{ nombreEstadoSuscripcion(fila.estadoSuscripcion) }}</td>
+          <td>{{ fila.vence ? (fila.vence | fechaLima: 'fecha') : 'Sin vencimiento' }}</td>
           <td>
             <span class="estado" [class.suspendido]="fila.estado === 'SUSPENDIDO'">{{
               fila.estado === 'ACTIVO' ? 'Activo' : 'Suspendido'
@@ -71,6 +77,8 @@
         }}</span>
       </div>
       <p class="ayuda">/n/{{ fila.slug }}</p>
+      <p>Plan: {{ nombrePlan(fila.plan) }} · Suscripción: {{ nombreEstadoSuscripcion(fila.estadoSuscripcion) }}</p>
+      <p>Vence: {{ fila.vence ? (fila.vence | fechaLima: 'fecha') : 'Sin vencimiento' }}</p>
       <p>Miembros activos: {{ fila.miembrosActivos }}</p>
       <div class="acciones-fila">
         <ng-container
@@ -82,6 +90,13 @@
   }
 </ng-template>
 <ng-template #acciones let-fila
+  ><button
+    mat-stroked-button
+    [disabled]="operando()"
+    [attr.aria-label]="'Administrar suscripción de ' + fila.nombre"
+    (click)="administrarSuscripcion(fila)"
+  >
+    Suscripción</button
   ><button
     mat-stroked-button
     [class.riesgo]="fila.estado === 'ACTIVO'"
