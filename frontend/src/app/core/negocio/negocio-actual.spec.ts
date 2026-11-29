@@ -39,6 +39,7 @@ describe('Contexto multinegocio y transporte', () => {
     negocio = TestBed.inject(NegocioActual);
     abrir.mockClear();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   });
   afterEach(() => {
     http.verify();
@@ -271,5 +272,36 @@ describe('Contexto multinegocio y transporte', () => {
     expect(localStorage.getItem('barberturno.otra')).toBeNull();
     TestBed.inject(NegocioActual).limpiar();
     expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
+  });
+  it('un 403 sin cambio de papel no recarga la pantalla (sin bucles)', () => {
+    negocio.seleccionar('a');
+    negocio.cargar().subscribe();
+    http.expectOne('/api/n/a/sesion').flush(usuarioNegocio('ADMIN'));
+    http.expectOne('/api/n/a/negocio').flush({ slug: 'a', nombre: 'a' });
+    TestBed.inject(ReservasApi)
+      .obtener(8)
+      .subscribe({ error: () => undefined });
+    http
+      .expectOne('/api/n/a/reservas/8')
+      .flush({ codigo: 'PROHIBIDO' }, { status: 403, statusText: 'Forbidden' });
+    http.expectOne('/api/n/a/sesion').flush(usuarioNegocio('ADMIN'));
+    expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
+  });
+  it('un 403 que degrada el papel (ADMIN a BARBERO) recarga la pantalla para pasar los guards', () => {
+    negocio.seleccionar('a');
+    negocio.cargar().subscribe();
+    http.expectOne('/api/n/a/sesion').flush(usuarioNegocio('ADMIN'));
+    http.expectOne('/api/n/a/negocio').flush({ slug: 'a', nombre: 'a' });
+    TestBed.inject(ReservasApi)
+      .obtener(8)
+      .subscribe({ error: () => undefined });
+    http
+      .expectOne('/api/n/a/reservas/8')
+      .flush({ codigo: 'PROHIBIDO' }, { status: 403, statusText: 'Forbidden' });
+    http.expectOne('/api/n/a/sesion').flush(usuarioNegocio('BARBERO'));
+    expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith(expect.any(String), {
+      onSameUrlNavigation: 'reload',
+      replaceUrl: true,
+    });
   });
 });

@@ -50,6 +50,7 @@ export const erroresInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
         // Un 403 por permisos de sección no implica revocación: se revalida el rol efectivo.
         const nombre = negocio.nombre();
         const eraPersonal = !!negocio.usuario()?.rolNegocio;
+        const rolAnterior = negocio.rol();
         http
           .get<UsuarioSesionDto>(negocio.url('/sesion'), { context: negocio.contexto(true) })
           .pipe(takeUntil(negocio.cambios$))
@@ -67,7 +68,17 @@ export const erroresInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
                     : 'Ya no tiene acceso a ' + nombre + '.',
                 );
                 void router.navigate(['/negocios']);
-              } else snackbar.open('No tiene acceso a esta sección.', 'Cerrar', { duration: 6000 });
+              } else {
+                snackbar.open('No tiene acceso a esta sección.', 'Cerrar', { duration: 6000 });
+                // Si el papel efectivo cambió (p. ej., de propietario a barbero), se recarga la pantalla
+                // para que los guards la vuelvan a evaluar: los filtros ya no revalidan la barbería (V2-FN).
+                // Solo si cambió: un 403 legítimo repetido no provoca recargas en bucle.
+                if (negocio.rol() !== rolAnterior)
+                  void router.navigateByUrl(router.url, {
+                    onSameUrlNavigation: 'reload',
+                    replaceUrl: true,
+                  });
+              }
             },
             error: () => undefined,
           });
