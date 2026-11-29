@@ -26,7 +26,7 @@
 | E2E de la PWA | **30 de 30** |
 | Recorrido de pantallas (`v2-ui-rediseno.spec.ts`) | **18 de 18**: 77 pantallas o estados (75 en 390 y 360 px, 74 en 1440 px), **0 desbordes, 0 infracciones graves o críticas de axe**. Detalle en [`inventario.md`](inventario.md) |
 | Servidor: IT de las funciones (`RecuperacionAccesoIT` 10, `ClienteListaIT` 7, `ReservaBusquedaIT` 5) y afectadas (`AuthIT`, `SecurityConfigIT`, `EsquemaIT`, `ReservaConsultaIT`, `ReporteIT`, `FichaClienteIT`, `SegundaBarberiaIT`…) | En verde |
-| `./mvnw verify` completo (Javadoc estricto) | Véase §5 |
+| `./mvnw verify` completo (Javadoc estricto) | **4233 pruebas, 0 fallos**; la primera ejecución falló solo por 4 avisos de Javadoc en la recuperación, corregidos (`bb1ed0b`); `verify` posterior sin avisos |
 
 ## 3. Defectos hallados al probar la aplicación funcionando (y corregidos)
 1. `GET /api/clientes` caía en `denyAll` (403): la IT llamaba al controlador sin pasar por la seguridad. Regla añadida y prueba HTTP 200.
@@ -39,7 +39,7 @@
 ## 4. Prueba intermitente 04 y solapamiento del panel
 - **Prueba 04:** reproducida en 2 de 150 medidas aisladas (formulario de bloqueos con 30–65 px de ancho). Causa: tras redimensionar, el lateral cambia de fijo a desplegable con `BreakpointObserver` (asíncrono) y el contenido conserva un instante el hueco del lateral. Es un estado transitorio de un fotograma, no un defecto visible. La prueba espera ahora a que el armazón se asiente (`esperarArmazon`): 0 de 150.
 - **Solapamiento:** confirmado entre 768 y 1199 px (el panel de 384 px tapaba columnas). Corregido como se indica en §3.5; la prueba 12 comprueba a 767, 768, 1023, 1024, 1199 y 1200 px que el panel no tapa ninguna columna y que la hoja empieza tras el lateral.
-- **Revisión visual:** resultado de Gemini g164 y Copilot c018 en §6.
+- **Revisión visual:** véase §6.
 
 ## 5. Pendientes externos y límites
 - **Correo real (D-FN-2):** sin un SMTP con remitente verificado y las variables `BT_MAIL_HOST`, `BT_MAIL_PORT`, `BT_MAIL_USER`, `BT_MAIL_PASSWORD`, `BT_MAIL_REMITENTE` y `BT_URL_PUBLICA` en Azure, la recuperación responde igual pero **no llega ningún correo** (se registra un aviso sin datos). Comprobado solo con el buzón local.
@@ -48,5 +48,18 @@
 - **Historial de Clientes:** muestra el último año (la consulta admite 366 días como máximo).
 - **E2E con reloj fijo:** `page.clock.setFixedTime` congela `debounceTime`; la búsqueda automática a los 300 ms la cubren las unitarias y los E2E buscan con Intro.
 
-## 6. Revisión visual independiente
-(se completa al recibir g164 y c018)
+## 6. Revisión visual independiente (capturas reales)
+Reparto: **Gemini g164** revisó las pantallas de Copilot (Citas, recuperación) y parte de las de Claude (Agenda, panel y administración), 108 capturas; **Copilot c018, c018b y c018c** revisó las de Gemini (Clientes, inicio público) y el resto de las de Claude (visitante, cliente, barbero, multirol), 116 capturas en tres lotes (el visor de Copilot admite 50 imágenes por sesión).
+
+| Hallazgo | Revisor | Decisión |
+|---|---|---|
+| Filtros de Citas con etiquetas cortadas a 1440 px | g164 | Corregido (Copilot c016c: dos filas) |
+| «Cliente no encontrado» sin el patrón de estado vacío y con el título cortado en la cabecera | c018, c018b | Corregido (Gemini g165) |
+| Tira de la semana con el domingo cortado a 360 px | c018, g164 | Corregido (Claude) |
+| Panel de la Agenda «al final de la página» a 800 y 1024 px | g164 | Artefacto de la captura ampliada al alto del contenido; la hoja es fija. Comprobado a tamaño de ventana y las capturas de los paneles se toman ahora así |
+| Doble borde en los campos con foco | g164 | **Se mantiene:** el anillo de 3 px del propio control es la decisión de accesibilidad de g156b y lo comprueban los E2E y la PWA (`evidencia-v2`, `recorrido`). Cambiarlo exige rehacer esa verificación; queda como preferencia |
+| Diálogos de barbero y reprogramar con contenido cortado a 360 px | g164 | No es un defecto: contenido desplazable con las acciones fijas (Material) |
+| Títulos largos cortados con «…» en la barra superior del celular | g164 | Preferencia; se mantiene la elipsis (el título completo está en la página) |
+| Barra inferior de 2 o 3 destinos para cliente y barbero | c018 | Por diseño: solo el panel del dueño tiene 4 + «Más» |
+
+c018c (escritorio) y g163b: **aprobados**.

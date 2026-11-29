@@ -4,6 +4,7 @@
 - **Ramas:** integración `tarea/V2-FN-funciones` (worktree `BarberTurno-fn`), desde la rama del rediseño `tarea/V2-UI-E6-rediseno` (`d0ee062`). Una rama por función: `tarea/V2-FN-recuperacion`, `-citas`, `-clientes` y `-inicio-publico`.
 - **Límites:** sin push, sin merge a `main` y sin despliegue en Azure. Las cuatro funciones levantan el freeze solo en lo que se describe aquí.
 - **Decisiones:** V2-DA-134 a V2-DA-138 (§6).
+- **Estado (29/11/2026):** implementado, probado y revisado en local; evidencias en [`pruebas/v2-fn/`](pruebas/v2-fn/README.md). Pendientes externos en §7.
 
 ## 1. Inicio público (`/`)
 **Hoy:** `/` redirige a `/ingresar` si no hay sesión, y al inicio del papel si la hay.

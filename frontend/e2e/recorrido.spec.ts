@@ -2000,6 +2000,9 @@ test('20 · plataforma exige rol global, crea barbería y gestiona su invitació
   await capturarGestion(page, info, 'plataforma');
   await page.getByRole('button', { name: 'Nueva barbería', exact: true }).click();
   const dialogo = page.getByRole('dialog');
+  // El diálogo enfoca el primer campo al terminar su animación: escribir antes (Firefox) hacía que el
+  // foco tardío llevara al «Nombre» el texto de la dirección web (causa de la intermitencia de la 20).
+  await expect(dialogo.getByLabel('Nombre', { exact: true })).toBeFocused();
   await dialogo.getByLabel('Nombre', { exact: true }).fill('Barbería Prueba');
   await dialogo.getByLabel('Dirección web', { exact: true }).fill('prueba-plataforma');
   await dialogo

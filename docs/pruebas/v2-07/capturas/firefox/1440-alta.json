@@ -59,7 +59,7 @@
       {
         "selector": "#mat-input-2",
         "componente": "Valor de campo",
-        "estado": "con foco",
+        "estado": "normal",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,
@@ -71,7 +71,7 @@
       {
         "selector": "span[mattextprefix=\"\"]",
         "componente": "span.",
-        "estado": "normal",
+        "estado": "con error",
         "color": "#52525c",
         "fondo": "#ffffff",
         "ratio": 7.72,
@@ -83,7 +83,7 @@
       {
         "selector": "#mat-input-3",
         "componente": "Valor de campo",
-        "estado": "normal",
+        "estado": "con error",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,
@@ -95,7 +95,7 @@
       {
         "selector": "#mat-input-4",
         "componente": "Valor de campo",
-        "estado": "normal",
+        "estado": "con foco",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,
