@@ -38,18 +38,18 @@ progress {
   overflow: hidden;
   width: 100%;
   height: 12px;
-  background: var(--color-verde-claro);
-  color: var(--color-verde);
-  accent-color: var(--color-verde);
+  background: var(--color-superficie-2);
+  color: var(--color-principal);
+  accent-color: var(--color-principal);
 }
 progress::-webkit-progress-bar {
-  background: var(--color-verde-claro);
+  background: var(--color-superficie-2);
 }
 progress::-webkit-progress-value {
-  background: var(--color-verde);
+  background: var(--color-principal);
 }
 progress::-moz-progress-bar {
-  background: var(--color-verde);
+  background: var(--color-principal);
 }
 p {
   color: var(--color-texto-2);

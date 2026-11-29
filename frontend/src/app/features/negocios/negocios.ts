@@ -101,8 +101,8 @@ import { SesionService } from '../../core/auth/sesion-service';
     }
     small {
       display: inline-block;
-      background: var(--color-verde-claro);
-      color: var(--color-verde);
+      background: var(--color-superficie-2);
+      color: var(--color-principal);
       padding: 2px 8px;
       border-radius: 20px;
     }

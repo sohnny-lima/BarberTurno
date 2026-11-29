@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint && tsc -p tsconfig.e2e.json",
+    "lint:estilos": "node tools/comprobar-estilos.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/ejecutar.ps1",

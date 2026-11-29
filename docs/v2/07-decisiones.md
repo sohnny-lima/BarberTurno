@@ -586,3 +586,10 @@ Detalle en [`25-v2-acceso-rediseno.md`](25-v2-acceso-rediseno.md) §2. Resumen:
 - **123** prefijos OAuth reservados en el *service worker* y en el servidor;
 - **124** salidas útiles en «Crear cuenta» sin barbería;
 - **125** paleta neutra sobre los tokens existentes y comparación local de títulos rectos y en cursiva.
+
+### V2-DA-130…133 · Sistema de diseño A y rediseño completo (28/11/2026, V2-UI E6; decisión D-UI-1 del responsable)
+Detalle en [`27-sistema-diseno.md`](27-sistema-diseno.md) §9. Resumen:
+- **130** Zinc + Figtree como fuente única en `tailwind.css`, con nombres de rol definitivos (se retiran `--color-verde*`);
+- **131** se retira la comparación de títulos en cursiva (V2-DA-125): títulos rectos;
+- **132** comprobación automática de estilos en `src/app` (`npm run lint:estilos`), con la excepción del logotipo de Google;
+- **133** presupuestos de compilación: inicial 540 kB y estilos por componente 6/10 kB.

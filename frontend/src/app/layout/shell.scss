@@ -36,7 +36,7 @@ mat-sidenav {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--color-bt-gris-800);
+  background: var(--color-principal-hover);
   color: white;
   font-size: 24px;
 }
@@ -60,7 +60,7 @@ nav {
   font-weight: 600;
 }
 .enlace:hover {
-  background: var(--color-bt-gris-100);
+  background: var(--color-superficie-2);
 }
 .activo {
   background: var(--color-tinta);
@@ -83,7 +83,7 @@ nav {
 // regla .barra-inferior a pisaría el blanco de .activo y dejaría gris sobre negro (axe, 1.4.3).
 .barra-inferior a.activo,
 .barra-inferior a.activo:hover {
-  background: var(--color-bt-gris-100);
+  background: var(--color-superficie-2);
   color: var(--color-tinta);
 }
 .usuario {
@@ -112,8 +112,8 @@ nav {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--color-bt-gris-800);
-  background: var(--color-bt-gris-100);
+  color: var(--color-tinta);
+  background: var(--color-superficie-2);
   font-size: 14px;
   font-weight: 700;
 }
@@ -212,7 +212,7 @@ button.cdk-keyboard-focused {
   position: absolute;
   top: -6px;
   right: -8px;
-  background: var(--color-bt-gris-800);
+  background: var(--color-principal-hover);
   color: white;
   border: 2px solid white;
   border-radius: 30px;

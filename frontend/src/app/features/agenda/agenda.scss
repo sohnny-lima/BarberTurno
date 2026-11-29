@@ -20,7 +20,7 @@
   width: 180px;
 }
 mat-select:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-principal);
   outline-offset: 2px;
 }
 .segmento {
@@ -100,7 +100,7 @@ mat-select:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--color-verde);
+  color: var(--color-principal);
   font-size: 13px;
   font-weight: 700;
   margin-block: 16px;

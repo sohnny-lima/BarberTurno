@@ -4,7 +4,7 @@ mat-form-field {
   margin-block: 8px;
 }
 mat-select:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-principal);
   outline-offset: 2px;
 }
 @media (min-width: 600px) {

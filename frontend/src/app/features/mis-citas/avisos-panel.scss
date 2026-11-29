@@ -16,7 +16,7 @@ ul {
   padding: 0;
 }
 .nuevo {
-  color: var(--color-verde);
+  color: var(--color-principal);
 }
 .incrustado {
   border: 0;
@@ -83,14 +83,14 @@ li > p:first-child {
 .enlace-conversacion {
   margin-top: 6px;
   a {
-    color: var(--color-verde);
+    color: var(--color-principal);
     font-weight: 600;
     text-decoration: underline;
     display: inline-flex;
     align-items: center;
     min-height: 36px;
     &:hover {
-      color: var(--color-verde-oscuro, #0f4d37);
+      color: var(--color-principal-oscuro, #0f4d37);
     }
   }
 }

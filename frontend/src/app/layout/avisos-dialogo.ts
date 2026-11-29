@@ -20,7 +20,7 @@ import { AvisosService } from '../core/notificaciones/avisos-service';
     </mat-dialog-actions>
   `,
   styles: [
-    'h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; } h2::before { display: none; } .insignia { font: 600 13px/18px var(--font-cuerpo); background: var(--color-verde-claro); color: var(--color-verde); border-radius: 30px; padding: 4px 10px; } mat-dialog-actions { border-top: 1px solid var(--color-linea); }',
+    'h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; } h2::before { display: none; } .insignia { font: 600 13px/18px var(--font-cuerpo); background: var(--color-superficie-2); color: var(--color-principal); border-radius: 30px; padding: 4px 10px; } mat-dialog-actions { border-top: 1px solid var(--color-linea); }',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

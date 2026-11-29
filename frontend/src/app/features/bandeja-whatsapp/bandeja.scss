@@ -50,8 +50,8 @@
   }
 
   &.seleccionada {
-    border-color: var(--color-verde);
-    background: var(--color-verde-claro);
+    border-color: var(--color-principal);
+    background: var(--color-superficie-2);
   }
 }
 
@@ -106,11 +106,11 @@
 .btn-volver {
   padding-inline: 0;
   font-weight: 600;
-  color: var(--color-verde);
+  color: var(--color-principal);
 }
 
 .btn-anteriores {
-  color: var(--color-verde);
+  color: var(--color-principal);
   font-size: 13px;
 }
 
@@ -200,7 +200,7 @@
 
   &.saliente {
     align-self: flex-end;
-    background: var(--color-verde-claro);
+    background: var(--color-superficie-2);
     color: var(--color-tinta);
     border-bottom-right-radius: 4px;
   }
@@ -280,7 +280,7 @@
   resize: vertical;
 
   &:focus {
-    outline: 3px solid var(--color-verde);
+    outline: 3px solid var(--color-principal);
     outline-offset: 1px;
   }
 

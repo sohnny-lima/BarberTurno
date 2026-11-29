@@ -54,14 +54,14 @@ article {
   display: grid;
   grid-template-columns: 238px minmax(0, 1fr);
   color: white;
-  background: var(--color-verde);
+  background: var(--color-principal);
   border: 0;
   border-radius: 16px;
   margin: 20px 0 16px;
   overflow: visible;
   @include mat.button-overrides(
     (
-      outlined-label-text-color: var(--color-verde),
+      outlined-label-text-color: var(--color-principal),
       outlined-outline-color: white,
     )
   );
@@ -105,7 +105,7 @@ article {
   line-height: 26px;
 }
 .tique .referencias {
-  color: var(--color-verde-texto-claro);
+  color: var(--color-sobre-principal-2);
   font-size: 16px;
 }
 .tique .ayuda {

@@ -3,7 +3,7 @@
   display: block;
 }
 mat-select:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-principal);
   outline-offset: 2px;
 }
 .distribucion {
@@ -32,7 +32,7 @@ mat-select:focus-visible {
     (
       shape: 999px,
       height: 44px,
-      selected-state-background-color: var(--color-verde),
+      selected-state-background-color: var(--color-principal),
       selected-state-text-color: white,
       divider-color: transparent,
     )
