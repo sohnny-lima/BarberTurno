@@ -601,3 +601,20 @@ Detalle en [`28-funciones-inicio-citas-clientes-recuperacion.md`](28-funciones-i
 - **136** `GET /api/clientes` paginado con recuentos en una consulta agregada; sin notas internas (*Could*);
 - **137** `/` sin sesión es el inicio público, sin directorio de barberías;
 - **138** búsquedas de texto de 2 a 60 caracteres con comodines escapados.
+
+### V2-DA-139…152 · Plataforma comercial (29/11/2026, V2-SAAS; encargo del responsable)
+Detalle en [`29-saas-comercial.md`](29-saas-comercial.md) §14. Resumen:
+- **139** base compartida con RLS como modelo inicial; híbrido solo por contrato o volumen;
+- **140** negocio ≠ sucursal (Elegant y Kusi son negocios; sede implícita);
+- **141** cobro por negocio con una sede incluida;
+- **142** matriz honesta: Plus vendible, Pro con funciones «Próximamente» y sin compra;
+- **143** estado de la suscripción calculado al leer con el `Clock`;
+- **144** la prueba empieza al completar el alta del dueño; plataforma y piloto nacen `PILOTO`; una prueba por cuenta;
+- **145** vencida = solo lectura del personal y sin reservas nuevas;
+- **146** cobro manual registrado por la plataforma;
+- **147** permisos del plan en el servidor;
+- **148** alta del dueño en un formulario, registro cerrado por defecto fuera de `dev`/`test`;
+- **149** web de ventas en `/para-barberias`;
+- **150** marca provisional «Turnofino» en una configuración central;
+- **151** cambia el nombre visible, no los identificadores técnicos;
+- **152** piloto solo local con datos ficticios identificados.

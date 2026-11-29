@@ -27,6 +27,7 @@ Una plataforma para varias barberías independientes, con datos separados por ne
 | 26 | [V2-UI · Propuestas de sistema de diseño](26-propuesta-sistema-diseno.md) | Comparación A Zinc + Figtree, B Neutral + Inter y C Stone + Manrope sobre pantallas reales; contraste verificado |
 | 27 | [V2-UI · Sistema de diseño A y rediseño completo](27-sistema-diseno.md) | Fuente única de tokens, patrones de componentes, Agenda visual, comprobación de estilos y evidencias en `pruebas/v2-ui-rediseno/` |
 | 28 | [V2-FN · Inicio público, Citas, Clientes y recuperación de acceso](28-funciones-inicio-citas-clientes-recuperacion.md) | Contratos, permisos, pruebas y dependencias externas (correo, directorio); evidencias en `pruebas/v2-fn/` |
+| 29 | [V2-SAAS · Plataforma comercial](29-saas-comercial.md) | Investigación de la referencia, arquitectura multitenant, planes y suscripciones, alta del dueño, web de ventas, marca y piloto Elegant/Kusi |
 | — | [Incidencias de v1](incidencias-v1.md) | Defectos de `main`/Azure detectados al trabajar en v2, registrados aparte y sin corregir desde v2 (INC-V1-01) |
 
 ## 3. Reglas de trabajo en v2
