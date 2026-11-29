@@ -4,28 +4,33 @@
 .composicion {
   width: min(100%, 440px);
   margin-inline: auto;
-  padding-block: 24px;
+  padding-block: var(--espacio-6);
 }
 .tarjeta-acceso {
   min-width: 0;
-  padding: 24px;
+  padding: var(--espacio-4);
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
 }
 .marca-barberturno {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: var(--espacio-5);
   color: var(--color-tinta);
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font: var(--fuente-boton);
+  letter-spacing: var(--tracking-titulo);
+}
+@media (max-width: 767.98px) {
+  .composicion {
+    width: 100%;
+    padding-inline: var(--espacio-4);
+  }
 }
 @media (min-width: 768px) {
   .composicion {
     width: min(100%, 440px);
   }
   .tarjeta-acceso {
-    padding: 32px;
+    padding: var(--espacio-8);
   }
 }
