@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
@@ -127,12 +128,17 @@ class RecuperacionAccesoIT {
         });
         esperarArchivos(1);
         String token = tokenDeBuzon();
+        String tokenHash = sha256(token);
         assertThat(java.util.Base64.getUrlDecoder().decode(token)).hasSize(32);
-        var guardado = recuperaciones.findByTokenHash(sha256(token)).orElseThrow();
-        assertThat(guardado.getUsuario().getId()).isEqualTo(usuario.getId());
-        assertThat(guardado.getTokenHash()).hasSize(64).isNotEqualTo(token);
-        assertThat(recuperaciones.findByTokenHash(token)).isEmpty();
-        assertThatThrownBy(() -> servicio.validar(guardado.getTokenHash()))
+        enTransaccion(() -> {
+            var guardado = recuperaciones.findByTokenHash(tokenHash).orElseThrow();
+            assertThat(guardado.getUsuario().getId()).isEqualTo(usuario.getId());
+            assertThat(guardado.getTokenHash()).hasSize(64).isNotEqualTo(token);
+            assertThat(recuperaciones.findByTokenHash(token)).isEmpty();
+            return null;
+        });
+        // Fuera de la transacción de la prueba: la excepción marcaría la externa como rollback-only.
+        assertThatThrownBy(() -> servicio.validar(tokenHash))
                 .isInstanceOfSatisfying(pe.barberturno.common.error.NegocioException.class,
                         error -> assertThat(error.codigo()).isEqualTo(ErrorCodigo.ENLACE_NO_VALIDO));
     }
@@ -154,15 +160,22 @@ class RecuperacionAccesoIT {
                 .andExpect(header().string("Cache-Control", "no-store"));
         confirmar(token, "debil").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACION"));
-        assertThat(recuperaciones.findByTokenHash(sha256(token)).orElseThrow().getUsadoEn()).isNull();
+        String tokenHash = sha256(token);
+        enTransaccion(() -> {
+            assertThat(recuperaciones.findByTokenHash(tokenHash).orElseThrow().getUsadoEn()).isNull();
+            return null;
+        });
 
         confirmar(token, "ClaveNueva456").andExpect(status().isNoContent())
                 .andExpect(header().string("Cache-Control", "no-store"));
-        Usuario actualizado = usuarios.findByCorreo(CORREO).orElseThrow();
-        assertThat(actualizado.getTokenVersion()).isEqualTo(versionAnterior + 1);
-        assertThat(actualizado.getIntentosFallidos()).isZero();
-        assertThat(actualizado.getBloqueadoHasta()).isNull();
-        assertThat(passwords.matches("ClaveNueva456", actualizado.getPasswordHash())).isTrue();
+        enTransaccion(() -> {
+            Usuario actualizado = usuarios.findByCorreo(CORREO).orElseThrow();
+            assertThat(actualizado.getTokenVersion()).isEqualTo(versionAnterior + 1);
+            assertThat(actualizado.getIntentosFallidos()).isZero();
+            assertThat(actualizado.getBloqueadoHasta()).isNull();
+            assertThat(passwords.matches("ClaveNueva456", actualizado.getPasswordHash())).isTrue();
+            return null;
+        });
         mvc.perform(get("/api/auth/sesion").cookie(sesionAnterior)).andExpect(status().isUnauthorized());
         login(CORREO, "ClaveNueva456").andExpect(status().isOk());
         confirmar(token, "ClaveNueva456").andExpect(status().isBadRequest())
@@ -177,18 +190,24 @@ class RecuperacionAccesoIT {
         solicitar(CORREO, null).andExpect(status().isAccepted());
         esperarArchivos(1);
         confirmar(tokenDeBuzon(), "ClaveNueva456").andExpect(status().isNoContent());
-        assertThat(passwords.matches("ClaveNueva456",
-                usuarios.findById(propietaria.getId()).orElseThrow().getPasswordHash())).isTrue();
-        Usuario google = usuarios.findById(otra.getId()).orElseThrow();
-        assertThat(google.getPasswordHash()).isEqualTo(hashOtra);
-        assertThat(google.getPasswordHash()).isNull();
+        enTransaccion(() -> {
+            assertThat(passwords.matches("ClaveNueva456",
+                    usuarios.findById(propietaria.getId()).orElseThrow().getPasswordHash())).isTrue();
+            Usuario google = usuarios.findById(otra.getId()).orElseThrow();
+            assertThat(google.getPasswordHash()).isEqualTo(hashOtra);
+            assertThat(google.getPasswordHash()).isNull();
+            return null;
+        });
 
         solicitar("google@ejemplo.test", null).andExpect(status().isAccepted());
         esperarArchivos(2);
         String tokenGoogle = tokenDeBuzon();
         confirmar(tokenGoogle, "GoogleNueva123").andExpect(status().isNoContent());
-        assertThat(passwords.matches("GoogleNueva123",
-                usuarios.findById(otra.getId()).orElseThrow().getPasswordHash())).isTrue();
+        enTransaccion(() -> {
+            assertThat(passwords.matches("GoogleNueva123",
+                    usuarios.findById(otra.getId()).orElseThrow().getPasswordHash())).isTrue();
+            return null;
+        });
     }
 
     @Test
@@ -220,9 +239,12 @@ class RecuperacionAccesoIT {
         esperarArchivos(3);
         solicitar(CORREO, null).andExpect(status().isAccepted());
         assertThat(archivosBuzon()).hasSize(3);
-        assertThat(recuperaciones.countByUsuario_IdAndCreadoEnGreaterThanEqual(
-                usuarios.findByCorreo(CORREO).orElseThrow().getId(), reloj.instant().minus(Duration.ofHours(1))))
-                .isEqualTo(3);
+        enTransaccion(() -> {
+            assertThat(recuperaciones.countByUsuario_IdAndCreadoEnGreaterThanEqual(
+                    usuarios.findByCorreo(CORREO).orElseThrow().getId(),
+                    reloj.instant().minus(Duration.ofHours(1)))).isEqualTo(3);
+            return null;
+        });
         var invalido = mvc.perform(conCsrf(post("/api/auth/recuperacion"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("correo", "no-es-correo"))))
@@ -248,6 +270,10 @@ class RecuperacionAccesoIT {
         var usuario = new Usuario("Cliente de prueba", correo, "999111222",
                 password == null ? null : passwords.encode(password), Rol.CLIENTE, ahora, ahora);
         return usuarios.saveAndFlush(usuario);
+    }
+
+    private <T> T enTransaccion(Supplier<T> consulta) {
+        return new TransactionTemplate(transactionManager).execute(estado -> consulta.get());
     }
 
     private org.springframework.test.web.servlet.ResultActions solicitar(String correo, String host)

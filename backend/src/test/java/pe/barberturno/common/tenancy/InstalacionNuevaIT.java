@@ -13,11 +13,11 @@ class InstalacionNuevaIT extends MigracionPruebaBase {
         try (var conexion = conexion(false)) {
             var jdbc = jdbc(conexion);
             assertThat(jdbc.queryForObject("select current_user", String.class)).isEqualTo("barberturno_v2_app");
-            assertThat(jdbc.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'", Integer.class)).isEqualTo(25);
+            assertThat(jdbc.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'", Integer.class)).isEqualTo(26);
             assertThat(jdbc.queryForList("select tablename from pg_tables where schemaname='public' and tablename<>'flyway_schema_history' order by tablename", String.class))
                     .containsExactly("auditoria_plataforma", "auditoria_reserva", "barbero", "bloqueo", "canal_whatsapp",
                             "cliente", "codigo_vinculo_whatsapp", "conversacion", "evento_whatsapp_entrante", "identidad_externa", "invitacion", "jornada", "llamada_ia", "membresia",
-                            "mensaje_whatsapp", "negocio", "notificacion", "operacion_pendiente", "reserva", "servicio",
+                            "mensaje_whatsapp", "negocio", "notificacion", "operacion_pendiente", "recuperacion_acceso", "reserva", "servicio",
                             "turno_ia", "uso_ia", "usuario", "vinculo_cliente", "vinculo_whatsapp_profesional");
             assertThat(jdbc.queryForObject("select count(*) from membresia", Integer.class)).isZero();
             assertThat(jdbc.queryForObject("select count(*) from negocio where slug='barberturno'", Integer.class)).isEqualTo(1);
