@@ -148,8 +148,15 @@ describe('Ficha de cliente y edición local', () => {
     f.detectChanges();
 
     const dom = f.nativeElement as HTMLElement;
-    expect(dom.textContent).toContain('Cliente no encontrado');
-    const volver = dom.querySelector<HTMLAnchorElement>('a[href="/n/prueba/clientes"]');
+    expect(dom.querySelector('app-cabecera-pagina')).toBeNull();
+    const estadoVacio = dom.querySelector('section.tarjeta.estado-vacio[role="status"]');
+    expect(estadoVacio).not.toBeNull();
+    expect(estadoVacio?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(estadoVacio?.querySelector('h1')?.textContent?.trim()).toBe('Cliente no encontrado');
+    expect(estadoVacio?.querySelector('p')?.textContent?.trim()).toBe(
+      'Puede que la ficha no exista o sea de otra barbería.',
+    );
+    const volver = estadoVacio?.querySelector<HTMLAnchorElement>('a[href="/n/prueba/clientes"]');
     expect(volver?.textContent?.trim()).toBe('Volver a Clientes');
   });
 
