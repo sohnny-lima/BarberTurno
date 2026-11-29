@@ -97,15 +97,14 @@ public class RecuperacionAccesoService {
     }
 
     /**
-     * Consume una capacidad bajo bloqueos ordenados de usuario y token, actualiza BCrypt y revoca sesiones.
+     * Consulta primero la cuenta sin cargar la capacidad; luego bloquea usuario y token, actualiza BCrypt y revoca sesiones.
      * @param datos token de un solo uso y nueva contraseña
      * @throws NegocioException si el enlace es inválido o la contraseña incumple RN-25
      */
     @Transactional
     public void confirmar(ConfirmarRecuperacionDto datos) {
         String tokenHash = hash(datos.token());
-        var referencia = recuperaciones.findByTokenHash(tokenHash).orElseThrow(this::enlaceNoValido);
-        long usuarioId = referencia.getUsuario().getId();
+        long usuarioId = recuperaciones.buscarUsuarioIdPorTokenHash(tokenHash).orElseThrow(this::enlaceNoValido);
         Usuario usuario = usuarios.bloquearPorId(usuarioId).filter(Usuario::isActivo)
                 .orElseThrow(this::enlaceNoValido);
         var recuperacion = recuperaciones.bloquearPorTokenHash(tokenHash)

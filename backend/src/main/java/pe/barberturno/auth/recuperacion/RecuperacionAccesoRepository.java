@@ -23,6 +23,15 @@ public interface RecuperacionAccesoRepository extends JpaRepository<Recuperacion
     Optional<RecuperacionAcceso> findByTokenHash(String tokenHash);
 
     /**
+     * Obtiene solo la identidad de la cuenta para respetar el orden de bloqueos usuario y después capacidad.
+     * No carga la entidad de recuperación antes de adquirir su bloqueo.
+     * @param tokenHash SHA-256 hexadecimal del token presentado
+     * @return identidad de la cuenta propietaria o vacío si el hash no existe
+     */
+    @Query("select r.usuario.id from RecuperacionAcceso r where r.tokenHash = :tokenHash")
+    Optional<Long> buscarUsuarioIdPorTokenHash(@Param("tokenHash") String tokenHash);
+
+    /**
      * Bloquea una capacidad para serializar su consumo de un solo uso.
      * @param tokenHash SHA-256 hexadecimal del token presentado
      * @return capacidad con la cuenta cargada o vacío si no existe

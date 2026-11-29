@@ -18,6 +18,12 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
@@ -25,11 +31,13 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -71,6 +79,7 @@ class RecuperacionAccesoIT {
     @Autowired PasswordEncoder passwords;
     @Autowired RelojAjustable reloj;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @Autowired @Qualifier("recuperacionExecutor") ThreadPoolTaskExecutor recuperacionExecutor;
 
     @BeforeEach
     void preparar() throws Exception {
@@ -114,7 +123,9 @@ class RecuperacionAccesoIT {
         usuarios.saveAndFlush(inactivo);
         solicitar("inactivo@ejemplo.test", null)
                 .andExpect(status().isAccepted())
+                .andExpect(content().string(""))
                 .andExpect(header().string("Cache-Control", "no-store"));
+        esperarEjecutorRecuperacion();
         assertThat(archivosBuzon()).hasSize(1);
     }
 
@@ -183,6 +194,87 @@ class RecuperacionAccesoIT {
     }
 
     @Test
+    void confirmar_dosPeticionesConcurrentes_soloLaGanadoraCambiaPassword() throws Exception {
+        crear(CORREO, PASSWORD);
+        solicitar(CORREO, null).andExpect(status().isAccepted());
+        esperarArchivos(1);
+        String token = tokenDeBuzon();
+        var solicitudes = java.util.List.of(
+                solicitudConfirmar(token, "PrimeraClave456"),
+                solicitudConfirmar(token, "SegundaClave789"));
+        CountDownLatch preparadas = new CountDownLatch(2);
+        CountDownLatch iniciar = new CountDownLatch(1);
+        try (var ejecutor = Executors.newFixedThreadPool(2)) {
+            var futuros = new java.util.ArrayList<Future<ResultadoConfirmacion>>();
+            for (int indice = 0; indice < solicitudes.size(); indice++) {
+                final int posicion = indice;
+                futuros.add(ejecutor.submit(() -> {
+                    preparadas.countDown();
+                    if (!iniciar.await(10, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("No se liberó la barrera de confirmación.");
+                    }
+                    var respuesta = mvc.perform(solicitudes.get(posicion)).andReturn().getResponse();
+                    return new ResultadoConfirmacion(
+                            posicion == 0 ? "PrimeraClave456" : "SegundaClave789",
+                            respuesta.getStatus(), respuesta.getContentAsString());
+                }));
+            }
+            assertThat(preparadas.await(10, TimeUnit.SECONDS)).isTrue();
+            iniciar.countDown();
+            var resultados = java.util.List.of(futuros.get(0).get(20, TimeUnit.SECONDS),
+                    futuros.get(1).get(20, TimeUnit.SECONDS));
+            assertThat(resultados).extracting(ResultadoConfirmacion::estado)
+                    .containsExactlyInAnyOrder(204, 400);
+            var ganador = resultados.stream().filter(r -> r.estado() == 204).findFirst().orElseThrow();
+            var rechazado = resultados.stream().filter(r -> r.estado() == 400).findFirst().orElseThrow();
+            assertThat(json.readTree(rechazado.cuerpo()).get("codigo").asString()).isEqualTo("ENLACE_NO_VALIDO");
+            enTransaccion(() -> {
+                String hashFinal = usuarios.findByCorreo(CORREO).orElseThrow().getPasswordHash();
+                assertThat(passwords.matches(ganador.password(), hashFinal)).isTrue();
+                assertThat(passwords.matches(
+                        ganador.password().equals("PrimeraClave456") ? "SegundaClave789" : "PrimeraClave456",
+                        hashFinal)).isFalse();
+                return null;
+            });
+        }
+    }
+
+    @Test
+    void solicitar_conUsuarioBloqueado_responde202RapidoYEnviaTrasLiberar() throws Exception {
+        Usuario usuario = crear(CORREO, PASSWORD);
+        CountDownLatch bloqueoTomado = new CountDownLatch(1);
+        CountDownLatch liberar = new CountDownLatch(1);
+        BlockingQueue<Integer> pidPropietario = new ArrayBlockingQueue<>(1);
+        try (var retenedor = Executors.newSingleThreadExecutor()) {
+            Future<?> transaccion = retenedor.submit(() -> new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(estado -> {
+                        pidPropietario.add(jdbc.queryForObject("select pg_backend_pid()", Integer.class));
+                        jdbc.queryForObject("select id from usuario where id = ? for update",
+                                Long.class, usuario.getId());
+                        bloqueoTomado.countDown();
+                        esperar(liberar);
+                    }));
+            try {
+                assertThat(bloqueoTomado.await(10, TimeUnit.SECONDS)).isTrue();
+                var solicitud = conCsrf(post("/api/auth/recuperacion"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("correo", CORREO)));
+                long inicio = System.nanoTime();
+                mvc.perform(solicitud).andExpect(status().isAccepted())
+                        .andExpect(content().string(""))
+                        .andExpect(header().string("Cache-Control", "no-store"));
+                assertThat(System.nanoTime() - inicio).isLessThan(Duration.ofSeconds(1).toNanos());
+                comprobarEsperaPorBloqueo(pidPropietario.poll(10, TimeUnit.SECONDS));
+            } finally {
+                liberar.countDown();
+            }
+            transaccion.get(15, TimeUnit.SECONDS);
+        }
+        esperarArchivos(1);
+        assertThat(tokenDeBuzon()).hasSize(43);
+    }
+
+    @Test
     void tokenDeUnaCuenta_noModificaOtra_yCuentaGoogleObtienePasswordLocal() throws Exception {
         Usuario propietaria = crear(CORREO, PASSWORD);
         Usuario otra = crear("google@ejemplo.test", null);
@@ -237,7 +329,10 @@ class RecuperacionAccesoIT {
             solicitar(CORREO, null).andExpect(status().isAccepted());
         }
         esperarArchivos(3);
-        solicitar(CORREO, null).andExpect(status().isAccepted());
+        solicitar(CORREO, null).andExpect(status().isAccepted())
+                .andExpect(content().string(""))
+                .andExpect(header().string("Cache-Control", "no-store"));
+        esperarEjecutorRecuperacion();
         assertThat(archivosBuzon()).hasSize(3);
         enTransaccion(() -> {
             assertThat(recuperaciones.countByUsuario_IdAndCreadoEnGreaterThanEqual(
@@ -293,9 +388,13 @@ class RecuperacionAccesoIT {
 
     private org.springframework.test.web.servlet.ResultActions confirmar(String token, String password)
             throws Exception {
-        return mvc.perform(conCsrf(post("/api/auth/recuperacion/confirmar"))
+        return mvc.perform(solicitudConfirmar(token, password));
+    }
+
+    private MockHttpServletRequestBuilder solicitudConfirmar(String token, String password) throws Exception {
+        return conCsrf(post("/api/auth/recuperacion/confirmar"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(new ConfirmarRecuperacionDto(token, password))));
+                .content(json.writeValueAsString(new ConfirmarRecuperacionDto(token, password)));
     }
 
     private org.springframework.test.web.servlet.ResultActions login(String correo, String password)
@@ -360,6 +459,45 @@ class RecuperacionAccesoIT {
         assertThat(archivosBuzon()).hasSize(cantidad);
     }
 
+    private void esperarEjecutorRecuperacion() throws Exception {
+        long limite = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+        while (System.nanoTime() < limite) {
+            if (recuperacionExecutor.getActiveCount() == 0
+                    && recuperacionExecutor.getThreadPoolExecutor().getQueue().isEmpty()) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("El ejecutor de recuperación no terminó el trabajo en segundo plano.");
+    }
+
+    private void comprobarEsperaPorBloqueo(Integer pidPropietario) throws Exception {
+        assertThat(pidPropietario).isNotNull();
+        long limite = System.nanoTime() + Duration.ofSeconds(3).toNanos();
+        while (System.nanoTime() < limite) {
+            Boolean bloqueada = jdbc.queryForObject("""
+                    select exists (
+                        select 1 from pg_stat_activity actividad
+                        where ? = any(pg_blocking_pids(actividad.pid))
+                    )
+                    """, Boolean.class, pidPropietario);
+            if (Boolean.TRUE.equals(bloqueada)) return;
+            Thread.sleep(10);
+        }
+        throw new AssertionError("PostgreSQL no registró la espera de la solicitud en segundo plano.");
+    }
+
+    private static void esperar(CountDownLatch latch) {
+        try {
+            if (!latch.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("No se liberó la transacción retenida.");
+            }
+        } catch (InterruptedException excepcion) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(excepcion);
+        }
+    }
+
     private void limpiarBuzon() throws Exception {
         if (!Files.exists(BUZON)) return;
         try (var archivos = Files.list(BUZON)) {
@@ -371,4 +509,6 @@ class RecuperacionAccesoIT {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(texto.getBytes(StandardCharsets.US_ASCII)));
     }
+
+    private record ResultadoConfirmacion(String password, int estado, String cuerpo) { }
 }
