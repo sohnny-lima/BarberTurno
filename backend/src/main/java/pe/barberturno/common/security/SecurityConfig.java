@@ -257,6 +257,8 @@ public class SecurityConfig {
                     permisos.requestMatchers("/api/whatsapp/vinculo-profesional").authenticated();
                     permisos.requestMatchers("/api/whatsapp/conversaciones", "/api/whatsapp/conversaciones/**").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/clientes/{id}/anonimizar").hasRole("ADMIN");
+                    // Lista de Clientes (V2-DA-136): el servicio exige además PROPIETARIO o ENCARGADO.
+                    permisos.requestMatchers(HttpMethod.GET, "/api/clientes").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/clientes/{id}").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PATCH, "/api/clientes/{id}").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/usuarios/{id}/restablecer-password").hasRole("ADMIN");

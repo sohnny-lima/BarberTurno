@@ -131,6 +131,10 @@ class ClienteListaIT {
         mvc.perform(get("/api/n/a/clientes")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/n/a/clientes").cookie(sesion(cuentaCliente))).andExpect(status().isForbidden());
         mvc.perform(get("/api/n/a/clientes").cookie(sesion(cuentaBarbero))).andExpect(status().isForbidden());
+        // Con HTTP real (seguridad incluida), el propietario obtiene la lista: la regla de SecurityConfig existe.
+        var cuentaPropietaria = persona("propietaria-a", "999000333");
+        membresias.save(new Membresia(a, cuentaPropietaria.getId(), RolNegocio.PROPIETARIO, reloj.instant()));
+        mvc.perform(get("/api/n/a/clientes").cookie(sesion(cuentaPropietaria))).andExpect(status().isOk());
 
         var actorBarbero = new UsuarioAutenticado(cuentaBarbero.getId(), Rol.BARBERO, Optional.empty(),
                 false, RolPlataforma.NINGUNO, Optional.of(RolNegocio.BARBERO));

@@ -90,6 +90,15 @@ describe('InicioPublico', () => {
     expect(botonBuscar.hasAttribute('mat-stroked-button')).toBe(true);
   });
 
+  it('el envío del formulario no recarga la página (evento nativo cancelado)', () => {
+    const fixture = TestBed.createComponent(InicioPublico);
+    fixture.detectChanges();
+    const formulario = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    const evento = new Event('submit', { cancelable: true });
+    formulario.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
   it('oculta la tarjeta de retorno si la consulta de ultima-barberia falla', () => {
     localStorage.setItem('barberturno.ultima-barberia', 'sur');
     const fixture = TestBed.createComponent(InicioPublico);

@@ -14,7 +14,12 @@
       <a mat-flat-button [routerLink]="ultima.ruta">Volver a {{ ultima.nombre }}</a>
     </section>
   }
-  <form class="formulario" (ngSubmit)="buscar()" [attr.aria-busy]="buscando()">
+  <!-- Sin formGroup, Angular no intercepta el envío: se evita la recarga nativa de la página. -->
+  <form
+    class="formulario"
+    (submit)="$event.preventDefault(); buscar()"
+    [attr.aria-busy]="buscando()"
+  >
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Enlace o nombre de la barbería</mat-label>
       <input

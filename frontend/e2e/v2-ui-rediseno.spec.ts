@@ -383,7 +383,7 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
   const antes = new Set(readdirSync(process.env['BT_CORREO_BUZON']!));
   await page.getByLabel('Correo').fill('cliente@ejemplo.test');
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(page.getByRole('status')).toContainText('Si ese correo tiene una cuenta');
+  await expect(page.locator('main').getByRole('status')).toContainText('Si ese correo tiene una cuenta');
   await capturar(page, '94-recuperar-enviado', 'visitante');
   const token = await tokenDelBuzon(antes);
   await page.goto(`/restablecer#${token}`);

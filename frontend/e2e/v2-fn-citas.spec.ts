@@ -128,6 +128,8 @@ test('ADMIN busca una cita demo, filtra el estado y la cancela desde el detalle'
       exact: true,
     }),
   ).toBeVisible();
+  // Cambiar un filtro cierra el detalle (por diseño): se vuelve a abrir para ver el estado nuevo.
+  await page.getByRole('button', { name: `Abrir cita ${cita.codigo}, ${cita.nombre}`, exact: true }).click();
   await expect(page.locator('[data-detalle-cita] app-estado-reserva-chip')).toContainText('Cancelada');
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),

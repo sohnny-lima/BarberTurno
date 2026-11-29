@@ -35,7 +35,7 @@ test('solicitar, restablecer, ingresar y rechazar el enlace usado', async ({ pag
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
   const mensajeNeutral =
     'Si ese correo tiene una cuenta, le enviamos un enlace para crear una contraseña nueva. Revise también el correo no deseado. El enlace vence en 30 minutos.';
-  await expect(page.getByRole('status')).toContainText(mensajeNeutral);
+  await expect(page.locator('main').getByRole('status')).toContainText(mensajeNeutral);
 
   const token = await esperarTokenNuevo(directorio, antes);
   await page.goto(`/restablecer#${token}`);
@@ -44,7 +44,7 @@ test('solicitar, restablecer, ingresar y rechazar el enlace usado', async ({ pag
   await page.getByLabel('Nueva contraseña').fill('AccesoNuevo123');
   await page.getByLabel('Repetir contraseña').fill('AccesoNuevo123');
   await page.getByRole('button', { name: 'Guardar contraseña' }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.locator('main').getByRole('status')).toContainText(
     'Su contraseña se cambió. Ingrese con la nueva.',
   );
 
@@ -60,5 +60,5 @@ test('solicitar, restablecer, ingresar y rechazar el enlace usado', async ({ pag
   await page.goto('/recuperar');
   await page.getByLabel('Correo').fill('ausente@ejemplo.test');
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(page.getByRole('status')).toContainText(mensajeNeutral);
+  await expect(page.locator('main').getByRole('status')).toContainText(mensajeNeutral);
 });
