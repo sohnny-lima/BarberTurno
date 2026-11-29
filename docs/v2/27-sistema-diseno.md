@@ -93,7 +93,7 @@ Objetivo: pasar de una tabla a una **agenda visual**, sin cambios de servidor. D
 
 ## 8. Pruebas y verificación
 - Por bloque: lint, unitarias y build del frontend (las ejecuta el coordinador); el implementador actualiza las pruebas de sus componentes sin debilitarlas.
-- `npm run lint:estilos` sin infracciones al cerrar el encargo (se añade a `npm run lint` cuando todos los bloques estén integrados).
+- `npm run lint:estilos` sin infracciones al cerrar el encargo (incluido en `npm run lint` desde la integración de los cinco bloques).
 - E2E completos (Chromium y Firefox), axe incluido, y el recorrido de **todas** las pantallas en celular (390×844) y escritorio (1440×900) con `e2e/v2-ui-rediseno.spec.ts`; capturas en `docs/v2/pruebas/v2-ui-rediseno/`.
 - Reservas, permisos y separación entre barberías: `v2-acc-segunda-barberia.spec.ts`, `recorrido.spec.ts` y las pruebas de componentes.
 - Revisión cruzada: Gemini revisa lo de Copilot; Codex repasa lo de Gemini y la base de Claude.
