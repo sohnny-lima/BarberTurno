@@ -30,10 +30,10 @@ public class RecuperacionAccesoController {
     /**
      * Inyecta el servicio global y el ejecutor acotado que separa la búsqueda de cuenta de la respuesta HTTP.
      * @param servicio gestor transaccional de capacidades de un solo uso
-     * @param ejecutor cola de trabajo para solicitudes de recuperación, compartida con la entrega posterior al commit
+     * @param ejecutor cola propia de las solicitudes, separada de la entrega posterior al commit
      */
     public RecuperacionAccesoController(RecuperacionAccesoService servicio,
-            @Qualifier("recuperacionExecutor") TaskExecutor ejecutor) {
+            @Qualifier("recuperacionSolicitudesExecutor") TaskExecutor ejecutor) {
         this.servicio = servicio;
         this.ejecutor = ejecutor;
     }
