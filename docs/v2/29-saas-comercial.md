@@ -159,13 +159,13 @@ CREATE TABLE pago_suscripcion (
 );
 CREATE INDEX pago_suscripcion_negocio_ix ON pago_suscripcion (negocio_id, registrado_en DESC);
 ```
-Más, en la misma migración: los `GRANT` al rol de la aplicación con el mismo patrón que V109/V110 (`SELECT, INSERT, UPDATE` en `suscripcion`; `SELECT, INSERT` en `pago_suscripcion` y uso de su secuencia) y la ampliación del `CHECK` de `auditoria_plataforma` con las acciones `INICIAR_PRUEBA`, `CAMBIAR_PLAN` y `REGISTRAR_PAGO` (con `negocio_id NOT NULL` y `objetivo_id NULL`). Son tablas **de plataforma** (sin RLS): toda consulta desde una ruta de negocio filtra por el negocio del contexto.
+Más, en la misma migración: los `GRANT` al rol de la aplicación con el mismo patrón que V109/V110 (`SELECT, INSERT, UPDATE` en `suscripcion`; `SELECT, INSERT` en `pago_suscripcion` y uso de su secuencia) y la ampliación del `CHECK` de `auditoria_plataforma` con las acciones `INICIAR_PRUEBA`, `CAMBIAR_PLAN` y `REGISTRAR_PAGO` (con `negocio_id NOT NULL` y `objetivo_id NULL`). Son tablas **de plataforma** (sin RLS): toda consulta desde una ruta de negocio filtra por el negocio del contexto. **Actualizado el 29/11 (S1):** un disparador `negocio_suscripcion_inicial` (`AFTER INSERT ON negocio`) crea la fila `PILOTO`/`PRO` de todo negocio nuevo, de modo que no puede existir un negocio sin suscripción (plataforma, demostración, piloto y pruebas); el alta del dueño la cambia a `PRUEBA` en la misma transacción. El rol de la aplicación no puede modificar ni borrar el histórico de `pago_suscripcion` (solo `SELECT, INSERT`; revisión Codex 175-1).
 
 ### 6.2 API
 | Método y ruta | Quién | Cuerpo / respuesta |
 |---|---|---|
 | `GET /api/planes` | Público | `{ registroAbierto, diasPrueba, planes: [{ codigo: 'PLUS'\|'PRO', nombre, precioCentimos, moneda, limiteBarberos, funciones: string[] }] }` |
-| `POST /api/registro-negocio` | Público (CSRF y límite de intentos como `/api/registro`) | `{ nombreNegocio, slug, nombre, correo, telefono?, password, aceptaTerminos: true }` → 201 `{ slug, nombre, pruebaFin }` + sesión iniciada (misma cookie que el registro) |
+| `POST /api/registro-negocio` | Público (CSRF; **sin limitador de intentos**: tampoco existe en `/api/registro`, ver SAAS-P9) | `{ nombreNegocio, slug, nombre, correo, telefono?, password, aceptaTerminos: true }` → 201 `{ slug, nombre, pruebaFin }` + sesión iniciada (misma cookie que el registro) |
 | `POST /api/mis-negocios` | Autenticado | `{ nombreNegocio, slug }` → 201 igual que arriba, sin crear cuenta |
 | `GET /api/suscripcion` (bajo `/api/n/{slug}`) | `ADMIN` del negocio (propietario o encargado) | `SuscripcionDto { plan, modalidad, estado, operativa, pruebaFin?, periodoFin?, graciaFin?, cancelada, diasRestantes?, limiteBarberos, funciones }` |
 | `POST /api/suscripcion/cancelacion` (bajo `/api/n/{slug}`) | Solo `PROPIETARIO` (otro rol → 403) | 204; idempotente |
@@ -278,3 +278,6 @@ Culqi: blog de KOM (2025) y tarifario oficial en PDF (<https://www.culqi.com/sta
 - **V2-DA-150** Marca provisional «Turnofino», identificada como provisional, en una configuración central.
 - **V2-DA-151** Se cambia el nombre visible; los identificadores técnicos (paquete TWA, `start_url`, bases, paquetes Java) se conservan.
 - **V2-DA-152** Piloto Elegant/Kusi solo local, con datos ficticios identificados y modalidad `PILOTO`.
+- **V2-DA-153** (29/11, S1) Disparador de suscripción inicial `PILOTO` en V121 en lugar de insertarla en cada camino de creación; motivo: un negocio sin fila haría fallar el filtro de suscripción y la demo, el piloto y 15 fixtures creaban negocios por SQL.
+- **V2-DA-154** (29/11, S1) La plataforma rechaza registrar pagos del plan Pro mientras rija V2-DA-142 (409 `CONFLICTO`); los negocios piloto conservan `PRO`.
+- **SAAS-P9** Limitador de intentos para `/api/registro` y `/api/registro-negocio` (por IP y por correo) **antes de abrir el registro público** (D-SAAS-6); hoy el registro está cerrado fuera de `dev`/`test`.
