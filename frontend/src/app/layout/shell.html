@@ -298,7 +298,7 @@
     <main #contenido id="contenido" tabindex="-1"><router-outlet /></main>
     <footer>BarberTurno · Reservas y turnos para barberías</footer>
     @if (tieneBarraInferior()) {
-      <nav class="barra-inferior" aria-label="Navegación principal">
+      <nav class="barra-inferior" aria-label="Navegación inferior">
         @if (negocio.rol() === 'ADMIN') {
           @for (enlace of enlacesDia(); track enlace.ruta) {
             <a

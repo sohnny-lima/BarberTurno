@@ -534,7 +534,7 @@ test('03 · Carlos inicia y completa la atención y confirma BT-100 en Semana', 
     await expect(page.locator('app-agenda .agenda-semana .dia-semana')).toHaveCount(7);
     const columna = await page
       .locator('app-agenda .dia-semana')
-      .filter({ has: solicitud })
+      .filter({ has: page.locator(`[data-codigo="${pendiente}"]`) })
       .boundingBox();
     const caja = await solicitud.boundingBox();
     expect(columna).not.toBeNull();
