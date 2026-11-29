@@ -29,6 +29,13 @@ export const rutasNegocio: Routes = [
     data: { titulo: 'Agenda' },
   },
   {
+    path: 'citas',
+    canActivate: [rolGuard(['ADMIN'])],
+    runGuardsAndResolvers: 'always',
+    loadComponent: () => import('../citas/citas').then((modulo) => modulo.Citas),
+    data: { titulo: 'Citas' },
+  },
+  {
     path: 'clientes',
     canActivate: [gestionGuard(['PROPIETARIO', 'ENCARGADO'])],
     runGuardsAndResolvers: 'always',

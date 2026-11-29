@@ -49,6 +49,15 @@ export const rutasShell: Routes = [
       import('./features/auth/acceso-google').then((modulo) => modulo.AccesoGoogle),
   },
   {
+    path: 'recuperar',
+    loadComponent: () => import('./features/auth/recuperar').then((modulo) => modulo.Recuperar),
+  },
+  {
+    path: 'restablecer',
+    loadComponent: () =>
+      import('./features/auth/restablecer').then((modulo) => modulo.Restablecer),
+  },
+  {
     path: 'registro',
     loadComponent: () => import('./features/auth/registro').then((modulo) => modulo.Registro),
   },
