@@ -2,10 +2,22 @@
   <app-cabecera-pagina titulo="Ficha del cliente" />
   <app-estado-contenido tipo="carga" texto="Cargando ficha del cliente…" />
 } @else if (noEncontrado()) {
-  <app-cabecera-pagina titulo="Cliente no encontrado" />
-  <app-estado-contenido tipo="vacio" texto="Cliente no encontrado">
+  <section class="tarjeta estado-vacio" role="status">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9 9l6 6M15 9l-6 6"></path>
+    </svg>
+    <h1>Cliente no encontrado</h1>
+    <p>Puede que la ficha no exista o sea de otra barbería.</p>
     <a mat-stroked-button [routerLink]="negocio.ruta('clientes')">Volver a Clientes</a>
-  </app-estado-contenido>
+  </section>
 } @else if (mensajeFicha()) {
   <app-cabecera-pagina titulo="Ficha del cliente" />
   <app-estado-contenido
