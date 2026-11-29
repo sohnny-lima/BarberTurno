@@ -24,6 +24,7 @@ public class EnvioCorreoRecuperacionListener {
      * Recibe el transporte elegido por configuración y el origen explícito de los enlaces.
      * @param envio adaptador único del correo
      * @param propiedades URL pública que nunca se deriva de la petición
+     * @param executor cola propia de las entregas posteriores al commit, separada de las solicitudes
      */
     public EnvioCorreoRecuperacionListener(EnvioCorreo envio, CorreoPropiedades propiedades,
             @Qualifier("recuperacionExecutor") TaskExecutor executor) {

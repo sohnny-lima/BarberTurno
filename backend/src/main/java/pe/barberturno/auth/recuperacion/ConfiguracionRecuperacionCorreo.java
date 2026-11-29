@@ -21,6 +21,12 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @EnableConfigurationProperties(CorreoPropiedades.class)
 public class ConfiguracionRecuperacionCorreo {
     /**
+     * Configuración sin estado: Spring la instancia para registrar el transporte, los ejecutores y sus
+     * condiciones de activación por propiedades.
+     */
+    public ConfiguracionRecuperacionCorreo() { }
+
+    /**
      * Construye la salida SMTP cuando el host se configuró explícitamente.
      * @param remitente cliente SMTP autoconfigurado
      * @param propiedades direcciones del enlace y del remitente

@@ -18,6 +18,8 @@ public class ValidacionCorreoProduccion {
      * @param propiedades parámetros del buzón y del origen público
      * @param entorno perfiles que determinan las restricciones de producción
      * @param hostSmtp host SMTP configurado por entorno
+     * @param usuarioSmtp usuario SMTP configurado por entorno; solo se comprueba si existe, nunca se registra
+     * @param passwordSmtp contraseña SMTP configurada por entorno; solo se comprueba si existe, nunca se registra
      * @throws IllegalStateException si prod usa buzón local o SMTP carece de URL pública válida
      */
     public ValidacionCorreoProduccion(CorreoPropiedades propiedades, Environment entorno,
