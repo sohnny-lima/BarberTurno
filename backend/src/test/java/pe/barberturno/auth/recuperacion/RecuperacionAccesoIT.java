@@ -80,6 +80,7 @@ class RecuperacionAccesoIT {
     @Autowired RelojAjustable reloj;
     @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
     @Autowired @Qualifier("recuperacionExecutor") ThreadPoolTaskExecutor recuperacionExecutor;
+    @Autowired @Qualifier("recuperacionSolicitudesExecutor") ThreadPoolTaskExecutor solicitudesExecutor;
 
     @BeforeEach
     void preparar() throws Exception {
@@ -351,6 +352,14 @@ class RecuperacionAccesoIT {
     }
 
     @Test
+    void solicitudesYEntregas_usanColasSeparadas() {
+        // Una cola llena de solicitudes no puede rechazar la entrega de un enlace ya emitido (Codex 174).
+        assertThat(solicitudesExecutor).isNotSameAs(recuperacionExecutor);
+        assertThat(solicitudesExecutor.getThreadNamePrefix()).isEqualTo("solicitud-recuperacion-");
+        assertThat(recuperacionExecutor.getThreadNamePrefix()).isEqualTo("correo-recuperacion-");
+    }
+
+    @Test
     void postPublico_sigueExigiendoCsrf() throws Exception {
         mvc.perform(post("/api/auth/recuperacion")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -462,7 +471,9 @@ class RecuperacionAccesoIT {
     private void esperarEjecutorRecuperacion() throws Exception {
         long limite = System.nanoTime() + Duration.ofSeconds(5).toNanos();
         while (System.nanoTime() < limite) {
-            if (recuperacionExecutor.getActiveCount() == 0
+            if (solicitudesExecutor.getActiveCount() == 0
+                    && solicitudesExecutor.getThreadPoolExecutor().getQueue().isEmpty()
+                    && recuperacionExecutor.getActiveCount() == 0
                     && recuperacionExecutor.getThreadPoolExecutor().getQueue().isEmpty()) {
                 return;
             }

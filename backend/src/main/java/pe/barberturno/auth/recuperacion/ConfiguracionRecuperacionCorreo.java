@@ -62,7 +62,8 @@ public class ConfiguracionRecuperacionCorreo {
     }
 
     /**
-     * Crea el ejecutor dedicado para que el correo no alargue la petición ni la transacción.
+     * Crea el ejecutor dedicado a la entrega de correos posterior al commit, para que no alargue la petición ni la
+     * transacción; solo lo usan los enlaces ya emitidos, nunca las solicitudes.
      * @return ejecutor de un hilo con cola acotada y nombre identificable
      */
     @Bean(name = "recuperacionExecutor")
@@ -72,6 +73,24 @@ public class ConfiguracionRecuperacionCorreo {
         executor.setMaxPoolSize(1);
         executor.setQueueCapacity(100);
         executor.setThreadNamePrefix("correo-recuperacion-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(10);
+        return executor;
+    }
+
+    /**
+     * Crea la cola propia de las solicitudes, separada de la de entrega: una avalancha de solicitudes (incluso de
+     * correos inexistentes) no puede llenar la cola de envíos y perder el correo de un enlace ya emitido
+     * (hallazgo de Codex 174).
+     * @return ejecutor de un hilo con cola acotada; si se llena, la solicitud se descarta en silencio
+     */
+    @Bean(name = "recuperacionSolicitudesExecutor")
+    ThreadPoolTaskExecutor recuperacionSolicitudesExecutor() {
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(1);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("solicitud-recuperacion-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(10);
         return executor;
