@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   signal,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import {
 } from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
+import { CurrencyPipe } from '@angular/common';
 import { fechaPresentacion } from '../../shared/fecha-presentacion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -95,6 +97,7 @@ const fechaValida: ValidatorFn = (control) => {
     WhatsAppProfesional,
     ReservaEsqueleto,
     RouterLink,
+    CurrencyPipe,
   ],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
@@ -110,6 +113,7 @@ export class Agenda {
   private readonly snackbar = inject(MatSnackBar);
   private readonly avisos = inject(AvisosService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly sesion = inject(SesionService);
   readonly escritorio = toSignal(
     inject(BreakpointObserver)
@@ -124,6 +128,7 @@ export class Agenda {
     { initialValue: false },
   );
   private peticion?: Subscription;
+  private peticionHorarios?: Subscription;
   readonly admin = computed(() => this.negocio.rol() === 'ADMIN');
   readonly formulario = new FormGroup({
     fecha: new FormControl(fechaHoyLima(), {
@@ -206,6 +211,21 @@ export class Agenda {
     const lista: number[] = [];
     for (let minuto = desde; minuto <= hasta; minuto += 30) lista.push(minuto);
     return lista;
+  });
+  /** Los siete días de la semana de la fecha elegida, para la tira del celular. */
+  readonly tira = computed(() => {
+    const { desde, hasta } = semanaLima(this.periodo().desde);
+    const dias: { fecha: string; nombre: string; etiqueta: string; conCitas: boolean }[] = [];
+    for (let fecha = desde; fecha <= hasta; fecha = sumarDias(fecha, 1)) {
+      const conCitas = this.filas().some((r) => fechaHoyLima(0, new Date(r.inicio)) === fecha);
+      dias.push({
+        fecha,
+        nombre: fechaPresentacion(fecha, 'dia').replace(/.$/, ''),
+        etiqueta: fechaPresentacion(fecha) + (conCitas ? ', con citas' : ''),
+        conCitas,
+      });
+    }
+    return dias;
   });
   readonly nombres = ESTADOS_RESERVA;
   readonly iconos = ICONOS_ESTADO_RESERVA;
@@ -321,8 +341,12 @@ export class Agenda {
   jornadas(barberoId: number, fecha: string) {
     return jornadasDelDia(this.jornadasPorBarbero()[barberoId] ?? [], fecha);
   }
+  /** Bloqueos del día acotados a las horas visibles, para que el motivo quede a la vista. */
   bloqueos(barberoId: number, fecha: string) {
-    return bloqueosDelDia(this.bloqueosPorBarbero()[barberoId] ?? [], fecha);
+    const { desde, hasta } = this.rangoHoras();
+    return bloqueosDelDia(this.bloqueosPorBarbero()[barberoId] ?? [], fecha)
+      .map((b) => ({ ...b, desde: Math.max(b.desde, desde), hasta: Math.min(b.hasta, hasta) }))
+      .filter((b) => b.hasta > b.desde);
   }
   iniciales(nombre: string) {
     return nombre
@@ -373,7 +397,11 @@ export class Agenda {
       .listar(true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (datos) => this.barberos.set(datos),
+        next: (datos) => {
+          this.barberos.set(datos);
+          // Si las citas llegaron antes que el catálogo, las columnas y sus horarios aún no se pidieron.
+          if (!this.cargando() && !this.mensaje()) this.cargarHorarios();
+        },
         error: (error) => this.errorBarberos.set(mostrarErrores(new FormGroup({}), error)),
       });
   }
@@ -381,6 +409,7 @@ export class Agenda {
     this.formulario.markAllAsTouched();
     if (this.formulario.invalid) return;
     this.peticion?.unsubscribe();
+    this.peticionHorarios?.unsubscribe();
     const { fecha, vista, barberoId } = this.formulario.getRawValue();
     const periodo = vista === 'semana' ? semanaLima(fecha) : { desde: fecha, hasta: fecha };
     this.periodo.set(periodo);
@@ -438,7 +467,8 @@ export class Agenda {
           .pipe(catchError(() => (fallos++, of(null as BloqueoDto[] | null)))),
       }),
     );
-    forkJoin(peticiones)
+    this.peticionHorarios?.unsubscribe();
+    this.peticionHorarios = forkJoin(peticiones)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((resultados) => {
         const jornadas: Record<number, JornadaDto[]> = {};
@@ -463,16 +493,18 @@ export class Agenda {
     }
     this.origenDetalle = origen;
     this.detalle.set(reserva);
+    // El foco entra en el panel (su botón «Cerrar») en cuanto se dibuja.
+    setTimeout(() =>
+      this.host.nativeElement.querySelector<HTMLElement>('[data-cerrar-detalle]')?.focus(),
+    );
   }
+  /** Cierra el detalle y devuelve el foco al bloque que lo abrió; sin detalle abierto no hace nada. */
   cerrarDetalle() {
+    if (!this.detalle()) return;
     this.detalle.set(null);
-    queueMicrotask(() => this.origenDetalle?.focus());
-  }
-  onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.detalle()) {
-      event.preventDefault();
-      this.cerrarDetalle();
-    }
+    const origen = this.origenDetalle;
+    this.origenDetalle = undefined;
+    queueMicrotask(() => origen?.focus());
   }
   transicionar(reserva: ReservaDto, estado: EstadoTransicion) {
     if (!reserva.permisos.transiciones.includes(estado)) return;

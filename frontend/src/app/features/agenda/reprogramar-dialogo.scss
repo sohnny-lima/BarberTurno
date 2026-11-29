@@ -4,8 +4,8 @@ mat-form-field {
   margin-block: var(--espacio-2);
 }
 mat-select:focus-visible {
-  outline: var(--espacio-1) solid var(--color-foco);
-  outline-offset: var(--espacio-1);
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
 }
 @media (min-width: 600px) {
   mat-dialog-content {

@@ -114,15 +114,17 @@
   } @else {
     @if (movil()) {
       <div class="tira-semana" aria-label="Días de la semana">
-        @for (dia of grupos(); track dia.fecha) {
+        @for (dia of tira(); track dia.fecha) {
           <button
             type="button"
             [class.elegido]="dia.fecha === formulario.controls.fecha.value"
             [attr.aria-pressed]="dia.fecha === formulario.controls.fecha.value"
+            [attr.aria-label]="dia.etiqueta"
             (click)="formulario.controls.fecha.setValue(dia.fecha); cargar()"
           >
-            <span>{{ diaNumero(dia.fecha) }}</span>
-            @if (dia.filas.length) {
+            <small aria-hidden="true">{{ dia.nombre }}</small>
+            <span aria-hidden="true">{{ diaNumero(dia.fecha) }}</span>
+            @if (dia.conCitas) {
               <i aria-hidden="true"></i>
             }
           </button>
@@ -313,7 +315,10 @@
               <strong>{{ dia.fecha.slice(8, 10) }}</strong
               ><span>{{ fecha(dia.instante) }}</span>
             </header>
-            <div class="columna-semana">
+            <div
+              class="columna-semana"
+              [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6"
+            >
               @for (reserva of dia.filas; track reserva.id) {
                 @let datos = posicion(reserva);
                 @let carril = carrilesPorId().get(reserva.id);
@@ -364,6 +369,7 @@
         mat-stroked-button
         type="button"
         aria-label="Cerrar detalle"
+        data-cerrar-detalle
         (click)="cerrarDetalle()"
       >
         Cerrar
@@ -399,7 +405,7 @@
       </div>
       <div>
         <dt>Precio de referencia</dt>
-        <dd>S/ {{ reserva.precioRef }}</dd>
+        <dd class="cifra">{{ reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}</dd>
       </div>
     </dl>
     <app-agenda-acciones

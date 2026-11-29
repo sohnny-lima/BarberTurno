@@ -413,7 +413,9 @@ mat-snack-bar-container {
     padding: var(--espacio-4);
   }
   .acciones > :is(button, a) {
-    flex: 1 1 9rem;
+    // auto + ancho mínimo: en una columna no convierte los 9rem en altura.
+    flex: 1 1 auto;
+    min-width: min(9rem, 100%);
   }
   // Excepción DA-24 / diseño §6 bis ampliada por encargo 055: relleno móvil.
   app-reservar .mat-horizontal-content-container {

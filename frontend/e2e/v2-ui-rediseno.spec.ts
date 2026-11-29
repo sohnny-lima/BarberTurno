@@ -121,8 +121,6 @@ async function abrirCita(page: Page) {
   await expect(page.locator('[data-detalle-cita]')).toBeVisible();
 }
 
-test.describe.configure({ mode: 'serial' });
-
 test.afterAll(() => {
   mkdirSync('tmp/capturas-rediseno', { recursive: true });
   writeFileSync(
@@ -196,8 +194,9 @@ test('barbero: agenda del día, detalle, semana y cuenta', async ({ page }) => {
   await capturar(page, '30-agenda-barbero-dia', perfil);
   await abrirCita(page);
   await capturar(page, '31-agenda-barbero-detalle', perfil);
-  await page.keyboard.press('Escape');
-  await page.getByRole('group', { name: 'Vista de la agenda' }).getByText('Semana').click();
+  await page.getByRole('button', { name: 'Cerrar detalle', exact: true }).click();
+  await expect(page.locator('[data-detalle-cita]')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Semana', exact: true }).click();
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await capturar(page, '32-agenda-barbero-semana', perfil);
   await page.goto('/perfil');
@@ -242,7 +241,7 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
     await cerrarDialogo(page);
   }
   await page.goto('/n/barberturno/agenda');
-  await page.getByRole('group', { name: 'Vista de la agenda' }).getByText('Semana').click();
+  await page.getByRole('radio', { name: 'Semana', exact: true }).click();
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await capturar(page, '48-agenda-semana', perfil);
   await recorrerReserva(page, '49-reserva-asistida', perfil);

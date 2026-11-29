@@ -37,6 +37,11 @@ const REGLAS = [
     patron: /border-radius\s*:(?!\s*(?:0|50%|inherit)\s*(?:;|}|$))(?![^;]*var\()\s*[^;}]+/gi,
   },
   {
+    id: 'grosor',
+    texto: 'grosor de borde o contorno con un token de espacio (use 1, 2 o 3 px; foco: 3 px)',
+    patron: /\b(?:border|outline)(?:-[a-z]+)*\s*:\s*(?:calc\()?var\(--espacio-/gi,
+  },
+  {
     id: 'sombra',
     texto: 'box-shadow literal (use var(--sombra-*) o un anillo con var(--color-*))',
     patron: /box-shadow\s*:(?!\s*none\b)(?![^;]*var\()\s*[^;}]+/gi,

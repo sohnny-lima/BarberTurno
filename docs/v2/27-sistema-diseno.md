@@ -11,7 +11,7 @@
 | `frontend/src/tailwind.css` | **Todos** los valores: primitivas `--color-bt-*` (Zinc), roles de color, estados, avisos, gráficos, tipografía (`--texto-*`, `--alto-*`, `--peso-*`, atajos `--fuente-*`), espacios, radios, sombras, iconos y alturas de control | Claude |
 | `frontend/src/styles.scss` | Tema y *overrides* de Angular Material apuntando a los roles; elementos base (`h1`–`h3`, enlaces, foco); clases globales (`.tarjeta`, `.aviso-*`, `.mensaje`, `.etiqueta`, `.cifra`, `.titulo-display`, `.tique*`); escala adaptable | Claude |
 | `frontend/src/theme-colors.scss` | Paleta tonal M3 con el matiz Zinc (casi no se usa: los roles mandan) | Claude |
-| `frontend/tools/comprobar-estilos.mjs` (`npm run lint:estilos`) | Rechaza en `src/app` colores, `font-size`, `font` con px, `font-weight` numérico, `border-radius` y `box-shadow` escritos a mano | Claude |
+| `frontend/tools/comprobar-estilos.mjs` (`npm run lint:estilos`) | Rechaza en `src/app` colores, `font-size`, `font` con px, `font-weight` numérico, `border-radius` y `box-shadow` escritos a mano, y tokens de espacio usados como grosor de borde o contorno | Claude |
 
 Regla: **un componente nunca escribe un valor visual**; usa un rol. Si falta un rol, se pide al coordinador (no se inventa en el componente).
 

@@ -17,8 +17,8 @@ button {
 }
 [mat-menu-item]:focus-visible,
 button.cdk-keyboard-focused {
-  outline: var(--espacio-1) solid var(--color-foco);
-  outline-offset: var(--espacio-1);
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
 }
 [mat-menu-item] {
   margin-inline: var(--espacio-1);

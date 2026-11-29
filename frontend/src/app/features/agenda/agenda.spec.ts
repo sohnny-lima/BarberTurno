@@ -2,8 +2,11 @@ import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { prepararNegocio, usuarioNegocio } from '../../core/negocio/negocio-prueba';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { registerLocaleData } from '@angular/common';
+import localeEsPe from '@angular/common/locales/es-PE';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
+import { sumarDias } from '../../core/tiempo/semana-lima';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -20,6 +23,8 @@ import { AuditoriaDialogo } from './auditoria-dialogo';
 import { CancelarDialogo } from '../mis-citas/cancelar-dialogo';
 import { ReprogramarDialogo } from './reprogramar-dialogo';
 import { ResultadoAgenda, TransicionDialogo } from './transicion-dialogo';
+
+registerLocaleData(localeEsPe);
 
 describe('Agenda operativa', () => {
   let http: HttpTestingController;
@@ -527,6 +532,95 @@ describe('Agenda operativa', () => {
       expect(fixture.nativeElement.querySelector('[role="status"].aviso')).not.toBeNull();
     },
   );
+  it('pide jornadas y bloqueos aunque las citas lleguen antes que el catálogo de barberos (g152)', () => {
+    rol.set('ADMIN');
+    TestBed.inject(NegocioActual).actualizarSesion(usuarioNegocio('ADMIN'));
+    TestBed.createComponent(Agenda);
+    const catalogo = http.expectOne('/api/n/prueba/barberos?incluirInactivos=true');
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+    expect(http.match((r) => r.url.endsWith('/jornadas'))).toHaveLength(0);
+    catalogo.flush([{ id: 3, nombre: 'Profesional ficticio', activo: true }]);
+    expect(http.match((r) => r.url === '/api/n/prueba/barberos/3/jornadas')).toHaveLength(1);
+    expect(http.match((r) => r.url === '/api/n/prueba/barberos/3/bloqueos')).toHaveLength(1);
+  });
+  it('cancela jornadas y bloqueos pendientes al recargar (g152)', () => {
+    const fixture = crear();
+    const jornadas = http.expectOne((r) => r.url.endsWith('/jornadas'));
+    const bloqueos = http.expectOne((r) => r.url.endsWith('/bloqueos'));
+    fixture.componentInstance.cargar();
+    expect(jornadas.cancelled).toBe(true);
+    expect(bloqueos.cancelled).toBe(true);
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+  });
+  it('muestra un bloqueo de varios días acotado a las horas visibles y con su motivo (g152)', () => {
+    ancho.next(1440);
+    const fixture = crear();
+    const hoy = fechaHoyLima();
+    http.expectOne((r) => r.url.endsWith('/jornadas')).flush([]);
+    http
+      .expectOne((r) => r.url.endsWith('/bloqueos'))
+      .flush([
+        {
+          id: 9,
+          barberoId: 3,
+          inicio: sumarDias(hoy, -1) + 'T00:00:00-05:00',
+          fin: sumarDias(hoy, 1) + 'T00:00:00-05:00',
+          motivo: 'Vacaciones',
+        },
+      ]);
+    fixture.detectChanges();
+    const bloqueo = fixture.nativeElement.querySelector('.bloqueo') as HTMLElement;
+    expect(bloqueo.textContent).toContain('Vacaciones');
+    // Rango por defecto 08:00–20:00: el bloqueo de todo el día empieza arriba y ocupa la vista.
+    expect(bloqueo.style.top).toBe('0px');
+    expect(bloqueo.style.height).toBe((20 - 8) * 60 * 1.6 + 'px');
+  });
+  it('la columna de cada día de la semana mide lo mismo que el rango horario (g152)', () => {
+    ancho.next(1440);
+    const fixture = crear();
+    fixture.componentInstance.formulario.controls.vista.setValue('semana');
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-11' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T18:00:00-05:00', fin: '2026-10-05T18:30:00-05:00' },
+    ]);
+    fixture.detectChanges();
+    const columnas = fixture.nativeElement.querySelectorAll('.columna-semana');
+    expect(columnas).toHaveLength(7);
+    const alto = (20 - 8) * 60 * 1.6;
+    expect((columnas[0] as HTMLElement).style.height).toBe(alto + 'px');
+    const bloque = columnas[0].querySelector('[data-codigo]') as HTMLElement;
+    expect(parseFloat(bloque.style.top) + parseFloat(bloque.style.height)).toBeLessThanOrEqual(
+      alto,
+    );
+  });
+  it('lleva el foco al botón Cerrar al abrir el detalle y Esc sin detalle no mueve el foco (g152)', async () => {
+    const fixture = crear();
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
+    fixture.detectChanges();
+    const origen = fixture.nativeElement.querySelector('[data-codigo]') as HTMLButtonElement;
+    origen.click();
+    fixture.detectChanges();
+    await new Promise((listo) => setTimeout(listo));
+    expect((document.activeElement as HTMLElement).hasAttribute('data-cerrar-detalle')).toBe(true);
+    (document.activeElement as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(origen);
+    const otro = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    otro.focus();
+    fixture.nativeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(otro);
+  });
   it('cierra el detalle con Esc y devuelve el foco al bloque de cita', async () => {
     const fixture = crear();
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });

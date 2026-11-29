@@ -233,7 +233,7 @@ button.cdk-keyboard-focused {
   right: calc(-1 * var(--espacio-2));
   background: var(--color-principal);
   color: var(--color-sobre-principal);
-  border: var(--espacio-1) solid var(--color-superficie);
+  border: 2px solid var(--color-superficie);
   border-radius: var(--radius-pildora);
   padding-inline: var(--espacio-1);
   font: var(--fuente-mini);

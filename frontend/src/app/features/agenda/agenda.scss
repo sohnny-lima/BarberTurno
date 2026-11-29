@@ -139,12 +139,9 @@
   position: relative;
   border-left: 1px solid var(--color-linea);
   background: var(--color-superficie-2);
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-linea) var(--espacio-1),
-    transparent var(--espacio-1)
-  );
-  background-size: 100% var(--espacio-16);
+  background-image: linear-gradient(to bottom, var(--color-linea) 1px, transparent 1px);
+  /* Media hora = 30 min × 1,6 px. */
+  background-size: 100% var(--espacio-12);
 }
 .jornada {
   position: absolute;
@@ -160,7 +157,7 @@
   z-index: 1;
   overflow: hidden;
   padding: var(--espacio-2);
-  border: var(--espacio-1) dashed var(--color-borde-control);
+  border: 1px dashed var(--color-borde-control);
   border-radius: var(--radius-control);
   background: repeating-linear-gradient(
     135deg,
@@ -275,14 +272,10 @@
 }
 .columna-semana {
   position: relative;
-  height: calc(var(--espacio-16) * 8 - var(--alto-control));
   background: var(--color-superficie-2);
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-linea) var(--espacio-1),
-    transparent var(--espacio-1)
-  );
-  background-size: 100% var(--espacio-16);
+  background-image: linear-gradient(to bottom, var(--color-linea) 1px, transparent 1px);
+  /* Media hora = 30 min × 1,6 px. */
+  background-size: 100% var(--espacio-12);
 }
 .detalle-cita {
   position: fixed;
@@ -403,12 +396,19 @@
   }
   .tira-semana button {
     position: relative;
-    flex: 0 0 auto;
-    min-height: var(--alto-control);
-    padding-inline: var(--espacio-3);
-    border: 1px solid var(--color-linea);
-    border-radius: var(--radius-pildora);
+    flex: 1 0 var(--alto-control);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--alto-control) + var(--espacio-4));
+    padding: var(--espacio-1);
+    border: 1px solid var(--color-borde-control);
+    border-radius: var(--radius-dia);
     background: var(--color-superficie);
+    color: var(--color-tinta);
+    font: var(--fuente-cifra);
+    font-variant-numeric: tabular-nums;
   }
   .tira-semana button.elegido {
     border-color: var(--color-principal);
@@ -518,9 +518,10 @@
     left: 0;
     right: 0;
     top: auto;
-    bottom: 0;
+    bottom: var(--espacio-navegacion-inferior, 0px);
     width: auto;
-    max-height: calc(100dvh - var(--espacio-8));
+    max-height: calc(100dvh - var(--espacio-8) - var(--espacio-navegacion-inferior, 0px));
+    padding-bottom: calc(var(--espacio-5) + var(--borde-inf));
     border-bottom: 0;
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   }
@@ -552,4 +553,28 @@
 .cita-movil app-estado-reserva-chip,
 .tarjeta-siguiente app-estado-reserva-chip {
   margin-top: var(--espacio-1);
+}
+
+.detalle-cita dl {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: var(--espacio-4) 0;
+}
+.detalle-cita dl > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 35%) minmax(0, 1fr);
+  gap: var(--espacio-3);
+  align-items: baseline;
+}
+.detalle-cita dt {
+  font: var(--fuente-etiqueta);
+  color: var(--color-texto-2);
+}
+.detalle-cita dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tira-semana small {
+  font: var(--fuente-mini);
+  text-transform: capitalize;
 }
