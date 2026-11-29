@@ -28,7 +28,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, ParamMap, Router, UrlTree } from '@angular/router';
 import {
   catchError,
-  debounceTime,
   distinctUntilChanged,
   finalize,
   map,
@@ -36,6 +35,8 @@ import {
   of,
   Subject,
   switchMap,
+  takeUntil,
+  timer,
 } from 'rxjs';
 import { BarberosApi } from '../../core/api/barberos-api';
 import { ReservasApi } from '../../core/api/reservas-api';
@@ -111,13 +112,15 @@ export class Citas {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly solicitudes = new Subject<FiltrosCitas>();
   private readonly escrituraUrl = { pendiente: false };
+  private readonly cancelarBusquedaPendiente = new Subject<void>();
+  private restaurando = false;
   private origenDetalle?: HTMLElement;
   private idDetalle?: number;
   private ultimoTextoAplicado = '';
 
   readonly escritorio = toSignal(
     inject(BreakpointObserver)
-      .observe('(min-width: 1200px)')
+      .observe('(min-width: 1024px)')
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );
@@ -185,12 +188,18 @@ export class Citas {
 
     this.formulario.controls.q.valueChanges
       .pipe(
-        debounceTime(300),
+        switchMap((texto) =>
+          timer(300).pipe(
+            takeUntil(this.cancelarBusquedaPendiente),
+            map(() => texto),
+          ),
+        ),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
-        const texto = this.formulario.controls.q.value.trim();
+      .subscribe((valor) => {
+        const texto = valor.trim();
+        if (this.restaurando) return;
         if (texto === this.ultimoTextoAplicado) return;
         this.ultimoTextoAplicado = texto;
         this.cambiarFiltros();
@@ -200,10 +209,13 @@ export class Citas {
       .subscribe((texto) => this.textoBusqueda.set(texto));
     this.formulario.controls.fechasPreset.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((preset) => this.cambiarPreset(preset));
+      .subscribe((preset) => {
+        if (!this.restaurando) this.cambiarPreset(preset);
+      });
     this.formulario.controls.fechas.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
+        if (this.restaurando) return;
         if (this.formulario.controls.fechasPreset.value !== 'propio') {
           this.formulario.controls.fechasPreset.setValue('propio', { emitEvent: false });
         }
@@ -211,17 +223,21 @@ export class Citas {
       });
     this.formulario.controls.barberoId.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.cambiarFiltros());
+      .subscribe(() => {
+        if (!this.restaurando) this.cambiarFiltros();
+      });
     this.formulario.controls.estado.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.cambiarFiltros());
+      .subscribe(() => {
+        if (!this.restaurando) this.cambiarFiltros();
+      });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
       if (this.escrituraUrl.pendiente) {
         this.escrituraUrl.pendiente = false;
-      } else {
-        this.restaurar(parametros);
+        return;
       }
+      this.restaurar(parametros);
       this.cargar();
     });
     if (this.admin()) this.cargarBarberos();
@@ -397,6 +413,7 @@ export class Citas {
       return;
     }
     this.escrituraUrl.pendiente = true;
+    this.cargar();
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
@@ -426,6 +443,7 @@ export class Citas {
   }
 
   private restaurar(parametros: ParamMap) {
+    this.cancelarBusquedaPendiente.next();
     const tieneRango = parametros.has('desde') || parametros.has('hasta');
     const desde = this.fechaParametro(parametros.get('desde')) ?? fechaHoyLima();
     const hasta = this.fechaParametro(parametros.get('hasta')) ?? fechaHoyLima(30);
@@ -434,17 +452,22 @@ export class Citas {
     const barbero = Number(parametros.get('barberoId'));
     const pagina = Number(parametros.get('pagina'));
     const tamano = Number(parametros.get('tamano'));
-    this.formulario.patchValue({
-      q: q.length >= 2 && q.length <= 60 ? q : '',
-      fechasPreset: tieneRango ? 'propio' : 'treinta',
-      fechas: { desde: fechaDatepicker(desde), hasta: fechaDatepicker(hasta) },
-      barberoId: Number.isInteger(barbero) && barbero > 0 ? barbero : null,
-      estado: estado && estado in ESTADOS_RESERVA ? estado : null,
-    }, { emitEvent: false });
-    this.textoBusqueda.set(q.length >= 2 && q.length <= 60 ? q : '');
-    this.ultimoTextoAplicado = this.formulario.controls.q.value.trim();
-    this.pagina.set(Number.isInteger(pagina) && pagina >= 0 ? pagina : 0);
-    this.tamano.set([20, 50, 100].includes(tamano) ? tamano : 20);
+    this.restaurando = true;
+    try {
+      this.formulario.patchValue({
+        q: q.length >= 2 && q.length <= 60 ? q : '',
+        fechasPreset: tieneRango ? 'propio' : 'treinta',
+        fechas: { desde: fechaDatepicker(desde), hasta: fechaDatepicker(hasta) },
+        barberoId: Number.isInteger(barbero) && barbero > 0 ? barbero : null,
+        estado: estado && estado in ESTADOS_RESERVA ? estado : null,
+      }, { emitEvent: false });
+      this.textoBusqueda.set(q.length >= 2 && q.length <= 60 ? q : '');
+      this.ultimoTextoAplicado = this.formulario.controls.q.value.trim();
+      this.pagina.set(Number.isInteger(pagina) && pagina >= 0 ? pagina : 0);
+      this.tamano.set([20, 50, 100].includes(tamano) ? tamano : 20);
+    } finally {
+      this.restaurando = false;
+    }
   }
 
   private fechaParametro(valor: string | null): string | null {

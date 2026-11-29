@@ -1,4 +1,4 @@
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { registerLocaleData } from '@angular/common';
 import localeEsPe from '@angular/common/locales/es-PE';
 import { provideHttpClient } from '@angular/common/http';
@@ -7,7 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, map, Subject } from 'rxjs';
 import { prepararNegocio } from '../../core/negocio/negocio-prueba';
 import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
 import { Citas } from './citas';
@@ -18,7 +18,7 @@ registerLocaleData(localeEsPe);
 describe('Citas', () => {
   let http: HttpTestingController;
   let parametros: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
-  let ancho: BehaviorSubject<BreakpointState>;
+  let ancho: BehaviorSubject<number>;
   const cerrado = new Subject<ResultadoAgenda | undefined>();
   const dialogo = { open: vi.fn() };
   const snack = { open: vi.fn() };
@@ -40,7 +40,7 @@ describe('Citas', () => {
 
   beforeEach(() => {
     parametros = new BehaviorSubject(convertToParamMap({}));
-    ancho = new BehaviorSubject<BreakpointState>({ matches: true, breakpoints: {} });
+    ancho = new BehaviorSubject(1440);
     dialogo.open.mockReset();
     dialogo.open.mockReturnValue({ afterClosed: () => cerrado });
     snack.open.mockReset();
@@ -55,9 +55,35 @@ describe('Citas', () => {
         provideHttpClientTesting(),
         { provide: ActivatedRoute, useValue: { queryParamMap: parametros } },
         { provide: Router, useValue: router },
-        { provide: BreakpointObserver, useValue: {
-          observe: vi.fn(() => ancho.asObservable()),
-        } },
+        {
+          provide: BreakpointObserver,
+          useValue: {
+            observe: vi.fn((consultas: string | string[]) => {
+              const lista = Array.isArray(consultas) ? consultas : [consultas];
+              return ancho.pipe(
+                map((anchoPx) => {
+                  const breakpoints = Object.fromEntries(
+                    lista.map((consulta) => {
+                      const condiciones = [
+                        ...consulta.matchAll(/\((min|max)-width:\s*([\d.]+)px\)/g),
+                      ];
+                      const coincide =
+                        condiciones.length > 0 &&
+                        condiciones.every(([, tipo, valor]) =>
+                          tipo === 'min' ? anchoPx >= Number(valor) : anchoPx <= Number(valor),
+                        );
+                      return [consulta, coincide];
+                    }),
+                  );
+                  return {
+                    matches: Object.values(breakpoints).some(Boolean),
+                    breakpoints,
+                  };
+                }),
+              );
+            }),
+          },
+        },
         { provide: MatDialog, useValue: dialogo },
         { provide: MatSnackBar, useValue: snack },
       ],
@@ -161,7 +187,9 @@ describe('Citas', () => {
     http.expectOne((req) => req.url === '/api/n/prueba/reservas')
       .flush({ detail: 'No disponible' }, { status, statusText: 'Error' });
     fixture.detectChanges();
-    expect(componente.mensaje()).toBe('No pudimos completar la solicitud. Intente nuevamente.');
+    expect(componente.mensaje()).toBe(
+      status === 403 ? 'No disponible' : 'No pudimos completar la solicitud. Intente nuevamente.',
+    );
     expect(fixture.nativeElement.textContent).toContain('Reintentar');
     componente.reintentar();
     http.expectOne((req) => req.url === '/api/n/prueba/reservas')
@@ -202,5 +230,21 @@ describe('Citas', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.detalle()).toBeNull();
     expect(fila).toBe(document.activeElement);
+  });
+
+  it('usa hoja inferior a 1023 px y reserva espacio lateral desde 1024 px', () => {
+    const fixture = cargarInicial();
+    const componente = fixture.componentInstance;
+    componente.seleccionar(RESERVA_PRUEBA, {
+      currentTarget: document.createElement('button'),
+    } as unknown as Event);
+
+    ancho.next(1023);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(false);
+
+    ancho.next(1024);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(true);
   });
 });

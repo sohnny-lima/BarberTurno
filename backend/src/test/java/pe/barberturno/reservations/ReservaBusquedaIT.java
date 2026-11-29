@@ -1,19 +1,30 @@
 package pe.barberturno.reservations;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static pe.barberturno.support.RutasNegocioPruebas.negocio;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.math.BigDecimal;
+import java.sql.DriverManager;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.env.Environment;
 import org.springframework.test.annotation.DirtiesContext;
+import pe.barberturno.catalog.Servicio;
+import pe.barberturno.common.tenancy.EjecutorEnNegocio;
 import pe.barberturno.common.time.TiempoNegocio;
+import pe.barberturno.customers.Cliente;
+import pe.barberturno.platform.Membresia;
+import pe.barberturno.platform.RolNegocio;
+import pe.barberturno.scheduling.Barbero;
 import pe.barberturno.support.DatosPrueba;
 import pe.barberturno.support.RelojAjustable;
 import pe.barberturno.users.Rol;
@@ -28,6 +39,8 @@ import pe.barberturno.users.Usuario;
 @Import(RelojAjustable.Configuracion.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ReservaBusquedaIT extends ReservaPruebaBase {
+    @Autowired private Environment entorno;
+    @Autowired private EjecutorEnNegocio ejecutor;
     private Usuario admin;
 
     @BeforeEach
@@ -111,5 +124,56 @@ class ReservaBusquedaIT extends ReservaPruebaBase {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("VALIDACION"));
         mvc.perform(lista(admin).param("fichaId", ""))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("VALIDACION"));
+    }
+
+    @Test
+    void fichaDeOtroNegocio_noFiltraCitasNiApareceEnBusqueda() throws Exception {
+        long negocioB = crearNegocioB();
+        long[] fichaYReserva = ejecutor.ejecutar(negocioB, () -> {
+            var clienteB = usuarios.saveAndFlush(new Usuario("Cliente Segunda Barbería",
+                    "cliente-busqueda@ejemplo.test", "999123457", "hash-ficticio-no-utilizable",
+                    Rol.CLIENTE, reloj.instant(), reloj.instant()));
+            var fichaB = clientes.saveAndFlush(new Cliente(clienteB, reloj.instant()));
+            var propietarioB = usuarios.saveAndFlush(new Usuario("Propietario Segunda Barbería",
+                    "admin-busqueda-b@ejemplo.test", null, "hash-ficticio-no-utilizable",
+                    Rol.ADMIN, null, reloj.instant()));
+            membresias.save(new Membresia(negocioB, propietarioB.getId(), RolNegocio.BARBERO, reloj.instant()));
+            var barberoB = barberos.saveAndFlush(new Barbero(propietarioB, "Corte", reloj.instant()));
+            var servicioB = servicios.saveAndFlush(new Servicio(
+                    "Corte segunda barbería", "Servicio ficticio", (short) 30, new BigDecimal("20.00"), reloj.instant()));
+            var inicioB = TiempoNegocio.inicioDelDia(LocalDate.of(2026, 10, 1)).plusSeconds(10 * 3600);
+            var reservaB = reservas.saveAndFlush(new Reserva(
+                    fichaB, barberoB, servicioB, inicioB, EstadoReserva.PENDIENTE, propietarioB, reloj.instant()));
+            return new long[] { fichaB.getId(), reservaB.getId() };
+        });
+
+        assertThat(fichaYReserva[0]).isPositive();
+        assertThat(fichaYReserva[1]).isPositive();
+        mvc.perform(lista(admin).param("fichaId", Long.toString(fichaYReserva[0])))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElementos").value(0))
+                .andExpect(jsonPath("$.contenido").isEmpty());
+        mvc.perform(lista(admin).param("q", "Cliente Segunda Barbería"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElementos").value(0))
+                .andExpect(jsonPath("$.contenido").isEmpty());
+    }
+
+    private long crearNegocioB() throws Exception {
+        try (var conexion = DriverManager.getConnection(
+                entorno.getRequiredProperty("spring.datasource.url"),
+                entorno.getRequiredProperty("spring.flyway.user"),
+                entorno.getRequiredProperty("spring.flyway.password"));
+                var sentencia = conexion.prepareStatement("""
+                        INSERT INTO negocio (slug, nombre, creado_en, actualizado_en)
+                        VALUES ('negocio-b', 'Barbería B ficticia', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        RETURNING id
+                        """)) {
+            if (!"barberturno_v2_test".equals(conexion.getCatalog())) {
+                throw new IllegalStateException("La preparación requiere la base v2 de pruebas.");
+            }
+            try (var resultado = sentencia.executeQuery()) {
+                resultado.next();
+                return resultado.getLong(1);
+            }
+        }
     }
 }
