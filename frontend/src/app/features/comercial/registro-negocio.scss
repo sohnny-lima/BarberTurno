@@ -1,0 +1,92 @@
+@use '../../shared/formulario-pagina' as formulario;
+@include formulario.contenido;
+
+:host {
+  display: block;
+}
+
+.contenedor-registro-negocio {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding-block: var(--espacio-6);
+}
+
+.tarjeta-registro-negocio {
+  min-width: 0;
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-tarjeta);
+}
+
+.cabecera-marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-4);
+}
+
+.enlace-marca {
+  font: var(--fuente-boton);
+  color: var(--color-tinta);
+  letter-spacing: var(--tracking-titulo);
+  text-decoration: none;
+}
+
+.enlace-marca:hover {
+  text-decoration: underline;
+}
+
+:host ::ng-deep app-cabecera-pagina.titulo-marca h1 {
+  font: var(--fuente-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+
+:host ::ng-deep app-cabecera-pagina.titulo-marca p {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+:host ::ng-deep mat-hint.ayuda-slug {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.privacidad {
+  margin-block: var(--espacio-2);
+}
+
+.privacidad p {
+  margin: var(--espacio-2) 0;
+  font: var(--fuente-pequeno);
+}
+
+.privacidad a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: var(--espacio-1);
+}
+
+.acciones-formulario {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espacio-2);
+}
+
+.acciones-formulario button[type='submit'] {
+  width: 100%;
+  min-height: var(--alto-accion);
+}
+
+@media (max-width: 767.98px) {
+  .contenedor-registro-negocio {
+    width: 100%;
+  }
+
+  .tarjeta-registro-negocio {
+    padding: var(--espacio-4);
+  }
+}
