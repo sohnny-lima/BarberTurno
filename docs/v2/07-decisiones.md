@@ -592,4 +592,4 @@ Detalle en [`27-sistema-diseno.md`](27-sistema-diseno.md) §9. Resumen:
 - **130** Zinc + Figtree como fuente única en `tailwind.css`, con nombres de rol definitivos (se retiran `--color-verde*`);
 - **131** se retira la comparación de títulos en cursiva (V2-DA-125): títulos rectos;
 - **132** comprobación automática de estilos en `src/app` (`npm run lint:estilos`), con la excepción del logotipo de Google;
-- **133** presupuestos de compilación: inicial 540 kB y estilos por componente 6/10 kB.
+- **133** presupuestos de compilación: inicial 540 kB y estilos por componente 12/16 kB (Agenda visual).
