@@ -593,3 +593,11 @@ Detalle en [`27-sistema-diseno.md`](27-sistema-diseno.md) §9. Resumen:
 - **131** se retira la comparación de títulos en cursiva (V2-DA-125): títulos rectos;
 - **132** comprobación automática de estilos en `src/app` (`npm run lint:estilos`), con la excepción del logotipo de Google;
 - **133** presupuestos de compilación: inicial 540 kB y estilos por componente 14/16 kB (Agenda visual).
+
+### V2-DA-134…138 · Inicio público, Citas, Clientes y recuperación de acceso (29/11/2026, V2-FN; encargo del responsable)
+Detalle en [`28-funciones-inicio-citas-clientes-recuperacion.md`](28-funciones-inicio-citas-clientes-recuperacion.md) §6. Resumen:
+- **134** recuperación por correo: token de 256 bits guardado como SHA-256, un solo uso, 30 min, enlace con el token en el fragmento, 202 siempre y envío tras el commit; `EnvioCorreo` con SMTP, buzón local (solo desarrollo y E2E) y «no configurado»;
+- **135** `GET /api/reservas` acepta `q` y `fichaId` (solo ADMIN);
+- **136** `GET /api/clientes` paginado con recuentos en una consulta agregada; sin notas internas (*Could*);
+- **137** `/` sin sesión es el inicio público, sin directorio de barberías;
+- **138** búsquedas de texto de 2 a 60 caracteres con comodines escapados.

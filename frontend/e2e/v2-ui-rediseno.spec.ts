@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, sesionApi } from './fixture';
 
@@ -336,5 +336,117 @@ test('multirol y plataforma: selección de barbería y papel, negocios de la pla
       await capturar(page, '81-plataforma-alta', 'plataforma');
       await cerrarDialogo(page);
     }
+  }
+});
+
+/** Último token del buzón local (V2-DA-134); el fixture fija BT_CORREO_BUZON. */
+async function tokenDelBuzon(antes: Set<string>) {
+  const directorio = process.env['BT_CORREO_BUZON']!;
+  const limite = Date.now() + 10_000;
+  while (Date.now() < limite) {
+    for (const archivo of readdirSync(directorio).filter(
+      (a) => a.endsWith('.txt') && !antes.has(a),
+    )) {
+      const token = /#([A-Za-z0-9_-]{43})/.exec(
+        readFileSync(`${directorio}/${archivo}`, 'utf8'),
+      )?.[1];
+      if (token) return token;
+    }
+    await new Promise((seguir) => setTimeout(seguir, 100));
+  }
+  throw new Error('Sin mensaje nuevo en el buzón local.');
+}
+
+test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel de la Agenda', async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  mkdirSync(carpeta(), { recursive: true });
+  // Visitante: inicio público sin y con última barbería, error de búsqueda y recuperación.
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('barberturno.ultima-barberia'));
+  await page.goto('/');
+  await expect(page.getByLabel('Enlace o nombre de la barbería')).toBeVisible();
+  await capturar(page, '90-inicio-publico', 'visitante');
+  await page.getByLabel('Enlace o nombre de la barbería').fill('no-existe-esta');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(page.getByText('No encontramos esa barbería', { exact: false })).toBeVisible();
+  await capturar(page, '91-inicio-publico-no-encontrada', 'visitante');
+  await page.evaluate(() => localStorage.setItem('barberturno.ultima-barberia', 'barberturno'));
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /^Volver a / })).toBeVisible();
+  await capturar(page, '92-inicio-publico-ultima-barberia', 'visitante');
+  await page.goto('/ingresar');
+  await page.getByRole('link', { name: '¿Olvidó su contraseña?' }).click();
+  await expect(page).toHaveURL(/\/recuperar/);
+  await capturar(page, '93-recuperar', 'visitante');
+  const antes = new Set(readdirSync(process.env['BT_CORREO_BUZON']!));
+  await page.getByLabel('Correo').fill('cliente@ejemplo.test');
+  await page.getByRole('button', { name: 'Enviar enlace' }).click();
+  await expect(page.getByRole('status')).toContainText('Si ese correo tiene una cuenta');
+  await capturar(page, '94-recuperar-enviado', 'visitante');
+  const token = await tokenDelBuzon(antes);
+  await page.goto(`/restablecer#${token}`);
+  await expect(page.getByLabel('Nueva contraseña')).toBeVisible();
+  await capturar(page, '95-restablecer', 'visitante');
+  await page.getByRole('button', { name: 'Guardar contraseña' }).click();
+  await capturar(page, '96-restablecer-errores', 'visitante');
+  await page.goto('/restablecer#enlace-que-no-sirve');
+  await expect(page.getByRole('alert')).toContainText('Este enlace ya no sirve');
+  await capturar(page, '97-restablecer-enlace-vencido', 'visitante');
+
+  // Propietario o encargado: Citas, Clientes y ficha.
+  const perfil = 'propietario';
+  await entrar(page, 'encargado@ejemplo.test');
+  await page.goto('/n/barberturno/citas');
+  await expect(page.getByLabel('Buscar por cliente, teléfono o código')).toBeVisible();
+  await capturar(page, '100-citas', perfil);
+  const abrirFiltros = page.getByRole('button', { name: /filtros/i });
+  if (page.viewportSize()!.width < 768 && (await abrirFiltros.count())) {
+    await abrirFiltros.first().click();
+    await capturar(page, '101-citas-filtros-celular', perfil);
+  }
+  await page.getByLabel('Buscar por cliente, teléfono o código').fill('Ana');
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await capturar(page, '102-citas-busqueda', perfil);
+  const fila = page.getByRole('button', { name: /^Abrir cita BT-/ }).filter({ visible: true });
+  if (await fila.count()) {
+    await fila.first().click();
+    await expect(page.getByRole('region', { name: /^Detalle de la cita BT-/ })).toBeVisible();
+    await capturar(page, '103-citas-detalle', perfil);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByLabel('Buscar por cliente, teléfono o código').fill('zzzz-sin-resultados');
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await capturar(page, '104-citas-sin-resultados', perfil);
+  await page.goto('/n/barberturno/clientes');
+  await expect(page.getByLabel('Buscar por nombre o teléfono')).toBeVisible();
+  await capturar(page, '110-clientes', perfil);
+  await page
+    .getByRole('link', { name: /^Ver ficha de / })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await expect(page.getByRole('region', { name: 'Historial de citas' })).toBeVisible();
+  await capturar(page, '111-cliente-ficha', perfil);
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  await expect(page.locator('mat-dialog-container')).toBeVisible();
+  await capturar(page, '112-cliente-editar', perfil);
+  await cerrarDialogo(page);
+  await page.goto('/n/barberturno/clientes/999999');
+  await expect(page.getByRole('link', { name: 'Volver a Clientes' })).toBeVisible();
+  await capturar(page, '113-cliente-no-encontrado', perfil);
+
+  // Agenda con el panel abierto en tableta (corrección del solapamiento): 800 y 1024 px.
+  if (page.viewportSize()!.width >= 1200) {
+    const original = page.viewportSize()!;
+    for (const width of [800, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/n/barberturno/agenda');
+      await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
+      await abrirCita(page);
+      await capturar(page, `105-agenda-detalle-${width}`, perfil);
+    }
+    await page.setViewportSize(original);
   }
 });
