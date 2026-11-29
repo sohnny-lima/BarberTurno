@@ -44,8 +44,8 @@ public class RegistroNegocioService {
      * @param registroAbierto bandera para habilitar altas públicas y autenticadas
      */
     public RegistroNegocioService(EntityManager entidades, UsuarioRepository usuarios, PasswordEncoder passwords,
-            Clock clock, org.springframework.beans.factory.annotation.Value("${barberturno.saas.dias-prueba:7}") int diasPrueba,
-            org.springframework.beans.factory.annotation.Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto) {
+            Clock clock, @org.springframework.beans.factory.annotation.Value("${barberturno.saas.dias-prueba:7}") int diasPrueba,
+            @org.springframework.beans.factory.annotation.Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto) {
         this.entidades = entidades;
         this.usuarios = usuarios;
         this.passwords = passwords;
@@ -114,12 +114,14 @@ public class RegistroNegocioService {
                 """).setParameter("negocio", negocioId).setParameter("usuario", usuarioId)
                 .setParameter("ahora", ahora).executeUpdate();
         Instant fin = ahora.plus(Duration.ofDays(diasPrueba));
-        entidades.createNativeQuery("""
-                insert into suscripcion
-                    (negocio_id,plan,modalidad,prueba_inicio,prueba_fin,prueba_por,creada_en,actualizada_en)
-                values (:negocio,'PLUS','PRUEBA',:inicio,:fin,:usuario,:ahora,:ahora)
+        int cambiadas = entidades.createNativeQuery("""
+                update suscripcion set plan='PLUS', modalidad='PRUEBA', prueba_inicio=:inicio, prueba_fin=:fin,
+                    prueba_por=:usuario, actualizada_en=:ahora
+                where negocio_id=:negocio and modalidad='PILOTO'
                 """).setParameter("negocio", negocioId).setParameter("inicio", ahora).setParameter("fin", fin)
                 .setParameter("usuario", usuarioId).setParameter("ahora", ahora).executeUpdate();
+        // El disparador negocio_suscripcion_inicial (V121) creó la fila PILOTO al insertar el negocio.
+        if (cambiadas != 1) throw new IllegalStateException("El negocio recién creado no tiene su suscripción inicial.");
         return new NegocioRegistradoDto(slug, nombre, TiempoNegocio.aLima(fin));
     }
 

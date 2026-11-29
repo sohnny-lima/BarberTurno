@@ -427,16 +427,7 @@ class ConversacionOperacionesIT extends ReservaPruebaBase {
                 var q = c.createStatement()) {
             assertThat(c.getCatalog()).isEqualTo("barberturno_v2_test");
             try (var r = q.executeQuery("insert into negocio(slug,nombre,creado_en,actualizado_en) values ('b','Negocio B ficticio',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP) returning id")) {
-                r.next();
-                long id = r.getLong(1);
-                try (var suscripcion = c.prepareStatement("""
-                        insert into suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                        values (?,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-                        """)) {
-                    suscripcion.setLong(1, id);
-                    suscripcion.executeUpdate();
-                }
-                return id;
+                r.next(); return r.getLong(1);
             }
         }
     }

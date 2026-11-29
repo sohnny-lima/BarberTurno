@@ -81,7 +81,7 @@ public class SuscripcionService {
                 select id, plan, meses, monto_centimos, moneda, periodo_inicio, periodo_fin, medio, referencia, registrado_en
                 from pago_suscripcion where negocio_id=:negocio order by registrado_en desc, id desc
                 """, Object[].class).setParameter("negocio", negocioId).getResultList();
-        List<PagoSuscripcionDto> pagos = filas.stream().map(this::pago).toList();
+        List<PagoSuscripcionDto> pagos = ((List<?>) filas).stream().map(fila -> pago((Object[]) fila)).toList();
         var estado = dto(registro);
         return new SuscripcionPlataformaDto(estado.plan(), estado.modalidad(), estado.estado(), estado.operativa(),
                 estado.pruebaFin(), estado.periodoFin(), estado.graciaFin(), estado.cancelada(),
@@ -221,6 +221,7 @@ public class SuscripcionService {
         entidades.createNativeQuery("""
                 insert into suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
                 values (:negocio,'PRO','PILOTO',:ahora,:ahora)
+                on conflict (negocio_id) do nothing
                 """).setParameter("negocio", negocioId).setParameter("ahora", ahora).executeUpdate();
     }
 

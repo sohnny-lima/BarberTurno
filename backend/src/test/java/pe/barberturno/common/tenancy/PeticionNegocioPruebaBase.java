@@ -64,11 +64,6 @@ public abstract class PeticionNegocioPruebaBase {
                 sentencia.setString(1, slug); sentencia.setString(2, "Negocio ficticio " + slug); sentencia.executeUpdate();
             }
         }
-        jdbc.update("""
-                insert into suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                select id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP from negocio where slug in ('a','b')
-                on conflict (negocio_id) do nothing
-                """);
         a = directorio.buscar("a").orElseThrow(); b = directorio.buscar("b").orElseThrow();
         SqlPruebas.limpiar();
     }

@@ -48,7 +48,7 @@ class SuscripcionIT extends SuscripcionPruebaBase {
                         {"plan":"PLUS","meses":2,"medio":"YAPE","referencia":"OP-TEST-1"}
                         """);
         assertThat(pago.statusCode()).isEqualTo(201);
-        assertThat(jdbc.queryForMap("select plan,modalidad,monto_centimos,meses from pago_suscripcion"))
+        assertThat(jdbc.queryForMap("select p.plan, s.modalidad, p.monto_centimos, p.meses from pago_suscripcion p join suscripcion s using (negocio_id)"))
                 .containsEntry("plan", "PLUS").containsEntry("modalidad", "PAGADA");
         assertThat(jdbc.queryForObject("select monto_centimos from pago_suscripcion", Integer.class)).isEqualTo(8000);
         assertThat(conteoAuditoria("REGISTRAR_PAGO")).isEqualTo(pagosAntes + 1);

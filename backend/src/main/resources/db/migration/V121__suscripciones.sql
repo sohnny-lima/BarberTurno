@@ -21,6 +21,19 @@ CREATE INDEX suscripcion_prueba_por_ix ON suscripcion (prueba_por) WHERE prueba_
 INSERT INTO suscripcion (negocio_id, plan, modalidad, creada_en, actualizada_en)
 SELECT id, 'PRO', 'PILOTO', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM negocio;
 
+-- V2-DA-144: todo negocio nace PILOTO (plataforma, demostración, piloto); el alta del dueño lo cambia a PRUEBA
+-- en la misma transacción. Garantiza que no exista un negocio sin suscripción.
+CREATE FUNCTION suscripcion_piloto_inicial() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO suscripcion (negocio_id, plan, modalidad, creada_en, actualizada_en)
+    VALUES (NEW.id, 'PRO', 'PILOTO', NEW.creado_en, NEW.creado_en)
+    ON CONFLICT (negocio_id) DO NOTHING;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER negocio_suscripcion_inicial AFTER INSERT ON negocio
+    FOR EACH ROW EXECUTE FUNCTION suscripcion_piloto_inicial();
+
 CREATE TABLE pago_suscripcion (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     negocio_id bigint NOT NULL,

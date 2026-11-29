@@ -16,7 +16,7 @@ import pe.barberturno.common.security.UsuarioAutenticado;
  * @version 2.0
  */
 @RestController
-public class RegistroNegocioController {
+public class AltaNegocioController {
     private final RegistroNegocioService registros;
     private final EmisorSesion sesiones;
 
@@ -25,7 +25,7 @@ public class RegistroNegocioController {
      * @param registros transacción de cuenta, negocio, pertenencia y prueba
      * @param sesiones emisor de BT_SESION y XSRF-TOKEN
      */
-    public RegistroNegocioController(RegistroNegocioService registros, EmisorSesion sesiones) {
+    public AltaNegocioController(RegistroNegocioService registros, EmisorSesion sesiones) {
         this.registros = registros;
         this.sesiones = sesiones;
     }

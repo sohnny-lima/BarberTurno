@@ -21,6 +21,7 @@ import pe.barberturno.common.error.ErrorCodigo;
 import pe.barberturno.common.security.UsuarioAutenticado;
 import pe.barberturno.common.tenancy.EjecutorEnNegocio;
 import pe.barberturno.customers.Cliente;
+import pe.barberturno.billing.dto.RegistrarPagoDto;
 import pe.barberturno.customers.ClienteRepository;
 import pe.barberturno.platform.RolNegocio;
 import pe.barberturno.platform.RolPlataforma;

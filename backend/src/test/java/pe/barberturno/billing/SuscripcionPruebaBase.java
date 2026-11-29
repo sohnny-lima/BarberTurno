@@ -97,7 +97,7 @@ abstract class SuscripcionPruebaBase {
      * @param rol rol de negocio sujeto al servicio
      */
     void miembro(Usuario usuario, long negocioId, RolNegocio rol) {
-        membresias.saveAndFlush(new Membresia(negocioId, usuario.getId(), rol, reloj.instant()));
+        membresias.save(new Membresia(negocioId, usuario.getId(), rol, reloj.instant()));
     }
 
     /**
@@ -162,7 +162,7 @@ abstract class SuscripcionPruebaBase {
             long id = jdbc.queryForObject("""
                     insert into negocio(slug,nombre,creado_en,actualizado_en)
                     values (?, 'Negocio ficticio', ?, ?) returning id
-                    """, Long.class, slug, reloj.instant(), reloj.instant());
+                    """, Long.class, slug, java.sql.Timestamp.from(reloj.instant()), java.sql.Timestamp.from(reloj.instant()));
             suscripciones.crearPiloto(id, reloj.instant());
             return id;
         });

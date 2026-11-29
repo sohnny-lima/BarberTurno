@@ -186,18 +186,11 @@ final class EscenarioEvaluacion {
     }
 
     private long crearNegocio(String nombre, boolean ia) {
-        return plataforma(() -> {
-            long id = jdbc.queryForObject("""
+        return plataforma(() -> jdbc.queryForObject("""
                 INSERT INTO negocio(slug,nombre,creado_en,actualizado_en,ia_habilitada,ia_presupuesto_mensual_usd,confirmacion_manual)
                 VALUES (?,?,?,?,?,?,false) RETURNING id
                 """, Long.class, "eval-" + UUID.randomUUID().toString().replace("-", ""), nombre, sello(), sello(), ia,
                 presupuesto));
-            jdbc.update("""
-                    INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                    VALUES (?,'PRO','PILOTO',?,?)
-                    """, id, sello(), sello());
-            return id;
-        });
     }
 
     private record Catalogo(Map<String, Long> servicios, Map<String, Long> profesionales) { }

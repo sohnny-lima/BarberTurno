@@ -147,13 +147,6 @@ class VariosNumerosTwilioIT {
                      ON CONFLICT (slug) DO NOTHING
                      """)) {
             stmt.executeUpdate();
-            try (var suscripcion = conexion.prepareStatement("""
-                    INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                    SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug='sur'
-                    ON CONFLICT (negocio_id) DO NOTHING
-                    """)) {
-                suscripcion.executeUpdate();
-            }
         } catch (Exception ignored) {
             // InicializadorNegocios lo completará con el Environment de Spring
         }
@@ -173,13 +166,6 @@ class VariosNumerosTwilioIT {
                          ON CONFLICT (slug) DO NOTHING
                          """)) {
                 stmt.executeUpdate();
-                try (var suscripcion = conexion.prepareStatement("""
-                        INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                        SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug='sur'
-                        ON CONFLICT (negocio_id) DO NOTHING
-                        """)) {
-                    suscripcion.executeUpdate();
-                }
             } catch (Exception e) {
                 throw new IllegalStateException("No se pudo inicializar el negocio sur antes del contexto.", e);
             }
@@ -240,13 +226,6 @@ class VariosNumerosTwilioIT {
                      ON CONFLICT (slug) DO NOTHING
                      """)) {
             stmt.executeUpdate();
-            try (var suscripcion = conexion.prepareStatement("""
-                    INSERT INTO suscripcion (negocio_id,plan,modalidad,creada_en,actualizada_en)
-                    SELECT id,'PRO','PILOTO',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP FROM negocio WHERE slug='sur'
-                    ON CONFLICT (negocio_id) DO NOTHING
-                    """)) {
-                suscripcion.executeUpdate();
-            }
         } catch (Exception e) {
             throw new IllegalStateException("No se pudo re-crear el negocio sur en la prueba.", e);
         }
