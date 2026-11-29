@@ -14,7 +14,7 @@ const REGLAS = [
     id: 'color',
     texto: 'color literal (use un rol --color-*)',
     patron:
-      /(?<=[:=(,]\s*['"]?)#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?\b|\b(?:rgba?|hsla?|oklch)\(\s*\d/gi,
+      /(?<=[\s:=(,]['"]?)#[0-9a-f]{3}(?:[0-9a-f]{3})?(?:[0-9a-f]{2})?\b(?![\w-])|\b(?:rgba?|hsla?|oklch)\(\s*\d/gi,
   },
   {
     id: 'tamano',

@@ -24,7 +24,7 @@
 .segmento {
   padding: var(--espacio-1);
   background: var(--color-superficie);
-  border: var(--espacio-1) solid var(--color-linea);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-pildora);
   @include mat.button-toggle-overrides(
     (
@@ -63,7 +63,7 @@
   gap: var(--espacio-1);
   min-height: var(--alto-control);
   padding-inline: var(--espacio-3);
-  border: var(--espacio-1) solid var(--color-linea);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-pildora);
   background: var(--color-superficie);
   font: var(--fuente-etiqueta);
@@ -80,7 +80,7 @@
   margin-top: var(--espacio-4);
 }
 .agenda-dia {
-  border: var(--espacio-1) solid var(--color-linea);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-panel);
   overflow: hidden;
   background: var(--color-superficie);
@@ -88,7 +88,7 @@
 .cabecera-cuadricula {
   display: grid;
   grid-template-columns: var(--espacio-16) repeat(auto-fit, minmax(var(--espacio-16), 1fr));
-  border-bottom: var(--espacio-1) solid var(--color-linea);
+  border-bottom: 1px solid var(--color-linea);
 }
 .cabecera-barbero {
   min-height: var(--alto-control);
@@ -96,7 +96,7 @@
   align-items: center;
   gap: var(--espacio-2);
   padding: var(--espacio-3);
-  border-left: var(--espacio-1) solid var(--color-linea);
+  border-left: 1px solid var(--color-linea);
 }
 .cabecera-barbero > span:last-child {
   display: flex;
@@ -126,7 +126,7 @@
 }
 .eje-horas {
   position: relative;
-  border-right: var(--espacio-1) solid var(--color-linea);
+  border-right: 1px solid var(--color-linea);
 }
 .eje-horas span {
   position: absolute;
@@ -137,7 +137,7 @@
 }
 .columna-barbero {
   position: relative;
-  border-left: var(--espacio-1) solid var(--color-linea);
+  border-left: 1px solid var(--color-linea);
   background: var(--color-superficie-2);
   background-image: linear-gradient(
     to bottom,
@@ -151,7 +151,7 @@
   left: 0;
   right: 0;
   background: var(--color-superficie);
-  border-inline: var(--espacio-1) solid var(--color-linea);
+  border-inline: 1px solid var(--color-linea);
 }
 .bloqueo {
   position: absolute;
@@ -183,8 +183,8 @@
   overflow: hidden;
   margin: 0 var(--espacio-1);
   padding: var(--espacio-2);
-  border: var(--espacio-1) solid var(--color-linea);
-  border-left-width: var(--espacio-1);
+  border: 1px solid var(--color-linea);
+  border-left-width: 4px;
   border-radius: var(--radius-control);
   text-align: left;
   color: var(--color-tinta);
@@ -234,7 +234,7 @@
   z-index: 3;
   left: var(--espacio-16);
   right: 0;
-  border-top: var(--espacio-1) solid var(--color-riesgo);
+  border-top: 2px solid var(--color-riesgo);
   pointer-events: none;
 }
 .ahora-cuadricula span {
@@ -253,13 +253,13 @@
   grid-template-columns: repeat(7, minmax(var(--espacio-16), 1fr));
   min-width: calc(7 * var(--espacio-16));
   overflow-x: auto;
-  border: var(--espacio-1) solid var(--color-linea);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-panel);
   background: var(--color-superficie);
 }
 .dia-semana {
   min-height: calc(var(--espacio-16) * 8);
-  border-left: var(--espacio-1) solid var(--color-linea);
+  border-left: 1px solid var(--color-linea);
 }
 .dia-semana:first-child {
   border-left: 0;
@@ -270,7 +270,7 @@
   align-items: center;
   gap: var(--espacio-2);
   padding-inline: var(--espacio-3);
-  border-bottom: var(--espacio-1) solid var(--color-linea);
+  border-bottom: 1px solid var(--color-linea);
   background: var(--color-superficie-2);
 }
 .columna-semana {
@@ -293,7 +293,7 @@
   width: calc(var(--espacio-16) * 6);
   overflow-y: auto;
   padding: var(--espacio-5);
-  border: var(--espacio-1) solid var(--color-linea);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-panel);
   background: var(--color-superficie);
   box-shadow: var(--sombra-flotante);
@@ -336,7 +336,6 @@
 .cita-movil {
   display: none;
 }
-.alerta,
 .dias-vacios {
   display: none;
 }
@@ -407,7 +406,7 @@
     flex: 0 0 auto;
     min-height: var(--alto-control);
     padding-inline: var(--espacio-3);
-    border: var(--espacio-1) solid var(--color-linea);
+    border: 1px solid var(--color-linea);
     border-radius: var(--radius-pildora);
     background: var(--color-superficie);
   }
@@ -477,7 +476,7 @@
     align-items: center;
     gap: var(--espacio-3);
     padding: var(--espacio-3) var(--espacio-4);
-    border: var(--espacio-1) solid var(--color-linea);
+    border: 1px solid var(--color-linea);
     border-radius: var(--radius-tarjeta);
     background: var(--color-superficie);
     text-align: left;
@@ -534,4 +533,23 @@
   .detalle-cita dl div {
     grid-template-columns: var(--espacio-12) minmax(0, 1fr);
   }
+}
+
+.estado-bloque {
+  font: var(--fuente-mini);
+}
+.vacio-cuadricula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+  color: var(--color-texto-2);
+}
+.vacio-cuadricula p {
+  margin: 0;
+}
+.cita-movil app-estado-reserva-chip,
+.tarjeta-siguiente app-estado-reserva-chip {
+  margin-top: var(--espacio-1);
 }

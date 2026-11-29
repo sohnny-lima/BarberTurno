@@ -50,7 +50,7 @@ async function capturar(
       await expect(icono).toHaveCSS('color', 'rgb(250, 250, 250)');
     }
   }
-  for (const servicio of await page.locator('app-agenda-cita .servicio').all()) {
+  for (const servicio of await page.locator('app-agenda [data-codigo] small').all()) {
     expect(await servicio.textContent()).not.toMatch(/\s+,/);
   }
   if (!cargando) await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
@@ -356,7 +356,7 @@ test('propuesta: avisos del cliente y menú de cuenta solo con teclado', async (
 test('propuesta: Agenda del barbero en Día, Semana y carga', async ({ page }, info) => {
   await entrar(page, 'carlos@ejemplo.test');
   await page.goto('/agenda');
-  await expect(page.locator('app-agenda-cita')).not.toHaveCount(0);
+  await expect(page.locator('app-agenda [data-codigo]')).not.toHaveCount(0);
   await expect(page.locator('[data-selector-barbero]')).toHaveCount(0);
   await tabular(
     page,
@@ -394,7 +394,7 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   await entrar(page, 'admin-e2e@ejemplo.test');
   await page.goto('/agenda');
   await expect(page.locator('[data-selector-barbero]')).toBeVisible();
-  await expect(page.locator('app-agenda-cita')).not.toHaveCount(0);
+  await expect(page.locator('app-agenda [data-codigo]')).not.toHaveCount(0);
   await expect(page.getByRole('button', { name: /^(Ver avisos|Avisos):/ })).toHaveCount(0);
   await tabular(
     page,
@@ -407,7 +407,13 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   ).json();
   const reserva = reservas.contenido.find((r) => r.permisos.reprogramar)!;
   expect(reserva).toBeDefined();
-  const cita = page.locator('app-agenda-cita').filter({ hasText: reserva.codigo });
+  // Agenda visual (V2-UI E6): las acciones viven en el panel de detalle de la cita.
+  await page
+    .locator(`app-agenda [data-codigo="${reserva.codigo}"]`)
+    .filter({ visible: true })
+    .first()
+    .click();
+  const cita = page.locator('[data-detalle-cita]');
   const mas = cita.getByRole('button', { name: /^Más acciones para / });
   await mas.focus();
   await mas.press('Enter');

@@ -123,10 +123,10 @@ async function abrirCita(page: Page) {
 
 test.describe.configure({ mode: 'serial' });
 
-test.afterAll(async ({}, info) => {
+test.afterAll(() => {
   mkdirSync('tmp/capturas-rediseno', { recursive: true });
   writeFileSync(
-    `tmp/capturas-rediseno/inventario-${info.project.name}.json`,
+    `tmp/capturas-rediseno/inventario-${test.info().project.name}.json`,
     JSON.stringify(inventario, null, 2),
   );
 });

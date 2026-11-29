@@ -84,19 +84,32 @@ async function revisar(page: Page, testInfo: TestInfo, nombre: string) {
   ).toBe(true);
 }
 
+/** Bloque (cuadrícula) o tarjeta (celular) visible de la cita en la Agenda visual (V2-UI E6). */
 function citaAgenda(page: Page, codigo: string) {
-  return page
-    .getByRole('article', { name: codigo, exact: true })
-    .or(page.getByRole('row', { name: codigo, exact: true }));
+  return page.locator(`app-agenda [data-codigo="${codigo}"]`).filter({ visible: true }).first();
+}
+
+/** Abre el panel de detalle de la cita (o reutiliza el abierto si es la misma). */
+async function detalleCita(page: Page, cita: Locator) {
+  const codigo = await cita.getAttribute('data-codigo');
+  const detalle = page.locator('[data-detalle-cita]');
+  const etiqueta = 'Detalle de la cita ' + codigo;
+  if ((await detalle.isVisible()) && (await detalle.getAttribute('aria-label')) === etiqueta)
+    return detalle;
+  if (await detalle.isVisible()) await page.keyboard.press('Escape');
+  await cita.click();
+  await expect(detalle).toHaveAttribute('aria-label', etiqueta);
+  return detalle;
 }
 
 async function accionAgenda(page: Page, cita: Locator, nombre: string) {
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await expect(cita).toBeVisible();
-  const principal = cita.getByRole('button', { name: nombre, exact: true });
+  const detalle = await detalleCita(page, cita);
+  const principal = detalle.getByRole('button', { name: nombre, exact: true });
   if (await principal.isVisible()) await principal.click();
   else {
-    await cita.getByRole('button', { name: /^Más acciones para / }).click();
+    await detalle.getByRole('button', { name: /^Más acciones para / }).click();
     await page.getByRole('menuitem', { name: nombre, exact: true }).click();
   }
 }
@@ -515,17 +528,19 @@ test('03 · Carlos inicia y completa la atención y confirma BT-100 en Semana', 
   await accionAgenda(page, solicitud, 'Confirmar');
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
   await expect(solicitud).toContainText('Confirmada');
-  if (page.viewportSize()!.width >= 1200) {
-    const cabeceras = solicitud.locator('..').getByRole('columnheader');
-    const celdas = solicitud.getByRole('cell');
-    await expect(celdas).toHaveCount(6);
-    for (let indice = 0; indice < 6; indice++) {
-      const cabecera = await cabeceras.nth(indice).boundingBox();
-      const celda = await celdas.nth(indice).boundingBox();
-      expect(cabecera).not.toBeNull();
-      expect(celda).not.toBeNull();
-      expect(Math.abs(cabecera!.x - celda!.x)).toBeLessThan(1);
-    }
+  await expect(solicitud).toHaveAttribute('aria-label', /, Confirmada$/);
+  if (page.viewportSize()!.width >= 768) {
+    // Semana en siete columnas: el bloque queda dentro de la columna de su día.
+    await expect(page.locator('app-agenda .agenda-semana .dia-semana')).toHaveCount(7);
+    const columna = await page
+      .locator('app-agenda .dia-semana')
+      .filter({ has: solicitud })
+      .boundingBox();
+    const caja = await solicitud.boundingBox();
+    expect(columna).not.toBeNull();
+    expect(caja).not.toBeNull();
+    expect(caja!.x).toBeGreaterThanOrEqual(columna!.x - 1);
+    expect(caja!.x + caja!.width).toBeLessThanOrEqual(columna!.x + columna!.width + 1);
   }
   await revisar(page, testInfo, 'agenda-semana');
 });
@@ -538,7 +553,8 @@ test('04 · administrador edita servicio y jornada, prueba bloqueos y concilia r
   await page.getByLabel('Fecha de Lima', { exact: true }).fill('2026-09-28');
   await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
   const cita = citaAgenda(page, cercana);
-  const mas = cita.getByRole('button', { name: `Más acciones para ${cercana}`, exact: true });
+  const detalle = await detalleCita(page, cita);
+  const mas = detalle.getByRole('button', { name: `Más acciones para ${cercana}`, exact: true });
   for (const tecla of ['Enter', 'Space']) {
     await mas.focus();
     await mas.press(tecla);
@@ -1427,7 +1443,7 @@ test('11 · Mis citas conserva filtros al reintentar y presenta vacío e histori
   await expect(page.locator('article.tique')).toHaveCount(0);
 });
 
-test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia a tabla desde 1200 px', async ({
+test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestra la cuadrícula desde 768 px', async ({
   page,
 }, testInfo) => {
   await ingresar(page, 'multirol@ejemplo.test');
@@ -1438,17 +1454,19 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia
   await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
   await expect(citaAgenda(page, cercana)).toBeVisible();
   const original = page.viewportSize()!;
-  for (const width of [768, 1199, 1200]) {
+  for (const width of [767, 768, 1199, 1200]) {
     await page.setViewportSize({ width, height: 900 });
-    const cita = page.locator(`app-agenda-cita[aria-label="${cercana}"]`);
-    await expect(cita).toHaveAttribute('role', width >= 1200 ? 'row' : 'article');
-    await expect(page.getByRole('table')).toHaveCount(width >= 1200 ? 1 : 0);
-    const horario = await cita.locator('.intervalo strong').boundingBox();
-    const cliente = await cita.locator('.cliente strong').boundingBox();
-    expect(horario).not.toBeNull();
-    expect(cliente).not.toBeNull();
-    expect(horario!.x + horario!.width).toBeLessThan(cliente!.x);
-    const telefono = cita.getByRole('link', { name: /^\d{3} \d{3} \d{3}$/ });
+    const cita = citaAgenda(page, cercana);
+    await expect(cita).toBeVisible();
+    // Desde 768 px, cuadrícula con una sola columna (filtro Carlos); por debajo, lista de tarjetas.
+    await expect(page.locator('app-agenda .cuadricula')).toBeVisible({ visible: width >= 768 });
+    if (width >= 768) await expect(page.locator('app-agenda .columna-barbero')).toHaveCount(1);
+    await expect(cita).toHaveAttribute(
+      'aria-label',
+      /^\d{2}:\d{2} a \d{2}:\d{2}, .+, (Pendiente|Confirmada|En atención|Completada|No asistió|Cancelada)$/,
+    );
+    const detalle = await detalleCita(page, cita);
+    const telefono = detalle.getByRole('link', { name: /^\d{3} \d{3} \d{3}$/ });
     await expect(telefono).toBeVisible();
     const numero = (await telefono.textContent())!.trim();
     await expect(telefono).toHaveAttribute('href', 'tel:' + numero.replaceAll(' ', ''));
@@ -1456,6 +1474,9 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia
     expect(areaTelefono).not.toBeNull();
     expect(areaTelefono!.height).toBeGreaterThanOrEqual(44);
     await revisar(page, testInfo, `agenda-${width}`);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-detalle-cita]')).toHaveCount(0);
+    await expect(cita).toBeFocused();
   }
   await page.setViewportSize(original);
   let soltar!: () => void;
@@ -1500,11 +1521,13 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia
   await expect(page.getByLabel('Barbero', { exact: true })).toContainText('Carlos');
   await page.getByRole('radio', { name: 'Semana', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Semana', exact: true })).toBeChecked();
-  await expect(page.locator('.dias-vacios').first()).toBeVisible();
-  await expect(page.locator('.dias-vacios').first()).toHaveAttribute(
-    'aria-label',
-    /^Agenda del \d{4}-\d{2}-\d{2} al \d{4}-\d{2}-\d{2}$/,
-  );
+  if (page.viewportSize()!.width < 768) {
+    await expect(page.locator('.dias-vacios').first()).toBeVisible();
+    await expect(page.locator('.dias-vacios').first()).toHaveAttribute(
+      'aria-label',
+      /^Agenda del \d{4}-\d{2}-\d{2} al \d{4}-\d{2}-\d{2}$/,
+    );
+  } else await expect(page.locator('app-agenda .agenda-semana .dia-semana')).toHaveCount(7);
   await revisar(page, testInfo, 'agenda-semana-admin');
 });
 

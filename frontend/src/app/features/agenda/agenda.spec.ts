@@ -1,6 +1,7 @@
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { prepararNegocio, usuarioNegocio } from '../../core/negocio/negocio-prueba';
 import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -40,6 +41,7 @@ describe('Agenda operativa', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: SesionService, useValue: { rol, usuario: signal({ barberoId: 3 }) } },
         { provide: AvisosService, useValue: { actualizar } },
         { provide: MatDialog, useValue: { open } },

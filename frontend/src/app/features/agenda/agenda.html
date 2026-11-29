@@ -95,7 +95,7 @@
   }
 </div>
 @if (errorBarberos()) {
-  <div class="alerta" role="alert">
+  <div class="alerta aviso aviso-error" role="alert">
     <p>{{ errorBarberos() }}</p>
     <button mat-button (click)="cargarBarberos()">Reintentar carga de barberos</button>
   </div>
@@ -107,7 +107,7 @@
   @if (cargando()) {
     <app-reserva-esqueleto texto="Cargando agenda…" />
   } @else if (mensaje()) {
-    <div class="alerta" role="alert">
+    <div class="alerta aviso aviso-error" role="alert">
       <p>{{ mensaje() }}</p>
       <button mat-button (click)="cargar()">Reintentar</button>
     </div>
@@ -140,6 +140,7 @@
             <strong>{{ horaInstante(siguiente.inicio) }}</strong>
             <span>{{ siguiente.cliente.nombre }}</span>
             <small>{{ siguiente.servicio.nombre }}</small>
+            <app-estado-reserva-chip [estado]="siguiente.estado" />
           </button>
         }
         @if (bloques()[0]?.filas.length) {
@@ -163,6 +164,7 @@
                   @if (todos()) {
                     <small>con {{ reserva.barbero.nombre }}</small>
                   }
+                  <app-estado-reserva-chip [estado]="reserva.estado" />
                 </span>
               </button>
             }
@@ -170,7 +172,7 @@
         } @else {
           <p role="status">Sin citas para este día.</p>
           @if (admin()) {
-            <a mat-stroked-button [href]="negocio.ruta('reservar')">Nueva cita</a>
+            <a mat-stroked-button [routerLink]="negocio.ruta('reservar')">Nueva cita</a>
           }
         }
       } @else {
@@ -192,6 +194,7 @@
                     <span class="texto-cita">
                       <strong>{{ reserva.cliente.nombre }}</strong>
                       <small>{{ reserva.servicio.nombre }}</small>
+                      <app-estado-reserva-chip [estado]="reserva.estado" />
                     </span>
                   </button>
                 }
@@ -215,6 +218,14 @@
       }
     } @else if (vista() === 'dia') {
       <section class="agenda-dia" [attr.aria-label]="'Agenda del ' + periodo().desde">
+        @if (!filas().length) {
+          <div class="vacio-cuadricula">
+            <p role="status">Sin citas para este día.</p>
+            @if (admin()) {
+              <a mat-stroked-button [routerLink]="negocio.ruta('reservar')">Nueva cita</a>
+            }
+          </div>
+        }
         <div class="cabecera-cuadricula">
           <span></span>
           @for (barbero of barberosVisibles(); track barbero.id) {
@@ -276,6 +287,10 @@
                   >
                   <span>{{ reserva.cliente.nombre }}</span>
                   <small>{{ reserva.servicio.nombre }}</small>
+                  <span class="estado-bloque"
+                    ><span aria-hidden="true">{{ iconos[reserva.estado] }}</span>
+                    {{ nombres[reserva.estado] }}</span
+                  >
                 </button>
               }
             </div>
@@ -319,6 +334,10 @@
                   @if (todos()) {
                     <small>{{ reserva.barbero.nombre }}</small>
                   }
+                  <span class="estado-bloque"
+                    ><span aria-hidden="true">{{ iconos[reserva.estado] }}</span>
+                    {{ nombres[reserva.estado] }}</span
+                  >
                 </button>
               }
             </div>

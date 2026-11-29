@@ -16,6 +16,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { RouterLink } from '@angular/router';
 import { fechaPresentacion } from '../../shared/fecha-presentacion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -46,7 +47,7 @@ import { HorariosApi } from '../../core/api/horarios-api';
 import { AvisosService } from '../../core/notificaciones/avisos-service';
 import { fechaHoyLima, instanteLima } from '../../core/tiempo/instante-lima';
 import { semanaLima, sumarDias } from '../../core/tiempo/semana-lima';
-import { ESTADOS_RESERVA } from '../../shared/estado-reserva-chip';
+import { ESTADOS_RESERVA, ICONOS_ESTADO_RESERVA } from '../../shared/estado-reserva-chip';
 import { TituloPagina } from '../../shared/titulo-pagina';
 import { ReservaEsqueleto } from '../reservar/reserva-esqueleto';
 import { AgendaAcciones } from './agenda-acciones';
@@ -93,6 +94,7 @@ const fechaValida: ValidatorFn = (control) => {
     EstadoReservaChip,
     WhatsAppProfesional,
     ReservaEsqueleto,
+    RouterLink,
   ],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
@@ -205,6 +207,8 @@ export class Agenda {
     for (let minuto = desde; minuto <= hasta; minuto += 30) lista.push(minuto);
     return lista;
   });
+  readonly nombres = ESTADOS_RESERVA;
+  readonly iconos = ICONOS_ESTADO_RESERVA;
   readonly acciones = Object.entries(ACCIONES_TRANSICION) as [EstadoTransicion, string][];
   readonly grupos = computed(() => {
     const { desde, hasta } = this.periodo();
