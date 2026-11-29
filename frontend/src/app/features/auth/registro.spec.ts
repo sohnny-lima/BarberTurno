@@ -30,9 +30,9 @@ describe('Formulario de registro', () => {
     fixture.detectChanges();
   });
   afterEach(() => {
-    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
-      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
-    );
+    http
+      .match((r) => r.url.endsWith('/negocio'))
+      .forEach((peticion) => peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }));
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     sessionStorage.clear();
@@ -58,10 +58,7 @@ describe('Formulario de registro', () => {
   it('conserva el nombre corto cuando falla la consulta pública', () => {
     http
       .expectOne((r) => r.url === '/api/n/prueba/negocio')
-      .flush(
-        { detail: 'No encontrado.' },
-        { status: 404, statusText: 'Not Found' },
-      );
+      .flush({ detail: 'No encontrado.' }, { status: 404, statusText: 'Not Found' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Reservando en prueba');
     expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
@@ -196,9 +193,9 @@ describe('Formulario de registro', () => {
 describe('Registro sin barbería explícita', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
-    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
-      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
-    );
+    http
+      .match((r) => r.url.endsWith('/negocio'))
+      .forEach((peticion) => peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }));
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     localStorage.clear();
@@ -277,9 +274,9 @@ describe('Registro sin barbería explícita', () => {
 describe('Retorno del registro a la barbería', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
-    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
-      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
-    );
+    http
+      .match((r) => r.url.endsWith('/negocio'))
+      .forEach((peticion) => peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }));
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
     sessionStorage.clear();

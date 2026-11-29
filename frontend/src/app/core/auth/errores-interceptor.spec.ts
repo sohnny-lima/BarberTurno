@@ -103,9 +103,7 @@ describe('Interceptor de errores', () => {
     TestBed.inject(NegocioPublicoApi)
       .consultar('sur')
       .subscribe({ error: () => undefined });
-    peticiones
-      .expectOne('/api/n/sur/negocio')
-      .flush({}, { status: 404, statusText: 'Not Found' });
+    peticiones.expectOne('/api/n/sur/negocio').flush({}, { status: 404, statusText: 'Not Found' });
 
     await microtareas();
     expect(abrir).not.toHaveBeenCalled();

@@ -1,11 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { EMPTY, filter, takeUntil } from 'rxjs';
-import {
-  CONSULTA_PUBLICA_NEGOCIO,
-  NegocioActual,
-  ORIGEN_NEGOCIO,
-} from './negocio-actual';
+import { CONSULTA_PUBLICA_NEGOCIO, NegocioActual, ORIGEN_NEGOCIO } from './negocio-actual';
 
 /** Cancela el transporte y verifica también el origen antes de propagar una respuesta. */
 export const negocioInterceptor: HttpInterceptorFn = (peticion, siguiente) => {

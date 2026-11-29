@@ -7,9 +7,9 @@ import { Ingresar } from './ingresar';
 describe('Ingreso desde la reserva guiada', () => {
   afterEach(() => {
     const http = TestBed.inject(HttpTestingController);
-    http.match((r) => r.url.endsWith('/negocio')).forEach((peticion) =>
-      peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }),
-    );
+    http
+      .match((r) => r.url.endsWith('/negocio'))
+      .forEach((peticion) => peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }));
     http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
     http.verify();
   });
@@ -58,10 +58,7 @@ describe('Ingreso desde la reserva guiada', () => {
     f.detectChanges();
     TestBed.inject(HttpTestingController)
       .expectOne((r) => r.url === '/api/n/prueba/negocio')
-      .flush(
-        { detail: 'No encontrado.' },
-        { status: 404, statusText: 'Not Found' },
-      );
+      .flush({ detail: 'No encontrado.' }, { status: 404, statusText: 'Not Found' });
     f.detectChanges();
     expect(f.nativeElement.textContent).toContain('Reservando en prueba');
     expect(f.nativeElement.querySelector('[role=alert]')).toBeNull();

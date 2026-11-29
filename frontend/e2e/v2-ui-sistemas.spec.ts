@@ -14,7 +14,10 @@ const carpeta = join(__dirname, 'sistemas');
 /** CSS de la propuesta; la fuente se sirve desde el mismo origen porque la CSP solo admite font-src 'self'. */
 function estilos(id: string): string {
   const css = readFileSync(join(carpeta, `${id}.css`), 'utf8');
-  return css.replace(/__FUENTE_([A-Z]+)__/, (_, nombre: string) => `/__propuesta/${nombre.toLowerCase()}.woff2`);
+  return css.replace(
+    /__FUENTE_([A-Z]+)__/,
+    (_, nombre: string) => `/__propuesta/${nombre.toLowerCase()}.woff2`,
+  );
 }
 
 const destino = (id: string, nombre: string, sufijo = '') =>
@@ -25,7 +28,9 @@ async function capturar(page: Page, id: string, nombre: string) {
   await expect(page.locator('h1').first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   // Sin animaciones en curso: el paso del stepper deja fotogramas desplazados si se captura antes.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running'),
+  );
   await page.waitForTimeout(300);
   await page.screenshot({ path: destino(id, nombre), fullPage: true });
   if (test.info().project.name === 'celular')
@@ -81,7 +86,9 @@ for (const id of ['a', 'b', 'c']) {
       };
       return {
         caras: [...document.fonts].map((c) => c.family + ' ' + c.weight + ' ' + c.status),
-        cargada: [...document.fonts].some((c) => c.family.includes('BT Propuesta') && c.status === 'loaded'),
+        cargada: [...document.fonts].some(
+          (c) => c.family.includes('BT Propuesta') && c.status === 'loaded',
+        ),
         proporcional: { unos: span('1111', false), ceros: span('0000', false) },
         tabular: { unos: span('1111', true), ceros: span('0000', true) },
       };

@@ -68,14 +68,8 @@
       "foco": "#09090b",
       "seleccionBorde": "#09090b",
       "seleccionFondo": "#f4f4f5",
-      "confirmada": [
-        "#09090b",
-        "#f4f4f5"
-      ],
-      "cancelada": [
-        "#52525c",
-        "#ffffff"
-      ],
+      "confirmada": ["#09090b", "#f4f4f5"],
+      "cancelada": ["#52525c", "#ffffff"],
       "velo": "#09090b"
     },
     "contraste": [
@@ -416,14 +410,8 @@
       "foco": "#0a0a0a",
       "seleccionBorde": "#0a0a0a",
       "seleccionFondo": "#f5f5f5",
-      "confirmada": [
-        "#0a0a0a",
-        "#f5f5f5"
-      ],
-      "cancelada": [
-        "#525252",
-        "#ffffff"
-      ],
+      "confirmada": ["#0a0a0a", "#f5f5f5"],
+      "cancelada": ["#525252", "#ffffff"],
       "velo": "#0a0a0a"
     },
     "contraste": [
@@ -764,14 +752,8 @@
       "foco": "#0c0a09",
       "seleccionBorde": "#0c0a09",
       "seleccionFondo": "#f5f5f4",
-      "confirmada": [
-        "#0c0a09",
-        "#f5f5f4"
-      ],
-      "cancelada": [
-        "#57534d",
-        "#ffffff"
-      ],
+      "confirmada": ["#0c0a09", "#f5f5f4"],
+      "cancelada": ["#57534d", "#ffffff"],
       "velo": "#0c0a09"
     },
     "contraste": [
@@ -1045,108 +1027,31 @@
   },
   "comunes": {
     "estados": {
-      "pendiente": [
-        "#92400e",
-        "#fef3c7"
-      ],
-      "enAtencion": [
-        "#1e40af",
-        "#dbeafe"
-      ],
-      "completada": [
-        "#166534",
-        "#dcfce7"
-      ],
-      "noAsistio": [
-        "#991b1b",
-        "#fee2e2"
-      ]
+      "pendiente": ["#92400e", "#fef3c7"],
+      "enAtencion": ["#1e40af", "#dbeafe"],
+      "completada": ["#166534", "#dcfce7"],
+      "noAsistio": ["#991b1b", "#fee2e2"]
     },
     "avisos": {
-      "error": [
-        "#991b1b",
-        "#fef2f2",
-        "#fecaca"
-      ],
-      "advertencia": [
-        "#92400e",
-        "#fffbeb",
-        "#fde68a"
-      ],
-      "exito": [
-        "#166534",
-        "#f0fdf4",
-        "#bbf7d0"
-      ],
-      "info": [
-        "#1e40af",
-        "#eff6ff",
-        "#bfdbfe"
-      ]
+      "error": ["#991b1b", "#fef2f2", "#fecaca"],
+      "advertencia": ["#92400e", "#fffbeb", "#fde68a"],
+      "exito": ["#166534", "#f0fdf4", "#bbf7d0"],
+      "info": ["#1e40af", "#eff6ff", "#bfdbfe"]
     },
     "errorCampo": "#b91c1c",
-    "graficos": [
-      "#2370cd",
-      "#d9601f",
-      "#00897a",
-      "#6a4ce2",
-      "#c2417a"
-    ],
+    "graficos": ["#2370cd", "#d9601f", "#00897a", "#6a4ce2", "#c2417a"],
     "tamanos": {
-      "display": [
-        32,
-        38,
-        40,
-        46
-      ],
-      "titulo": [
-        28,
-        34
-      ],
-      "subtitulo": [
-        20,
-        28
-      ],
-      "seccion": [
-        17,
-        24
-      ],
-      "cuerpo": [
-        16,
-        24
-      ],
-      "pequeno": [
-        14,
-        20
-      ],
-      "etiqueta": [
-        13,
-        16
-      ],
-      "boton": [
-        15,
-        20
-      ],
-      "cifraGrande": [
-        36,
-        40
-      ],
-      "cifra": [
-        14,
-        20
-      ]
+      "display": [32, 38, 40, 46],
+      "titulo": [28, 34],
+      "subtitulo": [20, 28],
+      "seccion": [17, 24],
+      "cuerpo": [16, 24],
+      "pequeno": [14, 20],
+      "etiqueta": [13, 16],
+      "boton": [15, 20],
+      "cifraGrande": [36, 40],
+      "cifra": [14, 20]
     },
-    "espacios": [
-      4,
-      8,
-      12,
-      16,
-      20,
-      24,
-      32,
-      40,
-      48,
-      64
-    ]
+    "espacios": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64]
   }
 }

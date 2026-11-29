@@ -46,9 +46,7 @@ describe('Interceptor de negocio para consulta pública', () => {
   ] as const)('no envía %s %s aunque tenga el token', (metodo, url) => {
     const context = new HttpContext().set(CONSULTA_PUBLICA_NEGOCIO, true);
     const peticion =
-      metodo === 'POST'
-        ? http.post(url, {}, { context })
-        : http.get(url, { context });
+      metodo === 'POST' ? http.post(url, {}, { context }) : http.get(url, { context });
     peticion.subscribe();
 
     peticiones.expectNone(url);
