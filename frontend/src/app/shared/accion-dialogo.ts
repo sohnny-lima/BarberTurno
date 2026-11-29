@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
   selector: 'app-accion-dialogo',
   imports: [MatButtonModule],
   template: `<button
-    [matButton]="riesgo() ? 'outlined' : 'filled'"
+    matButton="filled"
     [class.riesgo]="riesgo()"
     [disabled]="desactivada()"
     type="button"

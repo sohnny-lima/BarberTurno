@@ -1,18 +1,8 @@
-@use '@angular/material' as mat;
-
 :host {
   display: inline-block;
 }
-.riesgo {
-  @include mat.button-overrides(
-    (
-      outlined-label-text-color: var(--color-no-asistio),
-      outlined-outline-color: var(--color-riesgo-borde),
-    )
-  );
-}
-
+// La acción de riesgo usa el relleno rojo global de .riesgo (styles.scss, 27 §5).
 button:focus-visible {
-  outline: 3px solid var(--color-principal);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }

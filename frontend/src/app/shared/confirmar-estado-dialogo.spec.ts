@@ -97,7 +97,7 @@ describe('Confirmación de desactivación de barbero', () => {
       f.detectChanges();
       const accion = f.debugElement.query(By.css('app-accion-dialogo'));
       const boton = accion.query(By.directive(MatButton)).componentInstance as MatButton;
-      expect(boton.appearance).toBe(riesgo ? 'outlined' : 'filled');
+      expect(boton.appearance).toBe('filled');
       const confirmar: HTMLButtonElement = accion.nativeElement.querySelector('button');
       expect(confirmar.classList.contains('riesgo')).toBe(riesgo === true);
       expect(confirmar.textContent?.trim()).toBe('Restablecer contraseña');

@@ -873,7 +873,7 @@ test('fase 2: usuarios, filtros compactos, acciones y confirmación de riesgo', 
   await page.getByRole('button', { name: 'Desactivar Carlos', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Desactivar Carlos', exact: true });
   const desactivar = dialogo.getByRole('button', { name: 'Desactivar', exact: true });
-  await expect(desactivar).toHaveCSS('color', 'rgb(185, 28, 28)');
+  await expect(desactivar).toHaveCSS('background-color', 'rgb(185, 28, 28)');
   await capturarFase2(page, info, 'DialogoRiesgo', desactivar);
   await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
 });

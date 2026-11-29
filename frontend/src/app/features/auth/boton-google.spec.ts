@@ -20,6 +20,7 @@ describe('Botón reutilizable de Google', () => {
     http.expectOne('/api/auth/proveedores').flush({ google: false });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.separador-google')).toBeNull();
   });
 
   it('queda oculto si falla la consulta', () => {
@@ -28,6 +29,7 @@ describe('Botón reutilizable de Google', () => {
     http.expectOne('/api/auth/proveedores').flush({}, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.separador-google')).toBeNull();
   });
 
   it('en un navegador interno avisa en lugar del enlace, solo si Google está habilitado', () => {
@@ -38,6 +40,7 @@ describe('Botón reutilizable de Google', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('abra este enlace en Chrome');
+    expect(fixture.nativeElement.querySelector('.separador-google')).toBeNull();
     vi.restoreAllMocks();
   });
 
@@ -48,6 +51,9 @@ describe('Botón reutilizable de Google', () => {
     http.expectOne('/api/auth/proveedores').flush({ google: true });
     fixture.detectChanges();
     const enlace = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(fixture.nativeElement.querySelector('.separador-google')?.textContent).toContain(
+      'o con su correo',
+    );
     expect(enlace.getAttribute('href')).toBe(
       '/oauth2/authorization/google?returnUrl=%2Fn%2Fprueba%2Freservar%3Freprogramar%3D7',
     );

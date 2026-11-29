@@ -247,8 +247,8 @@
 }
 .agenda-semana {
   display: grid;
-  grid-template-columns: repeat(7, minmax(var(--espacio-16), 1fr));
-  min-width: calc(7 * var(--espacio-16));
+  grid-template-columns: var(--espacio-12) repeat(7, minmax(var(--espacio-16), 1fr));
+  min-width: calc(7 * var(--espacio-16) + var(--espacio-12));
   overflow-x: auto;
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-panel);
@@ -577,4 +577,65 @@
 .tira-semana small {
   font: var(--fuente-mini);
   text-transform: capitalize;
+}
+
+/* Contenido del bloque: los hijos no se encogen (antes quedaban de 1 px); primera línea hora + cliente,
+   legible incluso en una cita de 20 minutos (32 px). */
+.bloque-cita {
+  gap: 0;
+  padding: var(--espacio-1) var(--espacio-2);
+  font: var(--fuente-pequeno);
+}
+.bloque-cita > * {
+  flex-shrink: 0;
+}
+.bloque-cita .linea {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: baseline;
+  min-width: 0;
+}
+.bloque-cita .linea strong {
+  font: var(--fuente-cifra);
+  font-variant-numeric: tabular-nums;
+}
+.bloque-cita .cliente {
+  font: var(--fuente-pequeno-fuerte);
+}
+.bloque-cita small {
+  font: var(--fuente-mini);
+}
+
+/* Semana: eje de horas a la izquierda, cabeceras compactas y la columna de hoy destacada. */
+.eje-semana header,
+.dia-semana header {
+  height: var(--alto-control);
+}
+.eje-semana header {
+  border-bottom: 1px solid var(--color-linea);
+  background: var(--color-superficie-2);
+}
+.eje-semana .eje-horas {
+  border-right: 0;
+}
+.dia-semana header strong {
+  font: var(--fuente-cifra);
+}
+.dia-semana header span {
+  font: var(--fuente-etiqueta);
+  color: var(--color-texto-2);
+  text-transform: capitalize;
+}
+.dia-semana.hoy header {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+}
+.dia-semana.hoy header span {
+  color: var(--color-sobre-principal-2);
+}
+.columna-semana .ahora-cuadricula {
+  left: 0;
+}
+.bloque-cita {
+  margin: 0;
 }

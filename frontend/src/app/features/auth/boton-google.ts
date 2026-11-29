@@ -31,6 +31,7 @@ import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
         </svg>
         <span>Continuar con Google</span>
       </a>
+      <p class="separador-google">o con su correo</p>
     }
   `,
   styles: `
@@ -56,6 +57,12 @@ import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
     }
     .aviso-navegador-interno {
       margin: 0;
+      color: var(--color-texto-2);
+      font: var(--fuente-pequeno);
+      text-align: center;
+    }
+    .separador-google {
+      margin: var(--espacio-3) 0 0;
       color: var(--color-texto-2);
       font: var(--fuente-pequeno);
       text-align: center;

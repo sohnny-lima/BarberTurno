@@ -157,8 +157,9 @@ describe('Patrones de presentación verde', () => {
     f.detectChanges();
     const boton: HTMLButtonElement = f.nativeElement.querySelector('button');
     expect(boton.classList.contains('riesgo')).toBe(true);
+    // Confirmación destructiva: relleno rojo (filled + .riesgo), 27 §5.
     expect(f.debugElement.query(By.directive(MatButton)).componentInstance.appearance).toBe(
-      'outlined',
+      'filled',
     );
     boton.click();
     expect(confirmar).toHaveBeenCalledOnce();

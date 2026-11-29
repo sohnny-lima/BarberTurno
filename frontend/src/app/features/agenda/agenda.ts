@@ -302,6 +302,10 @@ export class Agenda {
   telefono(numero: string) {
     return /^\d{9}$/.test(numero) ? numero.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : numero;
   }
+  /** Día de la semana abreviado (lun, mar…) para las cabeceras compactas. */
+  diaCorto(fecha: string) {
+    return fechaPresentacion(fecha, 'dia').replace(/\.$/, '');
+  }
   diaNumero(fecha: string) {
     return fecha.slice(8, 10);
   }

@@ -28,6 +28,16 @@ describe('Cancelación de una cita', () => {
     'envía la versión y motivo opcional "%s", sin duplicar',
     (motivo) => {
       const fixture = TestBed.createComponent(CancelarDialogo);
+      fixture.detectChanges();
+      const [conservar, confirmar] = Array.from(
+        fixture.nativeElement.querySelectorAll('mat-dialog-actions button'),
+      ) as HTMLButtonElement[];
+      expect(conservar.textContent?.trim()).toBe('Conservar cita');
+      expect(conservar.hasAttribute('mat-button')).toBe(true);
+      expect(conservar.classList.contains('riesgo')).toBe(false);
+      expect(confirmar.textContent?.trim()).toBe('Cancelar cita');
+      expect(confirmar.hasAttribute('mat-flat-button')).toBe(true);
+      expect(confirmar.classList.contains('riesgo')).toBe(true);
       fixture.componentInstance.formulario.controls.motivo.setValue(motivo);
       fixture.componentInstance.confirmar();
       fixture.componentInstance.confirmar();
@@ -96,6 +106,16 @@ describe('Cancelación administrativa con motivo obligatorio', () => {
     'rechaza motivo vacío o inválido "%s"',
     (motivo) => {
       const fixture = TestBed.createComponent(CancelarDialogo);
+      fixture.detectChanges();
+      const [conservar, confirmar] = Array.from(
+        fixture.nativeElement.querySelectorAll('mat-dialog-actions button'),
+      ) as HTMLButtonElement[];
+      expect(conservar.textContent?.trim()).toBe('Conservar cita');
+      expect(conservar.hasAttribute('mat-button')).toBe(true);
+      expect(conservar.classList.contains('riesgo')).toBe(false);
+      expect(confirmar.textContent?.trim()).toBe('Cancelar cita');
+      expect(confirmar.hasAttribute('mat-flat-button')).toBe(true);
+      expect(confirmar.classList.contains('riesgo')).toBe(true);
       fixture.componentInstance.formulario.controls.motivo.setValue(motivo);
       fixture.componentInstance.confirmar();
       http.expectNone('/api/n/prueba/reservas/101/cancelacion');

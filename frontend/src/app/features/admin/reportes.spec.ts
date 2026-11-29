@@ -432,7 +432,16 @@ describe('Reportes e historial operativo', () => {
     f.detectChanges();
     const dom = f.nativeElement as HTMLElement;
     const seccionServicio = dom.querySelector('[aria-labelledby="por-servicio"]')!;
-    expect(seccionServicio.querySelectorAll('.leyenda li')).toHaveLength(3);
+    const itemsLeyenda = Array.from(
+      seccionServicio.querySelectorAll<HTMLElement>('.leyenda .leyenda-item'),
+    );
+    expect(itemsLeyenda).toHaveLength(3);
+    for (const item of itemsLeyenda) {
+      expect(getComputedStyle(item).minWidth).toBe('0px');
+      const nombre = item.querySelector<HTMLElement>('.leyenda-nombre')!;
+      expect(nombre).not.toBeNull();
+      expect(getComputedStyle(nombre).minWidth).toBe('0px');
+    }
     expect(
       Array.from(seccionServicio.querySelectorAll('.grupo'), (g) => g.getAttribute('data-serie')),
     ).toEqual(['1', '2', '3']);

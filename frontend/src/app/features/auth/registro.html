@@ -13,8 +13,8 @@
     @if (ultimaBarberia(); as slug) {
       <button mat-flat-button type="button" (click)="abrirBarberia(slug)">Ir a {{ slug }}</button>
     }
-    <mat-form-field appearance="outline">
-      <mat-label>Enlace o nombre corto de su barbería</mat-label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Enlace o nombre de la barbería</mat-label>
       <input
         matInput
         [formControl]="barberia"
@@ -42,7 +42,6 @@
       <a mat-button [routerLink]="urlVolverReserva">Volver a la reserva</a>
     }
     <app-boton-google [returnUrl]="retornoValidado" />
-    <p class="separador-google">o con su correo</p>
     <app-seccion-formulario>
       <form
         class="formulario"

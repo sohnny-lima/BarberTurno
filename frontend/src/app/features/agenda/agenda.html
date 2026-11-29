@@ -280,15 +280,21 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
-                  [style.left.%]="carril ? carril.lane * (100 / carril.lanes) : 0"
-                  [style.width.%]="carril ? 100 / carril.lanes : 100"
+                  [style.left]="
+                    'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
+                  "
+                  [style.width]="'calc(' + (carril ? 100 / carril.lanes : 100) + '% - 4px)'"
                   (click)="seleccionar(reserva, $event)"
                 >
-                  <strong
-                    >{{ horaInstante(reserva.inicio) }}–{{ horaInstante(reserva.fin) }}</strong
+                  <span class="linea">
+                    <strong class="cifra">{{ horaInstante(reserva.inicio) }}</strong>
+                    <span class="cliente">{{ reserva.cliente.nombre }}</span>
+                  </span>
+                  <small
+                    >{{ reserva.servicio.nombre }} · {{ horaInstante(reserva.inicio) }}–{{
+                      horaInstante(reserva.fin)
+                    }}</small
                   >
-                  <span>{{ reserva.cliente.nombre }}</span>
-                  <small>{{ reserva.servicio.nombre }}</small>
                   <span class="estado-bloque"
                     ><span aria-hidden="true">{{ iconos[reserva.estado] }}</span>
                     {{ nombres[reserva.estado] }}</span
@@ -309,16 +315,36 @@
       </section>
     } @else {
       <section class="agenda-semana" [attr.aria-label]="'Agenda semanal'">
+        <div class="eje-semana" aria-hidden="true">
+          <header></header>
+          <div
+            class="eje-horas"
+            [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6"
+          >
+            @for (minuto of horas(); track minuto) {
+              <span [style.top.px]="(minuto - rangoHoras().desde) * 1.6">{{
+                horaEtiqueta(minuto)
+              }}</span>
+            }
+          </div>
+        </div>
         @for (dia of grupos(); track dia.fecha) {
-          <div class="dia-semana">
-            <header>
-              <strong>{{ dia.fecha.slice(8, 10) }}</strong
-              ><span>{{ fecha(dia.instante) }}</span>
+          <div class="dia-semana" [class.hoy]="dia.fecha === hoy">
+            <header [attr.aria-label]="fecha(dia.instante)">
+              <strong aria-hidden="true">{{ diaNumero(dia.fecha) }}</strong
+              ><span aria-hidden="true">{{ diaCorto(dia.fecha) }}</span>
             </header>
             <div
               class="columna-semana"
               [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6"
             >
+              @if (dia.fecha === hoy) {
+                <div
+                  class="ahora-cuadricula"
+                  aria-hidden="true"
+                  [style.top.px]="(minutoAhora() - rangoHoras().desde) * 1.6"
+                ></div>
+              }
               @for (reserva of dia.filas; track reserva.id) {
                 @let datos = posicion(reserva);
                 @let carril = carrilesPorId().get(reserva.id);
@@ -330,12 +356,16 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
-                  [style.left.%]="carril ? carril.lane * (100 / carril.lanes) : 0"
-                  [style.width.%]="carril ? 100 / carril.lanes : 100"
+                  [style.left]="
+                    'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
+                  "
+                  [style.width]="'calc(' + (carril ? 100 / carril.lanes : 100) + '% - 4px)'"
                   (click)="seleccionar(reserva, $event)"
                 >
-                  <strong>{{ horaInstante(reserva.inicio) }}</strong>
-                  <span>{{ reserva.cliente.nombre }}</span>
+                  <span class="linea">
+                    <strong class="cifra">{{ horaInstante(reserva.inicio) }}</strong>
+                    <span class="cliente">{{ reserva.cliente.nombre }}</span>
+                  </span>
                   @if (todos()) {
                     <small>{{ reserva.barbero.nombre }}</small>
                   }

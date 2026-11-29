@@ -40,8 +40,13 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: var(--espacio-2);
+  min-width: 0;
   font: var(--fuente-etiqueta);
   color: var(--color-texto-2);
+}
+.leyenda-nombre {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .marca-serie {
   flex-shrink: 0;

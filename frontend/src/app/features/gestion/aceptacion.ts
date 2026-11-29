@@ -47,6 +47,8 @@ export class Aceptacion {
   readonly retorno = '/invitacion/' + this.token;
   readonly invitacion = signal<InvitacionPublicaDto | null>(null);
   readonly cargando = signal(false);
+  readonly noEncontrada = signal(false);
+  readonly errorConsulta = signal(false);
   readonly guardando = signal(false);
   readonly registro = signal(false);
   readonly mensaje = signal('');
@@ -83,6 +85,9 @@ export class Aceptacion {
   }
   cargar() {
     this.cargando.set(true);
+    this.noEncontrada.set(false);
+    this.errorConsulta.set(false);
+    this.aviso.set('');
     this.api
       .consultar(this.token)
       .pipe(
@@ -96,6 +101,8 @@ export class Aceptacion {
         },
         error: (error: HttpErrorResponse) => {
           marcarPresentado(error);
+          this.noEncontrada.set(error.status === 404);
+          this.errorConsulta.set(error.status !== 404);
           this.aviso.set(
             error.status === 404
               ? 'Esta invitación ya no es válida.'
@@ -103,6 +110,10 @@ export class Aceptacion {
           );
         },
       });
+  }
+  estadoNoValido() {
+    const invitacion = this.invitacion();
+    return this.noEncontrada() || (invitacion !== null && invitacion.estado !== 'PENDIENTE');
   }
   aceptar() {
     if (this.guardando()) return;

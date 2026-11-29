@@ -33,7 +33,12 @@
     <button mat-button type="button" [disabled]="guardando()" (click)="referencia.close()">
       Conservar cita
     </button>
-    <button mat-flat-button type="submit" [disabled]="guardando() || formulario.invalid">
+    <button
+      mat-flat-button
+      class="riesgo"
+      type="submit"
+      [disabled]="guardando() || formulario.invalid"
+    >
       {{ guardando() ? 'Cancelando…' : 'Cancelar cita' }}
     </button>
   </mat-dialog-actions>

@@ -254,7 +254,7 @@ describe('Registro sin barbería explícita', () => {
     const pagina = fixture.componentInstance;
     expect(fixture.nativeElement.textContent).toContain('Ir a sur');
     expect(fixture.nativeElement.querySelector('mat-label').textContent).toContain(
-      'Enlace o nombre corto de su barbería',
+      'Enlace o nombre de la barbería',
     );
     const abrir = Array.from<HTMLButtonElement>(
       fixture.nativeElement.querySelectorAll('button'),

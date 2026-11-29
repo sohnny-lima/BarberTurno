@@ -5,8 +5,15 @@ import { MatButtonModule } from '@angular/material/button';
 @Component({
   selector: 'app-proximamente',
   imports: [RouterLink, MatButtonModule],
-  template: `<section class="tarjeta estado-vacio">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  template: `<section class="tarjeta estado-vacio" role="status">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="9"></circle>
       <path d="M12 7v5l3 2"></path>
     </svg>
@@ -16,8 +23,11 @@ import { MatButtonModule } from '@angular/material/button';
   </section>`,
   styles: `
     .estado-vacio {
+      display: grid;
+      justify-items: center;
+      gap: var(--espacio-3);
       max-width: 440px;
-      margin-inline: auto;
+      margin: var(--espacio-5) auto;
       text-align: center;
     }
     svg {
@@ -25,6 +35,10 @@ import { MatButtonModule } from '@angular/material/button';
       height: var(--icono-tamano-grande);
       margin-inline: auto;
       color: var(--color-texto-3);
+    }
+    h1,
+    p {
+      margin: 0;
     }
     p {
       color: var(--color-texto-2);
