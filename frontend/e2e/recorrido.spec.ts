@@ -1494,18 +1494,20 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestr
     const areaTelefono = await telefono.boundingBox();
     expect(areaTelefono).not.toBeNull();
     expect(areaTelefono!.height).toBeGreaterThanOrEqual(44);
-    // El panel no tapa la cuadrícula: desde 1024 px queda a su derecha; por debajo es una hoja inferior.
+    // El panel no tapa la cuadrícula: desde 1200 px queda a su derecha; por debajo es una hoja inferior
+    // que empieza donde termina el lateral fijo (desde 768 px), sin quedar debajo de él.
     await esperarArmazon(page);
-    if (width >= 1024) await expect(page.locator('app-agenda')).toHaveClass(/con-detalle/);
+    if (width >= 1200) await expect(page.locator('app-agenda')).toHaveClass(/con-detalle/);
     else await expect(page.locator('app-agenda')).not.toHaveClass(/con-detalle/);
     const caja = await detalle.boundingBox();
-    if (width >= 1024) {
+    if (width >= 1200) {
       const bordes = await page
         .locator('app-agenda .columna-barbero')
         .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().right));
       expect(Math.max(...bordes)).toBeLessThanOrEqual(caja!.x + 1);
     } else {
-      expect(caja!.x).toBeLessThanOrEqual(1);
+      const lateral = width >= 768 ? await page.locator('mat-sidenav').boundingBox() : null;
+      expect(Math.abs(caja!.x - (lateral ? lateral.x + lateral.width : 0))).toBeLessThanOrEqual(1);
       expect(caja!.x + caja!.width).toBeGreaterThanOrEqual(width - 1);
       // Llega abajo del todo o, en el celular, hasta la barra inferior.
       // La barra inferior solo existe por debajo de 768 px.

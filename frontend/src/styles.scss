@@ -22,6 +22,8 @@
   --borde-der: env(safe-area-inset-right, 0px);
   --borde-inf: env(safe-area-inset-bottom, 0px);
   --borde-izq: env(safe-area-inset-left, 0px);
+  /* Ancho del lateral fijo (desde 768 px): lo usan el armazón y las hojas inferiores de detalle. */
+  --ancho-lateral: 264px;
 }
 // Escala adaptable: en el celular el título y el display bajan un paso (27 §4).
 @media (max-width: 767.98px) {

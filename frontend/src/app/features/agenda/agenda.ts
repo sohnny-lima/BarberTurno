@@ -124,10 +124,10 @@ export class Agenda {
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );
-  /** Desde 1024 px el detalle es un panel lateral y la agenda le deja sitio; por debajo, hoja inferior. */
+  /** Desde 1200 px el detalle es un panel lateral y la agenda le deja sitio; por debajo, hoja inferior. */
   readonly panelLateral = toSignal(
     inject(BreakpointObserver)
-      .observe('(min-width: 1024px)')
+      .observe('(min-width: 1200px)')
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );

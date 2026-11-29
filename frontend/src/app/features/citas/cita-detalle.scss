@@ -77,9 +77,9 @@
     padding-top: var(--espacio-2);
   }
 }
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .detalle-cita {
-    left: 0;
+    left: var(--ancho-lateral);
     right: 0;
     top: auto;
     bottom: 0;
@@ -94,10 +94,5 @@
     top: calc(var(--espacio-5) * -1);
     background: var(--color-superficie);
     padding-top: var(--espacio-2);
-  }
-}
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  .detalle-cita {
-    width: calc(var(--espacio-16) * 5);
   }
 }

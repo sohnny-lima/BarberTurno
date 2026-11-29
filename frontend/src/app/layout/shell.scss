@@ -7,7 +7,7 @@ mat-sidenav-container,
   min-height: 100dvh;
 }
 mat-sidenav {
-  width: 264px;
+  width: var(--ancho-lateral);
   background: var(--color-barra-lateral);
   border-right: 1px solid var(--color-linea);
 }

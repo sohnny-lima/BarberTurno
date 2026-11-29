@@ -232,18 +232,18 @@ describe('Citas', () => {
     expect(fila).toBe(document.activeElement);
   });
 
-  it('usa hoja inferior a 1023 px y reserva espacio lateral desde 1024 px', () => {
+  it('usa hoja inferior a 1199 px y reserva espacio lateral desde 1200 px', () => {
     const fixture = cargarInicial();
     const componente = fixture.componentInstance;
     componente.seleccionar(RESERVA_PRUEBA, {
       currentTarget: document.createElement('button'),
     } as unknown as Event);
 
-    ancho.next(1023);
+    ancho.next(1199);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(false);
 
-    ancho.next(1024);
+    ancho.next(1200);
     fixture.detectChanges();
     expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(true);
   });

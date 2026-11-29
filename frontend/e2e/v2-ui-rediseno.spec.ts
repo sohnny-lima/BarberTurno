@@ -411,7 +411,7 @@ test('funciones V2-FN: inicio público, recuperación, Citas, Clientes y panel d
     await capturar(page, '101-citas-filtros-celular', perfil);
   }
   await expect(page.getByLabel('Buscar por cliente, teléfono o código')).toBeVisible();
-  await page.getByLabel('Buscar por cliente, teléfono o código').fill('Ana');
+  await page.getByLabel('Buscar por cliente, teléfono o código').fill('Luis');
   await page.getByLabel('Buscar por cliente, teléfono o código').press('Enter');
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
   await capturar(page, '102-citas-busqueda', perfil);

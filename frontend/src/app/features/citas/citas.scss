@@ -105,11 +105,6 @@ app-cita-detalle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  :host(.con-detalle) {
-    padding-right: calc(var(--espacio-16) * 5 + var(--espacio-5));
-  }
-}
 @media (min-width: 1200px) {
   .filtros {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.5fr)
@@ -117,5 +112,9 @@ app-cita-detalle {
   }
   :host(.con-detalle) {
     padding-right: calc(var(--espacio-16) * 6 + var(--espacio-5));
+  }
+  /* Con el panel abierto queda menos ancho: los filtros pasan a dos filas sin cortar etiquetas. */
+  :host(.con-detalle) .filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

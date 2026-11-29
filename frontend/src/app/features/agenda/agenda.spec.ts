@@ -110,8 +110,8 @@ describe('Agenda operativa', () => {
   }
   it.each([
     [800, false],
-    [1023, false],
-    [1024, true],
+    [1199, false],
+    [1200, true],
     [1440, true],
   ])('a %i px, con el detalle abierto, la agenda deja sitio al panel: %s', (valor, sitio) => {
     ancho.next(valor);

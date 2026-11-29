@@ -664,11 +664,11 @@
 .bloque-cita.compacto small {
   display: none;
 }
-/* Tableta (768-1023 px): el detalle es una hoja inferior, como en el celular; no tapa columnas
-   a media altura. */
-@media (min-width: 768px) and (max-width: 1023.98px) {
+/* Tableta (768-1199 px): el detalle es una hoja inferior, como en el celular, que empieza tras el
+   lateral fijo; con un panel lateral la cuadrícula quedaría demasiado estrecha. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .detalle-cita {
-    left: 0;
+    left: var(--ancho-lateral);
     right: 0;
     top: auto;
     bottom: 0;
@@ -685,16 +685,7 @@
     padding-top: var(--espacio-2);
   }
 }
-/* Desde 1024 px, con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  .detalle-cita {
-    width: calc(var(--espacio-16) * 5);
-  }
-  :host(.con-detalle) {
-    display: block;
-    padding-right: calc(var(--espacio-16) * 5 + var(--espacio-5));
-  }
-}
+/* Desde 1200 px, con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
 @media (min-width: 1200px) {
   :host(.con-detalle) {
     display: block;

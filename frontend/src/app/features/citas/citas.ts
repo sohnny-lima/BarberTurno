@@ -96,7 +96,7 @@ interface FiltrosCitas {
   styleUrl: './citas.scss',
   host: {
     '(keydown.escape)': 'cerrarDetalle()',
-    '[class.con-detalle]': '!!detalle() && escritorio()',
+    '[class.con-detalle]': '!!detalle() && panelLateral()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -121,6 +121,13 @@ export class Citas {
   readonly escritorio = toSignal(
     inject(BreakpointObserver)
       .observe('(min-width: 1024px)')
+      .pipe(map((estado) => estado.matches)),
+    { initialValue: false },
+  );
+  /** Desde 1200 px el detalle es un panel lateral con hueco; por debajo, hoja inferior (como la Agenda). */
+  readonly panelLateral = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1200px)')
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );
