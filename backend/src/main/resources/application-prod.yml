@@ -5,6 +5,9 @@ spring:
     password: ${BT_DB_PASSWORD}
 
 barberturno:
+  correo:
+    url-publica: ${BT_URL_PUBLICA:}
+    buzon-local: ${BT_CORREO_BUZON:}
   seguridad:
     jwt-secret: ${BT_JWT_SECRET}
     cookie-secure: ${BT_COOKIE_SECURE}

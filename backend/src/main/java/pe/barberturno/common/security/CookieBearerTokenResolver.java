@@ -33,6 +33,9 @@ public class CookieBearerTokenResolver implements BearerTokenResolver {
         // La autenticación pública permite sustituir o borrar una cookie caducada o revocada.
         if ("POST".equals(request.getMethod()) && ("/api/auth/logout".equals(ruta)
                 || "/api/auth/login".equals(ruta)
+                || "/api/auth/recuperacion".equals(ruta)
+                || "/api/auth/recuperacion/validar".equals(ruta)
+                || "/api/auth/recuperacion/confirmar".equals(ruta)
                 || "/api/registro".equals(ruta) || ruta.matches("/api/invitaciones/[A-Za-z0-9_-]+/registro")
                 || "/api/auth/google/vincular".equals(ruta)
                 || "/api/registro/google".equals(ruta) || ruta.matches("/api/n/[^/]+/registro/google"))) return null;

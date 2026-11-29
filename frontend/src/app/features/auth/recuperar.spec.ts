@@ -1,0 +1,51 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { Recuperar } from './recuperar';
+
+describe('Recuperar acceso', () => {
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
+  it('prefill correo desde el query param y presenta siempre el mensaje neutral tras 202', () => {
+    TestBed.configureTestingModule({
+      imports: [Recuperar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({ correo: 'cliente@ejemplo.test' }) },
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Recuperar);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.formulario.controls.correo.value).toBe('cliente@ejemplo.test');
+    fixture.componentInstance.enviar();
+    const solicitud = TestBed.inject(HttpTestingController).expectOne('/api/auth/recuperacion');
+    expect(solicitud.request.body).toEqual({ correo: 'cliente@ejemplo.test' });
+    solicitud.flush(null, { status: 202, statusText: 'Accepted' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Si ese correo tiene una cuenta, le enviamos un enlace para crear una contraseña nueva. Revise también el correo no deseado. El enlace vence en 30 minutos.',
+    );
+    expect(fixture.nativeElement.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  it('no envía un correo con formato inválido', () => {
+    TestBed.configureTestingModule({
+      imports: [Recuperar],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Recuperar);
+    fixture.detectChanges();
+    fixture.componentInstance.formulario.controls.correo.setValue('correo-invalido');
+    fixture.componentInstance.enviar();
+    TestBed.inject(HttpTestingController).expectNone('/api/auth/recuperacion');
+    expect(fixture.componentInstance.formulario.invalid).toBe(true);
+  });
+});

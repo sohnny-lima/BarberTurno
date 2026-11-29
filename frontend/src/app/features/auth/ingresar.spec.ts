@@ -187,4 +187,28 @@ describe('Ingreso desde la reserva guiada', () => {
     const volver = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
     expect(volver.getAttribute('href')).toBe('/n/prueba/reservar?papel=cliente');
   });
+  it('el enlace de recuperación pasa el correo escrito y omite uno vacío', () => {
+    TestBed.configureTestingModule({
+      imports: [Ingresar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Ingresar);
+    fixture.detectChanges();
+    const enlace = fixture.nativeElement.querySelector(
+      'a[href^="/recuperar"]',
+    ) as HTMLAnchorElement;
+    expect(enlace.textContent.trim()).toBe('¿Olvidó su contraseña?');
+    expect(new URL(enlace.href).searchParams.has('correo')).toBe(false);
+    fixture.componentInstance.formulario.controls.correo.setValue('cliente@ejemplo.test');
+    fixture.detectChanges();
+    expect(new URL(enlace.href).searchParams.get('correo')).toBe('cliente@ejemplo.test');
+  });
 });

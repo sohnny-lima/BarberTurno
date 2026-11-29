@@ -207,7 +207,8 @@ public class SecurityConfig {
                     }
                     permisos.requestMatchers(HttpMethod.GET, "/api/auth/proveedores", "/api/auth/google/pendiente").permitAll();
                     permisos.requestMatchers(HttpMethod.POST, "/api/registro", "/api/registro/google", "/api/auth/login",
-                            "/api/auth/logout", "/api/auth/google/vincular").permitAll();
+                            "/api/auth/logout", "/api/auth/google/vincular", "/api/auth/recuperacion",
+                            "/api/auth/recuperacion/validar", "/api/auth/recuperacion/confirmar").permitAll();
                     permisos.requestMatchers(HttpMethod.POST, "/api/auth/google/vinculacion", "/api/auth/google/vincular/confirmar").authenticated();
                     permisos.requestMatchers(HttpMethod.GET, "/api/auth/sesion", "/api/sesion").permitAll();
                     permisos.requestMatchers(HttpMethod.GET, "/api/mis-negocios").authenticated();

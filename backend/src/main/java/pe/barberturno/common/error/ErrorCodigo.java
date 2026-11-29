@@ -133,6 +133,10 @@ public enum ErrorCodigo {
     /** El correo del proveedor externo no ha sido verificado (V2-DA-128). */
     CORREO_NO_VERIFICADO(422, "Correo no verificado"),
     /**
+     * Enlace de recuperación inexistente, vencido o ya utilizado; respuesta HTTP 400 sin revelar la causa.
+     */
+    ENLACE_NO_VALIDO(400, "Enlace no válido"),
+    /**
      * Conflicto de datos; respuesta HTTP 409 según catálogo §6.2.
      */
     CONFLICTO(409, "Conflicto de datos"),

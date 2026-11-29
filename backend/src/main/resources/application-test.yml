@@ -9,6 +9,9 @@ spring:
     password: ${BT_DB_PASSWORD}
 
 barberturno:
+  correo:
+    url-publica: ${BT_URL_PUBLICA:}
+    buzon-local: ${BT_CORREO_BUZON:}
   tenancy:
     negocio-inicial-slug: barberturno
   seguridad:
