@@ -1,8 +1,9 @@
 // Comprobador de marca centralizada (V2-SAAS S2, docs/v2/29-saas-comercial.md §9.2).
 // Lee MARCA.nombre de src/app/core/marca/marca.ts con una expresión regular, verifica que
 // src/index.html (<title>) y public/manifest.webmanifest (name, short_name) lo usan, y lista
-// (sin fallar) las apariciones de «BarberTurno» que queden en src/app/**/*.{html,ts} fuera de *.spec.ts.
-// Sale con 1 si index.html o el manifiesto no coinciden con MARCA.nombre.
+// las apariciones de «BarberTurno» que queden en src/app/**/*.{html,ts} fuera de *.spec.ts y comprueba
+// name/launcherName de ../android/twa-manifest.json (V2-DA-151: el packageId no se toca).
+// Sale con 1 si index.html, el manifiesto o la TWA no coinciden, o si queda una aparición visible.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -11,6 +12,7 @@ const rutaMarca = join(raizFrontend, 'src', 'app', 'core', 'marca', 'marca.ts');
 const rutaIndex = join(raizFrontend, 'src', 'index.html');
 const rutaManifiesto = join(raizFrontend, 'public', 'manifest.webmanifest');
 const raizApp = join(raizFrontend, 'src', 'app');
+const rutaTwa = join(raizFrontend, '..', 'android', 'twa-manifest.json');
 
 const fuenteMarca = readFileSync(rutaMarca, 'utf8');
 const coincidenciaNombre = /\bnombre\s*:\s*'([^']+)'/.exec(fuenteMarca);
@@ -49,7 +51,19 @@ if (manifiesto.short_name !== nombreMarca && manifiesto.short_name !== nombreCor
   );
 }
 
-// 3. Listar (sin fallar) las apariciones restantes de «BarberTurno» en src/app/**/*.{html,ts} fuera de *.spec.ts.
+// 2b. Comprobar el nombre visible de la TWA (si existe la configuración).
+try {
+  const twa = JSON.parse(readFileSync(rutaTwa, 'utf8'));
+  for (const clave of ['name', 'launcherName']) {
+    if (twa[clave] !== nombreMarca && twa[clave] !== nombreCortoMarca) {
+      errores.push(`android/twa-manifest.json: "${clave}" es "${twa[clave] ?? ''}" y debe ser "${nombreMarca}".`);
+    }
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
+// 3. Listar las apariciones restantes de «BarberTurno» en src/app/**/*.{html,ts} fuera de *.spec.ts.
 function listarArchivosApp(directorio) {
   return readdirSync(directorio).flatMap((nombre) => {
     const ruta = join(directorio, nombre);
@@ -70,6 +84,7 @@ for (const ruta of listarArchivosApp(raizApp)) {
 }
 
 if (apariciones.length > 0) {
+  errores.push(`Quedan ${apariciones.length} apariciones visibles de «BarberTurno»; use MARCA.`);
   console.log(
     `Apariciones de «BarberTurno» en src/app/**/*.{html,ts} (fuera de *.spec.ts): ${apariciones.length}`,
   );
