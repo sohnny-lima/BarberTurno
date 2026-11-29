@@ -1,8 +1,8 @@
 {
   "packageId": "pe.barberturno.app",
   "host": "barberturno-web-202610-bvbacecef3hpcga6.westus-01.azurewebsites.net",
-  "name": "BarberTurno",
-  "launcherName": "BarberTurno",
+  "name": "Turnofino",
+  "launcherName": "Turnofino",
   "display": "standalone",
   "orientation": "default",
   "themeColor": "#09090B",
