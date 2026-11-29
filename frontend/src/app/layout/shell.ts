@@ -42,6 +42,7 @@ const AGENDA = { ruta: '/agenda', texto: 'Agenda' };
 const ADMIN = [
   INICIO,
   AGENDA,
+  { ruta: '/citas', texto: 'Citas' },
   { ruta: '/reservar', texto: 'Reserva asistida' },
   { ruta: '/admin/servicios', texto: 'Servicios' },
   { ruta: '/admin/barberos', texto: 'Barberos' },
@@ -165,6 +166,7 @@ export class Shell {
           ...(this.negocio.usuario()?.rolNegocio === 'PROPIETARIO' ||
           this.negocio.usuario()?.rolNegocio === 'ENCARGADO'
             ? [
+                { ruta: '/clientes', texto: 'Clientes' },
                 { ruta: '/equipo', texto: 'Equipo' },
                 { ruta: '/invitaciones', texto: 'Invitaciones' },
                 { ruta: '/whatsapp', texto: 'WhatsApp' },
@@ -186,7 +188,9 @@ export class Shell {
   });
   readonly enlacesDia = computed(() =>
     this.enlaces().filter((enlace) =>
-      ['/inicio', '/agenda', '/reservar'].some((ruta) => enlace.ruta.endsWith(ruta)),
+      ['/inicio', '/agenda', '/citas', '/clientes', '/reservar'].some((ruta) =>
+        enlace.ruta.endsWith(ruta),
+      ),
     ),
   );
   readonly enlacesBarberia = computed(() =>
@@ -326,6 +330,9 @@ export class Shell {
       return 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4';
     if (ruta.endsWith('/servicios'))
       return 'M9 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 9l13 11M8 15L21 4';
+    if (ruta.endsWith('/citas')) return 'M9 6h12M9 12h12M9 18h12M4 6h1M4 12h1M4 18h1';
+    if (ruta.endsWith('/clientes'))
+      return 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8';
     if (ruta.endsWith('/horarios')) return 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2';
     return 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M12 13v5M9 15h6';
   }

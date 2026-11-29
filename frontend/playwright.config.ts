@@ -10,6 +10,7 @@ export default defineConfig({
     '**/recorrido.spec.ts',
     '**/v2-11-bandeja.spec.ts',
     '**/v2-acc-segunda-barberia.spec.ts',
+    '**/v2-fn-*.spec.ts',
   ],
   globalSetup: './e2e/preparacion.ts',
   fullyParallel: false,

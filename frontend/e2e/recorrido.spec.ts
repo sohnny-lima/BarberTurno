@@ -197,6 +197,26 @@ async function seleccionar(page: Page, etiqueta: string, opcion: string) {
   await page.getByRole('option', { name: opcion, exact: true }).click();
 }
 
+/**
+ * Espera a que el armazón termine de colocarse tras un cambio de tamaño. El lateral pasa de fijo
+ * (desde 768 px) a desplegable con BreakpointObserver, de forma asíncrona y con transición del margen:
+ * medir en el primer fotograma daba el contenido con el hueco del lateral (diagnóstico de la prueba 04,
+ * 29/11/2026: 2 de 150 medidas a 360 px con la cuadrícula de 65 px).
+ */
+async function esperarArmazon(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const contenido = document.querySelector('mat-sidenav-content')!.getBoundingClientRect();
+        const lateral = document.querySelector('mat-sidenav');
+        const caja = lateral?.getBoundingClientRect();
+        const fijo = innerWidth >= 768 && !!caja && caja.width > 0;
+        return fijo ? Math.abs(contenido.left - caja!.right) < 1 && Math.abs(caja!.left) < 1 : contenido.left < 1;
+      }),
+    )
+    .toBe(true);
+}
+
 /** Compara el token enviado por el navegador sin imprimir su valor en informes ni aserciones. */
 async function huellaCsrf(respuesta: Response) {
   const token = await respuesta.request().headerValue('X-XSRF-TOKEN');
@@ -710,6 +730,7 @@ test('04 · administrador edita servicio y jornada, prueba bloqueos y concilia r
     const disposicion = page.locator('app-horarios .disposicion');
     if (width >= 1200) await expect(disposicion).toHaveClass(/dos-columnas/);
     else await expect(disposicion).not.toHaveClass(/dos-columnas/);
+    await esperarArmazon(page);
     // Leer todas las cajas en el mismo frame: el navegador puede ajustar el scroll al redimensionar.
     const { semana, bloqueos, alta } = await page.locator('app-horarios').evaluate((pagina) => {
       const caja = (id: string) => {
@@ -1454,7 +1475,7 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestr
   await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
   await expect(citaAgenda(page, cercana)).toBeVisible();
   const original = page.viewportSize()!;
-  for (const width of [767, 768, 1199, 1200]) {
+  for (const width of [767, 768, 1023, 1024, 1199, 1200]) {
     await page.setViewportSize({ width, height: 900 });
     const cita = citaAgenda(page, cercana);
     await expect(cita).toBeVisible();
@@ -1473,6 +1494,21 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestr
     const areaTelefono = await telefono.boundingBox();
     expect(areaTelefono).not.toBeNull();
     expect(areaTelefono!.height).toBeGreaterThanOrEqual(44);
+    // El panel no tapa la cuadrícula: desde 1024 px queda a su derecha; por debajo es una hoja inferior.
+    await esperarArmazon(page);
+    if (width >= 1024) await expect(page.locator('app-agenda')).toHaveClass(/con-detalle/);
+    else await expect(page.locator('app-agenda')).not.toHaveClass(/con-detalle/);
+    const caja = await detalle.boundingBox();
+    if (width >= 1024) {
+      const bordes = await page
+        .locator('app-agenda .columna-barbero')
+        .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().right));
+      expect(Math.max(...bordes)).toBeLessThanOrEqual(caja!.x + 1);
+    } else {
+      expect(caja!.x).toBeLessThanOrEqual(1);
+      expect(caja!.x + caja!.width).toBeGreaterThanOrEqual(width - 1);
+      expect(caja!.y + caja!.height).toBeGreaterThanOrEqual(900 - 1);
+    }
     await revisar(page, testInfo, `agenda-${width}`);
     await page.keyboard.press('Escape');
     await expect(page.locator('[data-detalle-cita]')).toHaveCount(0);

@@ -103,7 +103,7 @@ const fechaValida: ValidatorFn = (control) => {
   styleUrl: './agenda.scss',
   host: {
     '(keydown.escape)': 'cerrarDetalle()',
-    '[class.con-detalle]': '!!detalle() && escritorio()',
+    '[class.con-detalle]': '!!detalle() && panelLateral()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -121,6 +121,13 @@ export class Agenda {
   readonly escritorio = toSignal(
     inject(BreakpointObserver)
       .observe('(min-width: 1200px)')
+      .pipe(map((estado) => estado.matches)),
+    { initialValue: false },
+  );
+  /** Desde 1024 px el detalle es un panel lateral y la agenda le deja sitio; por debajo, hoja inferior. */
+  readonly panelLateral = toSignal(
+    inject(BreakpointObserver)
+      .observe('(min-width: 1024px)')
       .pipe(map((estado) => estado.matches)),
     { initialValue: false },
   );
