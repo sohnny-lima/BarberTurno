@@ -8,6 +8,7 @@ import { of, Subject } from 'rxjs';
 import { ConfirmarEstadoDatos } from '../../shared/confirmar-estado-dialogo';
 import { AltaNegocio } from './alta-negocio';
 import { Plataforma } from './plataforma';
+import { SuscripcionNegocio } from './suscripcion-negocio';
 
 const norte = {
   id: 1,
@@ -15,6 +16,9 @@ const norte = {
   nombre: 'Barbería Norte',
   estado: 'ACTIVO' as const,
   miembrosActivos: 3,
+  plan: 'PLUS' as const,
+  estadoSuscripcion: 'ACTIVA' as const,
+  vence: '2026-12-01T05:00:00Z',
 };
 const sur = {
   id: 2,
@@ -22,6 +26,9 @@ const sur = {
   nombre: 'Barbería Sur',
   estado: 'SUSPENDIDO' as const,
   miembrosActivos: 1,
+  plan: 'PRO' as const,
+  estadoSuscripcion: 'PILOTO' as const,
+  vence: null,
 };
 describe('Plataforma', () => {
   let http: HttpTestingController;
@@ -53,8 +60,25 @@ describe('Plataforma', () => {
     expect(f.nativeElement.textContent).toContain('Barbería Norte');
     expect(f.nativeElement.textContent).toContain('/n/sur');
     expect(f.nativeElement.textContent).toContain('Miembros activos');
+    expect(f.nativeElement.textContent).toContain('Activa');
+    expect(f.nativeElement.textContent).toContain('Plus');
+    expect(f.nativeElement.textContent).toContain('Vence');
     expect(f.nativeElement.textContent).toContain('Suspendido');
     expect(f.nativeElement.textContent).not.toContain('Restablecer');
+  });
+  it('abre el panel de suscripción con el negocio seleccionado', () => {
+    const f = preparar();
+    f.componentInstance.administrarSuscripcion(norte);
+    expect(dialogos.open).toHaveBeenCalledWith(
+      SuscripcionNegocio,
+      expect.objectContaining({
+        data: {
+          id: norte.id,
+          nombre: norte.nombre,
+          estadoSuscripcion: norte.estadoSuscripcion,
+        },
+      }),
+    );
   });
   it.each([norte, sur])(
     'confirma el cambio de estado de $nombre y reconsulta el inventario',

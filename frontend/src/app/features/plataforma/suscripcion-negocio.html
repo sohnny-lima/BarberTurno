@@ -1,0 +1,131 @@
+<h2 mat-dialog-title>Suscripción de {{ datos.nombre }}</h2>
+<mat-dialog-content class="contenido">
+  @if (cargando()) {
+    <app-estado-contenido tipo="carga" texto="Cargando suscripción y pagos…" />
+  } @else if (suscripcion(); as plan) {
+    <section class="tarjeta resumen" aria-labelledby="detalle-suscripcion">
+      <h3 id="detalle-suscripcion">Detalle</h3>
+      <p><strong>Plan:</strong> {{ nombrePlan(plan.plan) }}</p>
+      <p><strong>Estado:</strong> {{ nombreEstado(plan.estado) }}</p>
+      <p><strong>Modalidad:</strong> {{ plan.modalidad === 'PILOTO' ? 'Piloto' : plan.modalidad === 'PRUEBA' ? 'Prueba' : 'Pagada' }}</p>
+      <p>
+        <strong>Vencimiento:</strong>
+        @if (plan.periodoFin || plan.pruebaFin) {
+          <time>{{ (plan.periodoFin || plan.pruebaFin) | fechaLima: 'fecha' }}</time>
+        } @else {
+          Sin vencimiento
+        }
+      </p>
+      <p><strong>Límite de barberos:</strong> {{ plan.limiteBarberos }}</p>
+      @if (plan.estado === 'PILOTO') {
+        @if (confirmarPrueba()) {
+          <div class="aviso aviso-advertencia" role="alert">
+            Al iniciar la prueba empezarán a descontarse los 7 días.
+            <div class="acciones">
+              <button mat-button [disabled]="guardando()" (click)="confirmarPrueba.set(false)">
+                Volver
+              </button>
+              <button mat-flat-button [disabled]="guardando()" (click)="iniciarPrueba()">
+                Confirmar inicio
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button mat-stroked-button [disabled]="guardando()" (click)="solicitarPrueba()">
+            Iniciar prueba de 7 días
+          </button>
+        }
+      }
+    </section>
+
+    <section class="tarjeta" aria-labelledby="cambio-plan">
+      <h3 id="cambio-plan">Cambiar plan</h3>
+      <form [formGroup]="formularioPlan" class="formulario">
+        <mat-form-field>
+          <mat-label>Plan</mat-label>
+          <mat-select formControlName="plan">
+            @for (opcion of planes; track opcion.codigo) {
+              <mat-option [value]="opcion.codigo">{{ opcion.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-stroked-button type="button" [disabled]="guardando()" (click)="cambiarPlan()">
+          Cambiar plan
+        </button>
+      </form>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="registrar-pago">
+      <h3 id="registrar-pago">Registrar pago</h3>
+      <form [formGroup]="formularioPago" (ngSubmit)="registrarPago()" class="formulario">
+        <mat-form-field>
+          <mat-label>Meses</mat-label>
+          <input matInput type="number" min="1" max="12" formControlName="meses" />
+          @if (formularioPago.controls.meses.invalid && formularioPago.controls.meses.touched) {
+            <mat-error>Ingrese de 1 a 12 meses.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Medio de pago</mat-label>
+          <mat-select formControlName="medio">
+            @for (medio of medios; track medio.codigo) {
+              <mat-option [value]="medio.codigo">{{ medio.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Referencia (opcional)</mat-label>
+          <input matInput maxlength="80" formControlName="referencia" />
+          @if (formularioPago.controls.referencia.invalid && formularioPago.controls.referencia.touched) {
+            <mat-error>{{ errorCampo(formularioPago.controls.referencia) }}</mat-error>
+          }
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="guardando() || detallePagoPendiente()">
+          {{ guardando() ? 'Guardando…' : 'Registrar pago' }}
+        </button>
+      </form>
+      @if (pagoRegistrado(); as pago) {
+        <p class="aviso aviso-exito" role="status">
+          Pago confirmado por {{ importe(pago.montoCentimos, pago.moneda) }}.
+        </p>
+      }
+      @if (detallePagoPendiente()) {
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="guardando() || cargando()"
+          (click)="cargar()"
+        >
+          Actualizar detalle del pago
+        </button>
+      }
+    </section>
+
+    <section class="tarjeta pagos" aria-labelledby="historial-pagos">
+      <h3 id="historial-pagos">Historial de pagos</h3>
+      @if (!plan.pagos.length) {
+        <p>No hay pagos registrados.</p>
+      } @else {
+        <ol>
+          @for (pago of plan.pagos; track pago.id) {
+            <li>
+              <strong>{{ importe(pago.montoCentimos, pago.moneda) }}</strong>
+              <span>{{ nombrePlan(pago.plan) }} · {{ pago.meses }} meses · {{ nombreMedio(pago.medio) }}</span>
+              <span>Periodo: {{ pago.periodoInicio | fechaLima: 'fecha' }} – {{ pago.periodoFin | fechaLima: 'fecha' }}</span>
+              <span>Registrado: {{ pago.registradoEn | fechaLima }}</span>
+              @if (pago.referencia) { <span>Referencia: {{ pago.referencia }}</span> }
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  }
+  @if (mensaje()) {
+    <p role="alert" class="mensaje">{{ mensaje() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="guardando()" (click)="referencia.close(modificado())">
+    Cerrar
+  </button>
+</mat-dialog-actions>
