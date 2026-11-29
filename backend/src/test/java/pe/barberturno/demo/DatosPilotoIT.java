@@ -182,15 +182,15 @@ class DatosPilotoIT {
 
                     // Reservas pasadas en COMPLETADA, CANCELADA y NO_ASISTIO, y futuras en CONFIRMADA
                     List<String> estadosPasados = ejecutor.ejecutar(slug, () -> sql.queryForList(
-                            "select distinct estado from reserva where inicio < ?", String.class, ahora));
+                            "select distinct estado from reserva where inicio < ?", String.class, java.sql.Timestamp.from(ahora)));
                     assertThat(estadosPasados).containsExactlyInAnyOrder(
                             "COMPLETADA", "CANCELADA", "NO_ASISTIO");
                     List<String> estadosFuturos = ejecutor.ejecutar(slug, () -> sql.queryForList(
-                            "select distinct estado from reserva where inicio > ?", String.class, ahora));
+                            "select distinct estado from reserva where inicio > ?", String.class, java.sql.Timestamp.from(ahora)));
                     assertThat(estadosFuturos).containsExactly("CONFIRMADA");
                     assertThat(ejecutor.<Long>ejecutar(slug, () -> sql.queryForObject(
                             "select count(*) from reserva where inicio > ? and estado = 'CONFIRMADA'",
-                            Long.class, ahora))).isGreaterThanOrEqualTo(2L);
+                            Long.class, java.sql.Timestamp.from(ahora)))).isGreaterThanOrEqualTo(2L);
                 }
 
                 // 6. Servicios y horarios distintos entre Elegant y Kusi
