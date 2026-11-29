@@ -79,6 +79,10 @@ export class SuscripcionNegocio {
     }),
   });
   readonly formularioPago = new FormGroup({
+    plan: new FormControl<PlanSuscripcion>('PLUS', {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
     meses: new FormControl(1, {
       nonNullable: true,
       validators: [
@@ -112,6 +116,7 @@ export class SuscripcionNegocio {
         next: (suscripcion) => {
           this.suscripcion.set(suscripcion);
           this.formularioPlan.controls.plan.setValue(suscripcion.plan);
+          this.formularioPago.controls.plan.setValue(suscripcion.plan);
           if (this.detallePagoPendiente()) {
             const ultimo = this.ultimoPago(suscripcion);
             if (ultimo) {
@@ -168,15 +173,11 @@ export class SuscripcionNegocio {
     this.formularioPago.markAllAsTouched();
     if (
       this.formularioPago.invalid ||
-      this.formularioPlan.invalid ||
       this.guardando() ||
       this.detallePagoPendiente()
     )
       return;
-    const raw = {
-      ...this.formularioPlan.getRawValue(),
-      ...this.formularioPago.getRawValue(),
-    };
+    const raw = this.formularioPago.getRawValue();
     const datos: RegistrarPagoDto = {
       plan: raw.plan,
       meses: raw.meses,
@@ -201,6 +202,7 @@ export class SuscripcionNegocio {
         next: (suscripcion) => {
           this.suscripcion.set(suscripcion);
           this.formularioPlan.controls.plan.setValue(suscripcion.plan);
+          this.formularioPago.controls.plan.setValue(suscripcion.plan);
           const ultimo = this.ultimoPago(suscripcion);
           this.pagoRegistrado.set(ultimo);
           this.modificado.set(true);

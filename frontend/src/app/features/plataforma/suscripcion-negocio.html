@@ -10,7 +10,9 @@
       <p><strong>Modalidad:</strong> {{ plan.modalidad === 'PILOTO' ? 'Piloto' : plan.modalidad === 'PRUEBA' ? 'Prueba' : 'Pagada' }}</p>
       <p>
         <strong>Vencimiento:</strong>
-        @if (plan.periodoFin || plan.pruebaFin) {
+        @if (plan.estado === 'EN_GRACIA' && plan.graciaFin) {
+          periodo de gracia hasta el <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>
+        } @else if (plan.periodoFin || plan.pruebaFin) {
           <time>{{ (plan.periodoFin || plan.pruebaFin) | fechaLima: 'fecha' }}</time>
         } @else {
           Sin vencimiento
@@ -58,6 +60,14 @@
     <section class="tarjeta" aria-labelledby="registrar-pago">
       <h3 id="registrar-pago">Registrar pago</h3>
       <form [formGroup]="formularioPago" (ngSubmit)="registrarPago()" class="formulario">
+        <mat-form-field>
+          <mat-label>Plan pagado</mat-label>
+          <mat-select formControlName="plan">
+            @for (opcion of planes; track opcion.codigo) {
+              <mat-option [value]="opcion.codigo">{{ opcion.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
         <mat-form-field>
           <mat-label>Meses</mat-label>
           <input matInput type="number" min="1" max="12" formControlName="meses" />

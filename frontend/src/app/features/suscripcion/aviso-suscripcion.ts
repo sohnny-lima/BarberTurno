@@ -77,7 +77,10 @@ export class AvisoSuscripcion {
             )
               this.aviso.set(respuesta);
           },
-          error: () => this.respuestas.set(slug, null),
+          error: () => {
+            this.respuestas.set(slug, null);
+            this.consultados.delete(slug);
+          },
         });
     });
   }

@@ -61,8 +61,9 @@ describe('SuscripcionNegocio', () => {
   it('valida meses y muestra el importe devuelto en el historial tras registrar el pago', () => {
     const fixture = TestBed.createComponent(SuscripcionNegocio);
     http.expectOne('/api/plataforma/negocios/21/suscripcion').flush(piloto);
+    fixture.componentInstance.formularioPago.controls.plan.setValue('PLUS');
     fixture.componentInstance.formularioPlan.setValue({ plan: 'PLUS' });
-    fixture.componentInstance.formularioPago.setValue({
+    fixture.componentInstance.formularioPago.patchValue({
       meses: 13,
       medio: 'YAPE',
       referencia: '',

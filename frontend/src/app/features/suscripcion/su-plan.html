@@ -14,7 +14,7 @@
     </p>
     @switch (plan.estado) {
       @case ('PILOTO') {
-        <p>Piloto sin vencimiento.</p>
+        <p>Su barbería participa en el piloto: no se descuentan días ni se cobra.</p>
       }
       @case ('EN_PRUEBA') {
         @if (plan.cancelada) {
@@ -32,8 +32,8 @@
       @case ('ACTIVA') {
         @if (plan.cancelada) {
           <p>
-            No se renovará; activa hasta el
-            <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.
+            No se renovará; periodo de gracia hasta el
+            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>.
           </p>
         } @else {
           <p>Activa hasta el <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.</p>
@@ -53,7 +53,7 @@
         }
       }
       @case ('VENCIDA') {
-        <p>Vencida: el panel está en solo lectura.</p>
+        <p>Puede consultar y exportar su información. Para volver a registrar cambios, renueve su plan.</p>
       }
     }
     <p>Límite de barberos activos: {{ plan.limiteBarberos }}.</p>
