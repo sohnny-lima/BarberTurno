@@ -36,7 +36,7 @@
       <p>{{ grupo.barbero }}</p>
       <ul aria-label="Reservas en conflicto">
         @for (id of grupo.reservas; track id) {
-          <li>BT-{{ id }}</li>
+          <li class="cifra">BT-{{ id }}</li>
         }
       </ul>
     }
@@ -83,6 +83,7 @@
                 <mat-label>{{ campo === 'desde' ? 'Desde' : 'Hasta' }}</mat-label>
                 <input
                   matInput
+                  class="cifra"
                   type="date"
                   [formControlName]="campo"
                   [attr.enterkeyhint]="campo === 'desde' ? 'next' : 'done'"
@@ -120,6 +121,7 @@
                   }}</mat-label>
                   <input
                     matInput
+                    [class.cifra]="campo !== 'motivo'"
                     [type]="campo === 'fecha' ? 'date' : campo === 'motivo' ? 'text' : 'time'"
                     [formControlName]="campo"
                     [attr.enterkeyhint]="campo === 'motivo' ? 'done' : 'next'"

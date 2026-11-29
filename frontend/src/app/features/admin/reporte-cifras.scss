@@ -4,26 +4,29 @@
 .estadisticas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--espacio-3);
 }
 .estadistica {
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
-  padding: 12px;
+  padding: var(--espacio-3);
   display: grid;
-  gap: 12px;
+  gap: var(--espacio-3);
   justify-items: start;
   background: var(--color-superficie);
 }
 .estadistica strong {
-  font: 700 28px/36px var(--font-cuerpo);
+  font: var(--fuente-cifra-grande);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-tinta);
 }
 .total {
   grid-column: 1 / -1;
   background: var(--color-superficie-2);
 }
 .total span {
-  font-weight: 600;
+  font: var(--fuente-etiqueta);
+  color: var(--color-texto-2);
 }
 
 @media (min-width: 768px) {
@@ -40,7 +43,7 @@
 // El riel de navegación reduce el espacio disponible al inicio del escritorio.
 @media (min-width: 768px) and (max-width: 879.98px) {
   .estadisticas {
-    gap: 8px;
+    gap: var(--espacio-2);
   }
   .estadistica {
     padding-inline: 0;

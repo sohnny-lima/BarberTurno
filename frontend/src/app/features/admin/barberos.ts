@@ -45,6 +45,16 @@ export class Barberos {
   constructor() {
     this.cargar();
   }
+  /** Obtiene hasta dos iniciales en mayúsculas para el monograma visual del profesional. */
+  iniciales(nombre: string): string {
+    return nombre
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((parte) => Array.from(parte)[0] ?? '')
+      .join('')
+      .toUpperCase();
+  }
   cargar(inactivos = this.inactivos()) {
     if (this.cargando()) return;
     this.inactivos.set(inactivos);
