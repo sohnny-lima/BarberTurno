@@ -344,6 +344,13 @@
   white-space: nowrap;
 }
 @media (max-width: 767.98px) {
+  /* Semana en el celular: los días vacíos consecutivos se agrupan en una línea visible. */
+  .dias-vacios {
+    display: block;
+    margin: var(--espacio-3) 0;
+    color: var(--color-texto-2);
+    font: var(--fuente-pequeno);
+  }
   /* En el celular, «Actualizar agenda» está en la cabecera (TituloPagina): sin duplicado. */
   .actualizar {
     display: none;
