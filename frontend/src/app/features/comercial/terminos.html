@@ -1,0 +1,79 @@
+<section class="lectura-terminos">
+  <div class="cabecera-marca">
+    <strong>{{ marca.nombre }}</strong>
+    <app-marca-provisional [provisional]="marca.provisional" />
+  </div>
+
+  <h1>Términos del servicio</h1>
+
+  <p class="aviso aviso-advertencia" role="status">
+    Borrador pendiente de revisión legal
+  </p>
+
+  <h2>1. Alcance del servicio</h2>
+  <p>
+    {{ marca.nombre }} ofrece una plataforma web para la gestión de reservas, agenda, citas,
+    clientes, catálogo de servicios, equipo y reportes de barberías. Cada suscripción corresponde a
+    una barbería independiente con una sede incluida.
+  </p>
+
+  <h2>2. Prueba gratis de 7 días sin tarjeta</h2>
+  <p>
+    Al registrar una barbería nueva desde el formulario público de alta, el propietario dispone de
+    7 días naturales de prueba gratuita con las funciones disponibles del plan Plus, sin ingresar
+    tarjeta de crédito ni asumir cargos automáticos. Solo se permite iniciar una prueba gratuita por
+    cuenta de propietario.
+  </p>
+
+  <h2>3. Suscripción y cobro mensual manual</h2>
+  <p>
+    Para continuar operando con escrituras después de la prueba, el propietario puede contratar una
+    suscripción mensual en soles peruanos (PEN). El pago es manual mediante Yape, Plin o
+    transferencia bancaria y es registrado por la administración de la plataforma tras su
+    confirmación, sumando los meses contratados al periodo vigente.
+  </p>
+
+  <h2>4. Cancelación, no renovación y política de reembolsos</h2>
+  <p>
+    El propietario puede indicar en cualquier momento que no desea renovar la suscripción. Al
+    hacerlo, la barbería conserva el servicio activo hasta la fecha de fin del periodo en curso (de
+    prueba o pagado) y no se generan cargos posteriores. No se realizan reembolsos por periodos
+    parciales no utilizados.
+  </p>
+
+  <h2>5. Vencimiento y modo de solo lectura</h2>
+  <p>
+    Si finaliza la prueba gratuita o vence el periodo pagado (tras los 3 días de gracia aplicables a
+    suscripciones pagadas) sin haberse registrado una renovación, la barbería pasa a modo de solo
+    lectura. En este estado no se admiten reservas nuevas ni modificaciones de catálogo, pero se
+    mantiene permitido cancelar reservas pendientes y salir del equipo.
+  </p>
+
+  <h2>6. Propiedad y exportación de datos</h2>
+  <p>
+    Los datos operativos registrados por la barbería pertenecen al negocio y se mantienen aislados
+    de otros negocios de la plataforma. Incluso con la suscripción vencida o cancelada, el personal
+    autorizado conserva el acceso de lectura a su agenda, citas, clientes y reportes, incluida la
+    exportación de reportes a formato Excel (.xlsx).
+  </p>
+
+  <h2>7. Canales de atención</h2>
+  @if (marca.correoContacto) {
+    <p>
+      Para consultas sobre estos términos o sobre su suscripción, puede escribir a
+      <a [href]="'mailto:' + marca.correoContacto">{{ marca.correoContacto }}</a
+      >.
+    </p>
+  } @else {
+    <p>
+      Pronto publicaremos nuestros canales de atención oficiales en la plataforma para consultas
+      sobre suscripciones y soporte.
+    </p>
+  }
+
+  <div class="acciones-terminos">
+    <a mat-button routerLink="/para-barberias">Para barberías</a>
+    <a mat-button routerLink="/registro-negocio">Registrar barbería</a>
+    <a mat-button routerLink="/privacidad">Aviso de privacidad</a>
+  </div>
+</section>
