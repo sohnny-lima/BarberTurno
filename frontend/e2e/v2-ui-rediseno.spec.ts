@@ -217,7 +217,11 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
   if (page.viewportSize()!.width < 768) {
     if (await abrirSiExiste(page.getByRole('button', { name: /^(Más|Abrir menú)$/ }))) {
       await capturar(page, '41-menu-celular', perfil);
+      // El cajón abierto añade una entrada al historial (Atrás lo cierra, CP-5); Escape la retira con
+      // history.back(), que abortaría el goto siguiente si no se espera.
+      const atras = page.waitForEvent('framenavigated', { timeout: 3000 }).catch(() => undefined);
       await page.keyboard.press('Escape');
+      await atras;
     }
   }
   await page.goto('/n/barberturno/agenda');

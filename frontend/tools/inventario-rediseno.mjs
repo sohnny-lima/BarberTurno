@@ -1,6 +1,7 @@
 // Inventario por pantalla del rediseño (V2-UI E6): une los JSONL que deja e2e/v2-ui-rediseno.spec.ts,
 // copia las capturas a docs/v2/pruebas/v2-ui-rediseno/capturas/<proyecto>/ y escribe la tabla en
-// docs/v2/pruebas/v2-ui-rediseno/inventario.md. Uso: node tools/inventario-rediseno.mjs
+// docs/v2/pruebas/<carpeta>/inventario.md. Uso: node tools/inventario-rediseno.mjs [carpeta]
+// (por defecto v2-ui-rediseno; V2-FN usa v2-fn).
 import {
   copyFileSync,
   existsSync,
@@ -12,7 +13,9 @@ import {
 import { join, resolve } from 'node:path';
 
 const origen = resolve(import.meta.dirname, '..', 'tmp', 'capturas-rediseno');
-const destino = resolve(import.meta.dirname, '..', '..', 'docs', 'v2', 'pruebas', 'v2-ui-rediseno');
+const carpetaDestino = process.argv[2] ?? 'v2-ui-rediseno';
+if (!/^[a-z0-9-]+$/.test(carpetaDestino)) throw new Error('Carpeta de destino no válida.');
+const destino = resolve(import.meta.dirname, '..', '..', 'docs', 'v2', 'pruebas', carpetaDestino);
 const proyectos = ['celular', 'estrecho', 'escritorio'];
 const filas = new Map();
 for (const proyecto of proyectos) {
@@ -64,7 +67,7 @@ const conProblemas = ordenadas.filter((f) =>
 mkdirSync(destino, { recursive: true });
 writeFileSync(
   join(destino, 'inventario.md'),
-  `# Inventario de pantallas del rediseño (generado)\n\nGenerado por \`frontend/tools/inventario-rediseno.mjs\` a partir de \`e2e/v2-ui-rediseno.spec.ts\`. ` +
+  `# Inventario de pantallas (generado)\n\nGenerado por \`frontend/tools/inventario-rediseno.mjs\` a partir de \`e2e/v2-ui-rediseno.spec.ts\`. ` +
     `Cada celda enlaza la captura; «OK» = sin desborde horizontal y sin infracciones graves o críticas de axe.\n\n` +
     `${total} pantallas o estados; ${conProblemas} con alguna advertencia.\n\n${lineas.join('\n')}\n`,
 );
