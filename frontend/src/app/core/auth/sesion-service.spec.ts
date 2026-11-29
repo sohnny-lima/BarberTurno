@@ -52,7 +52,7 @@ describe('SesionService', () => {
     expect(sesion.autenticado()).toBe(false);
     expect(sesion.rol()).toBeNull();
   });
-  it('un 401 de arranque sin identidad conserva únicamente el borrador de reserva', () => {
+  it('un 401 de arranque sin identidad conserva el borrador y la última barbería (V2-DA-137)', () => {
     sessionStorage.setItem('barberturno.reserva', 'borrador anónimo');
     sessionStorage.setItem('barberturno.otra-clave', 'privada');
     localStorage.setItem('barberturno.ultima-barberia', 'sur');
@@ -60,14 +60,16 @@ describe('SesionService', () => {
     http.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(sessionStorage.getItem('barberturno.reserva')).toBe('borrador anónimo');
     expect(sessionStorage.getItem('barberturno.otra-clave')).toBeNull();
-    expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
+    expect(localStorage.getItem('barberturno.ultima-barberia')).toBe('sur');
   });
   it('un 401 tras cargar una identidad elimina también el borrador', () => {
     cargar();
     sessionStorage.setItem('barberturno.reserva', 'borrador');
+    localStorage.setItem('barberturno.ultima-barberia', 'sur');
     sesion.cargar().subscribe();
     http.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+    expect(localStorage.getItem('barberturno.ultima-barberia')).toBeNull();
   });
   it('logout sin identidad borra el borrador', () => {
     sessionStorage.setItem('barberturno.reserva', 'borrador');
