@@ -291,9 +291,13 @@ time {
 .texto-secundario {
   color: var(--color-texto-2);
 }
-// Iconos: un solo trazo para todos los SVG en línea (las clases .trazo-propio lo conservan).
-svg[stroke-width]:not(.trazo-propio) {
+// Iconos: un solo trazo, con extremos redondeados, para todos los SVG en línea con contorno
+// (la clase .trazo-propio en el <svg> lo conserva, p. ej., en un gráfico).
+svg:not(.trazo-propio)[stroke],
+svg:not(.trazo-propio) [stroke]:not([stroke='none']) {
   stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .pagina-identidad {
   max-width: 660px;

@@ -34,12 +34,12 @@ const REGLAS = [
   {
     id: 'radio',
     texto: 'border-radius literal (use var(--radius-*))',
-    patron: /border-radius\s*:\s*(?![^;]*var\()(?!0\s*;)(?!50%\s*;)(?!inherit)[^;}]+/gi,
+    patron: /border-radius\s*:(?!\s*(?:0|50%|inherit)\s*(?:;|}|$))(?![^;]*var\()\s*[^;}]+/gi,
   },
   {
     id: 'sombra',
     texto: 'box-shadow literal (use var(--sombra-*) o un anillo con var(--color-*))',
-    patron: /box-shadow\s*:\s*(?!none)(?![^;]*var\()[^;}]+/gi,
+    patron: /box-shadow\s*:(?!\s*none\b)(?![^;]*var\()\s*[^;}]+/gi,
   },
 ];
 
