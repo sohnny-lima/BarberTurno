@@ -1,0 +1,156 @@
+<app-cabecera-pagina
+  titulo="Clientes"
+  subtitulo="Fichas locales e historial de citas de esta barbería."
+/>
+
+<form (submit)="$event.preventDefault(); buscar()" class="tarjeta filtros">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Buscar por nombre o teléfono</mat-label>
+    <input
+      matInput
+      type="search"
+      [formControl]="busqueda"
+      maxlength="60"
+      autocomplete="off"
+      enterkeyhint="search"
+    />
+  </mat-form-field>
+  <mat-button-toggle-group
+    class="segmento"
+    aria-label="Estado de los clientes"
+    [value]="soloActivos()"
+    [hideSingleSelectionIndicator]="true"
+    (change)="cambiarActivos($event.value)"
+  >
+    <mat-button-toggle [value]="true">Solo activos</mat-button-toggle>
+    <mat-button-toggle [value]="false">Todos</mat-button-toggle>
+  </mat-button-toggle-group>
+  <button mat-flat-button type="submit">Buscar</button>
+</form>
+
+@if (cargando()) {
+  <app-estado-contenido tipo="carga" texto="Buscando clientes…" />
+} @else if (mensaje()) {
+  <app-estado-contenido
+    tipo="error"
+    [texto]="mensaje()"
+    reintento="Reintentar"
+    (reintentar)="cargar()"
+  />
+} @else if (!filas().length) {
+  <app-estado-contenido tipo="vacio" [texto]="textoVacio()" />
+} @else {
+  <app-lista-adaptable nombre="Clientes de la barbería" [tabla]="tabla" [tarjetas]="tarjetas" />
+}
+
+<mat-paginator
+  aria-label="Páginas de clientes"
+  [length]="total()"
+  [pageIndex]="pagina()"
+  [pageSize]="tamano()"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="paginar($event)"
+/>
+
+<ng-template #tabla>
+  <table aria-label="Clientes de la barbería">
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Teléfono</th>
+        <th scope="col" class="columna-derecha">Citas</th>
+        <th scope="col">Última visita</th>
+        <th scope="col">Próxima cita</th>
+        <th scope="col">Ficha</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of filas(); track c.id) {
+        <tr>
+          <td>
+            <div class="nombre-celda">
+              <a
+                class="enlace-nombre"
+                [routerLink]="[negocio.ruta('clientes'), c.id]"
+                [state]="{ resumen: c }"
+                >{{ c.nombre }}</a
+              >
+              @if (!c.activo) {
+                <span class="estado inactivo">Inactivo</span>
+              }
+            </div>
+            <p class="ayuda">{{ c.tieneCuenta ? 'Cuenta web' : 'Ficha local' }}</p>
+          </td>
+          <td>
+            @if (c.telefono; as numero) {
+              <a class="telefono cifra" [href]="'tel:' + numero">{{ formatearTelefono(numero) }}</a>
+            } @else {
+              <span class="texto-secundario">—</span>
+            }
+          </td>
+          <td class="columna-derecha cifra">{{ c.citas }}</td>
+          <td class="cifra">{{ c.ultimaVisita ? (c.ultimaVisita | fechaLima: 'fecha') : '—' }}</td>
+          <td class="cifra">
+            {{ c.proximaCita ? (c.proximaCita | fechaLima: 'fechaHora') : '—' }}
+          </td>
+          <td>
+            <a
+              mat-stroked-button
+              [routerLink]="[negocio.ruta('clientes'), c.id]"
+              [state]="{ resumen: c }"
+              [attr.aria-label]="'Ver ficha de ' + c.nombre"
+            >
+              Ver ficha
+            </a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #tarjetas>
+  @for (c of filas(); track c.id) {
+    <div class="ficha" role="listitem">
+      <div class="ficha-cabecera">
+        <h2>
+          <a
+            class="enlace-nombre"
+            [routerLink]="[negocio.ruta('clientes'), c.id]"
+            [state]="{ resumen: c }"
+            >{{ c.nombre }}</a
+          >
+        </h2>
+        <span class="estado" [class.inactivo]="!c.activo">{{
+          c.activo ? 'Activo' : 'Inactivo'
+        }}</span>
+      </div>
+      <p class="ayuda">{{ c.tieneCuenta ? 'Cuenta web' : 'Ficha local' }}</p>
+      <p class="datos">
+        Teléfono:
+        @if (c.telefono; as numero) {
+          <a class="telefono cifra" [href]="'tel:' + numero">{{ formatearTelefono(numero) }}</a>
+        } @else {
+          <span>—</span>
+        }
+      </p>
+      <p class="datos cifra">Citas: {{ c.citas }}</p>
+      <p class="datos cifra">
+        Última visita: {{ c.ultimaVisita ? (c.ultimaVisita | fechaLima: 'fecha') : '—' }}
+      </p>
+      <p class="datos cifra">
+        Próxima cita: {{ c.proximaCita ? (c.proximaCita | fechaLima: 'fechaHora') : '—' }}
+      </p>
+      <div class="acciones-fila">
+        <a
+          mat-stroked-button
+          [routerLink]="[negocio.ruta('clientes'), c.id]"
+          [state]="{ resumen: c }"
+          [attr.aria-label]="'Ver ficha de ' + c.nombre"
+        >
+          Ver ficha
+        </a>
+      </div>
+    </div>
+  }
+</ng-template>

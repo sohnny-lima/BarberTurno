@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Editar cliente</h2>
+<form [formGroup]="formulario" (ngSubmit)="guardar()">
+  <mat-dialog-content class="formulario">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Nombre</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="nombre"
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="next"
+      />
+      <mat-error>{{ errorCampo(formulario.controls.nombre) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Teléfono</mat-label>
+      <input
+        matInput
+        type="tel"
+        inputmode="numeric"
+        formControlName="telefono"
+        maxlength="16"
+        autocomplete="off"
+        enterkeyhint="done"
+      />
+      <mat-hint>Hasta 16 dígitos sin espacios ni signos.</mat-hint>
+      <mat-error>Use hasta dieciséis dígitos sin signo.</mat-error>
+    </mat-form-field>
+    @if (mensaje()) {
+      <p class="mensaje" role="alert">{{ mensaje() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="guardando()" (click)="referencia.close()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </mat-dialog-actions>
+</form>
