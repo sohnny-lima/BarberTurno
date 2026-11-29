@@ -1,7 +1,12 @@
 package pe.barberturno.customers;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -89,4 +94,56 @@ public interface ClienteRepository extends RepositorioTransaccional<Cliente, Lon
      */
     @Query("select c.id from Cliente c where c.negocioId = :negocioId and c.waId = :waId")
     Optional<Long> buscarIdPorWaId(@Param("negocioId") long negocioId, @Param("waId") String waId);
+
+    /**
+     * Lista las fichas no anonimizadas del negocio actual con filtro opcional de vigencia y búsqueda por texto.
+     * No utiliza {@code fetch} con paginación para que el límite y el conteo se ejecuten en PostgreSQL.
+     * @param negocioId ámbito del negocio resuelto por el servidor, adicional a RLS
+     * @param soloActivos {@code true} para devolver únicamente fichas activas; {@code false} para todas las no anonimizadas
+     * @param filtrar {@code true} si se debe aplicar el filtro {@code LIKE} por nombre o teléfono
+     * @param patron patrón en minúsculas con comodines escapados mediante {@code '!'}
+     * @param pageable paginación y orden estable por nombre e identificador
+     * @return página de fichas del negocio actual
+     */
+    @Query("""
+            select c from Cliente c
+            where c.negocioId = :negocioId
+              and c.anonimizadaEn is null
+              and (:soloActivos = false or c.activo = true)
+              and (:filtrar = false
+                   or lower(c.nombre) like :patron escape '!'
+                   or (c.telefono is not null and lower(c.telefono) like :patron escape '!'))
+            """)
+    Page<Cliente> listarPorNegocio(@Param("negocioId") long negocioId,
+            @Param("soloActivos") boolean soloActivos,
+            @Param("filtrar") boolean filtrar,
+            @Param("patron") String patron,
+            Pageable pageable);
+
+    /**
+     * Calcula en una única consulta agregada por página los recuentos y fechas de reservas de las fichas indicadas.
+     * @param negocioId ámbito del negocio resuelto por el servidor, adicional a RLS
+     * @param clienteIds identificadores de las fichas de la página actual; no vacío
+     * @param ahora instante actual del reloj inyectado para evaluar citas futuras
+     * @return métricas agrupadas por identificador de ficha
+     */
+    @Query("""
+            select new pe.barberturno.customers.ClienteMetricas(
+                r.cliente.id,
+                count(r),
+                coalesce(sum(case when r.estado = pe.barberturno.reservations.EstadoReserva.COMPLETADA then 1L else 0L end), 0L),
+                coalesce(sum(case when r.estado = pe.barberturno.reservations.EstadoReserva.NO_ASISTIO then 1L else 0L end), 0L),
+                coalesce(sum(case when r.estado = pe.barberturno.reservations.EstadoReserva.CANCELADA then 1L else 0L end), 0L),
+                max(case when r.estado = pe.barberturno.reservations.EstadoReserva.COMPLETADA then r.inicio end),
+                min(case when (r.estado = pe.barberturno.reservations.EstadoReserva.PENDIENTE
+                            or r.estado = pe.barberturno.reservations.EstadoReserva.CONFIRMADA)
+                          and r.inicio > :ahora then r.inicio end)
+            )
+            from Reserva r
+            where r.negocioId = :negocioId and r.cliente.id in :clienteIds
+            group by r.cliente.id
+            """)
+    List<ClienteMetricas> resumirReservasPorClientes(@Param("negocioId") long negocioId,
+            @Param("clienteIds") Collection<Long> clienteIds,
+            @Param("ahora") Instant ahora);
 }

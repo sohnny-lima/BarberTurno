@@ -5,6 +5,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import pe.barberturno.common.error.NegocioException;
 import pe.barberturno.common.security.UsuarioAutenticado;
+import pe.barberturno.common.web.PaginaDto;
 import pe.barberturno.customers.dto.*;
 
 /**
@@ -25,6 +26,25 @@ public class ClienteController {
      * @param altas creación de la ficha propia, disponible para toda cuenta autenticada
      */
     public ClienteController(ClienteService clientes, ClienteAltaService altas) { this.clientes = clientes; this.altas = altas; }
+
+    /**
+     * Lista paginadamente las fichas identificables del negocio actual con métricas agregadas de reservas.
+     * @param q búsqueda opcional de 2 a 60 caracteres en nombre o teléfono
+     * @param activos {@code true} por defecto para solo activas; {@code false} incluye inactivas no anonimizadas
+     * @param pagina índice desde cero, predeterminado cero
+     * @param tamano tamaño de uno a cien, predeterminado veinte
+     * @param actor identidad revalidada en el negocio actual
+     * @return página de fichas ordenadas por nombre e identificador
+     * @throws NegocioException PROHIBIDO si falta permiso de gestión; VALIDACION si los parámetros son inválidos
+     */
+    @GetMapping
+    public PaginaDto<ClienteResumenDto> listar(@RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "true") boolean activos,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "20") int tamano,
+            @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return clientes.listar(q, activos, pagina, tamano, actor);
+    }
 
     /**
      * Da de alta exclusivamente a la cuenta autenticada, con CSRF y sin aceptar ids del cuerpo.
