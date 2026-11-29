@@ -87,7 +87,8 @@
 @if (!cargando() && !mensaje()) {
   <p class="resumen-conteos"><span class="sr-only">Resumen de citas: </span>{{ resumen() }}</p>
 }
-<div class="estado-filtros" aria-label="Resumen de estados">
+<!-- Repite visualmente el resumen accesible (.resumen-conteos): oculto a los lectores de pantalla. -->
+<div class="estado-filtros" aria-hidden="true">
   @for (grupo of conteos(); track grupo.estado) {
     <span class="resumen-estado" [attr.data-estado]="grupo.estado">
       {{ grupo.nombre }} <strong>{{ grupo.total }}</strong>
@@ -240,7 +241,13 @@
             </div>
           }
         </div>
-        <div class="cuadricula" [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6">
+        <div
+          class="cuadricula"
+          tabindex="0"
+          role="region"
+          [attr.aria-label]="'Horas del ' + fecha(instanteDia())"
+          [style.height.px]="(rangoHoras().hasta - rangoHoras().desde) * 1.6"
+        >
           <div class="eje-horas">
             @for (minuto of horas(); track minuto) {
               <span [style.top.px]="(minuto - rangoHoras().desde) * 1.6">{{
@@ -280,6 +287,7 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
+                  [class.compacto]="datos.height < 48"
                   [style.left]="
                     'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
                   "
@@ -356,6 +364,7 @@
                   [attr.aria-label]="etiquetaCita(reserva)"
                   [style.top.px]="datos.top"
                   [style.height.px]="datos.height"
+                  [class.compacto]="datos.height < 48"
                   [style.left]="
                     'calc(' + (carril ? carril.lane * (100 / carril.lanes) : 0) + '% + 2px)'
                   "

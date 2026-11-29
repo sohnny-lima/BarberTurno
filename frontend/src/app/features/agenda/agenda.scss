@@ -344,6 +344,10 @@
   white-space: nowrap;
 }
 @media (max-width: 767.98px) {
+  /* En el celular, «Actualizar agenda» está en la cabecera (TituloPagina): sin duplicado. */
+  .actualizar {
+    display: none;
+  }
   h1 {
     position: absolute;
     width: 0;
@@ -638,4 +642,21 @@
 }
 .bloque-cita {
   margin: 0;
+}
+
+/* La hora nunca se recorta; en citas cortas solo cabe la primera línea. */
+.bloque-cita .linea strong {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.bloque-cita.compacto small,
+.bloque-cita.compacto .estado-bloque {
+  display: none;
+}
+/* Escritorio: con el detalle abierto, la agenda deja sitio al panel en lugar de quedar debajo. */
+@media (min-width: 1200px) {
+  :host(.con-detalle) {
+    display: block;
+    padding-right: calc(var(--espacio-16) * 6 + var(--espacio-5));
+  }
 }

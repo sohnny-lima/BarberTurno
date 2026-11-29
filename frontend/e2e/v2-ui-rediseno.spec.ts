@@ -297,6 +297,11 @@ test('propietario: panel, agenda, reserva asistida, administración y gestión',
       await capturar(page, '59b-whatsapp-conversacion', perfil);
     }
   }
+  await page.goto('/n/barberturno/admin/horarios');
+  await page.getByLabel('Barbero', { exact: true }).click();
+  await page.getByRole('option').first().click();
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
+  await capturar(page, '54b-horarios-barbero', perfil);
   await page.goto('/negocios');
   await capturar(page, '61-sus-barberias-propietario', perfil);
 });
@@ -310,6 +315,10 @@ test('multirol y plataforma: selección de barbería y papel, negocios de la pla
   await page.goto('/negocios');
   await expect(page.locator('main h1').first()).toBeVisible();
   await capturar(page, '70-multirol-barberias', 'multirol');
+  await page.goto('/n/barberturno/configuracion');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await capturar(page, '72-configuracion-propietario', 'multirol');
+  await page.goto('/negocios');
   if (await abrirSiExiste(page.getByRole('button', { name: /^Entrar/ }))) {
     if (await page.locator('mat-dialog-container').count()) {
       await capturar(page, '71-multirol-papel', 'multirol');

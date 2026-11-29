@@ -101,7 +101,10 @@ const fechaValida: ValidatorFn = (control) => {
   ],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
-  host: { '(keydown.escape)': 'cerrarDetalle()' },
+  host: {
+    '(keydown.escape)': 'cerrarDetalle()',
+    '[class.con-detalle]': '!!detalle() && escritorio()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Agenda {
@@ -312,6 +315,10 @@ export class Agenda {
   minutosHora(hora: string) {
     const [horas, minutos] = hora.split(':').map(Number);
     return horas * 60 + (minutos || 0);
+  }
+  /** Medianoche de Lima del día visible, para nombres accesibles. */
+  instanteDia() {
+    return instanteLima(this.periodo().desde, '00:00');
   }
   /** Minuto actual en Lima, para la línea «Ahora» de la cuadrícula. */
   minutoAhora() {
