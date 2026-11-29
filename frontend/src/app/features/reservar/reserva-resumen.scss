@@ -22,7 +22,8 @@ div {
 small,
 span {
   color: var(--color-texto-2);
-  font-size: 14px;
+  font: var(--fuente-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 button {
   width: 100%;

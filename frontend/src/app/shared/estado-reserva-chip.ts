@@ -9,18 +9,34 @@ export const ESTADOS_RESERVA: Record<EstadoReserva, string> = {
   NO_ASISTIO: 'No asistió',
   CANCELADA: 'Cancelada',
 };
+
+export const ICONOS_ESTADO_RESERVA: Record<EstadoReserva, string> = {
+  PENDIENTE: '◷',
+  CONFIRMADA: '✓',
+  EN_ATENCION: '●',
+  COMPLETADA: '✔',
+  NO_ASISTIO: '!',
+  CANCELADA: '✕',
+};
+
 @Component({
   selector: 'app-estado-reserva-chip',
-  template: '<span class="chip" [attr.data-estado]="estado()">{{ nombres[estado()] }}</span>',
+  template: `
+    <span class="chip" [attr.data-estado]="estado()">
+      <span aria-hidden="true">{{ iconos[estado()] }}</span>
+      <span class="texto">{{ nombres[estado()] }}</span>
+    </span>
+  `,
   styles: [
     `
       .chip {
-        display: inline-block;
-        border-radius: 20px;
-        padding: 6px 12px;
-        font-weight: 700;
-        font-size: 13px;
-        line-height: 1.5;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--espacio-1);
+        border-radius: var(--radius-pildora);
+        padding: var(--espacio-1) var(--espacio-3);
+        font: var(--fuente-etiqueta);
+        white-space: nowrap;
       }
       [data-estado='PENDIENTE'] {
         color: var(--color-pendiente);
@@ -45,6 +61,10 @@ export const ESTADOS_RESERVA: Record<EstadoReserva, string> = {
       [data-estado='CANCELADA'] {
         color: var(--color-cancelada);
         background: var(--color-cancelada-fondo);
+        border: 1px solid var(--color-linea-fuerte);
+      }
+      [data-estado='CANCELADA'] .texto {
+        text-decoration: line-through;
       }
     `,
   ],
@@ -53,4 +73,5 @@ export const ESTADOS_RESERVA: Record<EstadoReserva, string> = {
 export class EstadoReservaChip {
   readonly estado = input.required<EstadoReserva>();
   readonly nombres = ESTADOS_RESERVA;
+  readonly iconos = ICONOS_ESTADO_RESERVA;
 }

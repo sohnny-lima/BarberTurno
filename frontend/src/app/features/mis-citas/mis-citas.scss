@@ -3,13 +3,13 @@
   display: block;
 }
 mat-select:focus-visible {
-  outline: 3px solid var(--color-principal);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
 .distribucion {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 32px;
+  gap: var(--espacio-8);
 }
 .citas {
   min-width: 0;
@@ -17,43 +17,43 @@ mat-select:focus-visible {
 .controles-periodo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--espacio-2);
 }
 .subtitulo {
   color: var(--color-texto-2);
-  margin: 0 0 20px;
+  margin: 0 0 var(--espacio-5);
 }
 .periodo {
-  padding: 4px;
+  padding: var(--espacio-1);
   border: 1px solid var(--color-linea);
-  border-radius: 999px;
-  background: white;
+  border-radius: var(--radius-pildora);
+  background: var(--color-superficie);
   @include mat.button-toggle-overrides(
     (
-      shape: 999px,
-      height: 44px,
+      shape: var(--radius-pildora),
+      height: var(--alto-control),
       selected-state-background-color: var(--color-principal),
-      selected-state-text-color: white,
+      selected-state-text-color: var(--color-sobre-principal),
       divider-color: transparent,
     )
   );
 }
 .periodo mat-button-toggle {
   min-width: 120px;
-  border-radius: 999px;
+  border-radius: var(--radius-pildora);
 }
 .filtros {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: center;
-  gap: 12px;
-  margin: 20px 0;
+  gap: var(--espacio-3);
+  margin: var(--espacio-5) 0;
 }
 .filtros mat-form-field {
   min-width: 0;
 }
 .filtros button {
-  min-height: 44px;
+  min-height: var(--alto-control);
 }
 .error-campo {
   grid-column: 1 / -1;
@@ -66,25 +66,25 @@ mat-select:focus-visible {
 }
 .avisos {
   align-self: start;
-  background: white;
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
-  padding: 20px;
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-5);
 }
 .compactas:not(:empty) {
-  background: white;
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
+  border-radius: var(--radius-tarjeta);
 }
 .compactas app-reserva-tarjeta + app-reserva-tarjeta {
   border-top: 1px solid var(--color-linea);
 }
 .vacio {
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
+  border-radius: var(--radius-tarjeta);
   overflow: hidden;
-  background: white;
-  margin-top: 20px;
+  background: var(--color-superficie);
+  margin-top: var(--espacio-5);
 }
 .vacio img {
   display: block;
@@ -93,28 +93,29 @@ mat-select:focus-visible {
   object-fit: cover;
 }
 .vacio > div {
-  padding: 20px;
+  padding: var(--espacio-5);
 }
 .vacio h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
+  margin: 0 0 var(--espacio-2);
+  font: var(--fuente-subtitulo);
 }
 .vacio p {
   color: var(--color-texto-2);
-  margin: 0 0 16px;
+  margin: 0 0 var(--espacio-4);
 }
 .vacio a {
   width: 100%;
 }
 .alerta {
-  background: var(--color-no-asistio-fondo);
+  background: var(--color-error-fondo);
   color: var(--color-error-texto);
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 20px;
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radius-control);
+  padding: var(--espacio-4);
+  margin-top: var(--espacio-5);
 }
 .alerta p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espacio-2);
 }
 @media (min-width: 768px) and (max-width: 1199.98px) {
   .distribucion {
@@ -146,8 +147,8 @@ mat-select:focus-visible {
   }
   .subtitulo {
     order: 1;
-    font-size: 14px;
-    margin: 16px 0 0;
+    font: var(--fuente-pequeno);
+    margin: var(--espacio-4) 0 0;
   }
   .subtitulo span {
     display: none;
@@ -159,11 +160,11 @@ mat-select:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
+    width: var(--alto-accion);
+    min-width: var(--alto-accion);
+    height: var(--alto-accion);
     padding: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pildora);
   }
   .filtros {
     display: none;
