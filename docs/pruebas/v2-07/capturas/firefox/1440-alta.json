@@ -71,7 +71,7 @@
       {
         "selector": "span[mattextprefix=\"\"]",
         "componente": "span.",
-        "estado": "con error",
+        "estado": "normal",
         "color": "#52525c",
         "fondo": "#ffffff",
         "ratio": 7.72,
@@ -83,7 +83,7 @@
       {
         "selector": "#mat-input-3",
         "componente": "Valor de campo",
-        "estado": "con error",
+        "estado": "normal",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,

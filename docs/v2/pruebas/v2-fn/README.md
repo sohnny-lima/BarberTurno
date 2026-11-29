@@ -22,7 +22,7 @@
 |---|---|
 | Unitarias del frontend (`ng test`) | **797 de 797** |
 | `npm run lint` (ESLint, tipos de los E2E, comprobación de estilos) y build | OK; sin valores visuales escritos a mano |
-| E2E de regresión + funciones nuevas (`recorrido`, `v2-11-bandeja`, `v2-acc-segunda-barberia`, `v2-fn-citas`, `v2-fn-clientes`, `v2-fn-inicio`, `v2-fn-recuperacion`; Chromium y Firefox, 1440 y 360 px) | **116 de 116** |
+| E2E de regresión + funciones nuevas (`recorrido`, `v2-11-bandeja`, `v2-acc-segunda-barberia`, `v2-fn-citas`, `v2-fn-clientes`, `v2-fn-inicio`, `v2-fn-recuperacion`; Chromium y Firefox, 1440 y 360 px) | **116 de 116** en el código final (Chromium 58/58 en la pasada final; Firefox 58/58 tras corregir la carrera de la prueba 20, véase §4) |
 | E2E de la PWA | **30 de 30** |
 | Recorrido de pantallas (`v2-ui-rediseno.spec.ts`) | **18 de 18**: 77 pantallas o estados (75 en 390 y 360 px, 74 en 1440 px), **0 desbordes, 0 infracciones graves o críticas de axe**. Detalle en [`inventario.md`](inventario.md) |
 | Servidor: IT de las funciones (`RecuperacionAccesoIT` 10, `ClienteListaIT` 7, `ReservaBusquedaIT` 5) y afectadas (`AuthIT`, `SecurityConfigIT`, `EsquemaIT`, `ReservaConsultaIT`, `ReporteIT`, `FichaClienteIT`, `SegundaBarberiaIT`…) | En verde |
@@ -39,6 +39,7 @@
 ## 4. Prueba intermitente 04 y solapamiento del panel
 - **Prueba 04:** reproducida en 2 de 150 medidas aisladas (formulario de bloqueos con 30–65 px de ancho). Causa: tras redimensionar, el lateral cambia de fijo a desplegable con `BreakpointObserver` (asíncrono) y el contenido conserva un instante el hueco del lateral. Es un estado transitorio de un fotograma, no un defecto visible. La prueba espera ahora a que el armazón se asiente (`esperarArmazon`): 0 de 150.
 - **Solapamiento:** confirmado entre 768 y 1199 px (el panel de 384 px tapaba columnas). Corregido como se indica en §3.5; la prueba 12 comprueba a 767, 768, 1023, 1024, 1199 y 1200 px que el panel no tapa ninguna columna y que la hoja empieza tras el lateral.
+- **Prueba 20 (Firefox, intermitente ya antes):** el diálogo «Nueva barbería» enfoca el primer campo al terminar su animación; si la prueba ya escribía la dirección web, el foco tardío llevaba ese texto al «Nombre» y el botón no enviaba nada. La prueba espera ahora el foco inicial (6 de 6 aislada; Firefox completo 58/58).
 - **Revisión visual:** véase §6.
 
 ## 5. Pendientes externos y límites
@@ -63,3 +64,16 @@ Reparto: **Gemini g164** revisó las pantallas de Copilot (Citas, recuperación)
 | Barra inferior de 2 o 3 destinos para cliente y barbero | c018 | Por diseño: solo el panel del dueño tiene 4 + «Más» |
 
 c018c (escritorio) y g163b: **aprobados**.
+
+## 7. Versión local navegable
+Script `D:\Proyectos\BarberTurno-fn\.local\navegar-v2-fn.ps1` (fuera de Git, como el resto de `.local/`):
+- Desde PowerShell: `& 'D:\Proyectos\BarberTurno-fn\.local\navegar-v2-fn.ps1'`. Pide una clave para las cuentas ficticias (no se muestra ni se guarda), arranca la aplicación con los datos de demostración sobre la base desechable `barberturno_v2_test` y abre `http://localhost:8081/`. Ctrl+C la detiene y vacía la base.
+- Cuentas: `cliente@ejemplo.test` (cliente), `encargado@ejemplo.test` (panel: Citas, Clientes, Agenda), `multirol@ejemplo.test` (propietario y cliente), `carlos@ejemplo.test` (barbero), `plataforma@ejemplo.test` (plataforma).
+- El reloj se fija al 28/09/2026 09:00 de Lima para que la agenda de la demostración tenga citas (`-FechaReal` usa la fecha de hoy).
+- Los correos de recuperación se escriben como `.txt` en la carpeta `.local\correos` de ese worktree: abra el archivo y pegue el enlace en el navegador.
+- Comprobación automática `-Verificar` (29/11/2026): «portada 200, recuperación 202, correos nuevos en el buzón: 1».
+- No puede ejecutarse a la vez que las pruebas (comparten la base desechable).
+
+## 8. Capturas
+- Galería local: [`galeria.html`](galeria.html) (pestañas 390, 360 y 1440 px; las funciones nuevas primero).
+- Inventario por pantalla: [`inventario.md`](inventario.md). Capturas en `capturas/{celular,estrecho,escritorio}`.
