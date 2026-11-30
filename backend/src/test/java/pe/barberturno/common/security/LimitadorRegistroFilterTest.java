@@ -45,12 +45,30 @@ class LimitadorRegistroFilterTest {
         assertThat(limitador.clavesRegistradas()).isZero();
     }
 
+    @Test
+    void unaSolaIpBloqueada_noConsumeElTopeGlobal() throws Exception {
+        var limitadorAmplio = new LimitadorRegistro(new RelojAjustable(), 5, 20, 3, 10, 3, 1000);
+        var filtroAmplio = new LimitadorRegistroFilter(limitadorAmplio, new RespuestaSeguridad(new JsonMapper()));
+        for (int i = 0; i < 40; i++) {
+            enviar(filtroAmplio, "10.9.0.1", "/api/registro-negocio");
+        }
+        // 5 admitidos de la IP saturada: quedan 5 globales para otras IP.
+        for (int i = 2; i <= 6; i++) {
+            assertThat(enviar(filtroAmplio, "10.9.0." + i, "/api/registro-negocio").getStatus()).isEqualTo(200);
+        }
+        assertThat(enviar(filtroAmplio, "10.9.0.7", "/api/registro-negocio").getStatus()).isEqualTo(429);
+    }
+
     private MockHttpServletResponse enviar(String ip, String ruta) throws Exception {
+        return enviar(filtro, ip, ruta);
+    }
+
+    private MockHttpServletResponse enviar(LimitadorRegistroFilter destino, String ip, String ruta) throws Exception {
         var peticion = new MockHttpServletRequest("POST", ruta);
         peticion.setServletPath(ruta);
         peticion.setRemoteAddr(ip);
         var respuesta = new MockHttpServletResponse();
-        filtro.doFilter(peticion, respuesta, new MockFilterChain());
+        destino.doFilter(peticion, respuesta, new MockFilterChain());
         return respuesta;
     }
 }

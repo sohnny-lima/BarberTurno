@@ -137,6 +137,52 @@ public class LimitadorRegistro {
     }
 
     /**
+     * Comprueba la IP y el tope global de forma atómica y solo consume ambos si los dos admiten el intento:
+     * un rechazo por IP no gasta cupo global y un global agotado no reserva claves (revisión Codex 178/179).
+     * @param ip dirección remota ya resuelta por la estrategia de cabeceras reenviadas
+     * @throws LimiteRegistroException si se agotó el tope global, el de la IP o el mapa de claves
+     */
+    public synchronized void comprobarIpYGlobal(String ip) {
+        Instant ahora = clock.instant();
+        if (ventanaGlobal == null || !ahora.isBefore(ventanaGlobal.venceEn)) {
+            ventanaGlobal = new EntradaVentana(ahora.plus(VENTANA_1H));
+        }
+        if (ventanaGlobal.intentos >= maxGlobal1H) {
+            LOG.warn("Límite de intentos de registro superado: capa=GLOBAL, resumen=1h.");
+            throw new LimiteRegistroException(segundosRestantes(ahora, ventanaGlobal.venceEn));
+        }
+        String normalizada = ip == null || ip.isBlank() ? "desconocida" : ip.strip();
+        String hash = sha256Hex(normalizada);
+        String clave = "ip:" + hash;
+        EntradaIp entrada = claves.get(clave) instanceof EntradaIp existente ? existente : null;
+        if (entrada != null) {
+            if (!ahora.isBefore(entrada.vence24h)) {
+                entrada.vence24h = ahora.plus(VENTANA_24H);
+                entrada.intentos24h = 0;
+            }
+            if (!ahora.isBefore(entrada.vence15m)) {
+                entrada.vence15m = ahora.plus(VENTANA_15M);
+                entrada.intentos15m = 0;
+            }
+            if (entrada.intentos24h >= maxIp24H) {
+                LOG.warn("Límite de intentos de registro superado: capa=IP_24H, resumen={}.", resumenHash(hash));
+                throw new LimiteRegistroException(segundosRestantes(ahora, entrada.vence24h));
+            }
+            if (entrada.intentos15m >= maxIp15Min) {
+                LOG.warn("Límite de intentos de registro superado: capa=IP_15M, resumen={}.", resumenHash(hash));
+                throw new LimiteRegistroException(segundosRestantes(ahora, entrada.vence15m));
+            }
+        } else {
+            asegurarCapacidad(ahora);
+            entrada = new EntradaIp(ahora.plus(VENTANA_15M), ahora.plus(VENTANA_24H));
+            claves.put(clave, entrada);
+        }
+        entrada.intentos15m++;
+        entrada.intentos24h++;
+        ventanaGlobal.intentos++;
+    }
+
+    /**
      * Comprueba y contabiliza un intento de registro para el correo electrónico indicado en una ventana fija de 1 hora.
      * Normaliza el correo en minúsculas y sin espacios, y guarda exclusivamente su resumen SHA-256 en memoria.
      *
