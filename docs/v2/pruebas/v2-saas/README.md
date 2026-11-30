@@ -40,6 +40,11 @@
 - Alta del dueño: cuenta + negocio + propietario + prueba de 7 días exactos con el `Clock`; una prueba por cuenta también con dos altas simultáneas y con índice único; registro cerrado fuera de `dev`/`test` (`RegistroNegocioIT`, `RegistroCerradoIT`).
 - Los negocios existentes y los de la plataforma nacen `PILOTO`: **ninguno empieza a descontar días** (disparador de V121).
 
+## 2.4 Fase 2 (30/11/2026): limitador de registro y exportación/restauración
+- Limitador (doc 30 §1): Gemini g172 cortado por cuota y completado por Claude; Codex 178 y 179-B1 (claves antes del global; un rechazo por IP gastaba cupo global) corregidos. `LimitadorRegistroTest` 6, `LimitadorRegistroFilterTest` 3, `LimitadorRegistroIT` 6.
+- Exportación/restauración (doc 30 §2): Gemini g173b + g174; Codex 179 (6 hallazgos), 180 (2) y 181 (1) corregidos. `ExportacionNegocioIT` 6, `RestauracionNegocioIT` 8 (Elegant vuelve a la misma huella, **huella de Kusi y huella global idénticas**, fallo a mitad con reversión total y secuencias intactas, archivo incompleto, versión, cuentas, slug, negocio borrado), `PerfilRestauracionIT` 1.
+- Rama integrada: `verify` **4316/0** (JaCoCo y Javadoc), E2E **124/124**.
+
 ## 3. Versión navegable local
 `D:\Proyectos\BarberTurno-saas\.local\navegar-v2-saas.ps1` (no versionado): arranca el jar con los perfiles `dev,piloto` sobre la base desechable `barberturno_v2_test`, pide la clave de las cuentas ficticias y abre `http://localhost:8081/para-barberias`. Cuentas: `propietario.elegant@`, `encargado.elegant@`, `barbero1.elegant@`, `cliente1.elegant@` (y las mismas con `.kusi`), `valeria.compartida@`, `diego.compartido@` y `plataforma-local@` (todas `@ejemplo.test`). `-Capturar` regenera las capturas de `capturas/`.
 
