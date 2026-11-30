@@ -7,6 +7,7 @@ import { ReservaDto } from '../core/modelos/reservas';
 import { FechaLimaPipe } from '../core/tiempo/fecha-lima-pipe';
 import { fechaPresentacion } from './fecha-presentacion';
 import { EstadoReservaChip } from './estado-reserva-chip';
+import { contenidoIcs, enlaceGoogleCalendar, EventoCita } from './calendario-cita';
 
 @Component({
   selector: 'app-reserva-tarjeta',
@@ -33,4 +34,39 @@ export class ReservaTarjeta {
       Date.parse(r.inicio) > this.ahora()
     );
   });
+  /**
+   * Evento para el calendario personal: solo en la tarjeta destacada y para citas futuras que siguen
+   * vigentes (pendientes o confirmadas). El cliente decide si lo guarda; aquí no se sincroniza nada.
+   */
+  readonly evento = computed<EventoCita | null>(() => {
+    const r = this.reserva();
+    if (!this.tique() || !['PENDIENTE', 'CONFIRMADA'].includes(r.estado)) return null;
+    if (Date.parse(r.inicio) <= this.ahora()) return null;
+    const negocio = this.negocio.nombre();
+    return {
+      uid: r.codigo,
+      titulo: negocio ? `${r.servicio.nombre} · ${negocio}` : r.servicio.nombre,
+      inicio: r.inicio,
+      fin: r.fin,
+      detalle: [
+        `Código ${r.codigo}.`,
+        `Profesional: ${r.barbero.nombre}.`,
+        'Pago presencial en la barbería.',
+      ].join('\n'),
+    };
+  });
+  readonly enlaceGoogle = enlaceGoogleCalendar;
+  /** Descarga el evento como archivo .ics, sin enviarlo a ningún servicio. */
+  descargarIcs(evento: EventoCita) {
+    const url = URL.createObjectURL(
+      new Blob([contenidoIcs(evento, new Date(this.ahora()))], {
+        type: 'text/calendar;charset=utf-8',
+      }),
+    );
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `cita-${evento.uid}.ics`;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url));
+  }
 }

@@ -13,6 +13,7 @@ import { ServiciosApi } from '../../core/api/servicios-api';
 import { UsuariosApi } from '../../core/api/usuarios-api';
 import { VinculoProfesionalApi } from '../../core/api/vinculo-profesional-api';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
+import { SesionService } from '../../core/auth/sesion-service';
 import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { EstadoContenido } from '../../shared/estado-contenido';
 
@@ -51,7 +52,11 @@ import { EstadoContenido } from '../../shared/estado-contenido';
         </svg>
         <h1>Barbería no encontrada</h1>
         <p>No encontramos esa barbería. Revise la dirección.</p>
-        <a mat-button routerLink="/negocios">Ir a mis barberías</a>
+        @if (sesion.autenticado()) {
+          <a mat-button routerLink="/negocios">Ir a mis barberías</a>
+        } @else {
+          <a mat-button routerLink="/">Buscar otra barbería</a>
+        }
       </section>
     } @else if (negocio.estado()?.tipo === 'error') {
       <app-cabecera-pagina [titulo]="negocio.nombre() ?? ''" />
@@ -103,6 +108,7 @@ import { EstadoContenido } from '../../shared/estado-contenido';
 })
 export class NegocioVista {
   readonly negocio = inject(NegocioActual);
+  readonly sesion = inject(SesionService);
   readonly personal = () => ['ADMIN', 'BARBERO'].includes(this.negocio.rol() ?? '');
   recargar() {
     this.negocio.cargar().subscribe();

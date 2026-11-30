@@ -6,6 +6,7 @@ import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { usuarioNegocio } from '../../core/negocio/negocio-prueba';
 import { NegocioVista } from './negocio-vista';
 import { BarberiaActual } from '../../layout/barberia-actual';
+import { SesionService } from '../../core/auth/sesion-service';
 
 describe('Estados del contenedor de barbería', () => {
   beforeEach(() =>
@@ -53,9 +54,10 @@ describe('Estados del contenedor de barbería', () => {
       expect(vista.nativeElement.querySelector('h1')?.textContent ?? null).toBe(titulo);
       if (titulo === 'Barbería no encontrada') {
         expect(vista.nativeElement.querySelector('.estado-vacio svg')).not.toBeNull();
-        expect(vista.nativeElement.querySelector('.estado-vacio a')?.textContent).toContain(
-          'Ir a mis barberías',
-        );
+        // Sin sesión global (visitante): ofrece buscar otra barbería, no «mis barberías».
+        const salida = vista.nativeElement.querySelector('.estado-vacio a') as HTMLAnchorElement;
+        expect(salida.textContent).toContain('Buscar otra barbería');
+        expect(salida.getAttribute('href')).toBe('/');
       }
       expect(!!vista.nativeElement.querySelector('router-outlet')).toBe(
         rol === 'ADMIN' || rol === 'BARBERO',
@@ -63,6 +65,27 @@ describe('Estados del contenedor de barbería', () => {
       http.expectNone((r) => r.url.includes('/servicios') || r.url.includes('/reservas'));
     },
   );
+  it('con sesión iniciada, una barbería inexistente ofrece volver a sus barberías', () => {
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(SesionService).cargar().subscribe();
+    http.expectOne('/api/auth/sesion').flush({
+      id: 1,
+      nombre: 'Ficticio',
+      correo: 'cliente@ejemplo.test',
+      rol: 'CLIENTE',
+      debeCambiarPassword: false,
+    });
+    const negocio = TestBed.inject(NegocioActual);
+    negocio.seleccionar('norte');
+    negocio.cargar().subscribe();
+    http.expectOne('/api/n/norte/negocio').flush({}, { status: 404, statusText: 'Not Found' });
+    http.expectOne('/api/n/norte/sesion').flush({}, { status: 404, statusText: 'Not Found' });
+    const vista = TestBed.createComponent(NegocioVista);
+    vista.detectChanges();
+    const salida = vista.nativeElement.querySelector('.estado-vacio a') as HTMLAnchorElement;
+    expect(salida.textContent).toContain('Ir a mis barberías');
+    expect(salida.getAttribute('href')).toBe('/negocios');
+  });
   it('una barbería inexistente no aparece como barbería actual en el menú', () => {
     const negocio = TestBed.inject(NegocioActual);
     const http = TestBed.inject(HttpTestingController);

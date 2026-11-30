@@ -80,23 +80,41 @@ export class Reservar {
     { initialValue: false },
   );
 
+  /**
+   * La barbería no ofrece todavía nada reservable (sin servicios o sin profesionales activos). Solo
+   * presentación: el servidor sigue validando cada reserva. No aplica a reprogramar una cita.
+   */
+  readonly sinOferta = computed(
+    () =>
+      this.store.catalogoListo() &&
+      !this.store.reserva() &&
+      (!this.store.servicios().length || !this.store.barberos().length),
+  );
+  /** Gestión de esta barbería (propietario o encargado), que puede completar la configuración. */
+  readonly gestiona = computed(() =>
+    ['PROPIETARIO', 'ENCARGADO'].includes(this.store.negocio.usuario()?.rolNegocio ?? ''),
+  );
   readonly titulo = computed(() =>
-    this.store.reserva()
-      ? 'Reprogramar cita'
-      : this.store.asistida()
-        ? 'Reserva asistida'
-        : this.store.paso() === 2
-          ? 'Revise su turno'
-          : 'Reservar un turno',
+    this.sinOferta()
+      ? 'Reservas en línea no disponibles'
+      : this.store.reserva()
+        ? 'Reprogramar cita'
+        : this.store.asistida()
+          ? 'Reserva asistida'
+          : this.store.paso() === 2
+            ? 'Revise su turno'
+            : 'Reservar un turno',
   );
   readonly subtitulo = computed(() =>
-    this.store.asistida()
-      ? 'Reserve en nombre de un cliente registrado.'
-      : this.store.paso() === 2
-        ? 'Compruebe los datos antes de confirmar.'
-        : this.store.paso() === 1
-          ? 'Elija el día y la hora.'
-          : 'Elija servicio, día y hora. Pago presencial en la barbería.',
+    this.sinOferta()
+      ? 'Esta barbería todavía no tiene servicios o profesionales disponibles para reservar.'
+      : this.store.asistida()
+        ? 'Reserve en nombre de un cliente registrado.'
+        : this.store.paso() === 2
+          ? 'Compruebe los datos antes de confirmar.'
+          : this.store.paso() === 1
+            ? 'Elija el día y la hora.'
+            : 'Elija servicio, día y hora. Pago presencial en la barbería.',
   );
   private readonly formatoHoraFranja = new Intl.DateTimeFormat('es-PE', {
     timeZone: 'America/Lima',

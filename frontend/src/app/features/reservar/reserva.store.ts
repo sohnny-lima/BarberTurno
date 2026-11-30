@@ -70,6 +70,8 @@ export class ReservaStore {
   readonly cliente = signal<UsuarioAdminDto | null>(null);
   readonly asistida = computed(() => this.negocio.rol() === 'ADMIN' && !this.reserva());
   readonly cargando = signal(false);
+  /** Verdadero cuando el catálogo de esta inicialización llegó sin error (aunque venga vacío). */
+  readonly catalogoListo = signal(false);
   readonly consultando = signal(false);
   readonly enviando = signal(false);
   readonly necesitaAlta = signal(false);
@@ -108,6 +110,7 @@ export class ReservaStore {
       .pipe(
         switchMap((id) => {
           this.cargando.set(true);
+          this.catalogoListo.set(false);
           this.mensaje.set('');
           this.reserva.set(null);
           this.servicioId.set(null);
@@ -138,6 +141,7 @@ export class ReservaStore {
         this.servicios.set(servicios.filter((s) => s.activo));
         this.barberos.set(barberos.filter((b) => b.activo));
         this.reserva.set(reserva);
+        this.catalogoListo.set(true);
         if (reserva) {
           this.borrarSeleccion();
           this.servicioId.set(reserva.servicio.id);
@@ -407,6 +411,7 @@ export class ReservaStore {
     );
   }
   private vaciar() {
+    this.catalogoListo.set(false);
     this.servicios.set([]);
     this.barberos.set([]);
     this.servicioId.set(null);
