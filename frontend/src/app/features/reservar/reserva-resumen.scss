@@ -1,11 +1,13 @@
 :host {
   display: block;
-  padding-top: 80px;
+  position: sticky;
+  top: 16px;
+  padding-top: 32px;
 }
 aside {
-  background: white;
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
+  border-radius: var(--radius-tarjeta);
   padding: 20px;
 }
 h2 {
@@ -20,7 +22,8 @@ div {
 small,
 span {
   color: var(--color-texto-2);
-  font-size: 14px;
+  font: var(--fuente-pequeno);
+  font-variant-numeric: tabular-nums;
 }
 button {
   width: 100%;

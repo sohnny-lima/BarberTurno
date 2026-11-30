@@ -7,7 +7,7 @@
   },
   "captura": {
     "width": 360,
-    "height": 1217
+    "height": 1209
   },
   "superpuesta": false,
   "foco": {
@@ -46,9 +46,9 @@
         "selector": "#mat-input-0",
         "componente": "Valor de campo",
         "estado": "normal",
-        "color": "#17221e",
+        "color": "#09090b",
         "fondo": "#ffffff",
-        "ratio": 16.36,
+        "ratio": 19.9,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,
@@ -58,9 +58,9 @@
         "selector": ".mat-mdc-select-min-line",
         "componente": "Valor de selector",
         "estado": "normal",
-        "color": "#17221e",
+        "color": "#09090b",
         "fondo": "#ffffff",
-        "ratio": 16.36,
+        "ratio": 19.9,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,

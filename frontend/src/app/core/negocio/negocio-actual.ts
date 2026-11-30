@@ -6,6 +6,12 @@ import { AmbitoNegocio, EstadoNegocio, NegocioPublicoDto, Papel } from '../model
 
 export const ORIGEN_NEGOCIO = new HttpContextToken<AmbitoNegocio | null>(() => null);
 export const CONSULTA_CONTEXTO = new HttpContextToken<boolean>(() => false);
+/** Permite únicamente consultar por GET el nombre público de una barbería sin negocio seleccionado. */
+export const CONSULTA_PUBLICA_NEGOCIO = new HttpContextToken<boolean>(() => false);
+
+export interface OpcionesLimpiezaNegocio {
+  conservarReserva?: boolean;
+}
 
 /** Contexto de presentación por URL; nunca concede permisos ni conserva un negocio implícito. */
 @Injectable({ providedIn: 'root' })
@@ -42,7 +48,7 @@ export class NegocioActual {
       try {
         const texto = sessionStorage.getItem('barberturno.reserva');
         const guardada = texto ? JSON.parse(texto) : null;
-        if (guardada && (guardada.slug !== slug || guardada.papel !== papel)) {
+        if (guardada && guardada.slug !== slug) {
           sessionStorage.removeItem('barberturno.reserva');
         }
       } catch {
@@ -126,13 +132,23 @@ export class NegocioActual {
   actualizarSesion(usuario: UsuarioSesionDto | null) {
     this.datos.update((datos) => (datos ? { ...datos, sesion: usuario } : datos));
   }
+  recargarSesion() {
+    const origen = this.ambito()!;
+    return this.http
+      .get<UsuarioSesionDto>(this.url('/sesion'), { context: this.contexto(true) })
+      .pipe(
+        takeUntil(this.cambios$),
+        filter(() => this.vigente(origen)),
+        tap((usuario) => this.actualizarSesion(usuario)),
+      );
+  }
   /** El servidor rechazó una escritura por suspensión después de la carga: se muestra el aviso fijo. */
   marcarSuspendido() {
     this.datos.update((datos) =>
       datos?.tipo === 'disponible' ? { ...datos, tipo: 'suspendido' } : datos,
     );
   }
-  limpiar() {
+  limpiar(opciones: OpcionesLimpiezaNegocio = {}) {
     this.actual.set(null);
     this.datos.set(null);
     this.nombreRelacion.set(null);
@@ -142,6 +158,20 @@ export class NegocioActual {
       try {
         const almacen = window[nombre];
         for (const clave of Object.keys(almacen)) {
+          if (
+            opciones.conservarReserva &&
+            nombre === 'sessionStorage' &&
+            clave === 'barberturno.reserva'
+          )
+            continue;
+          // Un visitante sin identidad conserva también el nombre corto público de su última barbería
+          // (inicio público, V2-DA-137); al cerrar una sesión sí se olvida.
+          if (
+            opciones.conservarReserva &&
+            nombre === 'localStorage' &&
+            clave === 'barberturno.ultima-barberia'
+          )
+            continue;
           if (clave.startsWith('barberturno.')) almacen.removeItem(clave);
         }
       } catch {

@@ -1,0 +1,6 @@
+# V2-DA-163 (revisión Codex 180-A1): la restauración arranca la aplicación completa, pero el servidor HTTP solo
+# escucha en 127.0.0.1 y en un puerto libre; el runner cierra el proceso al terminar. Sin tareas programadas
+# (ConfiguracionProgramador) ni administrador inicial (AdminInicialRunner).
+server:
+  address: 127.0.0.1
+  port: 0

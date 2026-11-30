@@ -7,13 +7,13 @@
 }
 .esqueletos {
   display: grid;
-  gap: 12px;
-  margin: 20px 0;
+  gap: var(--espacio-3);
+  margin: var(--espacio-5) 0;
 }
 .esqueletos span {
   height: 64px;
-  border-radius: 12px;
-  background: var(--color-desactivado);
+  border-radius: var(--radius-control);
+  background: var(--color-superficie-2);
 }
 .franjas {
   grid-template-columns: repeat(3, minmax(0, 1fr));

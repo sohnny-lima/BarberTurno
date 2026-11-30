@@ -46,11 +46,11 @@ async function capturar(
       completado ? '✓' : String(index + 1),
     );
     if (completado) {
-      await expect(icono).toHaveCSS('background-color', 'rgb(227, 241, 234)');
-      await expect(icono).toHaveCSS('color', 'rgb(20, 92, 67)');
+      await expect(icono).toHaveCSS('background-color', 'rgb(24, 24, 27)');
+      await expect(icono).toHaveCSS('color', 'rgb(250, 250, 250)');
     }
   }
-  for (const servicio of await page.locator('app-agenda-cita .servicio').all()) {
+  for (const servicio of await page.locator('app-agenda [data-codigo] small').all()) {
     expect(await servicio.textContent()).not.toMatch(/\s+,/);
   }
   if (!cargando) await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
@@ -147,7 +147,7 @@ async function focoVisible(control: Locator) {
   await expect(control, JSON.stringify(actual)).toBeFocused();
   await expect(control).toHaveCSS('outline-style', 'solid');
   await expect(control).toHaveCSS('outline-width', '3px');
-  await expect(control).toHaveCSS('outline-color', 'rgb(20, 92, 67)');
+  await expect(control).toHaveCSS('outline-color', 'rgb(9, 9, 11)');
 }
 async function tabular(page: Page, desde: Locator, hasta: Locator) {
   await page.bringToFront();
@@ -215,8 +215,11 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
   );
   await capturar(page, info, movil(page) ? 'Reservar360Paso1' : 'Reservar1440Paso1');
   await avanzar(page);
-  if (movil(page))
-    await expect(page.locator('.resumen-corto')).toHaveText('Elija una hora para continuar.');
+  if (movil(page)) {
+    await expect(page.locator('.resumen-corto')).toContainText(
+      /Corte clásico · S\/ \d+\.\d{2} · Elija una hora/,
+    );
+  }
   // Firefox también tabula el grupo desplazable; se verifica ese foco y el del primer día.
   if (movil(page) && info.project.use.browserName === 'firefox') {
     const dias = page.getByRole('group', { name: 'Días disponibles', exact: true });
@@ -239,10 +242,9 @@ test('propuesta: Reservar pasos 1, 2 y 3, anchos intermedios y tabulación', asy
       weekday: 'long',
       day: 'numeric',
     }).format(new Date(fecha + 'T12:00:00-05:00'));
-    const intervalo = (await hora.getAttribute('aria-label'))!.replace('–', ' a ');
-    await expect(page.locator('.resumen-corto')).toHaveText(
-      dia + ', ' + intervalo + ' · Corte clásico',
-    );
+    const inicio = (await hora.locator('strong').textContent())!.trim();
+    await expect(page.locator('.resumen-corto')).toContainText('Corte clásico · S/');
+    await expect(page.locator('.resumen-corto')).toContainText(dia + ', ' + inicio);
   }
   await capturar(page, info, movil(page) ? 'Main' : 'Reservar1440');
   const siguiente = page.getByRole('button', { name: 'Siguiente', exact: true });
@@ -354,7 +356,7 @@ test('propuesta: avisos del cliente y menú de cuenta solo con teclado', async (
 test('propuesta: Agenda del barbero en Día, Semana y carga', async ({ page }, info) => {
   await entrar(page, 'carlos@ejemplo.test');
   await page.goto('/agenda');
-  await expect(page.locator('app-agenda-cita')).not.toHaveCount(0);
+  await expect(page.locator('app-agenda [data-codigo]')).not.toHaveCount(0);
   await expect(page.locator('[data-selector-barbero]')).toHaveCount(0);
   await tabular(
     page,
@@ -392,7 +394,7 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   await entrar(page, 'admin-e2e@ejemplo.test');
   await page.goto('/agenda');
   await expect(page.locator('[data-selector-barbero]')).toBeVisible();
-  await expect(page.locator('app-agenda-cita')).not.toHaveCount(0);
+  await expect(page.locator('app-agenda [data-codigo]')).not.toHaveCount(0);
   await expect(page.getByRole('button', { name: /^(Ver avisos|Avisos):/ })).toHaveCount(0);
   await tabular(
     page,
@@ -405,7 +407,13 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   ).json();
   const reserva = reservas.contenido.find((r) => r.permisos.reprogramar)!;
   expect(reserva).toBeDefined();
-  const cita = page.locator('app-agenda-cita').filter({ hasText: reserva.codigo });
+  // Agenda visual (V2-UI E6): las acciones viven en el panel de detalle de la cita.
+  await page
+    .locator(`app-agenda [data-codigo="${reserva.codigo}"]`)
+    .filter({ visible: true })
+    .first()
+    .click();
+  const cita = page.locator('[data-detalle-cita]');
   const mas = cita.getByRole('button', { name: /^Más acciones para / });
   await mas.focus();
   await mas.press('Enter');
@@ -416,10 +424,8 @@ test('propuesta: Agenda del administrador, Más acciones, reprogramar y cajón',
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
   await focoVisible(mas);
-  if (movil(page)) await mas.press('Enter');
-  const reprogramar = movil(page)
-    ? page.getByRole('menuitem', { name: 'Reprogramar', exact: true })
-    : cita.getByRole('button', { name: 'Reprogramar', exact: true });
+  // En el panel de detalle, Reprogramar es un botón en cualquier ancho (V2-UI E6).
+  const reprogramar = cita.getByRole('button', { name: 'Reprogramar', exact: true });
   await reprogramar.focus();
   await reprogramar.press('Enter');
   const dialogo = page.getByRole('dialog');
@@ -561,7 +567,7 @@ async function capturarFase2(
     estadoSimulado: estado === 'real' ? undefined : estado,
     camposOutline: true,
     versionNavegador: page.context().browser()!.version(),
-    focoVisible: { borde: '3px solid #145C43', desfase: '2px' },
+    focoVisible: { borde: '3px solid #09090B', desfase: '2px' },
   };
   writeFileSync(ruta, JSON.stringify(auditoria, null, 2) + '\n');
 }
@@ -867,7 +873,7 @@ test('fase 2: usuarios, filtros compactos, acciones y confirmación de riesgo', 
   await page.getByRole('button', { name: 'Desactivar Carlos', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Desactivar Carlos', exact: true });
   const desactivar = dialogo.getByRole('button', { name: 'Desactivar', exact: true });
-  await expect(desactivar).toHaveCSS('color', 'rgb(154, 38, 29)');
+  await expect(desactivar).toHaveCSS('background-color', 'rgb(185, 28, 28)');
   await capturarFase2(page, info, 'DialogoRiesgo', desactivar);
   await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
 });

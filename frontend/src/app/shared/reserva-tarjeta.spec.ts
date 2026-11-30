@@ -58,6 +58,9 @@ describe('Tarjeta de reserva', () => {
       'Confirmada',
     ])
       expect(texto).toContain(valor);
+    expect(fixture.nativeElement.querySelector('app-estado-reserva-chip').textContent).toContain(
+      '✓',
+    );
     expect(texto).toMatch(/S[/]\s25[.]00/);
     expect(texto).not.toMatch(/S[/]\s{2,}/);
   });

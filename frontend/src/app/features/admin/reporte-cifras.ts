@@ -8,12 +8,12 @@ import { EstadoReservaChip } from '../../shared/estado-reserva-chip';
   imports: [EstadoReservaChip],
   template: `<section aria-label="Reservas por estado" class="estadisticas">
     <article class="estadistica total">
-      <span>Total</span><strong>{{ total() }}</strong>
+      <span class="etiqueta">Total</span><strong class="cifra">{{ total() }}</strong>
     </article>
     @for (tarjeta of tarjetas(); track tarjeta.estado) {
       <article class="estadistica">
         <app-estado-reserva-chip [estado]="tarjeta.estado" />
-        <strong>{{ tarjeta.total }}</strong>
+        <strong class="cifra">{{ tarjeta.total }}</strong>
       </article>
     }
   </section>`,

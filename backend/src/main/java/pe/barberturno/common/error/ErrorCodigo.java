@@ -58,6 +58,14 @@ public enum ErrorCodigo {
     SLUG_DUPLICADO(409, "Slug ya registrado"),
     /** Escritura de negocio suspendido rechazada según V2-DA-38. */
     NEGOCIO_SUSPENDIDO(409, "Negocio suspendido"),
+    /** La suscripción venció y la operación solicitada modificaría datos del negocio. */
+    SUSCRIPCION_VENCIDA(409, "Suscripción vencida"),
+    /** El plan vigente no incluye la función solicitada. */
+    FUNCION_NO_INCLUIDA(409, "Función no incluida"),
+    /** El registro comercial está deshabilitado por configuración. */
+    REGISTRO_CERRADO(409, "Registro cerrado"),
+    /** La cuenta ya consumió su única prueba comercial. */
+    PRUEBA_YA_USADA(409, "Prueba ya utilizada"),
     /** El número de WhatsApp ya está registrado en otro negocio (V2-RN-07, V2-DA-56). */
     NUMERO_WHATSAPP_EN_USO(409, "Número de WhatsApp en uso"),
     /** La invitación no reemplaza una membresía activa. */
@@ -128,6 +136,14 @@ public enum ErrorCodigo {
      * Fuera de la ventana de atención; respuesta HTTP 422 según catálogo §6.2.
      */
     FUERA_DE_VENTANA(422, "Fuera de la ventana de atención"),
+    /** Identidad de proveedor externo ya vinculada a una cuenta existente (V2-DA-128). */
+    IDENTIDAD_YA_VINCULADA(409, "Identidad ya vinculada"),
+    /** El correo del proveedor externo no ha sido verificado (V2-DA-128). */
+    CORREO_NO_VERIFICADO(422, "Correo no verificado"),
+    /**
+     * Enlace de recuperación inexistente, vencido o ya utilizado; respuesta HTTP 400 sin revelar la causa.
+     */
+    ENLACE_NO_VALIDO(400, "Enlace no válido"),
     /**
      * Conflicto de datos; respuesta HTTP 409 según catálogo §6.2.
      */
@@ -136,6 +152,10 @@ public enum ErrorCodigo {
      * Error interno; respuesta HTTP 500 según catálogo §6.2.
      */
     ERROR_INTERNO(500, "Error interno"),
+    /**
+     * Demasiados intentos de registro en la ventana vigente; respuesta HTTP 429 con {@code Retry-After} (V2-DA-155).
+     */
+    DEMASIADOS_INTENTOS(429, "Demasiados intentos"),
     /**
      * Recurso ocupado; respuesta HTTP 503 según catálogo §6.2.
      */

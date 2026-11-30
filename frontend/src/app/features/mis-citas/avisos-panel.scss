@@ -16,7 +16,7 @@ ul {
   padding: 0;
 }
 .nuevo {
-  color: var(--color-verde);
+  color: var(--color-principal);
 }
 .incrustado {
   border: 0;
@@ -50,23 +50,25 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-2);
 }
 .encabezado h2 {
   margin: 0;
 }
 .insignia {
-  border-radius: 999px;
+  border-radius: var(--radius-pildora);
   background: var(--color-confirmada-fondo);
   color: var(--color-confirmada);
-  padding: 4px 10px;
-  font-size: 13px;
+  padding: var(--espacio-1) 10px;
+  font: var(--fuente-etiqueta);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 li > p:first-child {
   color: var(--color-texto-2);
-  font-size: 13px;
+  font: var(--fuente-etiqueta);
+  font-variant-numeric: tabular-nums;
 }
 .incrustado li > button {
   margin-left: 0;
@@ -78,19 +80,19 @@ li > p:first-child {
 .incrustado .acciones button {
   white-space: normal;
   text-align: left;
-  line-height: 20px;
+  line-height: var(--alto-pequeno);
 }
 .enlace-conversacion {
   margin-top: 6px;
   a {
-    color: var(--color-verde);
-    font-weight: 600;
+    color: var(--color-principal);
+    font-weight: var(--peso-etiqueta);
     text-decoration: underline;
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: var(--alto-control);
     &:hover {
-      color: var(--color-verde-oscuro, #0f4d37);
+      color: var(--color-principal-hover);
     }
   }
 }

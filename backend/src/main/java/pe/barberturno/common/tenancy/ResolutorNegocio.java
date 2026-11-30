@@ -144,6 +144,8 @@ public class ResolutorNegocio extends OncePerRequestFilter {
         return (ruta.equals("/api/auth") || ruta.startsWith("/api/auth/"))
                 || ruta.equals("/api/perfil") || ruta.startsWith("/api/perfil/")
                 || ruta.equals("/api/mis-negocios") || ruta.startsWith("/api/mis-negocios/")
+                || ruta.equals("/api/planes") && metodo.equals("GET")
+                || ruta.equals("/api/registro-negocio") && metodo.equals("POST")
                 || ruta.equals("/api/plataforma") || ruta.startsWith("/api/plataforma/")
                 || ruta.equals("/api/whatsapp/webhook")
                 || twilioActivo && metodo.equals("POST")
@@ -157,7 +159,8 @@ public class ResolutorNegocio extends OncePerRequestFilter {
         return (peticion.getMethod().equals("GET") || peticion.getMethod().equals("HEAD"))
                 && (ruta.equals("/api/negocio") || ruta.equals("/api/servicios") || ruta.equals("/api/barberos") || ruta.equals("/api/disponibilidad"))
                 || peticion.getMethod().equals("POST") && (ruta.equals("/api/registro")
-                || ruta.equals("/api/clientes/alta"));
+                || ruta.equals("/api/clientes/alta")
+                || ruta.equals("/api/registro/google"));
     }
 
     private void noEncontrado(HttpServletRequest request, HttpServletResponse response) throws IOException {

@@ -1,3 +1,4 @@
+import { MARCA } from '../core/marca/marca';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -131,19 +132,17 @@ describe('Patrones de presentación verde', () => {
     expect(f.nativeElement.querySelector('h1')).toBeNull();
   });
 
-  it('la foto de acceso es decorativa, local y sin carga diferida', () => {
+  it('el acceso es una tarjeta con la marca y sin fotografía (V2-UI)', () => {
     const f = TestBed.createComponent(ComposicionAcceso);
     f.componentRef.setInput('registro', true);
     f.detectChanges();
-    const foto = f.nativeElement.querySelector('img');
-    expect(foto.getAttribute('alt')).toBe('');
-    expect(foto.getAttribute('src')).toBe('fotos/interior-vacio.webp');
-    expect(foto.hasAttribute('loading')).toBe(false);
+    expect(f.nativeElement.querySelector('img')).toBeNull();
+    expect(f.nativeElement.querySelector('.tarjeta-acceso .marca-barberturno')?.textContent).toBe(
+      MARCA.nombre,
+    );
     expect(f.nativeElement.querySelector('.registro')).not.toBeNull();
-    expect(foto.style.maxHeight).toBe('640px');
     f.componentRef.setInput('registro', false);
     f.detectChanges();
-    expect(foto.style.maxHeight).toBe('');
     expect(f.nativeElement.querySelector('.registro')).toBeNull();
   });
 
@@ -159,8 +158,9 @@ describe('Patrones de presentación verde', () => {
     f.detectChanges();
     const boton: HTMLButtonElement = f.nativeElement.querySelector('button');
     expect(boton.classList.contains('riesgo')).toBe(true);
+    // Confirmación destructiva: relleno rojo (filled + .riesgo), 27 §5.
     expect(f.debugElement.query(By.directive(MatButton)).componentInstance.appearance).toBe(
-      'outlined',
+      'filled',
     );
     boton.click();
     expect(confirmar).toHaveBeenCalledOnce();

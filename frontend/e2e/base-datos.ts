@@ -55,7 +55,11 @@ export function comprobarSinSesiones() {
     throw new Error('Hay conexiones de otra suite PostgreSQL o no se pudo comprobar su ausencia.');
 }
 
-/** Excepción V2-DA-20: propietario exclusivamente para limpiar, sin eludir RLS. */
+/**
+ * Excepción V2-DA-20: propietario exclusivamente para limpiar, sin eludir RLS. El TRUNCATE en cascada vacía
+ * también `suscripcion` (FK `prueba_por`), así que el negocio 1 vuelve a PILOTO (V2-DA-153). El SQL va sin
+ * caracteres fuera de ASCII: psql recibe `-c` con la codificación de la consola de Windows.
+ */
 export function vaciar() {
   validarBase();
   comprobarSinSesiones();
@@ -72,8 +76,10 @@ export function vaciar() {
     TRUNCATE operacion_pendiente, mensaje_whatsapp, conversacion,
       evento_whatsapp_entrante, canal_whatsapp, notificacion, auditoria_reserva,
       reserva, bloqueo, jornada, barbero, servicio, vinculo_cliente, cliente,
-      membresia, invitacion, auditoria_plataforma, usuario RESTART IDENTITY CASCADE;
+      membresia, invitacion, auditoria_plataforma, pago_suscripcion, suscripcion, usuario RESTART IDENTITY CASCADE;
     DELETE FROM negocio WHERE id <> 1;
+    INSERT INTO suscripcion (negocio_id, plan, modalidad, creada_en, actualizada_en)
+      VALUES (1, 'PRO', 'PILOTO', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
     UPDATE negocio SET nombre = 'BarberTurno', estado = 'ACTIVO',
       anticipacion_cambio_cliente_min = 120, horizonte_dias = 30,
       limite_reservas_activas = 3, limite_barberos_activos = 10,

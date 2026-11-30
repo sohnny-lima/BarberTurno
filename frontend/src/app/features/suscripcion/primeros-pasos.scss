@@ -1,0 +1,70 @@
+.bienvenida h2,
+.bienvenida p,
+.lista h2 {
+  margin-top: 0;
+}
+
+.lista ol {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-3);
+  padding-block: var(--espacio-3);
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.lista li:last-child {
+  border-bottom: 0;
+}
+
+.lista h3,
+.lista p {
+  margin: 0 0 var(--espacio-2);
+}
+
+.lista li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lista .marca {
+  min-width: 6rem;
+  min-height: var(--alto-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pildora);
+  background: var(--color-superficie-2);
+  color: var(--color-texto-2);
+}
+
+.lista .completado .marca {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+}
+
+.lista li > a,
+.lista li > button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@media (min-width: 768px) {
+  .lista li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .lista li > a,
+  .lista li > button {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

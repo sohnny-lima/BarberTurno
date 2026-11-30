@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { authGuard, legadoGuard, plataformaGuard } from './core/auth/guards';
 import { SesionService } from './core/auth/sesion-service';
-import { negocioGuard } from './core/negocio/rutas-negocio';
+import { negocioGuard, revalidarNegocio } from './core/negocio/rutas-negocio';
 const proximamente = () => import('./features/proximamente').then((m) => m.Proximamente);
 export const rutasShell: Routes = [
   {
@@ -32,14 +32,29 @@ export const rutasShell: Routes = [
     canActivate: [
       () => {
         const sesion = inject(SesionService);
-        return inject(Router).parseUrl(sesion.autenticado() ? sesion.inicio() : '/ingresar');
+        // Sin sesión, «/» es el inicio público (V2-DA-137); con sesión, el inicio de su papel.
+        return sesion.autenticado() ? inject(Router).parseUrl(sesion.inicio()) : true;
       },
     ],
-    loadComponent: proximamente,
+    loadComponent: () =>
+      import('./features/publico/inicio-publico').then((modulo) => modulo.InicioPublico),
   },
   {
     path: 'ingresar',
     loadComponent: () => import('./features/auth/ingresar').then((modulo) => modulo.Ingresar),
+  },
+  {
+    path: 'acceso/google',
+    loadComponent: () =>
+      import('./features/auth/acceso-google').then((modulo) => modulo.AccesoGoogle),
+  },
+  {
+    path: 'recuperar',
+    loadComponent: () => import('./features/auth/recuperar').then((modulo) => modulo.Recuperar),
+  },
+  {
+    path: 'restablecer',
+    loadComponent: () => import('./features/auth/restablecer').then((modulo) => modulo.Restablecer),
   },
   {
     path: 'registro',
@@ -68,7 +83,7 @@ export const rutasShell: Routes = [
   {
     path: 'n/:slug',
     canActivate: [negocioGuard],
-    runGuardsAndResolvers: 'always',
+    runGuardsAndResolvers: revalidarNegocio,
     loadComponent: () => import('./features/negocios/negocio-vista').then((m) => m.NegocioVista),
     loadChildren: () => import('./features/negocios/negocio.routes').then((m) => m.rutasNegocio),
   },

@@ -14,14 +14,24 @@ import { NegocioPropioDto, NOMBRES_PAPEL, Papel } from '../../core/modelos/negoc
         [value]="papel()"
         (change)="papel.set($event.value)"
       >
-        <mat-radio-button value="PERSONAL"
-          >Como personal ({{ nombres[negocio.rol] }})<small
-            >Agenda y gestión según sus permisos.</small
-          ></mat-radio-button
-        >
-        <mat-radio-button value="CLIENTE"
-          >Como cliente<small>Reservar y ver sus citas.</small></mat-radio-button
-        >
+        <mat-radio-button value="PERSONAL" [class.opcion-elegida]="papel() === 'PERSONAL'">
+          <span class="opcion-texto">
+            <strong>Como personal ({{ nombres[negocio.rol] }})</strong>
+            <small>Agenda y gestión según sus permisos.</small>
+          </span>
+          @if (papel() === 'PERSONAL') {
+            <span class="marca-elegida" aria-hidden="true">✓</span>
+          }
+        </mat-radio-button>
+        <mat-radio-button value="CLIENTE" [class.opcion-elegida]="papel() === 'CLIENTE'">
+          <span class="opcion-texto">
+            <strong>Como cliente</strong>
+            <small>Reservar y ver sus citas.</small>
+          </span>
+          @if (papel() === 'CLIENTE') {
+            <span class="marca-elegida" aria-hidden="true">✓</span>
+          }
+        </mat-radio-button>
       </mat-radio-group></mat-dialog-content
     >
     <mat-dialog-actions align="end"
@@ -31,10 +41,27 @@ import { NegocioPropioDto, NOMBRES_PAPEL, Papel } from '../../core/modelos/negoc
   styles: `
     mat-radio-group {
       display: grid;
-      gap: 12px;
+      gap: var(--espacio-3);
     }
     mat-radio-button {
-      min-height: 56px;
+      width: 100%;
+      min-height: var(--alto-control);
+      border: 1px solid var(--color-borde-control);
+      border-radius: var(--radius-control);
+      padding-inline: var(--espacio-3);
+    }
+    mat-radio-button.opcion-elegida {
+      border: 2px solid var(--color-seleccion-borde);
+      background: var(--color-seleccion-fondo);
+    }
+    .opcion-texto {
+      display: inline-flex;
+      flex-direction: column;
+    }
+    .marca-elegida {
+      float: right;
+      color: var(--color-tinta);
+      font: var(--fuente-cuerpo-fuerte);
     }
     small {
       display: block;

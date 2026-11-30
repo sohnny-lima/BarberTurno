@@ -1,0 +1,48 @@
+<app-composicion-acceso>
+  <app-cabecera-pagina
+    class="titulo-marca"
+    titulo="Recuperar acceso"
+    subtitulo="Le enviaremos un enlace para crear una contraseña nueva."
+    [ocultarEnMovil]="false"
+  />
+  @if (solicitado()) {
+    <p class="mensaje-recuperacion" role="status">
+      Si ese correo tiene una cuenta, le enviamos un enlace para crear una contraseña nueva. Revise
+      también el correo no deseado. El enlace vence en 30 minutos.
+    </p>
+    <div class="acciones-formulario">
+      <a mat-flat-button routerLink="/ingresar">Volver a ingresar</a>
+    </div>
+  } @else {
+    <app-seccion-formulario>
+      <form
+        class="formulario"
+        [formGroup]="formulario"
+        (ngSubmit)="enviar()"
+        [attr.aria-busy]="cargando()"
+      >
+        <mat-form-field appearance="outline">
+          <mat-label>Correo</mat-label>
+          <input
+            matInput
+            formControlName="correo"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            enterkeyhint="done"
+          />
+          <mat-error>{{ errorCampo(formulario.controls.correo) }}</mat-error>
+        </mat-form-field>
+        @if (mensaje()) {
+          <app-estado-contenido tipo="error" [texto]="mensaje()" />
+        }
+        <div class="acciones-formulario">
+          <button mat-flat-button type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Enviando…' : 'Enviar enlace' }}
+          </button>
+          <a mat-button routerLink="/ingresar">Volver a ingresar</a>
+        </div>
+      </form>
+    </app-seccion-formulario>
+  }
+</app-composicion-acceso>

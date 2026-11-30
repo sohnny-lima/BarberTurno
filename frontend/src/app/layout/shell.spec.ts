@@ -19,6 +19,17 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { SesionService } from '../core/auth/sesion-service';
 import { Rol } from '../core/modelos/identidad';
 import { Shell } from './shell';
+import { Component } from '@angular/core';
+import { AvisoSuscripcion } from '../features/suscripcion/aviso-suscripcion';
+
+/** Sustituto del aviso de suscripción: sus peticiones se prueban en su propio spec. */
+@Component({ selector: 'app-aviso-suscripcion', template: '' })
+class AvisoSuscripcionVacio {}
+const sinAvisoSuscripcion = () =>
+  TestBed.overrideComponent(Shell, {
+    remove: { imports: [AvisoSuscripcion] },
+    add: { imports: [AvisoSuscripcionVacio] },
+  });
 import { TituloPagina } from '../shared/titulo-pagina';
 import { AvisosDialogo } from './avisos-dialogo';
 
@@ -27,6 +38,7 @@ describe('Shell adaptable', () => {
   let movil: BehaviorSubject<{ matches: boolean }>;
   beforeEach(() => {
     movil = new BehaviorSubject<{ matches: boolean }>({ matches: false });
+    sinAvisoSuscripcion();
     TestBed.configureTestingModule({
       imports: [Shell],
       providers: [
@@ -138,6 +150,12 @@ describe('Shell adaptable', () => {
     const vista = TestBed.createComponent(Shell);
     const textos = vista.componentInstance.enlaces().map((e) => e.texto);
     expect(textos.includes('Equipo')).toBe(rolNegocio !== 'BARBERO');
+    expect(textos.includes('Clientes')).toBe(rolNegocio !== 'BARBERO');
+    expect(textos.includes('Citas')).toBe(rolNegocio !== 'BARBERO');
+    // La barra inferior del celular no pasa de cuatro destinos: Citas y Clientes quedan en «Más».
+    expect(vista.componentInstance.enlacesInferiores().map((e) => e.texto)).not.toContain(
+      'Clientes',
+    );
     expect(textos.includes('Invitaciones')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('WhatsApp')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('Configuración')).toBe(rolNegocio === 'PROPIETARIO');
@@ -401,7 +419,9 @@ describe('Shell adaptable', () => {
     [
       'ADMIN',
       [
+        'Inicio',
         'Agenda',
+        'Citas',
         'Reserva asistida',
         'Servicios',
         'Barberos',
@@ -423,6 +443,28 @@ describe('Shell adaptable', () => {
     expect(fixture.nativeElement.querySelector('[data-contador-avisos]').textContent).toContain(
       'Avisos sin leer: 3',
     );
+  });
+  it('el enlace Inicio es el primero para ADMIN y está ausente para CLIENTE y BARBERO', () => {
+    entrar('ADMIN');
+    const fAdmin = TestBed.createComponent(Shell);
+    fAdmin.detectChanges();
+    expect(fAdmin.componentInstance.enlaces()[0]).toEqual({
+      ruta: '/n/prueba/inicio',
+      texto: 'Inicio',
+    });
+    expect(fAdmin.componentInstance.icono('/n/prueba/inicio')).toBe(
+      'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10',
+    );
+
+    entrar('CLIENTE');
+    const fCliente = TestBed.createComponent(Shell);
+    fCliente.detectChanges();
+    expect(fCliente.componentInstance.enlaces().some((e) => e.texto === 'Inicio')).toBe(false);
+
+    entrar('BARBERO');
+    const fBarbero = TestBed.createComponent(Shell);
+    fBarbero.detectChanges();
+    expect(fBarbero.componentInstance.enlaces().some((e) => e.texto === 'Inicio')).toBe(false);
   });
   it.each([
     ['CLIENTE', false],
@@ -531,7 +573,7 @@ describe('Shell adaptable', () => {
     movil.next({ matches: true });
     const vista = TestBed.createComponent(Shell);
     vista.detectChanges();
-    const marca = vista.nativeElement.querySelector('.cabecera .titulo-marca') as HTMLElement;
+    const marca = vista.nativeElement.querySelector('.cabecera .marca [title]') as HTMLElement;
     expect(marca.title).toBe('Barbería ficticia');
     expect(marca.querySelector('.nombre-barberia')?.textContent).toBe('Barbería ficticia');
     expect(vista.nativeElement.querySelector('[aria-label="Abrir cuenta"]')).toBeNull();
@@ -562,17 +604,37 @@ describe('Shell adaptable', () => {
   it.each([
     ['CLIENTE', ['Reservar', 'Mis citas', 'Mi cuenta']],
     ['BARBERO', ['Agenda', 'Mi cuenta']],
-    ['ADMIN', []],
+    ['ADMIN', ['Inicio', 'Agenda', 'Reserva', 'Más']],
   ] as [Rol, string[]][])('barra inferior y cuenta móvil de %s', async (rol, enlaces) => {
     entrar(rol);
     movil.next({ matches: true });
     const fixture = TestBed.createComponent(Shell);
     fixture.detectChanges();
     expect(
-      [...fixture.nativeElement.querySelectorAll('.barra-inferior a')].map((a) =>
-        (a as HTMLElement).textContent?.trim(),
+      [...fixture.nativeElement.querySelectorAll('.barra-inferior a, .barra-inferior button')].map(
+        (a) => (a as HTMLElement).textContent?.trim(),
       ),
     ).toEqual(enlaces);
+    if (rol === 'ADMIN') {
+      const mas = fixture.nativeElement.querySelector(
+        '.barra-inferior button',
+      ) as HTMLButtonElement;
+      const cajon = fixture.debugElement.query(By.directive(MatSidenav))
+        .componentInstance as MatSidenav;
+      expect(mas.getAttribute('aria-label')).toMatch(/^Más/);
+      expect(mas.getAttribute('aria-expanded')).toBe('false');
+      expect(mas.getAttribute('aria-controls')).toBe('menu-principal');
+      mas.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(mas.getAttribute('aria-expanded')).toBe('true');
+      expect(cajon.opened).toBe(true);
+      mas.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(mas.getAttribute('aria-expanded')).toBe('false');
+      expect(cajon.opened).toBe(false);
+    }
     (
       fixture.nativeElement.querySelector('[aria-label="Abrir cuenta"]') as HTMLButtonElement
     ).click();
@@ -600,7 +662,7 @@ describe('Shell adaptable', () => {
       'Mis citas Barbería ficticia',
     );
   });
-  it('el ADMIN puede cerrar explícitamente su cajón de ocho secciones', async () => {
+  it('el ADMIN puede cerrar explícitamente su cajón de diez secciones', async () => {
     entrar('ADMIN');
     movil.next({ matches: true });
     const fixture = TestBed.createComponent(Shell);
@@ -609,7 +671,7 @@ describe('Shell adaptable', () => {
       .componentInstance as MatSidenav;
     await menu.open();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(8);
+    expect(fixture.nativeElement.querySelectorAll('mat-sidenav nav a')).toHaveLength(10);
     (fixture.nativeElement.querySelector('.cerrar-menu') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(menu.opened).toBe(false);
@@ -703,6 +765,7 @@ describe('Avisos del barbero desde la cabecera', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    sinAvisoSuscripcion();
     TestBed.configureTestingModule({
       imports: [Shell],
       providers: [

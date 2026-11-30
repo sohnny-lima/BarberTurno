@@ -12,6 +12,7 @@ import pe.barberturno.common.security.UsuarioAutenticado;
 import pe.barberturno.platform.dto.*;
 import pe.barberturno.users.UsuarioRepository;
 import pe.barberturno.users.dto.PasswordTemporalDto;
+import pe.barberturno.billing.SuscripcionService;
 
 /**
  * Operaciones globales autorizadas y auditadas en la misma transacción, sin contexto ni datos de negocio.
@@ -26,6 +27,7 @@ public class PlataformaService {
     private final PasswordEncoder passwords;
     private final Clock clock;
     private final InvitacionService invitaciones;
+    private final SuscripcionService suscripciones;
     private final SecureRandom aleatorio = new SecureRandom();
 
     /**
@@ -35,10 +37,13 @@ public class PlataformaService {
      * @param passwords BCrypt de la aplicación
      * @param clock fuente única de instantes
      * @param invitaciones emisión del primer propietario dentro de esta transacción
+     * @param suscripciones creación de modalidad PILOTO en la misma transacción
      */
-    public PlataformaService(EntityManager entidades, UsuarioRepository usuarios, PasswordEncoder passwords, Clock clock, InvitacionService invitaciones) {
+    public PlataformaService(EntityManager entidades, UsuarioRepository usuarios, PasswordEncoder passwords,
+            Clock clock, InvitacionService invitaciones, SuscripcionService suscripciones) {
         this.entidades = entidades; this.usuarios = usuarios; this.passwords = passwords; this.clock = clock;
         this.invitaciones = invitaciones;
+        this.suscripciones = suscripciones;
     }
 
     /**
@@ -58,6 +63,7 @@ public class PlataformaService {
                 .setParameter("ahora", clock.instant()).getResultList();
         if (filas.isEmpty()) throw new NegocioException(ErrorCodigo.SLUG_DUPLICADO, "El slug ya está registrado.");
         long id = ((Number) filas.getFirst()).longValue();
+        suscripciones.crearPiloto(id, clock.instant());
         auditar(actor.id(), "CREAR_NEGOCIO", id, null);
         var emitida = invitaciones.emitir(id, datos.correoPropietario(), RolNegocio.PROPIETARIO, actor.id());
         return new NegocioCreadoDto(id, datos.slug(), datos.nombre(), EstadoNegocio.ACTIVO, 0, emitida.enlaceInvitacion());
@@ -75,12 +81,22 @@ public class PlataformaService {
         var filas = entidades.unwrap(org.hibernate.Session.class).createNativeQuery("""
                 select n.id,n.slug,n.nombre,n.estado,
                     (select count(*) from membresia m join usuario u on u.id=m.usuario_id
-                     where m.negocio_id=n.id and m.estado='ACTIVA' and u.activo)
-                from negocio n order by n.id
+                     where m.negocio_id=n.id and m.estado='ACTIVA' and u.activo),
+                    s.plan,s.modalidad,s.prueba_fin,s.periodo_fin
+                from negocio n join suscripcion s on s.negocio_id=n.id order by n.id
                 """, Object[].class).getResultList();
         auditar(actor.id(), "LISTAR_NEGOCIOS", null, null);
-        return filas.stream().map(f -> new NegocioPlataformaDto(((Number) f[0]).longValue(), (String) f[1],
-                (String) f[2], EstadoNegocio.valueOf((String) f[3]), ((Number) f[4]).longValue())).toList();
+        return filas.stream().map(f -> {
+            long id = ((Number) f[0]).longValue();
+            // Estado calculado con las columnas del JOIN, sin una consulta por negocio (revisión g168-1).
+            var modalidad = pe.barberturno.billing.Modalidad.valueOf((String) f[6]);
+            var estado = suscripciones.estadoDe(modalidad, f[7], f[8]);
+            var limite = suscripciones.instanteDe(modalidad == pe.barberturno.billing.Modalidad.PRUEBA ? f[7] : f[8]);
+            var vence = limite == null ? null : pe.barberturno.common.time.TiempoNegocio.aLima(limite);
+            return new NegocioPlataformaDto(id, (String) f[1], (String) f[2],
+                    EstadoNegocio.valueOf((String) f[3]), ((Number) f[4]).longValue(),
+                    pe.barberturno.billing.Plan.valueOf((String) f[5]), estado, vence);
+        }).toList();
     }
 
     /**

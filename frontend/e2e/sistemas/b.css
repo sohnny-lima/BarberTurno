@@ -1,0 +1,83 @@
+/* Propuesta B · Neutral + Inter — generado por generar.mjs; solo para las capturas de comparación. */
+/* La fuente de la propuesta se aplica a todo el documento con una familia propia: la aplicación
+   usa una sola familia en todas partes (también Angular Material), así que el resultado equivale
+   a cambiarla en los tokens. Reutilizar el nombre 'Figtree Variable' no funcionó: Chrome mantuvo
+   la cara original. */
+@font-face {
+  font-family: 'BT Propuesta';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('__FUENTE_INTER__') format('woff2');
+}
+html:root,
+html:root body,
+html:root *:not(svg, svg *) {
+  font-family: 'BT Propuesta', system-ui, sans-serif !important;
+}
+html:root {
+  --color-bt-negro: #0a0a0a;
+  --color-bt-gris-800: #262626;
+  --color-bt-gris-700: #404040;
+  --color-bt-gris-600: #525252;
+  --color-bt-gris-500: #737373;
+  --color-bt-gris-450: #8a8a8a;
+  --color-bt-gris-400: #a1a1a1;
+  --color-bt-gris-300: #d4d4d4;
+  --color-bt-gris-200: #e5e5e5;
+  --color-bt-gris-100: #f5f5f5;
+  --color-bt-gris-50: #fafafa;
+  --color-fondo: #fafafa;
+  --color-superficie: #ffffff;
+  --color-tinta: #0a0a0a;
+  --color-texto-2: #525252;
+  --color-linea: #e5e5e5;
+  --color-borde-control: #8a8a8a;
+  --color-verde: #171717;
+  --color-verde-hover: #262626;
+  --color-verde-claro: #f5f5f5;
+  --color-desactivado: #f5f5f5;
+  --color-confirmada: #0a0a0a;
+  --color-confirmada-fondo: #f5f5f5;
+  --color-cancelada: #525252;
+  --radius-tarjeta: 12px;
+  --radius-control: 8px;
+  --radius-dia: 10px;
+  --radius-dialogo: 14px;
+  --radius-panel: 14px;
+  --mat-button-filled-container-shape: 8px;
+  --mat-button-outlined-container-shape: 8px;
+  --mat-button-toggle-shape: 8px;
+  --mat-menu-container-shape: 12px;
+  --mat-dialog-container-shape: 14px;
+  --mat-dialog-container-elevation-shadow: 0 16px 40px rgb(0 0 0 / 0.16);
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 600;
+  --mat-button-text-label-text-weight: 600;
+}
+/* Botones y enlaces de navegación con radio propio: hoy varios componentes escriben 999px. */
+html:root .mat-mdc-button-base,
+html:root .boton-accion,
+html:root app-shell .enlace,
+html:root app-shell .activo {
+  border-radius: 8px !important;
+}
+html:root body {
+  letter-spacing: -0.006em;
+}
+html:root h1,
+html:root h2,
+html:root .titulo-marca {
+  letter-spacing: -0.022em;
+  font-weight: 700 !important;
+}
+html:root h3 {
+  font-weight: 600 !important;
+}
+html:root svg [stroke-width] {
+  stroke-width: 1.5;
+}
+html:root .franja,
+html:root time {
+  font-variant-numeric: tabular-nums;
+}

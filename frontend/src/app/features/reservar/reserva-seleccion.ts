@@ -11,7 +11,10 @@ import { ReservaStore } from './reserva.store';
       <span class="icono" aria-hidden="true">✂</span>
       <div>
         <strong>{{ servicio.nombre }}</strong>
-        <span>{{ servicio.duracionMin }} min · S/ {{ servicio.precio.toFixed(2) }}</span>
+        <span>
+          {{ servicio.duracionMin }} min ·
+          <span class="cifra">S/ {{ servicio.precio.toFixed(2) }}</span>
+        </span>
         <span>Profesional: {{ profesional() }}</span>
       </div>
       <button mat-button type="button" (click)="store.irPaso(0)" [disabled]="store.enviando()">

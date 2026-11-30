@@ -52,6 +52,20 @@ public class ManejadorErrores {
     private static final Logger LOG = LoggerFactory.getLogger(ManejadorErrores.class);
 
     /**
+     * Traduce el exceso de intentos de registro a DEMASIADOS_INTENTOS (429) e incluye la cabecera Retry-After.
+     * @param excepcion rechazo del limitador con los segundos restantes de la ventana activa
+     * @param peticion petición actual
+     * @return problema RFC 9457 con estado 429 y cabecera Retry-After en segundos
+     */
+    @ExceptionHandler(pe.barberturno.common.security.LimiteRegistroException.class)
+    public ResponseEntity<ProblemDetail> limiteRegistro(
+            pe.barberturno.common.security.LimiteRegistroException excepcion, HttpServletRequest peticion) {
+        return ResponseEntity.status(ErrorCodigo.DEMASIADOS_INTENTOS.estado())
+                .header(org.springframework.http.HttpHeaders.RETRY_AFTER, Long.toString(excepcion.segundosEspera()))
+                .body(negocio(excepcion, peticion));
+    }
+
+    /**
      * Conserva código, detalles públicos y errores tipados del rechazo de negocio en RFC 9457.
      * @param excepcion rechazo con contenido público
      * @param peticion petición actual
@@ -270,6 +284,7 @@ public class ManejadorErrores {
         if ("23505".equals(postgres.getSQLState())) {
             return switch (restriccion) {
                 case "usuario_correo_uk" -> ErrorCodigo.CORREO_DUPLICADO;
+                case "suscripcion_prueba_por_uk" -> ErrorCodigo.PRUEBA_YA_USADA;
                 case "servicio_nombre_uk" -> ErrorCodigo.NOMBRE_DUPLICADO;
                 case "canal_whatsapp_numero_uk" -> ErrorCodigo.NUMERO_WHATSAPP_EN_USO;
                 default -> ErrorCodigo.CONFLICTO;

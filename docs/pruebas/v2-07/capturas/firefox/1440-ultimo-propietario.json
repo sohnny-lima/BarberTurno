@@ -26,7 +26,7 @@
   "axe": {
     "version": "4.13.0",
     "reglas": {
-      "superadas": 29,
+      "superadas": 28,
       "violadas": 0,
       "incompletas": 2,
       "inaplicables": 60
@@ -57,9 +57,9 @@
         "selector": "p:nth-child(1)",
         "componente": "p.",
         "estado": "normal",
-        "color": "#5b6b65",
+        "color": "#52525c",
         "fondo": "#ffffff",
-        "ratio": 5.62,
+        "ratio": 7.72,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,

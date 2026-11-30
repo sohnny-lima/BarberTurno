@@ -1,9 +1,13 @@
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { prepararNegocio, usuarioNegocio } from '../../core/negocio/negocio-prueba';
 import { provideHttpClient } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
+import { registerLocaleData } from '@angular/common';
+import localeEsPe from '@angular/common/locales/es-PE';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { sumarDias } from '../../core/tiempo/semana-lima';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -19,6 +23,8 @@ import { AuditoriaDialogo } from './auditoria-dialogo';
 import { CancelarDialogo } from '../mis-citas/cancelar-dialogo';
 import { ReprogramarDialogo } from './reprogramar-dialogo';
 import { ResultadoAgenda, TransicionDialogo } from './transicion-dialogo';
+
+registerLocaleData(localeEsPe);
 
 describe('Agenda operativa', () => {
   let http: HttpTestingController;
@@ -40,6 +46,7 @@ describe('Agenda operativa', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: SesionService, useValue: { rol, usuario: signal({ barberoId: 3 }) } },
         { provide: AvisosService, useValue: { actualizar } },
         { provide: MatDialog, useValue: { open } },
@@ -47,7 +54,16 @@ describe('Agenda operativa', () => {
         {
           provide: BreakpointObserver,
           useValue: {
-            observe: vi.fn(() => ancho.pipe(map((valor) => ({ matches: valor >= 1200 })))),
+            observe: vi.fn((consulta: string) =>
+              ancho.pipe(
+                map((valor) => ({
+                  // Interpreta la consulta real: (min-width: N) o (max-width: N).
+                  matches: consulta.startsWith('(min-width')
+                    ? valor >= parseFloat(consulta.slice(12))
+                    : valor <= parseFloat(consulta.slice(12)),
+                })),
+              ),
+            ),
           },
         },
       ],
@@ -59,6 +75,14 @@ describe('Agenda operativa', () => {
     http
       .match('/api/n/prueba/whatsapp/vinculo-profesional')
       .forEach((r) => r.flush({ vinculado: false, vinculadoEn: null }));
+    http
+      .match((r) => r.url.endsWith('/jornadas'))
+      .filter((r) => !r.cancelled)
+      .forEach((r) => r.flush([]));
+    http
+      .match((r) => r.url.includes('/bloqueos'))
+      .filter((r) => !r.cancelled)
+      .forEach((r) => r.flush([]));
     http.verify();
   });
   function crear() {
@@ -76,20 +100,49 @@ describe('Agenda operativa', () => {
     inicial.flush({ contenido: [], pagina: 0, totalPaginas: 1 });
     return fixture;
   }
-  it.each([360, 1440])('une servicio y código sin espacio antes de la coma, ancho=%s', (valor) => {
+  function abrirDetalle(fixture: ComponentFixture<Agenda>) {
+    fixture.detectChanges();
+    const cita = fixture.nativeElement.querySelector('[data-codigo]') as HTMLButtonElement;
+    expect(cita).not.toBeNull();
+    cita.click();
+    fixture.detectChanges();
+    return fixture.nativeElement.querySelector('[data-detalle-cita]') as HTMLElement;
+  }
+  it.each([
+    [800, false],
+    [1199, false],
+    [1200, true],
+    [1440, true],
+  ])('a %i px, con el detalle abierto, la agenda deja sitio al panel: %s', (valor, sitio) => {
+    ancho.next(valor);
+    const fixture = crear();
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
+    expect(abrirDetalle(fixture)).not.toBeNull();
+    expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(sitio);
+  });
+  it.each([360, 1440])('abre el detalle desde el bloque de cita, ancho=%s', (valor) => {
     ancho.next(valor);
     rol.set('BARBERO');
     const f = crear();
     f.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
     f.componentInstance.filas.set([
-      { ...RESERVA_PRUEBA, servicio: { id: 1, nombre: 'Barba' }, codigo: 'BT-101' },
+      {
+        ...RESERVA_PRUEBA,
+        inicio: '2026-10-05T09:30:00-05:00',
+        servicio: { id: 1, nombre: 'Barba' },
+        codigo: 'BT-101',
+        cliente: { ...RESERVA_PRUEBA.cliente, telefono: '999000111' },
+      },
     ]);
-    f.detectChanges();
-    const servicio = f.nativeElement.querySelector('app-agenda-cita .servicio');
-    expect(servicio.textContent.trim()).toBe(valor === 360 ? 'Barba, BT-101' : 'BarbaBT-101');
-    expect(servicio.querySelector('.codigo').textContent).toBe(
-      valor === 360 ? ', BT-101' : 'BT-101',
-    );
+    const detalle = abrirDetalle(f);
+    expect(detalle.textContent).toContain('Cita BT-101');
+    expect(detalle.textContent).toContain('Barba');
+    const enlace = detalle.querySelector<HTMLAnchorElement>('a[href^="tel:"]');
+    expect(enlace?.getAttribute('href')).toBe('tel:999000111');
+    expect(enlace?.textContent?.trim()).toBe('999 000 111');
   });
   it('destaca la primera transición en el orden existente y cuenta solo las citas cargadas', () => {
     const fixture = crear();
@@ -169,15 +222,16 @@ describe('Agenda operativa', () => {
       fixture.componentInstance.filas.set([
         {
           ...RESERVA_PRUEBA,
+          inicio: '2026-10-05T09:30:00-05:00',
           permisos: { cancelar: false, reprogramar: false, transiciones: [estado] },
         },
       ]);
-      fixture.detectChanges();
-      const textos = Array.from(
-        fixture.nativeElement.querySelectorAll('app-agenda-cita button'),
-      ).map((b) => (b as HTMLElement).textContent?.trim());
+      const detalle = abrirDetalle(fixture);
+      const textos = Array.from(detalle.querySelectorAll('app-agenda-acciones button')).map((b) =>
+        (b as HTMLElement).textContent?.trim(),
+      );
       expect(textos).toEqual(estado === 'NO_ASISTIO' ? [''] : [nombre, '']);
-      fixture.nativeElement.querySelector('.mas').click();
+      detalle.querySelector('.mas')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await fixture.whenStable();
       const menu = Array.from(document.querySelectorAll('[role="menuitem"]')).map((b) =>
         b.textContent?.trim(),
@@ -189,11 +243,13 @@ describe('Agenda operativa', () => {
     rol.set('BARBERO');
     const fixture = crear();
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
-    fixture.componentInstance.filas.set([RESERVA_PRUEBA]);
-    fixture.detectChanges();
-    fixture.nativeElement.querySelector('.mas').click();
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
+    const detalle = abrirDetalle(fixture);
+    detalle.querySelector('.mas')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.whenStable();
-    const textos = fixture.nativeElement.textContent;
+    const textos = detalle.textContent;
     expect(textos).not.toContain('Reprogramar');
     expect(textos).not.toContain('Cancelar');
     expect(document.querySelector('[role="menu"]')?.textContent).toContain('Ver cambios');
@@ -334,34 +390,31 @@ describe('Agenda operativa', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.grupos()).toHaveLength(7);
     expect(fixture.componentInstance.bloques().map((b) => b.dias.length)).toEqual([1, 2, 1, 3]);
-    const grupos = fixture.nativeElement.querySelectorAll('.dias-vacios');
-    expect(grupos[0].textContent).toContain('mar 29 y mié 30');
-    expect(grupos[0].textContent).toContain('· sin citas');
-    expect(grupos[0].getAttribute('aria-label')).toBe('Agenda del 2026-09-29 al 2026-09-30');
-    expect(grupos[1].textContent).toContain('vie 2 al dom 4');
+    expect(fixture.componentInstance.diasVacios(fixture.componentInstance.bloques()[1].dias)).toBe(
+      'mar 29 y mié 30',
+    );
+    expect(fixture.componentInstance.diasVacios(fixture.componentInstance.bloques()[3].dias)).toBe(
+      'vie 2 al dom 4',
+    );
+    const grupoMovil = fixture.nativeElement.querySelector('.dias-vacios');
+    expect(grupoMovil.textContent).toContain('mar 29 y mié 30 · sin citas');
+    expect(grupoMovil.getAttribute('aria-label')).toBe('Agenda del 2026-09-29 al 2026-09-30');
   });
-  it.each([360, 768, 1199, 1200, 1440])('presenta tarjetas o tabla a %i px', (valor) => {
+  it.each([360, 768, 1199, 1200, 1440])('presenta la vista adaptable a %i px', (valor) => {
     ancho.next(valor);
     const fixture = crear();
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
-    fixture.componentInstance.filas.set([RESERVA_PRUEBA]);
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
     fixture.detectChanges();
     expect(TestBed.inject(BreakpointObserver).observe).toHaveBeenCalledWith('(min-width: 1200px)');
-    expect(fixture.nativeElement.querySelector('[role="table"]') !== null).toBe(valor >= 1200);
-    expect(fixture.nativeElement.querySelector('app-agenda-cita').getAttribute('role')).toBe(
-      valor >= 1200 ? 'row' : 'article',
-    );
-    if (valor >= 1200)
-      expect(
-        Array.from(fixture.nativeElement.querySelectorAll('[role="columnheader"]')).map((n) =>
-          (n as HTMLElement).textContent?.trim(),
-        ),
-      ).toEqual(['Hora', 'Cliente', 'Servicio', 'Barbero', 'Estado', 'Acciones']);
+    expect(fixture.nativeElement.querySelector('.cita-movil') !== null).toBe(valor < 768);
+    expect(fixture.nativeElement.querySelector('.agenda-dia') !== null).toBe(valor >= 768);
     fixture.componentInstance.formulario.controls.vista.setValue('semana');
     fixture.detectChanges();
-    const citaSemanal = fixture.nativeElement.querySelector('app-agenda-cita');
-    expect(citaSemanal.classList.contains('semana')).toBe(valor < 1200);
-    expect(citaSemanal.querySelectorAll('[role="cell"]').length).toBe(valor >= 1200 ? 6 : 0);
+    expect(fixture.nativeElement.querySelector('.agenda-semana') !== null).toBe(valor >= 768);
+    expect(fixture.nativeElement.querySelector('.dia-movil') !== null).toBe(valor < 768);
   });
   it.each([false, true])(
     'ADMIN distribuye reprogramar y otras acciones sin duplicarlas: escritorio=%s',
@@ -372,26 +425,26 @@ describe('Agenda operativa', () => {
       fixture.componentInstance.filas.set([
         {
           ...RESERVA_PRUEBA,
+          inicio: '2026-10-05T09:30:00-05:00',
           permisos: { ...RESERVA_PRUEBA.permisos, transiciones: ['EN_ATENCION', 'NO_ASISTIO'] },
         },
       ]);
-      fixture.detectChanges();
-      const botones = Array.from(
-        fixture.nativeElement.querySelectorAll('app-agenda-cita button'),
-      ).map((b) => (b as HTMLElement).textContent?.trim());
-      expect(botones).toEqual(
-        escritorio ? ['Iniciar atención', 'Reprogramar', ''] : ['Iniciar atención', ''],
+      const detalle = abrirDetalle(fixture);
+      const botones = Array.from(detalle.querySelectorAll('app-agenda-acciones button')).map((b) =>
+        (b as HTMLElement).textContent?.trim(),
       );
-      const mas = fixture.nativeElement.querySelector('.mas');
+      // El panel de detalle tiene sitio en cualquier ancho: principal y Reprogramar como botones.
+      expect(botones).toEqual(['Iniciar atención', 'Reprogramar', '']);
+      const mas = detalle.querySelector('.mas') as HTMLButtonElement;
       expect(mas.getAttribute('aria-label')).toBe('Más acciones para BT-101');
       mas.click();
       await fixture.whenStable();
       const items = Array.from(document.querySelectorAll('[role="menuitem"]'));
-      expect(items.map((n) => n.textContent?.trim())).toEqual(
-        escritorio
-          ? ['No asistió', 'Cancelar', 'Ver cambios']
-          : ['No asistió', 'Reprogramar', 'Cancelar', 'Ver cambios'],
-      );
+      expect(items.map((n) => n.textContent?.trim())).toEqual([
+        'No asistió',
+        'Cancelar',
+        'Ver cambios',
+      ]);
       (items.at(-1) as HTMLButtonElement).click();
       expect(open).toHaveBeenCalledWith(
         AuditoriaDialogo,
@@ -399,58 +452,244 @@ describe('Agenda operativa', () => {
       );
     },
   );
-  it('Semana en tarjetas lleva la principal al menú y mantiene teléfono con destino original', async () => {
+  it('en la semana, el detalle ofrece la principal como botón y el teléfono con destino original', async () => {
     const fixture = crear();
     fixture.componentInstance.formulario.controls.vista.setValue('semana');
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-11' });
     fixture.componentInstance.filas.set([
       {
         ...RESERVA_PRUEBA,
+        inicio: '2026-10-05T09:30:00-05:00',
         cliente: { ...RESERVA_PRUEBA.cliente, telefono: '987412036' },
         permisos: { cancelar: false, reprogramar: false, transiciones: ['CONFIRMADA'] },
       },
     ]);
-    fixture.detectChanges();
-    const enlace = fixture.nativeElement.querySelector('app-agenda-cita a');
+    const detalle = abrirDetalle(fixture);
+    const enlace = detalle.querySelector('a[href^="tel:"]') as HTMLAnchorElement;
     expect(enlace.textContent.trim()).toBe('987 412 036');
     expect(enlace.getAttribute('href')).toBe('tel:987412036');
-    expect(fixture.nativeElement.querySelector('app-agenda-cita').textContent).not.toContain(
-      'Confirmar',
-    );
-    fixture.nativeElement.querySelector('.mas').click();
+    const confirmar = Array.from(detalle.querySelectorAll('app-agenda-acciones button')).find(
+      (b) => b.textContent?.trim() === 'Confirmar',
+    ) as HTMLButtonElement;
+    expect(confirmar).toBeDefined();
+    detalle.querySelector('.mas')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await fixture.whenStable();
-    const confirmar = document.querySelector('[role="menuitem"]') as HTMLButtonElement;
-    expect(confirmar.textContent?.trim()).toBe('Confirmar');
+    // La principal no se duplica en el menú.
+    expect(
+      Array.from(document.querySelectorAll('[role="menuitem"]')).map((n) => n.textContent?.trim()),
+    ).not.toContain('Confirmar');
+    (document.querySelector('[role="menuitem"]') as HTMLElement | null)?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     confirmar.click();
     expect(open).toHaveBeenCalledWith(
       TransicionDialogo,
       expect.objectContaining({ data: expect.objectContaining({ estado: 'CONFIRMADA' }) }),
     );
   });
-  it('la línea Ahora conserva la estructura de fila y celda de la tabla accesible', () => {
+  it('muestra la línea Ahora en la cuadrícula del día actual', () => {
     ancho.next(1440);
     const fixture = crear();
     fixture.componentInstance.filas.set([
-      { ...RESERVA_PRUEBA, inicio: fechaHoyLima() + 'T23:50:00-05:00' },
+      {
+        ...RESERVA_PRUEBA,
+        inicio: fechaHoyLima() + 'T23:50:00-05:00',
+        fin: fechaHoyLima() + 'T23:59:00-05:00',
+      },
     ]);
     fixture.detectChanges();
-    const ahora = fixture.nativeElement.querySelector('.ahora');
-    expect(ahora.textContent).toBe('Ahora');
-    expect(ahora.parentElement.getAttribute('role')).toBe('cell');
-    expect(ahora.parentElement.getAttribute('aria-colspan')).toBe('6');
-    expect(ahora.parentElement.parentElement.getAttribute('role')).toBe('row');
+    expect(
+      fixture.nativeElement.querySelector('.ahora-cuadricula [role="status"]').textContent,
+    ).toContain('Ahora');
   });
-  it('sin citas hoy en escritorio, la línea Ahora no deja una fila fuera de una tabla (axe aria-required-parent)', () => {
+  it('muestra la línea Ahora aun sin citas hoy en escritorio', () => {
     ancho.next(1440);
     const fixture = crear();
     fixture.componentInstance.filas.set([]);
     fixture.detectChanges();
-    const ahora = fixture.nativeElement.querySelector('.ahora');
-    expect(ahora?.textContent).toBe('Ahora');
-    expect(ahora.parentElement.getAttribute('role')).toBeNull();
-    for (const fila of fixture.nativeElement.querySelectorAll('[role="row"]')) {
-      expect(fila.closest('[role="table"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.ahora-cuadricula [role="status"]')).not.toBeNull();
+  });
+  it('muestra Siguiente en el celular y abre su detalle', () => {
+    ancho.next(360);
+    const ahora = vi
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse(fechaHoyLima() + 'T09:00:00-05:00'));
+    try {
+      const fixture = crear();
+      fixture.componentInstance.filas.set([
+        {
+          ...RESERVA_PRUEBA,
+          inicio: fechaHoyLima() + 'T09:30:00-05:00',
+          fin: fechaHoyLima() + 'T10:00:00-05:00',
+        },
+      ]);
+      fixture.detectChanges();
+      const siguiente = fixture.nativeElement.querySelector(
+        '.tarjeta-siguiente',
+      ) as HTMLButtonElement;
+      expect(siguiente.textContent).toContain('Siguiente');
+      siguiente.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-detalle-cita]')).not.toBeNull();
+    } finally {
+      ahora.mockRestore();
     }
+  });
+  it.each(['jornadas', 'bloqueos'])(
+    'mantiene las citas y avisa si falla la carga de %s',
+    (tipo) => {
+      const fixture = crear();
+      const jornadas = http.expectOne((r) => r.url.endsWith('/jornadas'));
+      const bloqueos = http.expectOne((r) => r.url.endsWith('/bloqueos'));
+      const fallo = tipo === 'jornadas' ? jornadas : bloqueos;
+      const correcto = tipo === 'jornadas' ? bloqueos : jornadas;
+      correcto.flush([]);
+      fallo.flush({ detail: 'No disponible' }, { status: 404, statusText: 'Not Found' });
+      fixture.componentInstance.filas.set([
+        {
+          ...RESERVA_PRUEBA,
+          inicio: fechaHoyLima() + 'T09:30:00-05:00',
+          fin: fechaHoyLima() + 'T10:00:00-05:00',
+        },
+      ]);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-codigo]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="status"].aviso')).not.toBeNull();
+    },
+  );
+  it('pide jornadas y bloqueos aunque las citas lleguen antes que el catálogo de barberos (g152)', () => {
+    rol.set('ADMIN');
+    TestBed.inject(NegocioActual).actualizarSesion(usuarioNegocio('ADMIN'));
+    TestBed.createComponent(Agenda);
+    const catalogo = http.expectOne('/api/n/prueba/barberos?incluirInactivos=true');
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+    expect(http.match((r) => r.url.endsWith('/jornadas'))).toHaveLength(0);
+    catalogo.flush([{ id: 3, nombre: 'Profesional ficticio', activo: true }]);
+    expect(http.match((r) => r.url === '/api/n/prueba/barberos/3/jornadas')).toHaveLength(1);
+    expect(http.match((r) => r.url === '/api/n/prueba/barberos/3/bloqueos')).toHaveLength(1);
+  });
+  it('cancela jornadas y bloqueos pendientes al recargar (g152)', () => {
+    const fixture = crear();
+    const jornadas = http.expectOne((r) => r.url.endsWith('/jornadas'));
+    const bloqueos = http.expectOne((r) => r.url.endsWith('/bloqueos'));
+    fixture.componentInstance.cargar();
+    expect(jornadas.cancelled).toBe(true);
+    expect(bloqueos.cancelled).toBe(true);
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+  });
+  it('muestra un bloqueo de varios días acotado a las horas visibles y con su motivo (g152)', () => {
+    ancho.next(1440);
+    const fixture = crear();
+    const hoy = fechaHoyLima();
+    http.expectOne((r) => r.url.endsWith('/jornadas')).flush([]);
+    http
+      .expectOne((r) => r.url.endsWith('/bloqueos'))
+      .flush([
+        {
+          id: 9,
+          barberoId: 3,
+          inicio: sumarDias(hoy, -1) + 'T00:00:00-05:00',
+          fin: sumarDias(hoy, 1) + 'T00:00:00-05:00',
+          motivo: 'Vacaciones',
+        },
+      ]);
+    fixture.detectChanges();
+    const bloqueo = fixture.nativeElement.querySelector('.bloqueo') as HTMLElement;
+    expect(bloqueo.textContent).toContain('Vacaciones');
+    // Rango por defecto 08:00–20:00: el bloqueo de todo el día empieza arriba y ocupa la vista.
+    expect(bloqueo.style.top).toBe('0px');
+    expect(bloqueo.style.height).toBe((20 - 8) * 60 * 1.6 + 'px');
+  });
+  it('la columna de cada día de la semana mide lo mismo que el rango horario (g152)', () => {
+    ancho.next(1440);
+    const fixture = crear();
+    fixture.componentInstance.formulario.controls.vista.setValue('semana');
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-11' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T18:00:00-05:00', fin: '2026-10-05T18:30:00-05:00' },
+    ]);
+    fixture.detectChanges();
+    const columnas = fixture.nativeElement.querySelectorAll('.columna-semana');
+    expect(columnas).toHaveLength(7);
+    const alto = (20 - 8) * 60 * 1.6;
+    expect((columnas[0] as HTMLElement).style.height).toBe(alto + 'px');
+    const bloque = columnas[0].querySelector('[data-codigo]') as HTMLElement;
+    expect(parseFloat(bloque.style.top) + parseFloat(bloque.style.height)).toBeLessThanOrEqual(
+      alto,
+    );
+  });
+  it('lleva el foco al botón Cerrar al abrir el detalle y Esc sin detalle no mueve el foco (g152)', async () => {
+    const fixture = crear();
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
+    fixture.detectChanges();
+    const origen = fixture.nativeElement.querySelector('[data-codigo]') as HTMLButtonElement;
+    origen.click();
+    fixture.detectChanges();
+    await new Promise((listo) => setTimeout(listo));
+    expect((document.activeElement as HTMLElement).hasAttribute('data-cerrar-detalle')).toBe(true);
+    (document.activeElement as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(origen);
+    const otro = fixture.nativeElement.querySelector('input[type="date"]') as HTMLInputElement;
+    otro.focus();
+    fixture.nativeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(otro);
+  });
+  it('las columnas siguen el filtro aplicado: A, luego B, luego Todos (Codex 172)', () => {
+    TestBed.inject(NegocioActual).actualizarSesion(usuarioNegocio('ADMIN'));
+    const f = TestBed.createComponent(Agenda);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=true').flush([
+      { id: 3, nombre: 'Ana', activo: true },
+      { id: 4, nombre: 'Beto', activo: true },
+    ]);
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+    const nombres = () => f.componentInstance.barberosVisibles().map((b) => b.nombre);
+    expect(nombres()).toEqual(['Ana', 'Beto']);
+    for (const [id, esperado] of [
+      [3, ['Ana']],
+      [4, ['Beto']],
+      [null, ['Ana', 'Beto']],
+    ] as const) {
+      f.componentInstance.formulario.controls.barberoId.setValue(id);
+      f.componentInstance.cargar();
+      http
+        .expectOne((r) => r.url === '/api/n/prueba/reservas')
+        .flush({ contenido: [], pagina: 0, totalPaginas: 1 });
+      expect(nombres()).toEqual(esperado);
+    }
+  });
+  it('cierra el detalle con Esc y devuelve el foco al bloque de cita', async () => {
+    const fixture = crear();
+    fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
+    fixture.detectChanges();
+    const origen = fixture.nativeElement.querySelector('[data-codigo]') as HTMLButtonElement;
+    origen.focus();
+    origen.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-detalle-cita]')).not.toBeNull();
+    fixture.nativeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[data-detalle-cita]')).toBeNull();
+    expect(document.activeElement).toBe(origen);
   });
   it('carga con esqueletos, anuncio oculto y título único; libera la acción de la barra al destruir', () => {
     const fixture = crear();

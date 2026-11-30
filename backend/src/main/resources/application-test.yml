@@ -9,12 +9,24 @@ spring:
     password: ${BT_DB_PASSWORD}
 
 barberturno:
+  saas:
+    registro-abierto: true
+  correo:
+    url-publica: ${BT_URL_PUBLICA:}
+    buzon-local: ${BT_CORREO_BUZON:}
   tenancy:
     negocio-inicial-slug: barberturno
   seguridad:
     jwt-secret: ${BT_JWT_SECRET:}
     cookie-secure: ${BT_COOKIE_SECURE:false}
     bcrypt-coste: 4 # solo pruebas; producción 12, RNF-03
+    # Límites altos para las suites que registran muchas cuentas desde 127.0.0.1; LimitadorRegistroIT fija los reales.
+    limite-registro:
+      ip-15min: 100000
+      ip-24h: 100000
+      correo-1h: 100000
+      global-1h: 100000
+      cuenta-24h: 100000
   # Las pruebas del procesador y del enviador llaman al lote directamente (V2-DA-08). La salida apunta
   # a un origen inexistente y sin token: cada prueba que envía fija su servidor Graph falso y un token ficticio.
   whatsapp:

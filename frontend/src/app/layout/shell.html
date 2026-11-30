@@ -12,7 +12,9 @@
     [opened]="!movil() && navegacionCompleta()"
   >
     <div class="riel">
-      <div class="marca"><span aria-hidden="true" class="simbolo">✂</span> BarberTurno</div>
+      <div class="marca">
+        <span aria-hidden="true" class="simbolo"><app-isotipo /></span> {{ marca.nombre }}
+      </div>
       @if (movil()) {
         <button mat-button class="cerrar-menu" (click)="menu.close()">Cerrar menú</button>
       }
@@ -21,27 +23,102 @@
         <h2>Plataforma</h2>
       }
       <nav aria-label="Navegación principal">
+        @if (negocio.rol() === 'ADMIN') {
+          <section class="grupo-navegacion" aria-label="Día a día">
+            <h2>Día a día</h2>
+            @for (enlace of enlacesDia(); track enlace.ruta) {
+              <a
+                class="enlace"
+                [routerLink]="enlace.ruta"
+                [queryParams]="parametrosEnlace(enlace.ruta)"
+                routerLinkActive="activo"
+                ariaCurrentWhenActive="page"
+                (click)="movil() && menu.close()"
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    [attr.d]="icono(enlace.ruta)"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {{ enlace.texto }}
+              </a>
+            }
+          </section>
+          <section class="grupo-navegacion" aria-label="Mi barbería">
+            <h2>Mi barbería</h2>
+            @for (enlace of enlacesBarberia(); track enlace.ruta) {
+              <a
+                class="enlace"
+                [routerLink]="enlace.ruta"
+                [queryParams]="parametrosEnlace(enlace.ruta)"
+                routerLinkActive="activo"
+                ariaCurrentWhenActive="page"
+                (click)="movil() && menu.close()"
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    [attr.d]="icono(enlace.ruta)"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {{ enlace.texto }}
+              </a>
+            }
+          </section>
+        } @else {
+          @for (enlace of enlaces(); track enlace.ruta) {
+            @if (enlace.ruta !== '/perfil') {
+              <a
+                class="enlace"
+                [routerLink]="enlace.ruta"
+                [queryParams]="parametrosEnlace(enlace.ruta)"
+                routerLinkActive="activo"
+                ariaCurrentWhenActive="page"
+                (click)="movil() && menu.close()"
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    [attr.d]="icono(enlace.ruta)"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                {{ enlace.texto }}
+              </a>
+            }
+          }
+        }
         @for (enlace of enlaces(); track enlace.ruta) {
-          <a
-            class="enlace"
-            [routerLink]="enlace.ruta"
-            [queryParams]="parametrosEnlace(enlace.ruta)"
-            routerLinkActive="activo"
-            ariaCurrentWhenActive="page"
-            (click)="movil() && menu.close()"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                [attr.d]="icono(enlace.ruta)"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            {{ enlace.texto }}
-          </a>
+          @if (enlace.ruta === '/perfil') {
+            <a
+              class="enlace cuenta-navegacion border-t border-linea pt-4"
+              [routerLink]="enlace.ruta"
+              [queryParams]="parametrosEnlace(enlace.ruta)"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+              (click)="movil() && menu.close()"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  [attr.d]="icono(enlace.ruta)"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {{ enlace.texto }}
+            </a>
+          }
         }
       </nav>
       @if (puedePlataforma()) {
@@ -57,7 +134,6 @@
                 [attr.d]="icono('/plataforma')"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               /></svg
@@ -107,16 +183,17 @@
                 d="M4 6h16M4 12h16M4 18h16"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
             </svg>
           </button>
         }
         @if (!navegacionCompleta()) {
           <span class="marca"
-            ><span aria-hidden="true" class="simbolo">✂</span>
-            <span class="titulo-marca" [title]="negocio.nombre() ?? 'BarberTurno'"
-              >BarberTurno
+            ><span aria-hidden="true" class="simbolo"><app-isotipo /></span>
+            <span [title]="negocio.nombre() ?? marca.nombre"
+              >{{ marca.nombre }}
               @if (negocio.nombre()) {
                 <small class="nombre-barberia">{{ negocio.nombre() }}</small>
               }
@@ -144,7 +221,8 @@
                 d="M20 7v5h-5M20 12a8 8 0 1 0-2 5"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
             </svg>
           </button>
@@ -171,7 +249,8 @@
                   d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zm5 3h4"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                 />
               </svg>
               @if (avisos.noLeidas() > 0) {
@@ -218,27 +297,76 @@
         >Avisos sin leer: {{ avisos.noLeidas() }}</span
       >
     }
+    @if (negocio.rol() === 'ADMIN') {
+      <app-aviso-suscripcion />
+    }
     <main #contenido id="contenido" tabindex="-1"><router-outlet /></main>
-    <footer>BarberTurno · Reservas y turnos para barberías</footer>
+    <footer>
+      {{ marca.nombre }} · {{ marca.eslogan }}
+      @if (!sesion.autenticado()) {
+        · <a routerLink="/para-barberias">¿Tiene una barbería?</a>
+      }
+    </footer>
     @if (tieneBarraInferior()) {
-      <nav class="barra-inferior" aria-label="Navegación principal">
-        @for (enlace of enlaces(); track enlace.ruta) {
-          <a
-            [routerLink]="enlace.ruta"
-            [queryParams]="parametrosEnlace(enlace.ruta)"
-            routerLinkActive="activo"
-            ariaCurrentWhenActive="page"
-            ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <nav class="barra-inferior" aria-label="Navegación inferior">
+        @if (negocio.rol() === 'ADMIN') {
+          @for (enlace of enlacesInferiores(); track enlace.ruta) {
+            <a
+              [routerLink]="enlace.ruta"
+              [queryParams]="parametrosEnlace(enlace.ruta)"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  [attr.d]="icono(enlace.ruta)"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {{ enlace.texto === 'Reserva asistida' ? 'Reserva' : enlace.texto }}
+            </a>
+          }
+          <button
+            type="button"
+            (click)="cambioCajon(!menu.opened); menu.toggle()"
+            aria-label="Más secciones"
+            [attr.aria-expanded]="menu.opened"
+            aria-controls="menu-principal"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <path
-                [attr.d]="icono(enlace.ruta)"
+                d="M5 7h14M5 12h14M5 17h14"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.8"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-              /></svg
-            >{{ enlace.texto }}</a
-          >
+              />
+            </svg>
+            Más
+          </button>
+        } @else {
+          @for (enlace of enlaces(); track enlace.ruta) {
+            <a
+              [routerLink]="enlace.ruta"
+              [queryParams]="parametrosEnlace(enlace.ruta)"
+              routerLinkActive="activo"
+              ariaCurrentWhenActive="page"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  [attr.d]="icono(enlace.ruta)"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              {{ enlace.texto }}
+            </a>
+          }
         }
       </nav>
     }

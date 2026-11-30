@@ -1,0 +1,151 @@
+<main id="contenido" tabindex="-1" class="contenedor-registro-negocio">
+  <div class="tarjeta-registro-negocio">
+    <div class="cabecera-marca">
+      <a class="enlace-marca" routerLink="/para-barberias">{{ marca.nombre }}</a>
+      <app-marca-provisional [provisional]="marca.provisional" />
+    </div>
+
+    <app-cabecera-pagina
+      class="titulo-marca"
+      titulo="Registrar su barbería"
+      subtitulo="Empiece su prueba gratis de 7 días sin tarjeta de crédito."
+      [ocultarEnMovil]="false"
+    />
+
+    <form
+      class="formulario"
+      [formGroup]="formulario"
+      (ngSubmit)="enviar()"
+      [attr.aria-busy]="cargando()"
+    >
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de la barbería</mat-label>
+        <input
+          matInput
+          formControlName="nombreNegocio"
+          type="text"
+          maxlength="120"
+          autocomplete="organization"
+          enterkeyhint="next"
+        />
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.nombreNegocio) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dirección web</mat-label>
+        <input
+          matInput
+          formControlName="slug"
+          type="text"
+          maxlength="60"
+          autocomplete="off"
+          aria-describedby="vista-previa-slug"
+          enterkeyhint="next"
+        />
+        <mat-hint id="vista-previa-slug" class="ayuda-slug">
+          Vista previa: /n/{{ formulario.controls.slug.value || 'su-barberia' }}
+        </mat-hint>
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.slug) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input
+          matInput
+          formControlName="nombre"
+          type="text"
+          maxlength="100"
+          autocomplete="name"
+          enterkeyhint="next"
+        />
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.nombre) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Correo</mat-label>
+        <input
+          matInput
+          formControlName="correo"
+          type="email"
+          maxlength="254"
+          autocomplete="username"
+          inputmode="email"
+          enterkeyhint="next"
+        />
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.correo) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input
+          matInput
+          formControlName="telefono"
+          type="tel"
+          autocomplete="tel"
+          inputmode="tel"
+          enterkeyhint="next"
+        />
+        <mat-hint>Opcional · 9 dígitos</mat-hint>
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.telefono) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          type="password"
+          aria-describedby="ayuda-password"
+          autocomplete="new-password"
+          enterkeyhint="done"
+        />
+        <mat-error>{{ mensajeErrorCampo(formulario.controls.password) }}</mat-error>
+      </mat-form-field>
+      <p class="ayuda" id="ayuda-password">
+        De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.
+      </p>
+
+      <div class="privacidad">
+        <mat-checkbox
+          formControlName="aceptaTerminos"
+          aria-describedby="enlaces-terminos error-terminos"
+        >
+          Acepto los términos del servicio y el aviso de privacidad
+        </mat-checkbox>
+        <p id="enlaces-terminos">
+          <a routerLink="/terminos" target="_blank" rel="noopener"
+            >Leer los términos del servicio (abre otra pestaña)</a
+          >
+          ·
+          <a routerLink="/privacidad" target="_blank" rel="noopener"
+            >Leer el aviso de privacidad (Ley 29733; abre otra pestaña)</a
+          >
+        </p>
+        @if (
+          formulario.controls.aceptaTerminos.invalid && formulario.controls.aceptaTerminos.touched
+        ) {
+          <mat-error id="error-terminos">{{
+            formulario.controls.aceptaTerminos.getError('servidor') ||
+              'Debe aceptar los términos del servicio y el aviso de privacidad.'
+          }}</mat-error>
+        }
+      </div>
+
+      @if (mensaje()) {
+        <app-estado-contenido tipo="error" [texto]="mensaje()">
+          @if (correoDuplicado()) {
+            <a mat-stroked-button routerLink="/ingresar">Ingresar con mi cuenta</a>
+          }
+        </app-estado-contenido>
+      }
+
+      <div class="acciones-formulario">
+        <button mat-flat-button type="submit" [disabled]="cargando()">
+          {{ cargando() ? 'Creando barbería…' : 'Empezar prueba gratis' }}
+        </button>
+        <a mat-button routerLink="/ingresar">Ya tengo una cuenta</a>
+        <a mat-button routerLink="/para-barberias">Volver a información de planes</a>
+      </div>
+    </form>
+  </div>
+</main>

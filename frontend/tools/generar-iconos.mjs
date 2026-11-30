@@ -25,7 +25,7 @@ const page = await browser.newPage();
  * @param {string | undefined} rutaDestino - Ruta absoluta del PNG; omitir para devolverlo en memoria
  * @param {number} ancho - Ancho en píxeles
  * @param {number} alto - Alto en píxeles
- * @param {boolean} fondoOpaco - Si debe forzar fondo opaco (#f6f8f7)
+ * @param {boolean} fondoOpaco - Si debe forzar fondo opaco (#fafafa)
  * @returns {Promise<Buffer>} PNG rasterizado para guardarlo o incluirlo en el favicon
  */
 async function rasterizar(svgContenido, rutaDestino, ancho, alto, fondoOpaco = true) {
@@ -40,7 +40,7 @@ async function rasterizar(svgContenido, rutaDestino, ancho, alto, fondoOpaco = t
     width: ${ancho}px;
     height: ${alto}px;
     overflow: hidden;
-    background: ${fondoOpaco ? '#f6f8f7' : 'transparent'};
+    background: ${fondoOpaco ? '#fafafa' : 'transparent'};
   }
   svg {
     width: 100%;

@@ -1,0 +1,181 @@
+@if (cargandoFicha()) {
+  <app-cabecera-pagina titulo="Ficha del cliente" />
+  <app-estado-contenido tipo="carga" texto="Cargando ficha del cliente…" />
+} @else if (noEncontrado()) {
+  <section class="tarjeta estado-vacio" role="status">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9 9l6 6M15 9l-6 6"></path>
+    </svg>
+    <h1>Cliente no encontrado</h1>
+    <p>Puede que la ficha no exista o sea de otra barbería.</p>
+    <a mat-stroked-button [routerLink]="negocio.ruta('clientes')">Volver a Clientes</a>
+  </section>
+} @else if (mensajeFicha()) {
+  <app-cabecera-pagina titulo="Ficha del cliente" />
+  <app-estado-contenido
+    tipo="error"
+    [texto]="mensajeFicha()"
+    reintento="Reintentar"
+    (reintentar)="cargarTodo()"
+  />
+} @else if (cliente(); as ficha) {
+  <nav class="migas" aria-label="Navegación de retorno">
+    <a class="volver" [routerLink]="negocio.ruta('clientes')">Volver a Clientes</a>
+  </nav>
+
+  <app-cabecera-pagina
+    [titulo]="ficha.nombre"
+    [subtitulo]="ficha.activo ? 'Cliente activo en esta barbería' : 'Cliente inactivo'"
+  >
+    <div class="acciones">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="soloLectura() || editando()"
+        (click)="editar()"
+      >
+        Editar
+      </button>
+      <a
+        mat-flat-button
+        [routerLink]="negocio.ruta('reservar')"
+        [attr.aria-disabled]="soloLectura()"
+      >
+        Nueva cita para este cliente
+      </a>
+    </div>
+  </app-cabecera-pagina>
+
+  <section class="tarjeta datos-cliente" aria-label="Datos del cliente">
+    <h2>Datos de contacto</h2>
+    <dl class="lista-datos">
+      <div>
+        <dt>Nombre</dt>
+        <dd>{{ ficha.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Teléfono</dt>
+        <dd>
+          @if (ficha.telefono; as numero) {
+            <a class="telefono cifra" [href]="'tel:' + numero">{{ formatearTelefono(numero) }}</a>
+          } @else {
+            <span class="texto-secundario">Sin teléfono registrado</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          <span class="estado" [class.inactivo]="!ficha.activo">{{
+            ficha.activo ? 'Activo' : 'Inactivo'
+          }}</span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="cifras-grid" aria-label="Resumen de citas del cliente">
+    <div class="tarjeta kpi">
+      <span class="etiqueta">Citas</span>
+      <strong class="cifra-valor cifra">{{ estadisticas().citas }}</strong>
+    </div>
+    <div class="tarjeta kpi">
+      <span class="etiqueta">Completadas</span>
+      <strong class="cifra-valor cifra">{{ estadisticas().completadas }}</strong>
+    </div>
+    <div class="tarjeta kpi">
+      <span class="etiqueta">Inasistencias</span>
+      <strong class="cifra-valor cifra">{{ estadisticas().inasistencias }}</strong>
+    </div>
+    <div class="tarjeta kpi">
+      <span class="etiqueta">Canceladas</span>
+      <strong class="cifra-valor cifra">{{ estadisticas().canceladas }}</strong>
+    </div>
+  </section>
+
+  <section class="historial" aria-label="Historial de citas">
+    <div class="cabecera-historial">
+      <h2>Historial de citas</h2>
+      <p class="ayuda">Último año ({{ desde }} a {{ hasta }}), en hora de Lima.</p>
+    </div>
+
+    @if (cargandoHistorial()) {
+      <app-estado-contenido tipo="carga" texto="Cargando historial de citas…" />
+    } @else if (mensajeHistorial()) {
+      <app-estado-contenido
+        tipo="error"
+        [texto]="mensajeHistorial()"
+        reintento="Reintentar"
+        (reintentar)="cargarHistorial()"
+      />
+    } @else if (!filas().length) {
+      <app-estado-contenido tipo="vacio" texto="Este cliente no registra citas en el último año." />
+    } @else {
+      <app-lista-adaptable
+        nombre="Historial de citas del cliente"
+        [tabla]="tablaHistorial"
+        [tarjetas]="tarjetasHistorial"
+      />
+    }
+
+    <mat-paginator
+      aria-label="Páginas del historial"
+      [length]="total()"
+      [pageIndex]="pagina()"
+      [pageSize]="tamano()"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="paginar($event)"
+    />
+  </section>
+
+  <ng-template #tablaHistorial>
+    <table aria-label="Historial de citas del cliente">
+      <thead>
+        <tr>
+          <th scope="col">Fecha y hora</th>
+          <th scope="col">Código</th>
+          <th scope="col">Servicio</th>
+          <th scope="col">Barbero</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="columna-derecha">Precio</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filas(); track r.id) {
+          <tr>
+            <td class="cifra">{{ r.inicio | fechaLima: 'fechaHora' }}</td>
+            <td class="cifra">{{ r.codigo }}</td>
+            <td>{{ r.servicio.nombre }}</td>
+            <td>{{ r.barbero.nombre }}</td>
+            <td><app-estado-reserva-chip [estado]="r.estado" /></td>
+            <td class="columna-derecha cifra">S/ {{ r.precioRef.toFixed(2) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </ng-template>
+
+  <ng-template #tarjetasHistorial>
+    @for (r of filas(); track r.id) {
+      <div class="ficha" role="listitem">
+        <div class="ficha-cabecera">
+          <h3 class="cifra">{{ r.inicio | fechaLima: 'fechaHora' }}</h3>
+          <app-estado-reserva-chip [estado]="r.estado" />
+        </div>
+        <p class="ayuda cifra">{{ r.codigo }}</p>
+        <p class="datos">
+          <strong>{{ r.servicio.nombre }}</strong> · {{ r.barbero.nombre }}
+        </p>
+        <p class="datos cifra">Precio: S/ {{ r.precioRef.toFixed(2) }}</p>
+      </div>
+    }
+  </ng-template>
+}

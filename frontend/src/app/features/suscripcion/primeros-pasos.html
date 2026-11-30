@@ -1,0 +1,110 @@
+<app-cabecera-pagina
+  titulo="Primeros pasos"
+  [subtitulo]="'Prepare ' + negocio.nombre() + ' para recibir reservas.'"
+/>
+<section class="tarjeta bienvenida" aria-labelledby="bienvenida-titulo">
+  <h2 id="bienvenida-titulo">Bienvenido a {{ negocio.nombre() }}</h2>
+  @if (suscripcion()?.estado === 'EN_PRUEBA') {
+    <p>Su prueba gratis continúa por {{ suscripcion()?.diasRestantes ?? 0 }} días.</p>
+  } @else {
+    <p>Complete estos pasos para dejar lista su barbería.</p>
+  }
+</section>
+@if (cargando()) {
+  <app-estado-contenido tipo="carga" texto="Revisando la configuración de su barbería…" />
+} @else if (mensaje()) {
+  <app-estado-contenido
+    tipo="error"
+    [texto]="mensaje()"
+    reintento="Revisar nuevamente"
+    (reintentar)="cargar()"
+  />
+} @else {
+  <section class="tarjeta lista" aria-labelledby="lista-titulo">
+    <h2 id="lista-titulo">Lista de comprobación</h2>
+    <ol>
+      <li [class.completado]="serviciosListos()">
+        <span
+          class="marca"
+          [attr.aria-label]="'Servicios: ' + (serviciosListos() ? 'hecho' : 'pendiente')"
+        >
+          {{ serviciosListos() ? 'Hecho' : 'Pendiente' }}
+        </span>
+        <div>
+          <h3>Configure sus servicios</h3>
+          <p>
+            {{
+              serviciosListos()
+                ? 'Ya hay servicios disponibles.'
+                : 'Agregue al menos un servicio activo.'
+            }}
+          </p>
+        </div>
+        <a mat-button [routerLink]="ruta('admin/servicios')">Administrar servicios</a>
+      </li>
+      <li [class.completado]="horariosListos()">
+        <span
+          class="marca"
+          [attr.aria-label]="'Horarios: ' + (horariosListos() ? 'hecho' : 'pendiente')"
+        >
+          {{ horariosListos() ? 'Hecho' : 'Pendiente' }}
+        </span>
+        <div>
+          <h3>Defina los horarios</h3>
+          <p>
+            {{
+              horariosListos()
+                ? 'Hay horarios semanales configurados.'
+                : 'Configure una jornada semanal para un barbero activo.'
+            }}
+          </p>
+        </div>
+        <a mat-button [routerLink]="ruta('admin/horarios')">Administrar horarios</a>
+      </li>
+      <li [class.completado]="barberosListos()">
+        <span
+          class="marca"
+          [attr.aria-label]="'Barberos: ' + (barberosListos() ? 'hecho' : 'pendiente')"
+        >
+          {{ barberosListos() ? 'Hecho' : 'Pendiente' }}
+        </span>
+        <div>
+          <h3>Agregue barberos</h3>
+          <p>
+            {{
+              barberosListos()
+                ? 'Tiene al menos un barbero activo.'
+                : 'Agregue o active un barbero.'
+            }}
+          </p>
+        </div>
+        <a mat-button [routerLink]="ruta('admin/barberos')">Administrar barberos</a>
+      </li>
+      <li [class.completado]="enlaceListo()">
+        <span
+          class="marca"
+          [attr.aria-label]="'Enlace público: ' + (enlaceListo() ? 'hecho' : 'pendiente')"
+        >
+          {{ enlaceListo() ? 'Hecho' : 'Pendiente' }}
+        </span>
+        <div>
+          <h3>Comparta su página de reservas</h3>
+          <p>Sus clientes pueden reservar desde este enlace público.</p>
+          @if (enlaceListo()) {
+            <a [href]="enlacePublico">{{ enlacePublico }}</a>
+          }
+          @if (mensajeCopia()) {
+            <p role="status">{{ mensajeCopia() }}</p>
+          }
+        </div>
+        <button mat-button [disabled]="!enlaceListo() || copiando()" (click)="copiarEnlace()">
+          {{ copiando() ? 'Copiando…' : 'Copiar enlace' }}
+        </button>
+      </li>
+    </ol>
+  </section>
+  <p class="ayuda">
+    Para invitar a otra persona, visite <a [routerLink]="ruta('equipo')">Equipo</a> o
+    <a [routerLink]="ruta('invitaciones')">Invitaciones</a>.
+  </p>
+}

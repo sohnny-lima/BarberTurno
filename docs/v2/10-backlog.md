@@ -571,3 +571,16 @@ Dos barberías: la inicial (`barberturno`) y `sur`, creadas por el *seed* `demo`
 Contrato aprobado: [Twilio Sandbox](20-v2-twilio-sandbox.md). Rama existente `tarea/V2-TWILIO-sandbox`,
 sin integración ni push. Las pruebas nuevas CT-1…CT-8 pertenecen a Gemini y la ejecución completa al
 coordinador; el estado de esta subtarea no acredita el recorrido manual ni la conexión real.
+
+## V2-SAAS · Plataforma comercial (29/11/2026)
+Especificación: [29-saas-comercial.md](29-saas-comercial.md). Rama de integración `tarea/V2-SAAS-plataforma` (sin push, sin merge a `main`, sin Azure).
+
+| Bloque | Implementa | Revisa | Estado |
+|---|---|---|---|
+| S0 especificación, ramas, mapa de marca | Claude | Codex | Hecha (0f10d2a) |
+| S1 suscripciones, planes y alta en el servidor | Copilot c020 + Claude (cuota) | Codex 175/177 + Gemini g168 | Hecha en local |
+| S2 marca central, web de ventas, alta (pantalla) | Gemini g166 | Codex 176 | Hecha en local |
+| S3 piloto Elegant y Kusi | Gemini g167/g170 | Codex 176 | Hecha en local |
+| S5 «Su plan», aviso, Primeros pasos, plataforma | Copilot c021 + Claude | Gemini g169, Codex 177 | Hecha en local |
+
+Pendientes posteriores: SAAS-P1 multisede, SAAS-P3 exportación y restauración por negocio, SAAS-P4 WhatsApp ante suscripción vencida, SAAS-P5 Caja, SAAS-P6 Comisiones, SAAS-P7 SUNAT, SAAS-P8 capturas y textos con la marca definitiva.

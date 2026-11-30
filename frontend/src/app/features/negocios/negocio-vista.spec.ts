@@ -51,6 +51,12 @@ describe('Estados del contenedor de barbería', () => {
       expect(vista.nativeElement.textContent).toContain(texto);
       // Las pantallas de estado tienen su h1 (y reservan el sitio de la campana como las demás).
       expect(vista.nativeElement.querySelector('h1')?.textContent ?? null).toBe(titulo);
+      if (titulo === 'Barbería no encontrada') {
+        expect(vista.nativeElement.querySelector('.estado-vacio svg')).not.toBeNull();
+        expect(vista.nativeElement.querySelector('.estado-vacio a')?.textContent).toContain(
+          'Ir a mis barberías',
+        );
+      }
       expect(!!vista.nativeElement.querySelector('router-outlet')).toBe(
         rol === 'ADMIN' || rol === 'BARBERO',
       );

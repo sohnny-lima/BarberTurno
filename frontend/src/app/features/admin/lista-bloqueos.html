@@ -2,11 +2,11 @@
   @for (bloqueo of bloqueos(); track bloqueo.id) {
     <li>
       <div>
-        <p class="fechas">
+        <p class="fechas cifra">
           {{ bloqueo.inicio | fechaLima: 'fechaHora' }} –
           {{ bloqueo.fin | fechaLima: 'fechaHora' }}
         </p>
-        <p>{{ bloqueo.motivo }}</p>
+        <p class="motivo">{{ bloqueo.motivo }}</p>
       </div>
       <button
         mat-stroked-button

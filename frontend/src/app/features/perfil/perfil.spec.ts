@@ -1,3 +1,4 @@
+import { MARCA } from '../../core/marca/marca';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -14,7 +15,10 @@ describe('Perfil propio', () => {
     });
     http = TestBed.inject(HttpTestingController);
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
+  });
   const perfil = {
     id: 12,
     nombre: 'Cliente ficticio',
@@ -75,7 +79,7 @@ describe('Perfil propio', () => {
       'Cambiar contraseña',
     );
     expect(f.nativeElement.textContent).toContain(
-      'Cambie la contraseña con la que ingresa a BarberTurno.',
+      `Cambie la contraseña con la que ingresa a ${MARCA.nombre}.`,
     );
   });
 

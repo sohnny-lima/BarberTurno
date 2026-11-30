@@ -1,0 +1,246 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { prepararNegocio } from '../../core/negocio/negocio-prueba';
+import { ReservaDto } from '../../core/modelos/reservas';
+import { fechaHoyLima } from '../../core/tiempo/instante-lima';
+import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
+import { Inicio } from './inicio';
+
+describe('Inicio del panel de administración', () => {
+  let http: HttpTestingController;
+  const hoy = fechaHoyLima();
+
+  const citaPendiente: ReservaDto = {
+    ...RESERVA_PRUEBA,
+    id: 201,
+    codigo: 'BT-201',
+    cliente: { id: 10, fichaId: 10, nombre: 'Juan Pérez', telefono: '987654321' },
+    servicio: { id: 1, nombre: 'Corte clásico' },
+    barbero: { id: 3, nombre: 'Carlos Barbero' },
+    inicio: `${hoy}T10:00:00-05:00`,
+    fin: `${hoy}T10:30:00-05:00`,
+    estado: 'PENDIENTE',
+  };
+
+  const citaCompletada: ReservaDto = {
+    ...RESERVA_PRUEBA,
+    id: 202,
+    codigo: 'BT-202',
+    cliente: { id: 11, fichaId: 11, nombre: 'Pedro Gómez', telefono: null },
+    servicio: { id: 2, nombre: 'Barba completa' },
+    barbero: { id: 3, nombre: 'Carlos Barbero' },
+    inicio: `${hoy}T11:00:00-05:00`,
+    fin: `${hoy}T11:30:00-05:00`,
+    estado: 'COMPLETADA',
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [Inicio],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    prepararNegocio('ADMIN');
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('calcula los conteos y muestra la lista de lo que sigue con citas pendientes y completadas', () => {
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    const peticionAgenda = http.expectOne(
+      (r) =>
+        r.url === '/api/n/prueba/reservas' &&
+        r.params.get('desde') === hoy &&
+        r.params.get('hasta') === hoy,
+    );
+    peticionAgenda.flush({
+      contenido: [citaPendiente, citaCompletada],
+      pagina: 0,
+      totalPaginas: 1,
+    });
+
+    const peticionServicios = http.expectOne((r) => r.url === '/api/n/prueba/servicios');
+    peticionServicios.flush([
+      { id: 1, nombre: 'Corte clásico', activo: true, duracionMin: 30, precio: 30 },
+    ]);
+
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+
+    // Título de frase
+    expect(nativo.querySelector('h1')?.textContent).toContain('2 citas hoy, 1 por confirmar');
+
+    // Cuatro tarjetas de cifras
+    const tarjetasKpi = nativo.querySelectorAll('.tarjeta-kpi');
+    expect(tarjetasKpi).toHaveLength(4);
+
+    const textoKpis = [...tarjetasKpi].map((t) => ({
+      titulo: t.querySelector('.kpi-titulo')?.textContent?.trim(),
+      cifra: t.querySelector('.cifra')?.textContent?.trim(),
+    }));
+
+    expect(textoKpis).toEqual([
+      { titulo: 'Citas hoy', cifra: '2' },
+      { titulo: 'Por confirmar', cifra: '1' },
+      { titulo: 'En atención', cifra: '0' },
+      { titulo: 'Completadas', cifra: '1' },
+    ]);
+
+    // Requiere atención visible
+    const avisoAtencion = nativo.querySelector('.requiere-atencion');
+    expect(avisoAtencion).not.toBeNull();
+    expect(avisoAtencion?.textContent).toContain('1 cita espera confirmación');
+    expect(avisoAtencion?.querySelector('a')?.getAttribute('href')).toBe('/n/prueba/agenda');
+
+    // Lo que sigue: incluye la cita pendiente pero omite la cita completada
+    const filasCitas = nativo.querySelectorAll('.fila-cita');
+    expect(filasCitas).toHaveLength(1);
+    expect(filasCitas[0].textContent).toContain('Juan Pérez');
+    expect(filasCitas[0].textContent).toContain('Corte clásico');
+    expect(filasCitas[0].textContent).toContain('Carlos Barbero');
+    expect(filasCitas[0].textContent).toContain('Pendiente');
+    expect(nativo.querySelector('.lista-citas')?.textContent).not.toContain('Pedro Gómez');
+
+    // Barbería con servicios activos: no muestra la tarjeta "Para empezar"
+    expect(nativo.querySelector('.tarjeta-para-empezar')).toBeNull();
+  });
+
+  it('muestra el estado vacío cuando no hay citas para hoy con acción para nueva cita', () => {
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    const peticionAgenda = http.expectOne((r) => r.url === '/api/n/prueba/reservas');
+    peticionAgenda.flush({
+      contenido: [],
+      pagina: 0,
+      totalPaginas: 1,
+    });
+
+    const peticionServicios = http.expectOne((r) => r.url === '/api/n/prueba/servicios');
+    peticionServicios.flush([
+      { id: 1, nombre: 'Corte', activo: true, duracionMin: 30, precio: 25 },
+    ]);
+
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+
+    expect(nativo.querySelector('h1')?.textContent).toContain('0 citas hoy, 0 por confirmar');
+    expect(nativo.querySelector('.requiere-atencion')).toBeNull();
+    expect(nativo.querySelector('.columnas-inferiores')?.classList.contains('sin-pendientes')).toBe(
+      true,
+    );
+
+    // Estado vacío visible
+    const estadoVacio = nativo.querySelector('.lo-que-sigue app-estado-contenido');
+    expect(estadoVacio?.textContent).toContain('No hay citas para hoy.');
+    const enlaceNuevaCita = estadoVacio?.querySelector('a');
+    expect(enlaceNuevaCita?.textContent).toContain('Nueva cita');
+    expect(enlaceNuevaCita?.getAttribute('href')).toBe('/n/prueba/reservar');
+  });
+
+  it('muestra el estado de error y permite reintentar la carga', () => {
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    const peticionAgenda = http.expectOne((r) => r.url === '/api/n/prueba/reservas');
+    peticionAgenda.flush(
+      { mensaje: 'Error al consultar la agenda del servidor.' },
+      { status: 500, statusText: 'Server Error' },
+    );
+
+    const peticionServicios = http.expectOne((r) => r.url === '/api/n/prueba/servicios');
+    peticionServicios.flush([]);
+
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+    const estadoError = nativo.querySelector('app-estado-contenido[tipo="error"]');
+    expect(estadoError).not.toBeNull();
+    expect(estadoError?.textContent).toContain('Error al consultar la agenda del servidor.');
+
+    const botonReintentar = estadoError?.querySelector('button') as HTMLButtonElement;
+    expect(botonReintentar).not.toBeNull();
+    expect(botonReintentar.textContent).toContain('Reintentar');
+
+    botonReintentar.click();
+    fixture.detectChanges();
+
+    const reintentoAgenda = http.expectOne((r) => r.url === '/api/n/prueba/reservas');
+    reintentoAgenda.flush({
+      contenido: [citaPendiente],
+      pagina: 0,
+      totalPaginas: 1,
+    });
+
+    fixture.detectChanges();
+
+    expect(nativo.querySelector('app-estado-contenido[tipo="error"]')).toBeNull();
+    expect(nativo.querySelector('h1')?.textContent).toContain('1 cita hoy, 1 por confirmar');
+  });
+
+  it('muestra la tarjeta Para empezar con tres pasos enlazados en una barbería sin servicios activos', () => {
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [],
+        pagina: 0,
+        totalPaginas: 1,
+      });
+
+    // Sin servicios activos
+    http.expectOne((r) => r.url === '/api/n/prueba/servicios').flush([]);
+
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+    const tarjetaEmpezar = nativo.querySelector('.tarjeta-para-empezar');
+    expect(tarjetaEmpezar).not.toBeNull();
+    expect(tarjetaEmpezar?.querySelector('h2')?.textContent).toBe('Para empezar');
+
+    const enlaces = tarjetaEmpezar?.querySelectorAll('a');
+    expect(enlaces).toHaveLength(3);
+    expect(enlaces?.[0].textContent).toContain('1. Crear servicios');
+    expect(enlaces?.[0].getAttribute('href')).toBe('/n/prueba/admin/servicios');
+
+    expect(enlaces?.[1].textContent).toContain('2. Definir horarios');
+    expect(enlaces?.[1].getAttribute('href')).toBe('/n/prueba/admin/horarios');
+
+    expect(enlaces?.[2].textContent).toContain('3. Compartir su página');
+    expect(enlaces?.[2].getAttribute('href')).toBe('/n/prueba/reservar');
+  });
+
+  it('no bloquea la pantalla si la consulta de servicios falla', () => {
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [citaPendiente],
+        pagina: 0,
+        totalPaginas: 1,
+      });
+
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/servicios')
+      .flush({ mensaje: 'Fallo al listar servicios' }, { status: 500, statusText: 'Error' });
+
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+    expect(nativo.querySelector('.tarjeta-para-empezar')).toBeNull();
+    expect(nativo.querySelector('h1')?.textContent).toContain('1 cita hoy, 1 por confirmar');
+    expect(nativo.querySelector('app-estado-contenido[tipo="error"]')).toBeNull();
+  });
+});

@@ -8,15 +8,21 @@ import { Actualizaciones } from './actualizaciones';
   template: `
     <div class="avisos" role="status" aria-live="polite">
       @if (red.sinConexion()) {
-        <p>
+        <p class="aviso aviso-advertencia">
           Sin conexión. Lo que ve puede no estar actualizado; no se guardará ningún cambio hasta que
           vuelva la conexión.
         </p>
       } @else if (red.recuperada()) {
-        <p>Conexión restablecida. Puede volver a consultar o repetir su acción.</p>
+        <p class="aviso aviso-exito">
+          Conexión restablecida. Puede volver a consultar o repetir su acción.
+        </p>
       }
       @if (version.disponible() || version.irrecuperable()) {
-        <p>
+        <p
+          class="aviso"
+          [class.aviso-advertencia]="version.irrecuperable()"
+          [class.aviso-info]="!version.irrecuperable()"
+        >
           {{
             version.irrecuperable()
               ? 'Es necesario recargar la aplicación para continuar.'
@@ -28,7 +34,7 @@ import { Actualizaciones } from './actualizaciones';
         </p>
       }
       @if (version.error()) {
-        <p>{{ version.error() }}</p>
+        <p class="aviso aviso-error">{{ version.error() }}</p>
       }
     </div>
   `,
@@ -36,7 +42,7 @@ import { Actualizaciones } from './actualizaciones';
     :host {
       display: block;
       position: sticky;
-      top: env(safe-area-inset-top, 0);
+      top: var(--borde-sup);
       z-index: 1100;
     }
     .avisos {
@@ -44,24 +50,30 @@ import { Actualizaciones } from './actualizaciones';
     }
     p {
       margin: 0;
-      padding: 0.75rem 1rem;
-      background: #fff3cd;
-      color: #352600;
-      border: 1px solid #8a6d1d;
+      padding: var(--espacio-3) var(--espacio-4);
+      border-radius: 0;
+      font: var(--fuente-pequeno-fuerte);
       pointer-events: auto;
     }
     button {
-      min-height: 44px;
-      padding: 0.5rem 1rem;
-      margin-inline-start: 0.5rem;
-      background: #145c43;
-      color: white;
+      min-height: var(--alto-control);
+      padding: var(--espacio-2) var(--espacio-4);
+      margin-inline-start: var(--espacio-2);
+      background: var(--color-principal);
+      color: var(--color-sobre-principal);
+      font: var(--fuente-boton);
       border: 0;
-      border-radius: 0.5rem;
+      border-radius: var(--radius-pildora);
       cursor: pointer;
     }
+    button:not(:disabled):hover {
+      background: var(--color-principal-hover);
+    }
+    button:not(:disabled):active {
+      background: var(--color-principal-activo);
+    }
     button:focus-visible {
-      outline: 3px solid #352600;
+      outline: 3px solid var(--color-foco);
       outline-offset: 2px;
     }
   `,

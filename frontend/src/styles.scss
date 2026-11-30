@@ -1,3 +1,5 @@
+// Estilos globales del sistema de diseño A · Zinc + Figtree (docs/v2/27-sistema-diseno.md).
+// Los valores viven en tailwind.css; aquí solo se aplican a Angular Material y a los elementos base.
 @use '@angular/material' as mat;
 @use './theme-colors' as colores;
 @font-face {
@@ -7,12 +9,38 @@
   font-weight: 300 900;
   src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-italic.woff2') format('woff2');
+}
 
 :root {
   --borde-sup: env(safe-area-inset-top, 0px);
   --borde-der: env(safe-area-inset-right, 0px);
   --borde-inf: env(safe-area-inset-bottom, 0px);
   --borde-izq: env(safe-area-inset-left, 0px);
+  /* Ancho del lateral fijo (desde 768 px): lo usan el armazón y las hojas inferiores de detalle. */
+  --ancho-lateral: 264px;
+}
+// Escala adaptable: en el celular el título y el display bajan un paso (27 §4).
+@media (max-width: 767.98px) {
+  :root {
+    --texto-titulo: 24px;
+    --alto-titulo: 30px;
+    --texto-cifra-grande: 32px;
+    --alto-cifra-grande: 36px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --texto-display: 40px;
+    --alto-display: 46px;
+    --texto-cifra-hero: 48px;
+    --alto-cifra-hero: 52px;
+  }
 }
 
 html {
@@ -28,40 +56,66 @@ html {
         plain-family: 'Figtree Variable',
         brand-family: 'Figtree Variable',
         medium-weight: 600,
+        bold-weight: 700,
       ),
       density: 0,
     )
   );
   @include mat.theme-overrides(
     (
-      primary: var(--color-verde),
-      on-primary: white,
-      tertiary: var(--color-verde),
+      primary: var(--color-principal),
+      on-primary: var(--color-sobre-principal),
+      tertiary: var(--color-principal),
+      on-tertiary: var(--color-sobre-principal),
       surface: var(--color-superficie),
       surface-container: var(--color-superficie),
-      secondary-container: var(--color-verde-claro),
+      surface-container-low: var(--color-superficie),
+      surface-container-high: var(--color-superficie),
+      surface-container-highest: var(--color-superficie-2),
+      secondary-container: var(--color-superficie-2),
+      on-secondary-container: var(--color-tinta),
       on-surface: var(--color-tinta),
       on-surface-variant: var(--color-texto-2),
       outline: var(--color-borde-control),
+      outline-variant: var(--color-linea),
+      error: var(--color-error-campo),
     )
   );
   @include mat.button-overrides(
     (
-      filled-container-height: 48px,
-      outlined-container-height: 44px,
-      text-container-height: 44px,
-      filled-container-shape: var(--radius-control),
-      outlined-container-shape: var(--radius-control),
+      filled-container-height: var(--alto-accion),
+      outlined-container-height: var(--alto-control),
+      text-container-height: var(--alto-control),
+      filled-container-shape: var(--radius-pildora),
+      outlined-container-shape: var(--radius-pildora),
+      protected-container-shape: var(--radius-pildora),
+      tonal-container-shape: var(--radius-pildora),
       text-container-shape: var(--radius-control),
-      text-label-text-color: var(--color-verde),
-      filled-disabled-container-color: var(--color-desactivado),
-      filled-disabled-label-text-color: var(--color-texto-2),
-      outlined-disabled-label-text-color: var(--color-texto-2),
-      text-disabled-label-text-color: var(--color-texto-2),
-      protected-disabled-container-color: var(--color-desactivado),
-      protected-disabled-label-text-color: var(--color-texto-2),
-      tonal-disabled-container-color: var(--color-desactivado),
-      tonal-disabled-label-text-color: var(--color-texto-2),
+      filled-label-text-weight: var(--peso-boton),
+      outlined-label-text-weight: var(--peso-boton),
+      text-label-text-weight: var(--peso-boton),
+      tonal-label-text-weight: var(--peso-boton),
+      protected-label-text-weight: var(--peso-boton),
+      filled-label-text-size: var(--texto-boton),
+      outlined-label-text-size: var(--texto-boton),
+      text-label-text-size: var(--texto-boton),
+      tonal-label-text-size: var(--texto-boton),
+      protected-label-text-size: var(--texto-boton),
+      filled-container-color: var(--color-principal),
+      filled-label-text-color: var(--color-sobre-principal),
+      outlined-label-text-color: var(--color-tinta),
+      text-label-text-color: var(--color-tinta),
+      tonal-container-color: var(--color-secundario),
+      tonal-label-text-color: var(--color-tinta),
+      filled-disabled-container-color: var(--color-fondo-desactivado),
+      filled-disabled-label-text-color: var(--color-texto-3),
+      outlined-disabled-label-text-color: var(--color-texto-3),
+      outlined-disabled-outline-color: var(--color-linea),
+      text-disabled-label-text-color: var(--color-texto-3),
+      protected-disabled-container-color: var(--color-fondo-desactivado),
+      protected-disabled-label-text-color: var(--color-texto-3),
+      tonal-disabled-container-color: var(--color-fondo-desactivado),
+      tonal-disabled-label-text-color: var(--color-texto-3),
       outlined-outline-color: var(--color-borde-control),
     )
   );
@@ -69,8 +123,33 @@ html {
     (
       outlined-container-shape: var(--radius-control),
       outlined-outline-color: var(--color-borde-control),
-      outlined-focus-outline-color: var(--color-verde),
+      outlined-hover-outline-color: var(--color-tinta),
+      outlined-focus-outline-color: var(--color-foco),
       outlined-label-text-color: var(--color-texto-2),
+      outlined-hover-label-text-color: var(--color-texto-2),
+      outlined-focus-label-text-color: var(--color-tinta),
+      outlined-input-text-color: var(--color-tinta),
+      outlined-input-text-placeholder-color: var(--color-texto-3),
+      outlined-error-outline-color: var(--color-error-campo),
+      outlined-error-focus-outline-color: var(--color-error-campo),
+      outlined-error-label-text-color: var(--color-error-campo),
+      error-text-color: var(--color-error-campo),
+      outlined-disabled-outline-color: var(--color-linea),
+      outlined-disabled-input-text-color: var(--color-texto-3),
+      outlined-disabled-label-text-color: var(--color-texto-3),
+    )
+  );
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--color-superficie),
+      enabled-arrow-color: var(--color-texto-2),
+    )
+  );
+  @include mat.option-overrides(
+    (
+      selected-state-layer-color: var(--color-seleccion-fondo),
+      selected-state-label-text-color: var(--color-tinta),
+      label-text-color: var(--color-tinta),
     )
   );
   @include mat.paginator-overrides(
@@ -78,12 +157,62 @@ html {
       container-background-color: transparent,
     )
   );
+  @include mat.tabs-overrides(
+    (
+      active-indicator-color: var(--color-principal),
+      active-focus-indicator-color: var(--color-principal),
+      active-hover-indicator-color: var(--color-principal),
+      active-label-text-color: var(--color-tinta),
+      active-focus-label-text-color: var(--color-tinta),
+      active-hover-label-text-color: var(--color-tinta),
+      inactive-label-text-color: var(--color-texto-2),
+      label-text-weight: var(--peso-etiqueta),
+      divider-color: var(--color-linea),
+    )
+  );
+  @include mat.slide-toggle-overrides(
+    (
+      selected-track-color: var(--color-principal),
+      selected-hover-track-color: var(--color-principal-hover),
+      selected-focus-track-color: var(--color-principal-hover),
+      selected-pressed-track-color: var(--color-principal-activo),
+      track-outline-color: var(--color-borde-control),
+    )
+  );
+  @include mat.checkbox-overrides(
+    (
+      selected-icon-color: var(--color-principal),
+      selected-hover-icon-color: var(--color-principal-hover),
+      selected-focus-icon-color: var(--color-principal-hover),
+      selected-checkmark-color: var(--color-sobre-principal),
+      unselected-icon-color: var(--color-borde-control),
+    )
+  );
+  @include mat.radio-overrides(
+    (
+      selected-icon-color: var(--color-principal),
+      selected-hover-icon-color: var(--color-principal-hover),
+      selected-focus-icon-color: var(--color-principal-hover),
+      unselected-icon-color: var(--color-borde-control),
+    )
+  );
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: var(--color-principal),
+    )
+  );
+  @include mat.tooltip-overrides(
+    (
+      container-color: var(--color-bt-900),
+      supporting-text-color: var(--color-sobre-principal),
+    )
+  );
 }
 body {
   color-scheme: light;
   background: var(--color-fondo);
   color: var(--color-tinta);
-  font: 16px/1.5 var(--font-cuerpo);
+  font: var(--fuente-cuerpo);
   margin: 0;
   min-height: 100%;
 }
@@ -91,7 +220,9 @@ body {
   box-sizing: border-box;
 }
 a {
-  color: var(--color-verde);
+  color: var(--color-tinta);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 // Las cuatro últimas: Material anula el contorno en esos controles (`.mdc-button` también en
 // los enlaces con aspecto de botón) con igual especificidad.
@@ -104,133 +235,204 @@ button[mat-stroked-button]:focus-visible,
 .mat-mdc-slide-toggle .mdc-switch:focus-visible,
 mat-step-header.mat-step-header:focus-visible,
 .mat-mdc-menu-item.mat-mdc-menu-item:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-superficie);
+}
+// El foco que la aplicación lleva a <main> al navegar es programático: sin anillo (era un marco blanco).
+main#contenido:focus,
+main#contenido:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 // El grupo de botones y la cabecera de pestañas recortan lo que sobresale: contorno hacia dentro.
 .mat-button-toggle .mat-button-toggle-button:focus-visible,
 .mat-mdc-tab.mdc-tab:focus-visible {
-  outline: 3px solid var(--color-verde);
-  outline-offset: -3px;
+  outline: 3px solid var(--color-foco);
+  outline-offset: -2px;
 }
 input[matInput]:focus-visible {
-  outline: 3px solid var(--color-verde);
+  // Mismo foco de 3 px, con las esquinas redondeadas del campo (revisión visual g156b).
+  border-radius: var(--radius-pequeno);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-superficie);
 }
+
+// Jerarquía tipográfica: títulos rectos con el peso y el tracking de la propuesta A.
 h1 {
-  font: 700 28px/36px var(--font-cuerpo);
-  margin: 0 0 12px;
+  font: var(--fuente-titulo);
+  letter-spacing: var(--tracking-titulo);
+  margin: 0 0 var(--espacio-3);
 }
 h2 {
-  font-size: 18px;
-  line-height: 24px;
+  font: var(--fuente-subtitulo);
+  letter-spacing: var(--tracking-titulo);
+}
+h3 {
+  font: var(--fuente-seccion);
 }
 p {
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+.titulo-marca {
+  font-weight: var(--peso-titulo);
+  letter-spacing: var(--tracking-titulo);
+}
+.titulo-display {
+  font: var(--fuente-display);
+  letter-spacing: var(--tracking-titulo);
+}
+.cifra,
+time {
+  font-variant-numeric: tabular-nums;
+}
+.etiqueta {
+  font: var(--fuente-etiqueta);
+  color: var(--color-texto-2);
+}
+.texto-secundario {
+  color: var(--color-texto-2);
+}
+// Iconos: un solo trazo, con extremos redondeados, para todos los SVG en línea con contorno
+// (la clase .trazo-propio en el <svg> lo conserva, p. ej., en un gráfico).
+svg:not(.trazo-propio)[stroke],
+svg:not(.trazo-propio) [stroke]:not([stroke='none']) {
+  stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .pagina-identidad {
   max-width: 660px;
   margin: 0 auto;
 }
 .tarjeta {
-  background: white;
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
-  padding: 24px;
-  margin: 20px 0;
+  padding: var(--espacio-6);
+  margin: var(--espacio-5) 0;
 }
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--espacio-3);
 }
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--espacio-2);
 }
-.mensaje {
-  background: var(--color-confirmada-fondo);
-  padding: 12px;
+// Avisos en la página: neutro (.mensaje), error, advertencia, éxito e información.
+.mensaje,
+.aviso {
+  background: var(--color-superficie-2);
+  border: 1px solid var(--color-linea);
+  color: var(--color-tinta);
+  padding: var(--espacio-3) var(--espacio-4);
   border-radius: var(--radius-control);
 }
-.mensaje[role='alert'] {
+.mensaje[role='alert'],
+.aviso-error {
   color: var(--color-error-texto);
-  background: var(--color-no-asistio-fondo);
+  background: var(--color-error-fondo);
+  border-color: var(--color-error-borde);
+}
+.aviso-advertencia {
+  color: var(--color-aviso-texto);
+  background: var(--color-aviso-fondo);
+  border-color: var(--color-aviso-borde);
+}
+.aviso-exito {
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
+  border-color: var(--color-exito-borde);
+}
+.aviso-info {
+  color: var(--color-info-texto);
+  background: var(--color-info-fondo);
+  border-color: var(--color-info-borde);
 }
 .ayuda {
-  font-size: 14px;
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
 }
 .error-campo {
-  color: var(--mat-sys-error);
+  color: var(--color-error-campo);
   margin: 0;
 }
 .riesgo {
   @include mat.button-overrides(
     (
-      text-label-text-color: var(--color-no-asistio),
-      outlined-label-text-color: var(--color-no-asistio),
+      text-label-text-color: var(--color-riesgo),
+      outlined-label-text-color: var(--color-riesgo),
       outlined-outline-color: var(--color-riesgo-borde),
+      filled-container-color: var(--color-riesgo),
+      filled-label-text-color: var(--color-sobre-principal),
     )
   );
+}
+// Confirmación destructiva (cancelar una cita, desactivar): botón relleno rojo (6,5:1 con el texto).
+button[mat-flat-button].riesgo:not(:disabled):hover,
+.mat-mdc-unelevated-button.riesgo:not(:disabled):hover {
+  background-color: var(--color-error-texto);
 }
 mat-snack-bar-container {
   @include mat.snack-bar-overrides(
     (
-      container-color: var(--color-tinta),
-      supporting-text-color: white,
-      button-color: var(--color-verde-texto-claro),
+      container-color: var(--color-bt-950),
+      container-shape: var(--radius-control),
+      supporting-text-color: var(--color-sobre-principal),
+      button-color: var(--color-sobre-principal-2),
     )
   );
   @include mat.button-overrides(
     (
-      text-label-text-color: var(--color-verde-texto-claro),
+      text-label-text-color: var(--color-sobre-principal-2),
     )
   );
 }
 .tique {
-  background: white;
+  background: var(--color-superficie);
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
   overflow: hidden;
-  margin-block: 20px;
+  margin-block: var(--espacio-5);
 }
 .tique-banda {
-  background: var(--color-verde);
-  color: white;
-  padding: 18px 24px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  padding: 18px var(--espacio-6);
 }
 .tique-banda strong {
-  color: var(--color-verde-texto-claro);
+  color: var(--color-sobre-principal-2);
 }
 .tique-hora {
-  font: 800 48px/1 var(--font-cuerpo);
-  margin: 8px 0;
+  font: var(--fuente-cifra-hero);
+  line-height: 1;
+  margin: var(--espacio-2) 0;
+  font-variant-numeric: tabular-nums;
 }
 .tique-cuerpo {
-  padding: 24px;
+  padding: var(--espacio-6);
   border-top: 2px dashed var(--color-linea);
 }
 @media (max-width: 767.98px) {
-  h1 {
-    font-size: 24px;
-    line-height: 32px;
-  }
-  h2 {
-    font-size: 18px;
-  }
   .tarjeta,
   .tique-cuerpo {
-    padding: 16px;
+    padding: var(--espacio-4);
   }
   .acciones > :is(button, a) {
-    flex: 1 1 9rem;
+    // auto + ancho mínimo: en una columna no convierte los 9rem en altura.
+    flex: 1 1 auto;
+    min-width: min(9rem, 100%);
   }
   // Excepción DA-24 / diseño §6 bis ampliada por encargo 055: relleno móvil.
   app-reservar .mat-horizontal-content-container {
@@ -255,66 +457,91 @@ mat-snack-bar-container {
 
 button:disabled,
 a[aria-disabled='true'] {
-  background-color: var(--color-desactivado);
-  color: var(--color-texto-2);
+  background-color: var(--color-fondo-desactivado);
+  color: var(--color-texto-3);
   opacity: 1;
 }
-button[mat-flat-button]:not(:disabled):hover {
-  background-color: var(--color-verde-hover);
+button[mat-flat-button]:not(:disabled):hover,
+a[mat-flat-button]:not([aria-disabled='true']):hover {
+  background-color: var(--color-principal-hover);
+}
+button[mat-flat-button]:not(:disabled):active,
+a[mat-flat-button]:not([aria-disabled='true']):active {
+  background-color: var(--color-principal-activo);
+}
+button[mat-stroked-button]:not(:disabled):hover,
+a[mat-stroked-button]:not([aria-disabled='true']):hover {
+  background-color: var(--color-secundario);
+}
+button[mat-stroked-button]:not(:disabled):active,
+a[mat-stroked-button]:not([aria-disabled='true']):active {
+  background-color: var(--color-secundario-hover);
 }
 app-cambiar-password p[role='status'] {
   color: var(--color-aviso-texto);
   background: var(--color-aviso-fondo);
-  padding: 16px;
+  border: 1px solid var(--color-aviso-borde);
+  padding: var(--espacio-4);
   border-radius: var(--radius-tarjeta);
 }
 [mat-menu-item].riesgo {
-  color: var(--color-no-asistio);
+  color: var(--color-riesgo);
 }
 html {
   @include mat.sidenav-overrides(
     (
       content-background-color: var(--color-fondo),
-      container-background-color: var(--color-superficie),
+      container-background-color: var(--color-barra-lateral),
       container-text-color: var(--color-tinta),
       container-shape: 0,
+      scrim-color: var(--color-velo),
     )
   );
   @include mat.menu-overrides(
     (
       container-color: var(--color-superficie),
-      container-shape: var(--radius-tarjeta),
+      container-shape: var(--radius-control),
+      container-elevation-shadow: var(--sombra-flotante),
       item-label-text-font: var(--font-cuerpo),
+      item-label-text-size: var(--texto-pequeno),
+      item-label-text-weight: var(--peso-medio),
+      item-label-text-color: var(--color-tinta),
     )
   );
   @include mat.button-toggle-overrides(
     (
-      shape: 999px,
-      height: 44px,
+      shape: var(--radius-pildora),
+      height: var(--alto-control),
       background-color: var(--color-superficie),
       text-color: var(--color-texto-2),
-      selected-state-background-color: var(--color-verde),
-      selected-state-text-color: white,
+      label-text-weight: var(--peso-etiqueta),
+      selected-state-background-color: var(--color-principal),
+      selected-state-text-color: var(--color-sobre-principal),
       divider-color: var(--color-linea),
-      disabled-state-background-color: var(--color-desactivado),
-      disabled-state-text-color: var(--color-texto-2),
-      disabled-selected-state-background-color: var(--color-desactivado),
-      disabled-selected-state-text-color: var(--color-texto-2),
+      disabled-state-background-color: var(--color-fondo-desactivado),
+      disabled-state-text-color: var(--color-texto-3),
+      disabled-selected-state-background-color: var(--color-fondo-desactivado),
+      disabled-selected-state-text-color: var(--color-texto-3),
     )
   );
   @include mat.dialog-overrides(
     (
       container-color: var(--color-superficie),
       container-shape: var(--radius-dialogo),
-      container-elevation-shadow: 0 16px 48px rgba(23, 34, 30, 0.2),
+      container-elevation-shadow: var(--sombra-dialogo),
       subhead-font: var(--font-cuerpo),
-      subhead-size: 22px,
-      subhead-weight: 700,
-      subhead-line-height: 28px,
-      supporting-text-size: 16px,
-      supporting-text-line-height: 24px,
+      subhead-size: var(--texto-subtitulo),
+      subhead-weight: var(--peso-subtitulo),
+      subhead-line-height: var(--alto-subtitulo),
+      subhead-color: var(--color-tinta),
+      supporting-text-size: var(--texto-cuerpo),
+      supporting-text-line-height: var(--alto-cuerpo),
+      supporting-text-color: var(--color-texto-2),
     )
   );
+}
+.cdk-overlay-dark-backdrop {
+  background: var(--color-velo);
 }
 .cuenta {
   @include mat.button-overrides(
@@ -325,17 +552,17 @@ html {
 }
 app-shell .barra-inferior {
   min-height: calc(72px + var(--borde-inf));
-  padding: 8px calc(12px + var(--borde-der)) calc(8px + var(--borde-inf))
-    calc(12px + var(--borde-izq));
+  padding: var(--espacio-2) calc(var(--espacio-3) + var(--borde-der))
+    calc(var(--espacio-2) + var(--borde-inf)) calc(var(--espacio-3) + var(--borde-izq));
 }
 @media (max-width: 767.98px) {
   html {
     @include mat.dialog-overrides(
       (
-        subhead-size: 20px,
-        content-padding: 16px 20px,
-        with-actions-content-padding: 0 20px 16px,
-        headline-padding: 8px 20px 12px,
+        subhead-size: var(--texto-subtitulo),
+        content-padding: var(--espacio-4) var(--espacio-5),
+        with-actions-content-padding: 0 var(--espacio-5) var(--espacio-4),
+        headline-padding: var(--espacio-2) var(--espacio-5) var(--espacio-3),
       )
     );
   }
@@ -345,12 +572,14 @@ app-shell .barra-inferior {
   mat-dialog-container {
     padding: var(--borde-sup) var(--borde-der) var(--borde-inf) var(--borde-izq);
   }
-  .tique-hora {
-    font-size: 44px;
-  }
   html:has(.con-barra-inferior),
   .con-barra-inferior mat-sidenav-content {
     scroll-padding-bottom: calc(72px + var(--borde-inf));
+  }
+  // Con barra inferior, el que se desplaza es mat-sidenav-content: el salto al contenido no debe
+  // dejar <main> debajo de la cabecera fija (E2E 13; nuevo con la barra inferior del propietario).
+  .con-barra-inferior mat-sidenav-content {
+    scroll-padding-top: 72px;
   }
   body:has(.con-barra-inferior) .aviso-transitorio {
     margin-bottom: calc(72px + var(--borde-inf));

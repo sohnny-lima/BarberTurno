@@ -1,0 +1,76 @@
+/* Propuesta A · Zinc + Figtree — generado por generar.mjs; solo para las capturas de comparación. */
+/* La fuente de la propuesta se aplica a todo el documento con una familia propia: la aplicación
+   usa una sola familia en todas partes (también Angular Material), así que el resultado equivale
+   a cambiarla en los tokens. Reutilizar el nombre 'Figtree Variable' no funcionó: Chrome mantuvo
+   la cara original. */
+@font-face {
+  font-family: 'BT Propuesta';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('__FUENTE_FIGTREE__') format('woff2');
+}
+html:root,
+html:root body,
+html:root *:not(svg, svg *) {
+  font-family: 'BT Propuesta', system-ui, sans-serif !important;
+}
+html:root {
+  --color-bt-negro: #09090b;
+  --color-bt-gris-800: #27272a;
+  --color-bt-gris-700: #3f3f46;
+  --color-bt-gris-600: #52525c;
+  --color-bt-gris-500: #71717b;
+  --color-bt-gris-450: #888792;
+  --color-bt-gris-400: #9f9fa9;
+  --color-bt-gris-300: #d4d4d8;
+  --color-bt-gris-200: #e4e4e7;
+  --color-bt-gris-100: #f4f4f5;
+  --color-bt-gris-50: #fafafa;
+  --color-fondo: #fafafa;
+  --color-superficie: #ffffff;
+  --color-tinta: #09090b;
+  --color-texto-2: #52525c;
+  --color-linea: #e4e4e7;
+  --color-borde-control: #888792;
+  --color-verde: #18181b;
+  --color-verde-hover: #27272a;
+  --color-verde-claro: #f4f4f5;
+  --color-desactivado: #f4f4f5;
+  --color-confirmada: #09090b;
+  --color-confirmada-fondo: #f4f4f5;
+  --color-cancelada: #52525c;
+  --radius-tarjeta: 16px;
+  --radius-control: 12px;
+  --radius-dia: 14px;
+  --radius-dialogo: 20px;
+  --radius-panel: 20px;
+  --mat-button-filled-container-shape: 999px;
+  --mat-button-outlined-container-shape: 999px;
+  --mat-button-toggle-shape: 999px;
+  --mat-menu-container-shape: 16px;
+  --mat-dialog-container-shape: 20px;
+  --mat-dialog-container-elevation-shadow: 0 24px 48px -12px rgb(24 24 27 / 0.28);
+  --mat-button-filled-label-text-weight: 650;
+  --mat-button-outlined-label-text-weight: 650;
+  --mat-button-text-label-text-weight: 650;
+}
+html:root body {
+  letter-spacing: 0em;
+}
+html:root h1,
+html:root h2,
+html:root .titulo-marca {
+  letter-spacing: -0.01em;
+  font-weight: 800 !important;
+}
+html:root h3 {
+  font-weight: 700 !important;
+}
+html:root svg [stroke-width] {
+  stroke-width: 1.75;
+}
+html:root .franja,
+html:root time {
+  font-variant-numeric: tabular-nums;
+}

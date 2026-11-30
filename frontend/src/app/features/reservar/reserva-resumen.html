@@ -26,7 +26,11 @@
   </div>
   @if (store.servicio(); as servicio) {
     <div>
-      <small>Precio</small><strong>S/ {{ servicio.precio.toFixed(2) }}, pago en la barbería</strong>
+      <small>Precio</small
+      ><strong
+        ><span class="cifra">S/ {{ servicio.precio.toFixed(2) }}</span
+        >, pago en la barbería</strong
+      >
     </div>
   }
   @if (store.paso() === -1) {

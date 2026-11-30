@@ -3,8 +3,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { catchError, EMPTY, finalize, forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  forkJoin,
+  of,
+  Subject,
+  switchMap,
+  takeUntil,
+  throwError,
+} from 'rxjs';
 import { BarberosApi } from '../../core/api/barberos-api';
+import { ClientesApi } from '../../core/api/clientes-api';
 import { DisponibilidadApi } from '../../core/api/disponibilidad-api';
 import { ReservasApi } from '../../core/api/reservas-api';
 import { ServiciosApi } from '../../core/api/servicios-api';
@@ -17,6 +28,8 @@ import { FranjaDto, ReservaDto } from '../../core/modelos/reservas';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
 
 const CLAVE = 'barberturno.reserva';
+// Borra borradores inactivos después de 2 horas; es una caducidad técnica del almacenamiento local del navegador.
+const CADUCIDAD_BORRADOR_MS = 2 * 60 * 60 * 1000;
 interface SeleccionGuardada {
   slug: string;
   papel: string;
@@ -25,6 +38,7 @@ interface SeleccionGuardada {
   fecha: string;
   inicio: string;
   barberoId: number;
+  guardadoEn: number;
 }
 
 /** Estado de presentación: las franjas, permisos y políticas proceden del servidor. */
@@ -34,6 +48,7 @@ export class ReservaStore {
   private readonly origen = this.negocio.ambito()!;
   private readonly serviciosApi = inject(ServiciosApi);
   private readonly barberosApi = inject(BarberosApi);
+  private readonly clientesApi = inject(ClientesApi);
   private readonly disponibilidadApi = inject(DisponibilidadApi);
   private readonly reservasApi = inject(ReservasApi);
   private readonly router = inject(Router);
@@ -57,6 +72,7 @@ export class ReservaStore {
   readonly cargando = signal(false);
   readonly consultando = signal(false);
   readonly enviando = signal(false);
+  readonly necesitaAlta = signal(false);
   readonly mensaje = signal('');
   readonly limiteReservas = signal(false);
   readonly motivo = signal('');
@@ -123,6 +139,7 @@ export class ReservaStore {
         this.barberos.set(barberos.filter((b) => b.activo));
         this.reserva.set(reserva);
         if (reserva) {
+          this.borrarSeleccion();
           this.servicioId.set(reserva.servicio.id);
           this.preferencia.set(reserva.barbero.id);
           this.fecha.set(fechaHoyLima(0, new Date(reserva.inicio)));
@@ -132,7 +149,9 @@ export class ReservaStore {
             );
           }
         } else {
-          this.restaurar();
+          // El borrador solo lo escribe un visitante (V2-DA-122): tras iniciar sesión se restaura.
+          if (this.asistida()) this.borrarSeleccion();
+          else this.restaurar();
         }
       });
     this.consultas
@@ -173,6 +192,7 @@ export class ReservaStore {
             this.barberoId.set(guardada.barberoId);
             this.paso.set(2);
           } else {
+            this.borrarSeleccion();
             this.mensaje.set('La selección guardada ya no está disponible. Elija otra franja.');
             this.paso.set(1);
           }
@@ -185,18 +205,21 @@ export class ReservaStore {
   }
   elegirServicio(id: number) {
     if (this.reserva() || this.enviando()) return;
+    if (this.servicioId() !== id) this.borrarSeleccion();
     this.servicioId.set(id);
     this.paso.set(0);
     this.consultas.next(undefined);
   }
   elegirPreferencia(id: number | null) {
     if (this.enviando()) return;
+    if (this.preferencia() !== id) this.borrarSeleccion();
     this.preferencia.set(id);
     this.paso.set(0);
     this.consultas.next(undefined);
   }
   elegirFecha(fecha: string) {
     if (this.enviando()) return;
+    if (this.fecha() !== fecha) this.borrarSeleccion();
     this.fecha.set(fecha);
     this.paso.set(1);
     this.consultas.next(undefined);
@@ -208,10 +231,16 @@ export class ReservaStore {
     if (this.enviando() || this.consultando() || !this.franjas().includes(franja)) return;
     this.franja.set(franja);
     this.barberoId.set(franja.barberoIds[0] ?? null);
-    if (this.barberoId()) this.paso.set(2);
+    if (this.barberoId()) {
+      this.paso.set(2);
+      this.guardarSeleccion();
+    }
   }
   elegirBarbero(id: number) {
-    if (!this.enviando() && this.franja()?.barberoIds.includes(id)) this.barberoId.set(id);
+    if (!this.enviando() && this.franja()?.barberoIds.includes(id)) {
+      this.barberoId.set(id);
+      if (this.paso() === 2 && !this.reserva() && !this.asistida()) this.guardarSeleccion();
+    }
   }
   elegirCliente(cliente: UsuarioAdminDto | null) {
     if (this.enviando()) return;
@@ -228,6 +257,8 @@ export class ReservaStore {
       (paso === 2 && this.pasoUnoCompleto() && this.pasoDosCompleto())
     )
       this.paso.set(paso);
+    if (paso === 2 && this.pasoDosCompleto() && !this.reserva() && !this.asistida())
+      this.guardarSeleccion();
   }
   confirmar() {
     if (!this.negocio.vigente(this.origen) || !this.puedeConfirmar()) return;
@@ -238,12 +269,102 @@ export class ReservaStore {
       });
       return;
     }
+    if (!this.reserva() && !this.asistida() && this.negocio.rol() === null) {
+      this.necesitaAlta.set(true);
+      this.mensaje.set('');
+      return;
+    }
+    this.necesitaAlta.set(false);
+    this.enviarReserva();
+  }
+  cancelarAlta() {
+    if (!this.enviando()) this.necesitaAlta.set(false);
+  }
+  registrarseYReservar() {
+    if (
+      !this.negocio.vigente(this.origen) ||
+      !this.necesitaAlta() ||
+      !this.puedeConfirmar() ||
+      this.reserva() ||
+      this.asistida()
+    )
+      return;
     this.enviando.set(true);
     this.mensaje.set('');
     this.limiteReservas.set(false);
-    const reserva = this.reserva();
+    const idInicial = this.sesion.usuario()?.id ?? null;
+    const generacionInicial = this.sesion.generacionActual();
     const inicio = this.franja()!.inicio;
     const barberoId = this.barberoId()!;
+    this.clientesApi
+      .alta()
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          const codigo = (error.error as Partial<ProblemDetail> | null)?.codigo;
+          if (error.status === 409 && codigo === 'CONFLICTO') {
+            marcarPresentado(error);
+            return of(null);
+          }
+          return throwError(() => error);
+        }),
+        switchMap(() => this.negocio.recargarSesion()),
+        switchMap((usuario) => {
+          if (!this.negocio.vigente(this.origen)) return EMPTY;
+          if (
+            usuario.id !== idInicial ||
+            this.sesion.generacionActual() !== generacionInicial ||
+            this.sesion.usuario()?.id !== idInicial
+          ) {
+            // limpiar() reinicia el store (cambios$): el aviso se publica después.
+            this.sesion.limpiar();
+            this.necesitaAlta.set(false);
+            this.mensaje.set('Su sesión cambió. Vuelva a iniciar sesión para continuar.');
+            return EMPTY;
+          }
+          if (usuario.rol !== 'CLIENTE') {
+            this.necesitaAlta.set(false);
+            this.mensaje.set(
+              'No podemos registrarle en esta barbería con su cuenta. Comuníquese con la barbería.',
+            );
+            return EMPTY;
+          }
+          this.necesitaAlta.set(false);
+          return this.crearPeticionReserva(inicio, barberoId).peticion;
+        }),
+        takeUntil(this.negocio.cambios$),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.enviando.set(false)),
+      )
+      .subscribe({
+        next: (datos) => {
+          if (!this.negocio.vigente(this.origen)) return;
+          this.completarReserva(datos, null);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (!this.negocio.vigente(this.origen)) return;
+          this.procesarErrorReserva(error);
+        },
+      });
+  }
+  private enviarReserva(inicio = this.franja()!.inicio, barberoId = this.barberoId()!) {
+    if (!this.negocio.vigente(this.origen)) return;
+    this.enviando.set(true);
+    this.mensaje.set('');
+    this.limiteReservas.set(false);
+    const { reserva, peticion } = this.crearPeticionReserva(inicio, barberoId);
+    peticion
+      .pipe(
+        takeUntil(this.negocio.cambios$),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.enviando.set(false)),
+      )
+      .subscribe({
+        next: (datos) => this.completarReserva(datos, reserva),
+        error: (error: HttpErrorResponse) => this.procesarErrorReserva(error),
+      });
+  }
+  private crearPeticionReserva(inicio: string, barberoId: number) {
+    const reserva = this.reserva();
     const peticion = reserva
       ? this.reservasApi.reprogramar(reserva.id, {
           inicio,
@@ -257,39 +378,33 @@ export class ReservaStore {
           inicio,
           ...(this.asistida() ? { clienteId: this.cliente()!.id } : {}),
         });
-    peticion
-      .pipe(
-        takeUntil(this.negocio.cambios$),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.enviando.set(false)),
-      )
-      .subscribe({
-        next: (datos) => {
-          this.borrarSeleccion();
-          this.resultado.set(datos);
-          void this.router.navigate(
-            [this.negocio.ruta(this.negocio.rol() === 'ADMIN' ? 'agenda' : 'mis-citas')],
-            {
-              queryParams: this.negocio.papel() === 'CLIENTE' ? { papel: 'cliente' } : {},
-              state: { avisoReserva: reserva ? 'Reserva reprogramada.' : 'Reserva creada.' },
-            },
-          );
-        },
-        error: (error: HttpErrorResponse) => {
-          const codigo = (error.error as Partial<ProblemDetail> | null)?.codigo;
-          this.mostrarError(error);
-          if (codigo === 'FRANJA_NO_DISPONIBLE' || codigo === 'CLIENTE_CON_RESERVA_SOLAPADA') {
-            this.mensaje.set(
-              codigo === 'FRANJA_NO_DISPONIBLE'
-                ? 'La franja ya no está disponible. Elija otra fecha, hora o profesional.'
-                : 'Tiene otra cita en ese intervalo. Elija otra franja.',
-            );
-            this.paso.set(1);
-            this.cargarFranjas();
-          }
-          this.limiteReservas.set(codigo === 'LIMITE_RESERVAS_ACTIVAS');
-        },
-      });
+    return { reserva, peticion };
+  }
+  private procesarErrorReserva(error: HttpErrorResponse) {
+    const codigo = (error.error as Partial<ProblemDetail> | null)?.codigo;
+    this.mostrarError(error);
+    if (codigo === 'FRANJA_NO_DISPONIBLE' || codigo === 'CLIENTE_CON_RESERVA_SOLAPADA') {
+      this.mensaje.set(
+        codigo === 'FRANJA_NO_DISPONIBLE'
+          ? 'La franja ya no está disponible. Elija otra fecha, hora o profesional.'
+          : 'Tiene otra cita en ese intervalo. Elija otra franja.',
+      );
+      this.paso.set(1);
+      this.cargarFranjas();
+    }
+    this.limiteReservas.set(codigo === 'LIMITE_RESERVAS_ACTIVAS');
+  }
+  private completarReserva(datos: ReservaDto, reserva: ReservaDto | null) {
+    this.borrarSeleccion();
+    this.necesitaAlta.set(false);
+    this.resultado.set(datos);
+    void this.router.navigate(
+      [this.negocio.ruta(this.negocio.rol() === 'ADMIN' ? 'agenda' : 'mis-citas')],
+      {
+        queryParams: this.negocio.papel() === 'CLIENTE' ? { papel: 'cliente' } : {},
+        state: { avisoReserva: reserva ? 'Reserva reprogramada.' : 'Reserva creada.' },
+      },
+    );
   }
   private vaciar() {
     this.servicios.set([]);
@@ -301,12 +416,14 @@ export class ReservaStore {
     this.resultado.set(null);
     this.motivo.set('');
     this.mensaje.set('');
+    this.necesitaAlta.set(false);
+    this.enviando.set(false);
     this.limiteReservas.set(false);
     this.paso.set(0);
     this.fecha.set(fechaHoyLima());
     this.limpiarFranja();
     // Salir a ingresar conserva la selección pública; limpiar identidad borra todas las claves.
-    if (this.negocio.slug()) this.borrarSeleccion();
+    if (this.negocio.slug() && this.negocio.slug() !== this.origen.slug) this.borrarSeleccion();
   }
   private limpiarFranja() {
     this.duracionDisponibilidad.set(null);
@@ -324,6 +441,10 @@ export class ReservaStore {
     );
   }
   private guardarSeleccion() {
+    if (this.reserva() || this.asistida() || this.sesion.autenticado()) {
+      this.borrarSeleccion();
+      return;
+    }
     try {
       const datos: SeleccionGuardada = {
         slug: this.negocio.slug()!,
@@ -333,6 +454,7 @@ export class ReservaStore {
         fecha: this.fecha(),
         inicio: this.franja()!.inicio,
         barberoId: this.barberoId()!,
+        guardadoEn: Date.now(),
       };
       sessionStorage.setItem(CLAVE, JSON.stringify(datos));
     } catch {
@@ -346,10 +468,23 @@ export class ReservaStore {
       const texto = sessionStorage.getItem(CLAVE);
       if (!texto) return;
       const datos = JSON.parse(texto) as SeleccionGuardada;
-      this.borrarSeleccion();
+      const ahora = Date.now();
+      const clavesPermitidas = new Set([
+        'slug',
+        'papel',
+        'servicioId',
+        'preferencia',
+        'fecha',
+        'inicio',
+        'barberoId',
+        'guardadoEn',
+      ]);
       if (
+        Object.keys(datos).some((clave) => !clavesPermitidas.has(clave)) ||
+        !Number.isInteger(datos.guardadoEn) ||
+        datos.guardadoEn > ahora ||
+        ahora - datos.guardadoEn > CADUCIDAD_BORRADOR_MS ||
         datos.slug !== this.negocio.slug() ||
-        datos.papel !== this.negocio.papel() ||
         !this.servicios().some((s) => s.id === datos.servicioId) ||
         typeof datos.fecha !== 'string' ||
         datos.fecha < fechaHoyLima() ||
@@ -358,8 +493,10 @@ export class ReservaStore {
         typeof datos.inicio !== 'string' ||
         !Number.isInteger(datos.barberoId) ||
         (datos.preferencia !== null && !this.barberos().some((b) => b.id === datos.preferencia))
-      )
+      ) {
+        this.borrarSeleccion();
         return;
+      }
       this.servicioId.set(datos.servicioId);
       this.preferencia.set(datos.preferencia);
       this.fecha.set(datos.fecha);

@@ -2,37 +2,186 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @source "./app";
+/*
+ * Sistema de diseño A · Zinc + Figtree (D-UI-1, elegido por el responsable el 28/11/2026).
+ * Fuente única de colores, tipografía, radios, sombras e iconos: docs/v2/27-sistema-diseno.md.
+ * Los componentes usan solo los ROLES de abajo; las primitivas --color-bt-* son para este archivo
+ * y styles.scss. tools/comprobar-estilos.mjs (npm run lint) rechaza colores y tamaños escritos a mano.
+ * Contraste verificado: docs/v2/pruebas/v2-ui-sistemas/contraste.md.
+ */
 @theme static {
-  --color-fondo: #f6f8f7;
-  --color-superficie: #ffffff;
-  --color-tinta: #17221e;
-  --color-texto-2: #5b6b65;
-  --color-verde: #145c43;
-  --color-verde-hover: #0f4d37;
-  --color-verde-claro: #e3f1ea;
-  --color-verde-texto-claro: #d7ebe1;
-  --color-linea: #e1e7e4;
-  --color-borde-control: #c9d6d0;
-  --color-desactivado: #e7ecea;
-  --color-pendiente: #7a4a00;
-  --color-pendiente-fondo: #fcefd4;
-  --color-confirmada: #0f4d37;
-  --color-confirmada-fondo: #e3f1ea;
-  --color-en-atencion: #1c4f7c;
-  --color-en-atencion-fondo: #e1edf8;
-  --color-completada: #3f4b46;
-  --color-completada-fondo: #ecefee;
-  --color-no-asistio: #9a261d;
-  --color-no-asistio-fondo: #fbe6e4;
-  --color-cancelada: #9a261d;
-  --color-cancelada-fondo: #fbe6e4;
-  --color-riesgo-borde: #ebc7c3;
-  --color-error-texto: #7a1f17;
-  --color-aviso-fondo: #fcefd4;
-  --color-aviso-texto: #5c3a00;
+  /* Primitivas: escala Zinc de Tailwind 4.3 (+ 450 interpolado para bordes de controles). */
+  --color-bt-50: #fafafa;
+  --color-bt-100: #f4f4f5;
+  --color-bt-200: #e4e4e7;
+  --color-bt-300: #d4d4d8;
+  --color-bt-400: #9f9fa9;
+  --color-bt-450: #888792;
+  --color-bt-500: #71717b;
+  --color-bt-600: #52525c;
+  --color-bt-700: #3f3f46;
+  --color-bt-800: #27272a;
+  --color-bt-900: #18181b;
+  --color-bt-950: #09090b;
+  --color-bt-blanco: #ffffff;
+
+  /* Superficies */
+  --color-fondo: var(--color-bt-50);
+  --color-superficie: var(--color-bt-blanco);
+  --color-superficie-2: var(--color-bt-100);
+  --color-barra-lateral: var(--color-bt-blanco);
+  --color-velo: rgb(9 9 11 / 0.48);
+
+  /* Líneas y bordes: linea es decorativa; borde-control (3,5:1) delimita campos y controles. */
+  --color-linea: var(--color-bt-200);
+  --color-linea-fuerte: var(--color-bt-300);
+  --color-borde-control: var(--color-bt-450);
+
+  /* Texto */
+  --color-tinta: var(--color-bt-950);
+  --color-texto-2: var(--color-bt-600);
+  --color-texto-3: var(--color-bt-500);
+  --color-texto-desactivado: var(--color-bt-400);
+
+  /* Acciones */
+  --color-principal: var(--color-bt-900);
+  --color-principal-hover: var(--color-bt-800);
+  --color-principal-activo: var(--color-bt-700);
+  --color-sobre-principal: var(--color-bt-50);
+  --color-sobre-principal-2: var(--color-bt-300);
+  --color-secundario: var(--color-bt-100);
+  --color-secundario-hover: var(--color-bt-200);
+  --color-secundario-activo: var(--color-bt-300);
+  --color-fondo-desactivado: var(--color-bt-100);
+  --color-foco: var(--color-bt-950);
+  --color-seleccion-borde: var(--color-bt-950);
+  --color-seleccion-fondo: var(--color-bt-100);
+
+  /* Estados de las citas (texto / fondo) */
+  --color-pendiente: #92400e;
+  --color-pendiente-fondo: #fef3c7;
+  --color-confirmada: var(--color-bt-950);
+  --color-confirmada-fondo: var(--color-bt-100);
+  --color-en-atencion: #1e40af;
+  --color-en-atencion-fondo: #dbeafe;
+  --color-completada: #166534;
+  --color-completada-fondo: #dcfce7;
+  --color-cancelada: var(--color-bt-600);
+  --color-cancelada-fondo: var(--color-bt-blanco);
+  --color-no-asistio: #991b1b;
+  --color-no-asistio-fondo: #fee2e2;
+
+  /* Avisos (texto / fondo / borde) */
+  --color-error-texto: #991b1b;
+  --color-error-fondo: #fef2f2;
+  --color-error-borde: #fecaca;
+  --color-error-campo: #b91c1c;
+  --color-aviso-texto: #92400e;
+  --color-aviso-fondo: #fffbeb;
+  --color-aviso-borde: #fde68a;
+  --color-exito-texto: #166534;
+  --color-exito-fondo: #f0fdf4;
+  --color-exito-borde: #bbf7d0;
+  --color-info-texto: #1e40af;
+  --color-info-fondo: #eff6ff;
+  --color-info-borde: #bfdbfe;
+  /* Acciones de riesgo (cancelar, no asistió): texto y borde. */
+  --color-riesgo: #b91c1c;
+  --color-riesgo-borde: #fecaca;
+
+  /* Gráficos: orden fijo, validado para daltonismo y ≥ 3:1 sobre blanco. */
+  --color-grafico-1: #2370cd;
+  --color-grafico-2: #d9601f;
+  --color-grafico-3: #00897a;
+  --color-grafico-4: #6a4ce2;
+  --color-grafico-5: #c2417a;
+
+  /* Tipografía: Figtree variable. Tamaño/interlineado por rol; los pesos van aparte. */
   --font-cuerpo: 'Figtree Variable', system-ui, sans-serif;
-  --radius-tarjeta: 16px;
+  --texto-display: 32px;
+  --alto-display: 38px;
+  --texto-titulo: 28px;
+  --alto-titulo: 34px;
+  --texto-subtitulo: 20px;
+  --alto-subtitulo: 28px;
+  --texto-seccion: 17px;
+  --alto-seccion: 24px;
+  --texto-cuerpo: 16px;
+  --alto-cuerpo: 24px;
+  --texto-boton: 15px;
+  --alto-boton: 20px;
+  --texto-pequeno: 14px;
+  --alto-pequeno: 20px;
+  --texto-etiqueta: 13px;
+  --alto-etiqueta: 16px;
+  --texto-mini: 12px;
+  --alto-mini: 16px;
+  --texto-cifra-grande: 36px;
+  --alto-cifra-grande: 40px;
+  --texto-cifra-hero: 44px;
+  --alto-cifra-hero: 48px;
+  --peso-titulo: 800;
+  --peso-subtitulo: 700;
+  --peso-cuerpo: 400;
+  --peso-medio: 500;
+  --peso-etiqueta: 600;
+  --peso-boton: 650;
+  --peso-cifra: 750;
+  --tracking-titulo: -0.01em;
+
+  /* Atajos `font` por rol (peso tamaño/interlineado familia). */
+  --fuente-display: var(--peso-titulo) var(--texto-display) / var(--alto-display) var(--font-cuerpo);
+  --fuente-titulo: var(--peso-titulo) var(--texto-titulo) / var(--alto-titulo) var(--font-cuerpo);
+  --fuente-subtitulo: var(--peso-subtitulo) var(--texto-subtitulo) / var(--alto-subtitulo)
+    var(--font-cuerpo);
+  --fuente-seccion: var(--peso-subtitulo) var(--texto-seccion) / var(--alto-seccion)
+    var(--font-cuerpo);
+  --fuente-cuerpo: var(--peso-cuerpo) var(--texto-cuerpo) / var(--alto-cuerpo) var(--font-cuerpo);
+  --fuente-cuerpo-fuerte: var(--peso-etiqueta) var(--texto-cuerpo) / var(--alto-cuerpo)
+    var(--font-cuerpo);
+  --fuente-boton: var(--peso-boton) var(--texto-boton) / var(--alto-boton) var(--font-cuerpo);
+  --fuente-pequeno: var(--peso-cuerpo) var(--texto-pequeno) / var(--alto-pequeno) var(--font-cuerpo);
+  --fuente-pequeno-fuerte: var(--peso-etiqueta) var(--texto-pequeno) / var(--alto-pequeno)
+    var(--font-cuerpo);
+  --fuente-etiqueta: var(--peso-etiqueta) var(--texto-etiqueta) / var(--alto-etiqueta)
+    var(--font-cuerpo);
+  --fuente-mini: var(--peso-etiqueta) var(--texto-mini) / var(--alto-mini) var(--font-cuerpo);
+  --fuente-cifra: var(--peso-cifra) var(--texto-pequeno) / var(--alto-pequeno) var(--font-cuerpo);
+  --fuente-cifra-grande: var(--peso-cifra) var(--texto-cifra-grande) / var(--alto-cifra-grande)
+    var(--font-cuerpo);
+  --fuente-cifra-hero: var(--peso-titulo) var(--texto-cifra-hero) / var(--alto-cifra-hero)
+    var(--font-cuerpo);
+
+  /* Espaciado: múltiplos de 4. */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --espacio-10: 40px;
+  --espacio-12: 48px;
+  --espacio-16: 64px;
+
+  /* Radios y sombras: tarjetas sin sombra; solo flotantes y diálogos la llevan. */
+  --radius-marca: 4px;
+  --radius-pequeno: 8px;
   --radius-control: 12px;
   --radius-dia: 14px;
+  --radius-tarjeta: 16px;
   --radius-dialogo: 20px;
+  --radius-panel: 20px;
+  --radius-pildora: 999px;
+  --sombra-flotante: 0 1px 2px rgb(24 24 27 / 0.06), 0 8px 24px rgb(24 24 27 / 0.08);
+  --sombra-dialogo: 0 24px 48px -12px rgb(24 24 27 / 0.28);
+
+  /* Iconos: SVG en línea de 20 o 24 px con este trazo. */
+  --icono-trazo: 1.75;
+  --icono-tamano: 20px;
+  --icono-tamano-grande: 24px;
+
+  /* Controles: objetivo táctil mínimo y altura de la acción principal. */
+  --alto-control: 44px;
+  --alto-accion: 48px;
 }

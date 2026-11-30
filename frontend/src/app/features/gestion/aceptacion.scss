@@ -12,3 +12,21 @@
 p {
   overflow-wrap: anywhere;
 }
+.estado-vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  text-align: center;
+}
+.estado-vacio svg {
+  width: var(--icono-tamano-grande);
+  height: var(--icono-tamano-grande);
+  color: var(--color-texto-3);
+}
+.estado-vacio h1,
+.estado-vacio p {
+  margin: 0;
+}
+.estado-vacio p {
+  color: var(--color-texto-2);
+}

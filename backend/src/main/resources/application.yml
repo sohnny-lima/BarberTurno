@@ -1,6 +1,17 @@
 spring:
   application:
     name: barberturno
+  mail:
+    host: ${BT_MAIL_HOST:}
+    port: ${BT_MAIL_PORT:587}
+    username: ${BT_MAIL_USER:}
+    password: ${BT_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   datasource:
     hikari:
       connection-init-sql: SET lock_timeout = '5s'
@@ -32,6 +43,9 @@ server:
     include-stacktrace: never
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -50,6 +64,29 @@ springdoc:
     enabled: false
 
 barberturno:
+  saas:
+    registro-abierto: false
+    dias-prueba: 7
+    dias-gracia: 3
+  # V2-DA-155/156: límites de intentos de registro (en memoria, un nodo).
+  seguridad:
+    limite-registro:
+      ip-15min: 5
+      ip-24h: 20
+      correo-1h: 3
+      global-1h: 60
+      cuenta-24h: 3
+      max-claves: 50000
+  # V2-ACC E11 (V2-DA-126): acceso y vinculación con Google OAuth2; desactivado por defecto sin variables.
+  google:
+    habilitado: ${BT_GOOGLE_HABILITADO:false}
+    client-id: ${BT_GOOGLE_CLIENT_ID:}
+    client-secret: ${BT_GOOGLE_CLIENT_SECRET:}
+    issuer-uri: ${BT_GOOGLE_ISSUER_URI:}
+    authorization-uri: ${BT_GOOGLE_AUTHORIZATION_URI:}
+    token-uri: ${BT_GOOGLE_TOKEN_URI:}
+    jwk-set-uri: ${BT_GOOGLE_JWK_SET_URI:}
+    user-info-uri: ${BT_GOOGLE_USER_INFO_URI:}
   # V2-18 (V2-DA-95): asociación con la app Android (TWA); vacía = /.well-known/assetlinks.json responde 404.
   android:
     paquete: ${BT_TWA_PAQUETE:}
@@ -61,6 +98,10 @@ barberturno:
     max-activas-por-cliente: 3
     confirmacion-manual: false
     tolerancia-inicio-min: 15
+  correo:
+    url-publica: ${BT_URL_PUBLICA:}
+    buzon-local: ${BT_CORREO_BUZON:}
+    remitente: ${BT_MAIL_REMITENTE:}
   # V2-08: secretos solo por el entorno; vacíos, el webhook falla cerrado (V2-DA-55).
   whatsapp:
     verify-token: ${BT_WHATSAPP_VERIFY_TOKEN:}

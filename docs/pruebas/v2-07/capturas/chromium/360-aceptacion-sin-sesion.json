@@ -23,10 +23,10 @@
   "axe": {
     "version": "4.13.0",
     "reglas": {
-      "superadas": 32,
+      "superadas": 36,
       "violadas": 0,
       "incompletas": 0,
-      "inaplicables": 57
+      "inaplicables": 53
     },
     "seriasOCriticas": 0,
     "total": 0,

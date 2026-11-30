@@ -7,7 +7,7 @@
   },
   "captura": {
     "width": 1440,
-    "height": 900
+    "height": 1634
   },
   "superpuesta": false,
   "foco": {
@@ -16,7 +16,7 @@
     "visible": true,
     "estilo": "solid",
     "ancho": "3px",
-    "desfase": "-3px"
+    "desfase": "-2px"
   },
   "contencion": null,
   "ruta": "/n/barberturno/agenda",
@@ -39,7 +39,9 @@
           "#mat-button-toggle-0-button > .mat-button-toggle-label-content",
           "#mat-button-toggle-1-button > .mat-button-toggle-label-content",
           ".mat-mdc-select-min-line",
-          "#mat-input-2"
+          "#mat-input-2",
+          "button[data-codigo=\"BT-101\"] > .linea > .icono-estado[aria-hidden=\"true\"]",
+          "button[data-codigo=\"BT-103\"] > .linea > .icono-estado[aria-hidden=\"true\"]"
         ]
       }
     ],
@@ -48,9 +50,9 @@
         "selector": "#mat-button-toggle-0-button > .mat-button-toggle-label-content",
         "componente": "Grupo conmutable",
         "estado": "normal",
-        "color": "#ffffff",
-        "fondo": "#145c43",
-        "ratio": 7.95,
+        "color": "#fafafa",
+        "fondo": "#18181b",
+        "ratio": 16.97,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,
@@ -60,9 +62,9 @@
         "selector": "#mat-button-toggle-1-button > .mat-button-toggle-label-content",
         "componente": "Grupo conmutable",
         "estado": "normal",
-        "color": "#5b6b65",
+        "color": "#52525c",
         "fondo": "#ffffff",
-        "ratio": 5.62,
+        "ratio": 7.72,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,
@@ -72,9 +74,9 @@
         "selector": ".mat-mdc-select-min-line",
         "componente": "Valor de selector",
         "estado": "normal",
-        "color": "#17221e",
-        "fondo": "#f6f8f7",
-        "ratio": 15.33,
+        "color": "#09090b",
+        "fondo": "#fafafa",
+        "ratio": 19.06,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,
@@ -84,9 +86,33 @@
         "selector": "#mat-input-2",
         "componente": "Valor de campo",
         "estado": "normal",
-        "color": "#17221e",
-        "fondo": "#f6f8f7",
-        "ratio": 15.33,
+        "color": "#09090b",
+        "fondo": "#fafafa",
+        "ratio": 19.06,
+        "minimo": 4.5,
+        "exento": false,
+        "cumple": true,
+        "imagen": false
+      },
+      {
+        "selector": "button[data-codigo=\"BT-101\"] > .linea > .icono-estado[aria-hidden=\"true\"]",
+        "componente": "span.icono-estado",
+        "estado": "normal",
+        "color": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.1,
+        "minimo": 4.5,
+        "exento": false,
+        "cumple": true,
+        "imagen": false
+      },
+      {
+        "selector": "button[data-codigo=\"BT-103\"] > .linea > .icono-estado[aria-hidden=\"true\"]",
+        "componente": "span.icono-estado",
+        "estado": "normal",
+        "color": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.1,
         "minimo": 4.5,
         "exento": false,
         "cumple": true,

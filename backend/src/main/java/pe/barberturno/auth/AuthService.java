@@ -30,6 +30,7 @@ import pe.barberturno.customers.ClienteRepository;
 public class AuthService {
     private static final Logger LOG = LoggerFactory.getLogger(AuthService.class);
     private static final String CREDENCIALES = "No se pudo iniciar sesión con las credenciales indicadas.";
+    private final pe.barberturno.common.security.LimitadorRegistro limitador;
     private final UsuarioRepository usuarios;
     private final BarberoRepository barberos;
     private final PasswordEncoder passwords;
@@ -50,10 +51,12 @@ public class AuthService {
      * @param membresias pertenencias explícitas sin CRUD global
      * @param negocio ámbito resuelto por la ruta o por un ejecutor explícito
      * @param clientes fichas locales para calcular el papel de cliente en cada petición
+     * @param limitador límite de intentos de registro por correo y por cuenta (V2-DA-155)
      */
     public AuthService(UsuarioRepository usuarios, BarberoRepository barberos,
             PasswordEncoder passwords, Clock clock, MembresiaRepository membresias, ProveedorNegocioActual negocio,
-            ClienteRepository clientes) {
+            ClienteRepository clientes, pe.barberturno.common.security.LimitadorRegistro limitador) {
+        this.limitador = limitador;
         this.usuarios = usuarios;
         this.barberos = barberos;
         this.passwords = passwords;
@@ -74,6 +77,7 @@ public class AuthService {
      */
     @Transactional
     public Usuario registrar(RegistroDto datos) {
+        limitador.comprobarCorreo(datos.correo());
         validarPassword(datos.password());
         String correo = normalizar(datos.correo());
         if (usuarios.findByCorreo(correo).isPresent()) {
@@ -99,15 +103,33 @@ public class AuthService {
      */
     @Transactional(noRollbackFor = NegocioException.class)
     public Usuario login(LoginDto datos) {
-        var encontrado = usuarios.bloquearPorCorreo(normalizar(datos.correo()));
+        return verificarCredenciales(datos.correo(), datos.password());
+    }
+
+    /**
+     * Autentica una cuenta por correo y contraseña aplicando la política de bloqueo temporal RN-25.
+     * Si la cuenta no posee contraseña local (hash nulo), compara contra un hash ficticio para mitigar
+     * ataques de temporización y aplica el mismo rechazo e incremento de intentos fallidos.
+     * @param correo correo de acceso a verificar
+     * @param password credencial en texto plano
+     * @return usuario autenticado y con contador de fallos reiniciado
+     * @throws NegocioException si las credenciales son inválidas o la cuenta está bloqueada temporalmente
+     */
+    @Transactional(noRollbackFor = NegocioException.class)
+    public Usuario verificarCredenciales(String correo, String password) {
+        var encontrado = usuarios.bloquearPorCorreo(normalizar(correo));
         if (encontrado.isEmpty()) {
-            coincide(datos.password(), hashFicticio);
+            coincide(password, hashFicticio);
             LOG.info("Login fallido de cuenta no encontrada.");
             throw rechazo(ErrorCodigo.CREDENCIALES_INVALIDAS);
         }
         Usuario usuario = encontrado.get();
         var ahora = clock.instant();
-        boolean correcta = coincide(datos.password(), usuario.getPasswordHash());
+        boolean tieneHash = usuario.getPasswordHash() != null;
+        boolean correcta = tieneHash && coincide(password, usuario.getPasswordHash());
+        if (!tieneHash) {
+            coincide(password, hashFicticio);
+        }
         if (!usuario.isActivo()) {
             LOG.info("Login fallido de usuario id={}.", usuario.getId());
             throw rechazo(ErrorCodigo.CREDENCIALES_INVALIDAS);

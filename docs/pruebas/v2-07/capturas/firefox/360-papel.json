@@ -48,19 +48,19 @@
         "id": "color-contrast",
         "impacto": "serious",
         "nodos": [
-          "#mat-mdc-dialog-title-0"
+          ".marca-elegida"
         ]
       }
     ],
     "contrasteManual": [
       {
-        "selector": "#mat-mdc-dialog-title-0",
-        "componente": "Título de diálogo",
+        "selector": ".marca-elegida",
+        "componente": "span.marca-elegida",
         "estado": "normal",
-        "color": "#17221e",
-        "fondo": "#ffffff",
-        "ratio": 16.36,
-        "minimo": 3,
+        "color": "#09090b",
+        "fondo": "#f4f4f5",
+        "ratio": 18.1,
+        "minimo": 4.5,
         "exento": false,
         "cumple": true,
         "imagen": false

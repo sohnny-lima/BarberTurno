@@ -50,12 +50,17 @@ import { SesionService } from '../../core/auth/sesion-service';
       <ul aria-label="Barberías">
         @for (fila of ordenadas(); track fila.slug) {
           <li>
-            <div>
-              <strong>{{ fila.nombre }}</strong
-              ><span>{{ papeles(fila) }}</span>
-              @if (fila.slug === ultima) {
-                <small>Última usada</small>
-              }
+            <div class="fila-negocio">
+              <span class="monograma" aria-hidden="true">{{
+                fila.nombre.charAt(0).toUpperCase()
+              }}</span>
+              <div class="datos-negocio">
+                <strong>{{ fila.nombre }}</strong
+                ><span>{{ papeles(fila) }}</span>
+                @if (fila.slug === ultima) {
+                  <small>Última usada</small>
+                }
+              </div>
             </div>
             <button
               mat-stroked-button
@@ -73,38 +78,68 @@ import { SesionService } from '../../core/auth/sesion-service';
       padding: 0;
       list-style: none;
       border: 1px solid var(--color-linea);
-      border-radius: 16px;
+      border-radius: var(--radius-tarjeta);
       background: var(--color-superficie);
     }
     li {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--espacio-4);
       justify-content: space-between;
-      min-height: 64px;
-      padding: 16px;
+      min-height: var(--espacio-16);
+      padding: var(--espacio-4);
     }
     li + li {
       border-top: 1px solid var(--color-linea);
     }
-    li div {
+    .fila-negocio,
+    .datos-negocio {
+      display: flex;
+      align-items: center;
       min-width: 0;
     }
+    .fila-negocio {
+      gap: var(--espacio-3);
+    }
+    .datos-negocio {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .monograma {
+      display: grid;
+      width: var(--alto-control);
+      height: var(--alto-control);
+      flex: 0 0 var(--alto-control);
+      place-items: center;
+      border-radius: var(--radius-control);
+      background: var(--color-superficie-2);
+      color: var(--color-tinta);
+      font: var(--fuente-seccion);
+    }
     strong {
-      font-size: 16px;
+      font: var(--fuente-cuerpo-fuerte);
       overflow-wrap: anywhere;
     }
     span {
       display: block;
       color: var(--color-texto-2);
-      font-size: 14px;
+      font: var(--fuente-pequeno);
     }
     small {
       display: inline-block;
-      background: var(--color-verde-claro);
-      color: var(--color-verde);
-      padding: 2px 8px;
-      border-radius: 20px;
+      background: var(--color-superficie-2);
+      color: var(--color-principal);
+      padding: var(--espacio-1) var(--espacio-2);
+      border-radius: var(--radius-pildora);
+      font: var(--fuente-mini);
+    }
+    @media (max-width: 767.98px) {
+      li {
+        align-items: flex-start;
+      }
+      li > button {
+        flex: 0 0 auto;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

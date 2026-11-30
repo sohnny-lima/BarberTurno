@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter, Router } from '@angular/router';
 import { erroresInterceptor } from './errores-interceptor';
 import { SesionService } from './sesion-service';
+import { NegocioPublicoApi } from '../api/negocio-publico-api';
 import { NegocioActual } from '../negocio/negocio-actual';
 import { FormGroup } from '@angular/forms';
 import { mostrarErrores } from '../../shared/formulario';
@@ -97,6 +98,34 @@ describe('Interceptor de errores', () => {
     expect(router.navigate).not.toHaveBeenCalled();
     await microtareas();
     expect(abrir).not.toHaveBeenCalled();
+  });
+  it('404 de la consulta pública del nombre no avisa ni navega', async () => {
+    TestBed.inject(NegocioPublicoApi)
+      .consultar('sur')
+      .subscribe({ error: () => undefined });
+    peticiones.expectOne('/api/n/sur/negocio').flush({}, { status: 404, statusText: 'Not Found' });
+
+    await microtareas();
+    expect(abrir).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+  it('401 sin identidad conserva el borrador anónimo de reserva (V2-DA-122)', () => {
+    sessionStorage.setItem('barberturno.reserva', 'borrador anónimo');
+    http.get('/api/auth/sesion').subscribe({ error: () => undefined });
+    peticiones.expectOne('/api/auth/sesion').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(sessionStorage.getItem('barberturno.reserva')).toBe('borrador anónimo');
+    sessionStorage.clear();
+  });
+  it('401 con identidad borra también el borrador', () => {
+    const sesion = TestBed.inject(SesionService);
+    sesion.cargar().subscribe();
+    peticiones
+      .expectOne('/api/auth/sesion')
+      .flush({ id: 1, rol: 'CLIENTE', debeCambiarPassword: false });
+    sessionStorage.setItem('barberturno.reserva', 'borrador');
+    http.get('/api/perfil').subscribe({ error: () => undefined });
+    peticiones.expectOne('/api/perfil').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
   });
   it('401 NO_AUTENTICADO del login muestra el error sin redirigir', async () => {
     http.post('/api/auth/login', {}).subscribe({ error: () => undefined });

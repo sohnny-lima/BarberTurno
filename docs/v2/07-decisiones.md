@@ -578,3 +578,43 @@
 
 ### V2-DA-87…96 · PWA y preparación de TWA (05/11/2026, V2-18; autorización del responsable)
 Detalle, alternativas y criterios en [`18-v2-18-pwa-twa.md`](18-v2-18-pwa-twa.md) §2. Resumen: **87** `@angular/service-worker` 22.2.1 oficial, solo en producción; **88** la caché guarda solo recursos públicos de la aplicación, sin `dataGroups` ni `/api`; **89** sin conexión no se encola ni se reintenta ninguna escritura; **90** las actualizaciones las acepta el usuario, con confirmación si hay formularios o diálogos; **91** Atrás cierra superposiciones mediante entradas de historial centralizadas, sin bucles; **92** teclado, bordes seguros, orientación libre y reflujo a 320 px; **93** limpieza de todo estado propio al cambiar de cuenta y reinicio por barbería; **94** manifest con identidad verde e iconos generados por guion; **95** Bubblewrap con valores de prueba marcados y `assetlinks.json` desde configuración (404 sin ella); **96** aviso de presupuesto inicial a 520 kB solo si lo exige el *service worker*. Alternativas descartadas: *service worker* a mano (más riesgo de cachear datos privados), Workbox (otra dependencia sin ventaja sobre la oficial), Capacitor (WebView propio: rompe cookies/CSRF de origen y duplica la aplicación), `assetlinks.json` estático en `public/` (llevaría una huella de prueba a cualquier despliegue).
+
+### V2-DA-121…125 · Acceso, reservas y base visual en blanco y negro (28/11/2026, V2-ACC/V2-UI; autorización del responsable)
+Detalle en [`25-v2-acceso-rediseno.md`](25-v2-acceso-rediseno.md) §2. Resumen:
+- **121** alta expresa como cliente en otra barbería con el endpoint existente (alta → sesión → reserva) y sin reactivar fichas;
+- **122** borrador de reserva anónimo, acotado y con caducidad (excepción a V2-DA-93);
+- **123** prefijos OAuth reservados en el *service worker* y en el servidor;
+- **124** salidas útiles en «Crear cuenta» sin barbería;
+- **125** paleta neutra sobre los tokens existentes y comparación local de títulos rectos y en cursiva.
+
+### V2-DA-130…133 · Sistema de diseño A y rediseño completo (28/11/2026, V2-UI E6; decisión D-UI-1 del responsable)
+Detalle en [`27-sistema-diseno.md`](27-sistema-diseno.md) §9. Resumen:
+- **130** Zinc + Figtree como fuente única en `tailwind.css`, con nombres de rol definitivos (se retiran `--color-verde*`);
+- **131** se retira la comparación de títulos en cursiva (V2-DA-125): títulos rectos;
+- **132** comprobación automática de estilos en `src/app` (`npm run lint:estilos`), con la excepción del logotipo de Google;
+- **133** presupuestos de compilación: inicial 540 kB y estilos por componente 14/16 kB (Agenda visual).
+
+### V2-DA-134…138 · Inicio público, Citas, Clientes y recuperación de acceso (29/11/2026, V2-FN; encargo del responsable)
+Detalle en [`28-funciones-inicio-citas-clientes-recuperacion.md`](28-funciones-inicio-citas-clientes-recuperacion.md) §6. Resumen:
+- **134** recuperación por correo: token de 256 bits guardado como SHA-256, un solo uso, 30 min, enlace con el token en el fragmento, 202 siempre y envío tras el commit; `EnvioCorreo` con SMTP, buzón local (solo desarrollo y E2E) y «no configurado»;
+- **135** `GET /api/reservas` acepta `q` y `fichaId` (solo ADMIN);
+- **136** `GET /api/clientes` paginado con recuentos en una consulta agregada; sin notas internas (*Could*);
+- **137** `/` sin sesión es el inicio público, sin directorio de barberías;
+- **138** búsquedas de texto de 2 a 60 caracteres con comodines escapados.
+
+### V2-DA-139…152 · Plataforma comercial (29/11/2026, V2-SAAS; encargo del responsable)
+Detalle en [`29-saas-comercial.md`](29-saas-comercial.md) §14. Resumen:
+- **139** base compartida con RLS como modelo inicial; híbrido solo por contrato o volumen;
+- **140** negocio ≠ sucursal (Elegant y Kusi son negocios; sede implícita);
+- **141** cobro por negocio con una sede incluida;
+- **142** matriz honesta: Plus vendible, Pro con funciones «Próximamente» y sin compra;
+- **143** estado de la suscripción calculado al leer con el `Clock`;
+- **144** la prueba empieza al completar el alta del dueño; plataforma y piloto nacen `PILOTO`; una prueba por cuenta;
+- **145** vencida = solo lectura del personal y sin reservas nuevas;
+- **146** cobro manual registrado por la plataforma;
+- **147** permisos del plan en el servidor;
+- **148** alta del dueño en un formulario, registro cerrado por defecto fuera de `dev`/`test`;
+- **149** web de ventas en `/para-barberias`;
+- **150** marca provisional «Turnofino» en una configuración central;
+- **151** cambia el nombre visible, no los identificadores técnicos;
+- **152** piloto solo local con datos ficticios identificados.

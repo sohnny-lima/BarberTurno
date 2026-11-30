@@ -2,57 +2,80 @@
   display: block;
 }
 app-reserva-foto {
-  margin: -24px -24px 24px;
+  margin: -24px -24px var(--espacio-6);
 }
 fieldset {
   border: 0;
   padding: 0;
-  margin: 16px 0 24px;
+  margin: var(--espacio-4) 0 var(--espacio-6);
   min-width: 0;
 }
 .servicios,
 .opciones-profesionales {
   display: grid;
-  gap: 12px;
+  gap: var(--espacio-2);
 }
 legend {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 16px;
+  font: var(--fuente-seccion);
+  margin-bottom: var(--espacio-4);
 }
 .servicio,
 .profesional {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px;
+  gap: var(--espacio-3);
+  min-height: 72px;
+  padding: var(--espacio-3) 14px;
   border: 1px solid var(--color-borde-control);
-  border-radius: 12px;
-  background: white;
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-superficie);
   cursor: pointer;
   min-width: 0;
 }
-.elegido {
-  border-color: var(--color-verde);
-  background: var(--color-verde-claro);
+.profesional {
+  border-radius: var(--radius-pildora);
+}
+.servicio:not(.elegido):hover,
+.profesional:not(.elegido):hover {
+  background: var(--color-superficie-2);
+}
+.servicio.elegido,
+.profesional.elegido {
+  border: 2px solid var(--color-seleccion-borde);
+  background: var(--color-seleccion-fondo);
+}
+.servicio.elegido .icono,
+.profesional.elegido .iniciales {
+  background: var(--color-superficie);
+}
+.servicio.elegido input,
+.profesional.elegido input {
+  position: absolute;
+  right: 14px;
+  opacity: 0;
+}
+.servicio:has(input:focus-visible),
+.profesional:has(input:focus-visible) {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
 }
 .detalle,
-.profesional span:not(.iniciales) {
+.profesional > span:not(.iniciales):not(.marca-elegido) {
   display: grid;
   flex: 1;
   min-width: 0;
 }
 small {
   color: var(--color-texto-2);
-  font-size: 14px;
-  line-height: 20px;
+  font: var(--fuente-pequeno);
 }
 input {
   width: 22px;
   height: 22px;
   flex: 0 0 22px;
   margin: 0;
-  accent-color: var(--color-verde);
+  accent-color: var(--color-tinta);
 }
 .profesional input {
   order: 2;
@@ -65,17 +88,28 @@ input {
   flex: 0 0 44px;
   display: grid;
   place-items: center;
-  background: var(--color-verde-claro);
-  color: var(--color-verde);
+  background: var(--color-superficie-2);
+  color: var(--color-tinta);
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: var(--peso-subtitulo);
 }
 .icono {
-  border-radius: 12px;
-  font-size: 24px;
+  border-radius: var(--radius-control);
 }
 .precio {
   white-space: nowrap;
+}
+.marca-elegido {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background: var(--color-tinta);
+  color: var(--color-superficie);
+  font: var(--fuente-boton);
+  font-weight: var(--peso-titulo);
 }
 .oculto {
   position: absolute;
@@ -85,53 +119,26 @@ input {
   clip-path: inset(50%);
 }
 @media (min-width: 768px) {
-  .servicios {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .opciones-profesionales {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .servicio {
+    display: flex;
     flex-wrap: wrap;
   }
 }
 @media (max-width: 767.98px) {
-  .servicios,
   .opciones-profesionales {
-    gap: 0;
-    border: 1px solid var(--color-linea);
-    border-radius: 16px;
-    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
   }
-  .servicio,
   .profesional {
-    border: 0;
-    border-radius: 0;
-    padding: 12px 14px;
-  }
-  .servicio + .servicio,
-  .profesional + .profesional {
-    border-top: 1px solid var(--color-linea);
+    min-height: var(--alto-accion);
+    border-radius: var(--radius-pildora);
   }
   .icono {
     width: 36px;
     flex-basis: 36px;
   }
   .servicio {
-    gap: 8px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .opciones-profesionales {
-    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1200px) and (max-width: 1359.98px) {
-  .opciones-profesionales {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .profesional:first-child {
-    grid-column: 1 / -1;
+    gap: var(--espacio-2);
   }
 }

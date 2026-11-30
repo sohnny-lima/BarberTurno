@@ -17,8 +17,8 @@
     <tbody>
       @for (reserva of filas(); track reserva.id) {
         <tr>
-          <th scope="row">{{ reserva.codigo }}</th>
-          <td>{{ reserva.inicio | fechaLima }}</td>
+          <th scope="row" class="cifra">{{ reserva.codigo }}</th>
+          <td class="cifra">{{ reserva.inicio | fechaLima }}</td>
           <td>{{ reserva.cliente.nombre }}</td>
           <td>{{ reserva.servicio.nombre }}</td>
           <td>{{ reserva.barbero.nombre }}</td>
@@ -31,10 +31,10 @@
   @for (reserva of filas(); track reserva.id) {
     <div class="ficha" role="listitem">
       <div class="ficha-cabecera">
-        <h3>{{ reserva.codigo }}</h3>
+        <h3 class="cifra">{{ reserva.codigo }}</h3>
         <app-estado-reserva-chip [estado]="reserva.estado" />
       </div>
-      <p>{{ reserva.inicio | fechaLima }}</p>
+      <p class="cifra">{{ reserva.inicio | fechaLima }}</p>
       <p>Cliente: {{ reserva.cliente.nombre }}</p>
       <p>Servicio: {{ reserva.servicio.nombre }}</p>
       <p>Barbero: {{ reserva.barbero.nombre }}</p>

@@ -269,6 +269,7 @@ class LimpiezaDemoIT {
         long turno = j.queryForObject("insert into turno_ia(conversacion_id,revision,texto,creado_en,actualizado_en) values (?,0,'Prueba ficticia',current_timestamp,current_timestamp) returning id", Long.class, conv);
         j.update("insert into llamada_ia(turno_id,numero,conversacion_id,dia,modelo,coste_reservado_micro_usd) values (?,1,?,current_date,'ficticio',1)", turno, conv);
         j.update("insert into uso_ia(dia) values (current_date)");
+        j.update("insert into pago_suscripcion(negocio_id,plan,meses,monto_centimos,periodo_inicio,periodo_fin,medio,registrado_por,registrado_en) select ?,'PLUS',1,4000,current_timestamp,current_timestamp+interval '1 month','YAPE',id,current_timestamp from usuario where correo=?", id, ADMIN);
         long barbero = j.queryForObject("select id from barbero where negocio_id=? limit 1", Long.class, id);
         j.update("insert into codigo_vinculo_whatsapp(barbero_id,codigo_hash,caduca_en,creado_en) values (?,?,current_timestamp+interval '1 hour',current_timestamp)", barbero, String.format("%064d", id));
         j.update("insert into vinculo_whatsapp_profesional(barbero_id,wa_id,creado_en) values (?,'51999000165',current_timestamp)", barbero);

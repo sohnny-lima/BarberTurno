@@ -1,49 +1,47 @@
 :host {
   display: block;
-  margin-top: 24px;
+  margin-top: var(--espacio-6);
 }
 section {
   background: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-6);
 }
 h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
-  line-height: 24px;
+  margin: 0 0 var(--espacio-3);
+  font: var(--fuente-seccion);
 }
 p {
   color: var(--color-texto-2);
   overflow-wrap: anywhere;
 }
 .codigo {
-  color: var(--color-verde);
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 2px;
+  color: var(--color-principal);
+  font: var(--fuente-cifra-grande);
+  letter-spacing: var(--espacio-1);
 }
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--espacio-3);
 }
 button {
-  min-height: 44px;
+  min-height: var(--alto-control);
 }
 button:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
 .error {
-  background: #fbe6e4;
-  color: #7a1f17;
-  border-radius: 12px;
-  padding: 12px;
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  border-radius: var(--radius-control);
+  padding: var(--espacio-3);
 }
 @media (max-width: 767.98px) {
   section {
-    padding: 16px;
+    padding: var(--espacio-4);
   }
   .acciones {
     flex-direction: column;

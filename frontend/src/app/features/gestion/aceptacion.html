@@ -1,7 +1,43 @@
-<app-cabecera-pagina titulo="Invitación" [ocultarEnMovil]="false" />
 @if (cargando()) {
+  <app-cabecera-pagina titulo="Invitación" [ocultarEnMovil]="false" />
   <app-estado-contenido tipo="carga" texto="Consultando invitación…" />
+} @else if (estadoNoValido()) {
+  <section class="tarjeta estado-vacio" role="status">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9 9l6 6M15 9l-6 6"></path>
+    </svg>
+    <h1>Invitación no válida</h1>
+    <p>{{ aviso() }}</p>
+    <a mat-button routerLink="/negocios">Ir a mis barberías</a>
+  </section>
+} @else if (errorConsulta()) {
+  <section class="tarjeta estado-vacio" role="alert">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M9 9l6 6M15 9l-6 6"></path>
+    </svg>
+    <h1>No se pudo consultar la invitación</h1>
+    <p>{{ aviso() }}</p>
+    <button mat-button type="button" (click)="cargar()">Reintentar</button>
+    <a mat-button routerLink="/negocios">Ir a mis barberías</a>
+  </section>
 } @else {
+  <app-cabecera-pagina titulo="Invitación" [ocultarEnMovil]="false" />
   <app-seccion-formulario>
     @if (invitacion(); as dato) {
       <h2>

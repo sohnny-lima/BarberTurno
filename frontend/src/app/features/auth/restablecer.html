@@ -1,0 +1,80 @@
+<app-composicion-acceso>
+  <app-cabecera-pagina
+    class="titulo-marca"
+    titulo="Crear contraseña nueva"
+    [ocultarEnMovil]="false"
+  />
+  @if (estado() === 'validando') {
+    <p class="mensaje-recuperacion" role="status">Comprobando el enlace…</p>
+  } @else if (estado() === 'invalido') {
+    <p class="aviso aviso-error" role="alert">Este enlace ya no sirve. Pida uno nuevo.</p>
+    <div class="acciones-formulario">
+      <a mat-flat-button routerLink="/recuperar">Solicitar otro enlace</a>
+    </div>
+  } @else if (estado() === 'exito') {
+    <p class="aviso aviso-exito" role="status">Su contraseña se cambió. Ingrese con la nueva.</p>
+    <div class="acciones-formulario">
+      <a mat-flat-button routerLink="/ingresar">Ingresar</a>
+    </div>
+  } @else if (estado() === 'error') {
+    <p class="aviso aviso-error" role="alert">
+      No pudimos comprobar el enlace. Intente nuevamente.
+    </p>
+    <div class="acciones-formulario">
+      <a mat-flat-button routerLink="/recuperar">Solicitar otro enlace</a>
+    </div>
+  } @else {
+    <app-seccion-formulario>
+      <form
+        class="formulario"
+        [formGroup]="formulario"
+        (ngSubmit)="enviar()"
+        [attr.aria-busy]="cargando()"
+      >
+        <mat-form-field appearance="outline">
+          <mat-label>Nueva contraseña</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            aria-describedby="ayuda-password"
+            type="password"
+            autocomplete="new-password"
+            enterkeyhint="next"
+          />
+          <mat-error>{{ errorCampo(formulario.controls.password) }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Repetir contraseña</mat-label>
+          <input
+            matInput
+            formControlName="confirmacion"
+            type="password"
+            autocomplete="new-password"
+            enterkeyhint="done"
+          />
+          <mat-error>
+            {{
+              formulario.controls.confirmacion.hasError('required')
+                ? 'Este campo es obligatorio.'
+                : 'Las contraseñas no coinciden.'
+            }}
+          </mat-error>
+        </mat-form-field>
+        @if (formulario.hasError('confirmacion') && formulario.controls.confirmacion.touched) {
+          <p class="error-campo" role="alert">Las contraseñas no coinciden.</p>
+        }
+        <p class="ayuda" id="ayuda-password">
+          De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.
+        </p>
+        @if (mensaje()) {
+          <app-estado-contenido tipo="error" [texto]="mensaje()" />
+        }
+        <div class="acciones-formulario">
+          <button mat-flat-button type="submit" [disabled]="cargando()">
+            {{ cargando() ? 'Guardando…' : 'Guardar contraseña' }}
+          </button>
+        </div>
+      </form>
+    </app-seccion-formulario>
+  }
+</app-composicion-acceso>

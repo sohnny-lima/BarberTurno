@@ -6,8 +6,8 @@ mat-form-field {
 .filtros {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-6);
 }
 table {
   border-collapse: collapse;
@@ -15,8 +15,23 @@ table {
 th,
 td {
   text-align: left;
-  padding: 12px;
+  padding: var(--espacio-3);
   border-bottom: 1px solid var(--color-linea);
+}
+.chip-rol {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radius-pildora);
+  font: var(--fuente-etiqueta);
+  background: var(--color-superficie-2);
+  color: var(--color-tinta);
+  border: 1px solid var(--color-linea-fuerte);
+}
+.chip-rol[data-rol='ADMIN'] {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border-color: var(--color-principal);
 }
 .acciones-fila {
   justify-content: flex-end;
@@ -32,15 +47,15 @@ td:last-child {
   align-self: flex-start;
   color: var(--color-pendiente);
   background: var(--color-pendiente-fondo);
-  margin-block: 8px;
+  margin-block: var(--espacio-2);
 }
 .personal {
-  margin-top: 8px;
+  margin-top: var(--espacio-2);
 }
 @media (min-width: 768px) {
   .filtros {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
-    align-items: baseline;
+    align-items: center;
   }
 }
 

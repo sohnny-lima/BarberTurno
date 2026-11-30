@@ -19,7 +19,7 @@ import { SesionService } from '../auth/sesion-service';
 import { ReservaStore } from '../../features/reservar/reserva.store';
 
 describe('Selección pública e identidad', () => {
-  it('ir a ingresar conserva la selección pública; limpiar identidad la borra y vacía el store', () => {
+  it('sin identidad cargada, limpiar borra el borrador público', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), ReservaStore],
     });
@@ -40,6 +40,37 @@ describe('Selección pública e identidad', () => {
     expect(reserva.cliente()).toBeNull();
     TestBed.inject(SesionService).limpiar();
     expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+    expect(reserva.cliente()).toBeNull();
+    TestBed.inject(HttpTestingController).verify();
+  });
+  it('con identidad cargada, limpiar borra el borrador y vacía el store', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), ReservaStore],
+    });
+    prepararNegocio();
+    const reserva = TestBed.inject(ReservaStore);
+    reserva.cliente.set({
+      id: 71,
+      nombre: 'Cliente ficticio',
+      correo: 'cliente-pwa@ejemplo.test',
+      telefono: null,
+      rol: 'CLIENTE',
+      activo: true,
+      debeCambiarPassword: false,
+    });
+    sessionStorage.setItem('barberturno.reserva', 'borrador autenticado');
+    const sesion = TestBed.inject(SesionService);
+    sesion.cargar().subscribe();
+    TestBed.inject(HttpTestingController).expectOne('/api/auth/sesion').flush({
+      id: 71,
+      nombre: 'Cliente ficticio',
+      correo: 'cliente-pwa@ejemplo.test',
+      rol: 'CLIENTE',
+      debeCambiarPassword: false,
+    });
+    sesion.limpiar();
+    expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+    expect(reserva.cliente()).toBeNull();
     TestBed.inject(HttpTestingController).verify();
   });
 });
@@ -60,6 +91,10 @@ describe('Caché pública PWA', () => {
       '/api/**',
       '/actuator/**',
       '/.well-known/**',
+      '/oauth2/**',
+      '/login/oauth2/**',
+      '/oauth2',
+      '/login/oauth2',
       '/v3/**',
       '/swagger-ui/**',
       '/**/*.*',

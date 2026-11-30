@@ -5,6 +5,11 @@
   display: block;
   min-width: 0;
 }
+.ayuda {
+  font: var(--fuente-pequeno);
+  color: var(--color-texto-2);
+  margin: 0 0 var(--espacio-3);
+}
 .selector {
   max-width: 420px;
 }
@@ -25,7 +30,7 @@ fieldset {
 .columna-bloqueos {
   display: grid;
   align-items: start;
-  gap: 24px;
+  gap: var(--espacio-6);
   min-width: 0;
 }
 .dos-columnas {
@@ -37,25 +42,25 @@ fieldset {
   background: var(--color-superficie);
 }
 h2 {
-  font: 700 18px/24px var(--font-cuerpo);
-  margin: 0 0 20px;
+  font: var(--fuente-subtitulo);
+  margin: 0 0 var(--espacio-5);
 }
 .copiar {
-  margin: 8px 0 24px;
+  margin: var(--espacio-2) 0 var(--espacio-6);
   white-space: normal;
   height: auto;
-  min-height: 44px;
+  min-height: var(--alto-control);
 }
 .conflictos {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .conflictos p {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espacio-2);
 }
 .rango,
 .campos {
   display: grid;
-  gap: 12px;
+  gap: var(--espacio-3);
 }
 .rango {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -66,7 +71,8 @@ h2 {
   width: 100%;
 }
 .rango input {
-  font-size: 16px;
+  font-size: var(--texto-cuerpo);
+  font-variant-numeric: tabular-nums;
   min-width: 0;
   width: calc(100% + 24px);
   margin-inline: -12px;
@@ -75,11 +81,11 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 mat-checkbox {
-  margin: 16px 0;
+  margin: var(--espacio-4) 0;
 }
 @media (max-width: 767.98px) {
   .tarjeta {
-    padding: 16px;
+    padding: var(--espacio-4);
   }
   .campos {
     grid-template-columns: minmax(0, 1fr);
@@ -88,7 +94,7 @@ mat-checkbox {
 
 // La fecha usa todo el ancho disponible, también en la columna lateral.
 .campos input {
-  font-size: 16px;
+  font-size: var(--texto-cuerpo);
   min-width: 0;
 }
 .campos mat-form-field:has(input[type='date']) {
@@ -103,6 +109,6 @@ mat-checkbox {
 }
 
 mat-select:focus-visible {
-  outline: 3px solid var(--color-verde);
+  outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }

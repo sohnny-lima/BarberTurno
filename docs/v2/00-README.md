@@ -23,6 +23,11 @@ Una plataforma para varias barberías independientes, con datos separados por ne
 | 18 | [V2-18 · PWA y TWA](18-v2-18-pwa-twa.md) | PWA (caché segura, sin conexión, actualizaciones, Atrás, móvil) y preparación de Android con TWA; reparto y criterios CP-1…CP-10 |
 | 21 | [V2-CONS · Consolidación en `main`](21-v2-consolidacion.md) | Integración de la V2 en `main`, correcciones finales, auditoría de permisos y de producción, firma de distribución de Android, despliegue y vuelta atrás |
 | 22 | [V2-REAL · Uso real](22-v2-uso-real.md) | Administrador sin negocio inicial, limpieza de la demostración en producción, CP-5, aviso de privacidad real y estado de WhatsApp |
+| 25 | [V2-ACC · Acceso, reservas y Google](25-v2-acceso-rediseno.md) | Decisiones V2-DA-121…129: alta en otra barbería, borrador de reserva, retorno OAuth, Google fase 1 |
+| 26 | [V2-UI · Propuestas de sistema de diseño](26-propuesta-sistema-diseno.md) | Comparación A Zinc + Figtree, B Neutral + Inter y C Stone + Manrope sobre pantallas reales; contraste verificado |
+| 27 | [V2-UI · Sistema de diseño A y rediseño completo](27-sistema-diseno.md) | Fuente única de tokens, patrones de componentes, Agenda visual, comprobación de estilos y evidencias en `pruebas/v2-ui-rediseno/` |
+| 28 | [V2-FN · Inicio público, Citas, Clientes y recuperación de acceso](28-funciones-inicio-citas-clientes-recuperacion.md) | Contratos, permisos, pruebas y dependencias externas (correo, directorio); evidencias en `pruebas/v2-fn/` |
+| 29 | [V2-SAAS · Plataforma comercial](29-saas-comercial.md) | Investigación de la referencia, arquitectura multitenant, planes y suscripciones, alta del dueño, web de ventas, marca y piloto Elegant/Kusi |
 | — | [Incidencias de v1](incidencias-v1.md) | Defectos de `main`/Azure detectados al trabajar en v2, registrados aparte y sin corregir desde v2 (INC-V1-01) |
 
 ## 3. Reglas de trabajo en v2

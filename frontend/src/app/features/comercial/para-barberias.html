@@ -1,0 +1,314 @@
+<div class="pagina-comercial">
+  <header class="cabecera-comercial" aria-label="Cabecera comercial">
+    <div class="marca-bloque">
+      <span class="simbolo-marca" aria-hidden="true"><app-isotipo /></span>
+      <span class="nombre-marca">{{ marca().nombre }}</span>
+      <app-marca-provisional [provisional]="marca().provisional" />
+    </div>
+    <nav class="enlaces-secciones" aria-label="Secciones de la página">
+      <a href="#funciones">Funciones</a>
+      <a href="#demostracion">Demostración</a>
+      <a href="#precios">Precios</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="acciones-cabecera">
+      <a mat-button routerLink="/">Busco una barbería</a>
+      <a mat-stroked-button routerLink="/ingresar">Ingresar</a>
+      @if (registroAbierto()) {
+        <a mat-flat-button routerLink="/registro-negocio">Empezar prueba gratis</a>
+      }
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="presentacion tarjeta" aria-labelledby="titulo-presentacion">
+      <p class="etiqueta">{{ marca().eslogan }}</p>
+      <h1 id="titulo-presentacion" class="titulo-display">{{ marca().titular }}</h1>
+      <p class="resumen-presentacion">{{ marca().texto }}</p>
+      <div class="acciones-presentacion">
+        @if (registroAbierto()) {
+          <a mat-flat-button routerLink="/registro-negocio">Empezar prueba gratis</a>
+        } @else {
+          <p class="aviso aviso-info" role="status">El alta de nuevas barberías abrirá pronto</p>
+        }
+        <a mat-stroked-button href="#precios">Ver planes y precios</a>
+      </div>
+    </section>
+
+    <section id="funciones" class="seccion-comercial" aria-labelledby="titulo-funciones">
+      <div class="cabecera-seccion">
+        <h2 id="titulo-funciones">Funciones disponibles hoy para su barbería</h2>
+        <p class="texto-secundario">
+          Todo lo necesario para recibir reservas web y ordenar la atención diaria de su local.
+        </p>
+      </div>
+      <div class="rejilla-funciones">
+        @for (funcion of funcionesDisponibles; track funcion.titulo) {
+          <div class="tarjeta-funcion">
+            <span class="icono-funcion" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  [attr.d]="funcion.icono"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <h3>{{ funcion.titulo }}</h3>
+            <p>{{ funcion.descripcion }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section id="demostracion" class="seccion-comercial" aria-labelledby="titulo-demostracion">
+      <div class="cabecera-seccion">
+        <h2 id="titulo-demostracion">Conozca el sistema por dentro</h2>
+        <p class="ayuda nota-demostracion">Capturas reales con datos ficticios de demostración.</p>
+      </div>
+      <div class="rejilla-demostracion">
+        @for (captura of capturasDemostracion; track captura.src) {
+          <figure class="tarjeta-captura" [class.captura-movil]="captura.movil">
+            <div class="marco-imagen">
+              <img
+                [src]="captura.src"
+                [alt]="captura.alt"
+                [attr.width]="captura.width"
+                [attr.height]="captura.height"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>{{ captura.titulo }}</strong>
+              <span>{{ captura.descripcion }}</span>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </section>
+
+    <section id="precios" class="seccion-comercial" aria-labelledby="titulo-precios">
+      <div class="cabecera-seccion">
+        <h2 id="titulo-precios">Planes y precios transparentes</h2>
+        <p class="texto-secundario">
+          Suscripción mensual en soles por barbería (una sede incluida), sin comisiones por cita.
+        </p>
+      </div>
+
+      @if (cargandoPlanes()) {
+        <app-estado-contenido tipo="carga" texto="Cargando planes y precios…" />
+      } @else if (errorPlanes()) {
+        <app-estado-contenido
+          tipo="error"
+          [texto]="errorPlanes()"
+          reintento="Reintentar"
+          (reintentar)="cargarPlanes()"
+        />
+      } @else {
+        <div class="selector-plan-movil" role="group" aria-label="Elegir plan para comparar">
+          <button
+            type="button"
+            class="boton-segmento"
+            [class.activo]="planMovil() === 'PRUEBA'"
+            [attr.aria-pressed]="planMovil() === 'PRUEBA'"
+            (click)="seleccionarPlanMovil('PRUEBA')"
+          >
+            Prueba
+          </button>
+          <button
+            type="button"
+            class="boton-segmento"
+            [class.activo]="planMovil() === 'PLUS'"
+            [attr.aria-pressed]="planMovil() === 'PLUS'"
+            (click)="seleccionarPlanMovil('PLUS')"
+          >
+            {{ planPlus()?.nombre ?? 'Plus' }}
+          </button>
+          <button
+            type="button"
+            class="boton-segmento"
+            [class.activo]="planMovil() === 'PRO'"
+            [attr.aria-pressed]="planMovil() === 'PRO'"
+            (click)="seleccionarPlanMovil('PRO')"
+          >
+            {{ planPro()?.nombre ?? 'Pro' }}
+          </button>
+        </div>
+
+        <div class="contenedor-tabla">
+          <table class="tabla-planes">
+            <caption>
+              Comparación de funciones, límites de barberos y precios mensuales por plan
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-funcion">Función</th>
+                <th
+                  scope="col"
+                  data-plan="PRUEBA"
+                  [class.plan-activo-movil]="planMovil() === 'PRUEBA'"
+                >
+                  <div class="cabecera-plan">
+                    <span class="nombre-plan">Prueba</span>
+                    <strong class="precio-plan cifra">S/0</strong>
+                    <span class="detalle-plan cifra">{{ diasPrueba() }} días sin tarjeta</span>
+                    <span class="limite-plan cifra">Hasta {{ limitePlus() }} barberos activos</span>
+                  </div>
+                </th>
+                <th scope="col" data-plan="PLUS" [class.plan-activo-movil]="planMovil() === 'PLUS'">
+                  <div class="cabecera-plan">
+                    <span class="nombre-plan">{{ planPlus()?.nombre ?? 'Plus' }}</span>
+                    <strong class="precio-plan cifra">{{
+                      formatearPrecio(planPlus()?.precioCentimos ?? 4000)
+                    }}</strong>
+                    <span class="detalle-plan">al mes · 1 sede</span>
+                    <span class="limite-plan cifra">Hasta {{ limitePlus() }} barberos activos</span>
+                  </div>
+                </th>
+                <th scope="col" data-plan="PRO" [class.plan-activo-movil]="planMovil() === 'PRO'">
+                  <div class="cabecera-plan">
+                    <span class="nombre-plan">{{ planPro()?.nombre ?? 'Pro' }}</span>
+                    <strong class="precio-plan cifra">{{
+                      formatearPrecio(planPro()?.precioCentimos ?? 7990)
+                    }}</strong>
+                    <span class="detalle-plan">al mes · 1 sede</span>
+                    <span class="limite-plan cifra">Hasta {{ limitePro() }} barberos activos</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of filasComparativa; track fila.funcion) {
+                <tr>
+                  <th scope="row" class="col-funcion">{{ fila.funcion }}</th>
+                  @if (fila.tipo === 'incluido') {
+                    <td data-plan="PRUEBA" [class.plan-activo-movil]="planMovil() === 'PRUEBA'">
+                      <span class="estado-celda incluido">✔ Incluido</span>
+                    </td>
+                    <td data-plan="PLUS" [class.plan-activo-movil]="planMovil() === 'PLUS'">
+                      <span class="estado-celda incluido">✔ Incluido</span>
+                    </td>
+                    <td data-plan="PRO" [class.plan-activo-movil]="planMovil() === 'PRO'">
+                      <span class="estado-celda incluido">✔ Incluido</span>
+                    </td>
+                  } @else if (fila.tipo === 'barberos') {
+                    <td
+                      data-plan="PRUEBA"
+                      class="cifra"
+                      [class.plan-activo-movil]="planMovil() === 'PRUEBA'"
+                    >
+                      Hasta {{ limitePlus() }}
+                    </td>
+                    <td
+                      data-plan="PLUS"
+                      class="cifra"
+                      [class.plan-activo-movil]="planMovil() === 'PLUS'"
+                    >
+                      Hasta {{ limitePlus() }}
+                    </td>
+                    <td
+                      data-plan="PRO"
+                      class="cifra"
+                      [class.plan-activo-movil]="planMovil() === 'PRO'"
+                    >
+                      Hasta {{ limitePro() }}
+                    </td>
+                  } @else {
+                    <td data-plan="PRUEBA" [class.plan-activo-movil]="planMovil() === 'PRUEBA'">
+                      <span class="estado-celda no-incluido">— No incluido</span>
+                    </td>
+                    <td data-plan="PLUS" [class.plan-activo-movil]="planMovil() === 'PLUS'">
+                      <span class="estado-celda no-incluido">— No incluido</span>
+                    </td>
+                    <td data-plan="PRO" [class.plan-activo-movil]="planMovil() === 'PRO'">
+                      <span class="etiqueta chip-proximamente">Próximamente</span>
+                    </td>
+                  }
+                </tr>
+              }
+              <tr class="fila-acciones-plan">
+                <th scope="row" class="col-funcion">Alta y disponibilidad</th>
+                <td data-plan="PRUEBA" [class.plan-activo-movil]="planMovil() === 'PRUEBA'">
+                  @if (registroAbierto()) {
+                    <a mat-flat-button routerLink="/registro-negocio">Empezar prueba gratis</a>
+                  } @else {
+                    <span class="aviso-plan-cerrado" role="status"
+                      >El alta de nuevas barberías abrirá pronto</span
+                    >
+                  }
+                </td>
+                <td data-plan="PLUS" [class.plan-activo-movil]="planMovil() === 'PLUS'">
+                  @if (registroAbierto()) {
+                    <a mat-stroked-button routerLink="/registro-negocio">Empezar prueba gratis</a>
+                  } @else {
+                    <span class="aviso-plan-cerrado"
+                      >El alta de nuevas barberías abrirá pronto</span
+                    >
+                  }
+                </td>
+                <td data-plan="PRO" [class.plan-activo-movil]="planMovil() === 'PRO'">
+                  <span class="etiqueta estado-pro-pronto">Disponible pronto</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section id="preguntas" class="seccion-comercial" aria-labelledby="titulo-preguntas">
+      <div class="cabecera-seccion">
+        <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+        <p class="texto-secundario">
+          Respuestas claras sobre la prueba de 7 días, el pago mensual y la conservación de sus
+          datos.
+        </p>
+      </div>
+      <div class="lista-preguntas">
+        @for (item of preguntasFrecuentes; track item.pregunta) {
+          <details class="acordeon-pregunta">
+            <summary>{{ item.pregunta }}</summary>
+            <p>{{ item.respuesta }}</p>
+          </details>
+        }
+      </div>
+    </section>
+
+    <section id="contacto" class="seccion-comercial tarjeta" aria-labelledby="titulo-contacto">
+      <h2 id="titulo-contacto">Contacto y atención</h2>
+      @if (marca().correoContacto || marca().whatsappContacto) {
+        <p>Escríbanos para consultas sobre planes, activación de pagos o soporte:</p>
+        <div class="canales-contacto">
+          @if (marca().correoContacto; as correo) {
+            <a mat-stroked-button [href]="'mailto:' + correo">Correo: {{ correo }}</a>
+          }
+          @if (marca().whatsappContacto; as whatsapp) {
+            <a
+              mat-stroked-button
+              [href]="'https://wa.me/' + whatsapp"
+              target="_blank"
+              rel="noopener"
+              >WhatsApp: {{ whatsapp }}</a
+            >
+          }
+        </div>
+      } @else {
+        <p>Pronto publicaremos nuestros canales de atención.</p>
+      }
+    </section>
+  </main>
+  <footer class="pie-comercial" aria-label="Información legal y de marca">
+    <div class="marca-pie">
+      <strong>{{ marca().nombre }}</strong>
+      <app-marca-provisional [provisional]="marca().provisional" />
+    </div>
+    <nav class="enlaces-pie" aria-label="Enlaces legales">
+      <a routerLink="/terminos">Términos</a>
+      <a routerLink="/privacidad">Privacidad</a>
+      <a routerLink="/">Busco una barbería</a>
+    </nav>
+  </footer>
+</div>

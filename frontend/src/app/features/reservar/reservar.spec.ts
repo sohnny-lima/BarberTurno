@@ -119,7 +119,7 @@ describe('Vista de reserva guiada', () => {
       comprobarPasos(f, 1);
     },
   );
-  it('resume día, inicio y fin de la franja en Lima en móvil y guía sin selección', async () => {
+  it('resume servicio, precio y horario en una sola línea en móvil', async () => {
     movil = true;
     const f = preparar();
     const store = f.componentInstance.store;
@@ -129,7 +129,9 @@ describe('Vista de reserva guiada', () => {
     await f.whenStable();
     f.detectChanges();
     const barra = f.nativeElement.querySelector('.resumen-corto') as HTMLElement;
-    expect(barra.textContent?.trim()).toBe('Elija una hora para continuar.');
+    expect(barra.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Corte · S/ 25.00 · Elija una hora',
+    );
     store.franjas.set([
       { inicio: '2026-09-28T16:00:00Z', fin: '2026-09-28T16:45:00Z', barberoIds: [2] },
     ]);
@@ -137,11 +139,63 @@ describe('Vista de reserva guiada', () => {
     store.irPaso(1);
     await f.whenStable();
     f.detectChanges();
-    expect(barra.textContent?.replace(/\s+/g, ' ').trim()).toBe('lunes 28, 11:00 a 11:45 · Corte');
+    expect(barra.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Corte · S/ 25.00 · lunes 28, 11:00–11:45',
+    );
     expect(store.servicio()?.duracionMin).toBe(30);
     store.franja.set(null);
     f.detectChanges();
-    expect(barra.textContent?.trim()).toBe('Elija una hora para continuar.');
+    expect(barra.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Corte · S/ 25.00 · Elija una hora',
+    );
+  });
+  it('muestra el número de profesionales en la franja y conserva sus nombres para lectores de pantalla', () => {
+    const f = preparar('');
+    const store = f.componentInstance.store;
+    store.servicioId.set(1);
+    store.franjas.set([
+      {
+        inicio: '2026-10-05T16:00:00Z',
+        fin: '2026-10-05T16:30:00Z',
+        barberoIds: [2, 3],
+      },
+    ]);
+    store.irPaso(1);
+    f.detectChanges();
+
+    const boton = f.nativeElement.querySelector('[data-franja]') as HTMLButtonElement;
+    expect(boton.textContent).toContain('2 disponibles');
+    expect(boton.textContent).not.toContain('Ficticio A');
+    expect(boton.getAttribute('aria-label')).toContain('Ficticio A, Ficticio B');
+
+    store.franjas.set([
+      {
+        inicio: '2026-10-05T16:00:00Z',
+        fin: '2026-10-05T16:30:00Z',
+        barberoIds: [2],
+      },
+    ]);
+    f.detectChanges();
+    expect(boton.textContent).toContain('Ficticio A');
+    expect(boton.textContent).not.toContain('disponibles');
+  });
+  it('mantiene radios accesibles y marca visualmente el servicio y profesional elegidos', () => {
+    const f = preparar('');
+    const store = f.componentInstance.store;
+    store.servicioId.set(1);
+    store.preferencia.set(2);
+    f.detectChanges();
+
+    const servicio = f.nativeElement.querySelector('.servicio.elegido') as HTMLElement;
+    const profesional = f.nativeElement
+      .querySelector('input[data-profesional="2"]')
+      ?.closest('.profesional') as HTMLElement;
+    expect((servicio.querySelector('input[type="radio"]') as HTMLInputElement).checked).toBe(true);
+    expect(servicio.querySelector('.marca-elegido')?.textContent).toContain('✓');
+    expect((profesional.querySelector('input[type="radio"]') as HTMLInputElement).checked).toBe(
+      true,
+    );
+    expect(profesional.querySelector('.marca-elegido')?.textContent).toContain('✓');
   });
   it('muestra tarjetas, precios, pago presencial y stepper lineal', () => {
     const f = preparar('');
@@ -180,6 +234,7 @@ describe('Vista de reserva guiada', () => {
         fecha,
         inicio: fecha + 'T10:00:00-05:00',
         barberoId: 2,
+        guardadoEn: Date.now(),
       }),
     );
     const f = preparar();
@@ -434,7 +489,7 @@ describe('Vista de reserva guiada', () => {
       expect(anterior.querySelector('.oculto')).not.toBeNull();
       expect(f.nativeElement.querySelector('.resumen').textContent).toContain('40 minutos');
       expect(f.nativeElement.querySelector('.resumen').textContent).toContain('S/ 22.00');
-      expect(f.nativeElement.querySelector('h1').textContent).toBe('Reprogramar cita');
+      expect(f.nativeElement.querySelector('h1').textContent.trim()).toBe('Reprogramar cita');
       expect(f.nativeElement.textContent).toContain(
         'Se conservan el servicio, el precio y la duración',
       );

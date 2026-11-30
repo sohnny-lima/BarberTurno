@@ -5,7 +5,81 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { Ingresar } from './ingresar';
 
 describe('Ingreso desde la reserva guiada', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .match((r) => r.url.endsWith('/negocio'))
+      .forEach((peticion) => peticion.flush({ slug: 'prueba', nombre: 'BarberTurno Centro' }));
+    http.match('/api/auth/proveedores').forEach((peticion) => peticion.flush({ google: false }));
+    http.verify();
+  });
+  it('muestra el nombre público de la barbería de retorno', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({ returnUrl: '/n/prueba/reservar' }),
+            },
+          },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en prueba');
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush({ slug: 'prueba', nombre: 'BarberTurno Centro' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en BarberTurno Centro');
+  });
+  it('conserva el nombre corto cuando falla la consulta pública', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({ returnUrl: '/n/prueba/reservar' }),
+            },
+          },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === '/api/n/prueba/negocio')
+      .flush({ detail: 'No encontrado.' }, { status: 404, statusText: 'Not Found' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Reservando en prueba');
+    expect(f.nativeElement.querySelector('[role=alert]')).toBeNull();
+  });
+  it('no consulta el negocio cuando no hay retorno', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
+      ],
+    });
+    const f = TestBed.createComponent(Ingresar);
+    f.detectChanges();
+    TestBed.inject(HttpTestingController).expectNone((r) => r.url.endsWith('/negocio'));
+    expect(f.nativeElement.querySelector('.contexto-reserva')).toBeNull();
+  });
   it('conserva el título visible, autocompletado, returnUrl y alerta al fallar', () => {
     TestBed.configureTestingModule({
       providers: [
@@ -32,9 +106,10 @@ describe('Ingreso desde la reserva guiada', () => {
     expect(
       f.nativeElement.querySelector('[formControlName=password]').getAttribute('autocomplete'),
     ).toBe('current-password');
-    expect(f.nativeElement.querySelector('a').getAttribute('href')).toBe(
+    expect(f.nativeElement.querySelector('a[href^="/registro"]').getAttribute('href')).toBe(
       '/registro?returnUrl=%2Fn%2Fprueba%2Freservar%3Freprogramar%3D7',
     );
+    expect(f.nativeElement.textContent).toContain('Volver a la reserva');
     f.componentInstance.formulario.setValue({
       correo: 'acceso@ejemplo.test',
       password: 'Ficticia12345',
@@ -87,5 +162,53 @@ describe('Ingreso desde la reserva guiada', () => {
     expect(navegar).toHaveBeenCalledWith(
       returnUrl.startsWith('/n/prueba/reservar') ? returnUrl : '/negocios',
     );
+  });
+  it('Volver a la reserva conserva el parámetro papel en el href y la navegación', () => {
+    TestBed.configureTestingModule({
+      imports: [Ingresar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: convertToParamMap({
+                returnUrl: '/n/prueba/reservar?papel=cliente',
+              }),
+            },
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Ingresar);
+    fixture.detectChanges();
+    const volver = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(volver.getAttribute('href')).toBe('/n/prueba/reservar?papel=cliente');
+  });
+  it('el enlace de recuperación pasa el correo escrito y omite uno vacío', () => {
+    TestBed.configureTestingModule({
+      imports: [Ingresar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Ingresar);
+    fixture.detectChanges();
+    const enlace = fixture.nativeElement.querySelector(
+      'a[href^="/recuperar"]',
+    ) as HTMLAnchorElement;
+    expect(enlace.textContent.trim()).toBe('¿Olvidó su contraseña?');
+    expect(new URL(enlace.href).searchParams.has('correo')).toBe(false);
+    fixture.componentInstance.formulario.controls.correo.setValue('cliente@ejemplo.test');
+    fixture.detectChanges();
+    expect(new URL(enlace.href).searchParams.get('correo')).toBe('cliente@ejemplo.test');
   });
 });

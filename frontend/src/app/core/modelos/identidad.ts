@@ -47,3 +47,22 @@ export interface ProblemDetail {
   codigo: string;
   errores?: ErrorCampo[];
 }
+
+export interface ProveedoresAutenticacionDto {
+  google: boolean;
+}
+
+export interface PendienteGoogleDto {
+  tipo: 'REGISTRO' | 'VINCULAR_CONTRASENA' | 'VINCULAR_SESION';
+  correo: string;
+  nombre: string;
+}
+
+export interface VinculacionGoogleDto {
+  url: string;
+}
+
+export interface RegistroGoogleDto {
+  telefono: string;
+  aceptaPrivacidad: boolean;
+}

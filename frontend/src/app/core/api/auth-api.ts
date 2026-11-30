@@ -24,4 +24,13 @@ export class AuthApi {
   cambiarPassword(datos: CambiarPasswordDto) {
     return this.http.put<void>('/api/auth/password', datos);
   }
+  solicitarRecuperacion(correo: string) {
+    return this.http.post<void>('/api/auth/recuperacion', { correo });
+  }
+  validarRecuperacion(token: string) {
+    return this.http.post<void>('/api/auth/recuperacion/validar', { token });
+  }
+  confirmarRecuperacion(token: string, password: string) {
+    return this.http.post<void>('/api/auth/recuperacion/confirmar', { token, password });
+  }
 }

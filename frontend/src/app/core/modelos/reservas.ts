@@ -61,6 +61,12 @@ export interface ConsultaAgenda {
   hasta: string;
   barberoId?: number;
   servicioId?: number;
+  /** Estado opcional (lista de Citas). */
+  estado?: EstadoReserva;
+  /** Búsqueda de 2 a 60 caracteres por cliente, teléfono o código; solo ADMIN (V2-DA-135). */
+  q?: string;
+  /** Ficha local del negocio actual para el historial de Clientes; solo ADMIN (V2-DA-135). */
+  fichaId?: number;
   pagina: number;
   tamano: number;
 }

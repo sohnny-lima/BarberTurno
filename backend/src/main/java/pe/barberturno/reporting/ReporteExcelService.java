@@ -74,7 +74,7 @@ public class ReporteExcelService {
             var hoja = libro.createSheet("Resumen");
             var textoSeguro = libro.createCellStyle();
             textoSeguro.setQuotePrefixed(true);
-            fila(hoja, textoSeguro, "Reporte de reservas · BarberTurno", null);
+            fila(hoja, textoSeguro, "Reporte de reservas · " + pe.barberturno.common.config.Marca.NOMBRE, null);
             fila(hoja, textoSeguro, "Fecha de generación (Lima)", FECHA.format(TiempoNegocio.aLima(reloj.instant())));
             fila(hoja, textoSeguro, "Desde", desde == null ? "Inicio" : desde.toString());
             fila(hoja, textoSeguro, "Hasta", hasta == null ? "Hoy" : hasta.toString());

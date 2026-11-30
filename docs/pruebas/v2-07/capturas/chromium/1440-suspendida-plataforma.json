@@ -7,7 +7,7 @@
   },
   "captura": {
     "width": 1440,
-    "height": 900
+    "height": 998
   },
   "superpuesta": false,
   "foco": {
@@ -23,10 +23,10 @@
   "axe": {
     "version": "4.13.0",
     "reglas": {
-      "superadas": 40,
+      "superadas": 39,
       "violadas": 0,
       "incompletas": 0,
-      "inaplicables": 49
+      "inaplicables": 50
     },
     "seriasOCriticas": 0,
     "total": 0,

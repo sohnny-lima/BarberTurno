@@ -1,0 +1,162 @@
+[
+  {
+    "archivo": "01-para-barberias-escritorio.png",
+    "url": "/para-barberias",
+    "desborde": false
+  },
+  {
+    "archivo": "02-registro-negocio-escritorio.png",
+    "url": "/registro-negocio",
+    "desborde": false
+  },
+  {
+    "archivo": "03-terminos-escritorio.png",
+    "url": "/terminos",
+    "desborde": false
+  },
+  {
+    "archivo": "04-inicio-buscar-barberia-escritorio.png",
+    "url": "/",
+    "desborde": false
+  },
+  {
+    "archivo": "05-reserva-publica-elegant-escritorio.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false
+  },
+  {
+    "archivo": "05-reserva-publica-kusi-escritorio.png",
+    "url": "/n/kusi/reservar",
+    "desborde": false
+  },
+  {
+    "archivo": "01-para-barberias-celular.png",
+    "url": "/para-barberias",
+    "desborde": false
+  },
+  {
+    "archivo": "02-registro-negocio-celular.png",
+    "url": "/registro-negocio",
+    "desborde": false
+  },
+  {
+    "archivo": "03-terminos-celular.png",
+    "url": "/terminos",
+    "desborde": false
+  },
+  {
+    "archivo": "04-inicio-buscar-barberia-celular.png",
+    "url": "/",
+    "desborde": false
+  },
+  {
+    "archivo": "05-reserva-publica-elegant-celular.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false
+  },
+  {
+    "archivo": "05-reserva-publica-kusi-celular.png",
+    "url": "/n/kusi/reservar",
+    "desborde": false
+  },
+  {
+    "archivo": "06-alta-primeros-pasos-escritorio.png",
+    "url": "/n/demo-mx2lofnz/primeros-pasos",
+    "desborde": false
+  },
+  {
+    "archivo": "07-su-plan-en-prueba-escritorio.png",
+    "url": "/n/demo-mx2lofnz/plan",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-inicio-elegant-escritorio.png",
+    "url": "/n/elegant/inicio",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-agenda-elegant-escritorio.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-citas-elegant-escritorio.png",
+    "url": "/n/elegant/citas",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-clientes-elegant-escritorio.png",
+    "url": "/n/elegant/clientes",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-plan-elegant-escritorio.png",
+    "url": "/n/elegant/plan",
+    "desborde": false
+  },
+  {
+    "archivo": "10-elegant-propietario-primeros-pasos-elegant-escritorio.png",
+    "url": "/n/elegant/primeros-pasos",
+    "desborde": false
+  },
+  {
+    "archivo": "20-kusi-propietario-inicio-kusi-escritorio.png",
+    "url": "/n/kusi/inicio",
+    "desborde": false
+  },
+  {
+    "archivo": "20-kusi-propietario-agenda-kusi-escritorio.png",
+    "url": "/n/kusi/agenda",
+    "desborde": false
+  },
+  {
+    "archivo": "20-kusi-propietario-plan-kusi-escritorio.png",
+    "url": "/n/kusi/plan",
+    "desborde": false
+  },
+  {
+    "archivo": "30-valeria-compartida-negocios-cuenta-escritorio.png",
+    "url": "/negocios",
+    "desborde": false
+  },
+  {
+    "archivo": "30-valeria-compartida-agenda-elegant-escritorio.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false
+  },
+  {
+    "archivo": "30-valeria-compartida-agenda-kusi-escritorio.png",
+    "url": "/n/kusi/agenda",
+    "desborde": false
+  },
+  {
+    "archivo": "30-valeria-compartida-equipo-kusi-escritorio.png",
+    "url": "/n/kusi/sin-acceso",
+    "desborde": false
+  },
+  {
+    "archivo": "40-diego-compartido-negocios-cuenta-escritorio.png",
+    "url": "/negocios",
+    "desborde": false
+  },
+  {
+    "archivo": "40-diego-compartido-mis-citas-elegant-escritorio.png",
+    "url": "/n/elegant/mis-citas",
+    "desborde": false
+  },
+  {
+    "archivo": "40-diego-compartido-mis-citas-kusi-escritorio.png",
+    "url": "/n/kusi/mis-citas",
+    "desborde": false
+  },
+  {
+    "archivo": "50-plataforma-negocios-escritorio.png",
+    "url": "/plataforma/negocios",
+    "desborde": false
+  },
+  {
+    "archivo": "51-plataforma-suscripcion-elegant-escritorio.png",
+    "url": "/plataforma/negocios",
+    "desborde": false
+  }
+]

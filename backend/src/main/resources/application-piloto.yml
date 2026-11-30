@@ -1,0 +1,2 @@
+# Activar junto con dev (spring-boot:run -Dspring-boot.run.profiles=dev,piloto).
+# BT_PILOTO_PASSWORD habilita la carga idempotente de Barbería Elegant y Barbería Kusi.

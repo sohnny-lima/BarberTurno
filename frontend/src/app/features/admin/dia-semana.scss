@@ -3,19 +3,46 @@
   min-width: 0;
 }
 .dia {
-  border-top: 1px solid var(--color-linea);
-  padding: 20px 0;
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-dia);
+  background: var(--color-superficie);
+  padding: var(--espacio-4);
+  margin-bottom: var(--espacio-3);
+}
+.dia-libre {
+  background: var(--color-superficie-2);
+}
+.dia-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-3);
 }
 h3 {
-  font: 700 16px/24px var(--font-cuerpo);
-  margin: 0 0 16px;
+  font: var(--fuente-seccion);
+  margin: 0;
+}
+.estado-dia {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radius-pildora);
+  font: var(--fuente-etiqueta);
+  background: var(--color-completada-fondo);
+  color: var(--color-completada);
+}
+.estado-dia.inactivo {
+  background: var(--color-superficie);
+  color: var(--color-texto-2);
+  border: 1px solid var(--color-linea);
 }
 .intervalo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: start;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-3);
 }
 mat-form-field {
   width: 100%;
@@ -23,20 +50,21 @@ mat-form-field {
 }
 input {
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 svg {
   display: inline-block;
-  width: 20px;
-  height: 20px;
+  width: var(--icono-tamano);
+  height: var(--icono-tamano);
   vertical-align: middle;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--icono-trazo);
 }
 .libre {
-  margin: 0 0 8px;
+  margin: 0 0 var(--espacio-2);
   color: var(--color-texto-2);
-  font: 400 14px/20px var(--font-cuerpo);
+  font: var(--fuente-pequeno);
 }
 .error-intervalo {
   grid-column: 1 / -1;
@@ -55,17 +83,17 @@ svg {
 }
 @media (max-width: 767.98px) {
   .intervalo {
-    gap: 8px;
+    gap: var(--espacio-2);
   }
   .intervalo input {
-    font-size: 14px;
+    font-size: var(--texto-pequeno);
     width: calc(100% + 28px);
     margin-inline: -14px;
   }
   .quitar {
-    min-width: 44px;
-    width: 44px;
-    height: 44px;
+    min-width: var(--alto-control);
+    width: var(--alto-control);
+    height: var(--alto-control);
     padding: 0;
   }
   .texto-quitar {

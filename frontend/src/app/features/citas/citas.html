@@ -1,0 +1,206 @@
+<app-cabecera-pagina titulo="Citas" subtitulo="Busque y gestione las citas de la barbería." />
+
+@if (!escritorio()) {
+  <button
+    mat-stroked-button
+    type="button"
+    class="alternar-filtros"
+    [attr.aria-expanded]="filtrosMovilAbiertos()"
+    (click)="filtrosMovilAbiertos.update((abiertos) => !abiertos)"
+  >
+    {{ filtrosMovilAbiertos() ? 'Ocultar filtros' : 'Mostrar filtros' }}
+  </button>
+}
+
+@if (escritorio() || filtrosMovilAbiertos()) {
+  <form class="tarjeta filtros" [formGroup]="formulario" (ngSubmit)="buscar()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Buscar por cliente, teléfono o código</mat-label>
+      <input
+        matInput
+        type="search"
+        formControlName="q"
+        maxlength="60"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+      @if (terminoCorto()) {
+        <mat-hint>Escriba al menos 2 caracteres.</mat-hint>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Rango de fechas</mat-label>
+      <mat-select formControlName="fechasPreset">
+        <mat-option value="treinta">Próximos 30 días</mat-option>
+        <mat-option value="hoy">Hoy</mat-option>
+        <mat-option value="siete">Próximos 7 días</mat-option>
+        <mat-option value="mes">Este mes</mat-option>
+        <mat-option value="propio">Rango propio</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="rango-fechas" subscriptSizing="dynamic">
+      <mat-label>Fechas de inicio y fin</mat-label>
+      <mat-date-range-input [rangePicker]="calendario" formGroupName="fechas">
+        <input matStartDate formControlName="desde" aria-label="Fecha inicial" />
+        <input matEndDate formControlName="hasta" aria-label="Fecha final" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="calendario" />
+      <mat-date-range-picker #calendario />
+      @if (formulario.controls.fechas.invalid) {
+        <mat-error>Seleccione las fechas de inicio y fin.</mat-error>
+      }
+    </mat-form-field>
+    @if (admin()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Barbero</mat-label>
+        <mat-select
+          formControlName="barberoId"
+          [canSelectNullableOptions]="true"
+          aria-label="Filtrar por barbero"
+        >
+          <mat-option [value]="null">Todos</mat-option>
+          @for (barbero of barberos(); track barbero.id) {
+            <mat-option [value]="barbero.id"
+              >{{ barbero.nombre }}{{ barbero.activo ? '' : ' (inactivo)' }}</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Estado</mat-label>
+      <mat-select
+        formControlName="estado"
+        [canSelectNullableOptions]="true"
+        aria-label="Filtrar por estado"
+      >
+        <mat-option [value]="null">Todos</mat-option>
+        @for (estado of estados; track estado.estado) {
+          <mat-option [value]="estado.estado">{{ estado.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="cargando()">Buscar</button>
+  </form>
+}
+
+@if (errorBarberos()) {
+  <div class="aviso aviso-error" role="alert">
+    <p>{{ errorBarberos() }}</p>
+    <button mat-button type="button" (click)="cargarBarberos()">
+      Reintentar carga de barberos
+    </button>
+  </div>
+}
+
+<section class="resultados" aria-live="polite" [attr.aria-busy]="cargando()">
+  @if (cargando()) {
+    <app-estado-contenido tipo="carga" texto="Cargando citas…" />
+  } @else if (mensaje()) {
+    <app-estado-contenido
+      tipo="error"
+      [texto]="mensaje()"
+      reintento="Reintentar"
+      (reintentar)="reintentar()"
+    />
+  } @else if (!filas().length) {
+    <app-estado-contenido
+      tipo="vacio"
+      [texto]="
+        busquedaActiva() ? 'No hay citas para esta búsqueda.' : 'No hay citas en este rango.'
+      "
+    />
+  } @else {
+    <app-lista-adaptable nombre="Citas y acciones" [tabla]="tabla" [tarjetas]="tarjetas" />
+  }
+</section>
+
+<mat-paginator
+  aria-label="Páginas de citas"
+  [length]="total()"
+  [pageIndex]="pagina()"
+  [pageSize]="tamano()"
+  [pageSizeOptions]="[20, 50, 100]"
+  (page)="paginar($event)"
+/>
+
+<ng-template #tabla>
+  <table aria-label="Citas y acciones">
+    <thead>
+      <tr>
+        <th scope="col">Fecha y hora</th>
+        <th scope="col">Cliente</th>
+        <th scope="col">Servicio</th>
+        <th scope="col">Barbero</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Precio</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reserva of filas(); track reserva.id) {
+        <tr>
+          <td>
+            <span>{{ fecha(reserva.inicio) }}</span>
+            <strong class="hora cifra">{{ reserva.inicio | fechaLima: 'hora' }}</strong>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="seleccionar"
+              [attr.data-codigo]="reserva.codigo"
+              [attr.aria-label]="'Abrir cita ' + reserva.codigo + ', ' + reserva.cliente.nombre"
+              (click)="seleccionar(reserva, $event)"
+            >
+              {{ reserva.cliente.nombre }}
+            </button>
+          </td>
+          <td>{{ reserva.servicio.nombre }}</td>
+          <td>{{ reserva.barbero.nombre }}</td>
+          <td><app-estado-reserva-chip [estado]="reserva.estado" /></td>
+          <td class="precio cifra">
+            {{ reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #tarjetas>
+  @for (reserva of filas(); track reserva.id) {
+    <div role="listitem">
+      <button
+        type="button"
+        class="tarjeta-cita"
+        [attr.data-codigo]="reserva.codigo"
+        [attr.aria-label]="'Abrir cita ' + reserva.codigo + ', ' + reserva.cliente.nombre"
+        (click)="seleccionar(reserva, $event)"
+      >
+        <span class="cabecera-cita">
+          <strong class="cifra">{{ reserva.inicio | fechaLima }}</strong>
+          <app-estado-reserva-chip [estado]="reserva.estado" />
+        </span>
+        <span class="cliente-cita">{{ reserva.cliente.nombre }}</span>
+        <span>{{ reserva.inicio | fechaLima: 'hora' }} · {{ reserva.servicio.nombre }}</span>
+        <span class="secundario">Con {{ reserva.barbero.nombre }}</span>
+        <span class="precio cifra">{{
+          reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE'
+        }}</span>
+      </button>
+    </div>
+  }
+</ng-template>
+
+@if (detalle(); as reserva) {
+  <app-cita-detalle
+    [reserva]="reserva"
+    [admin]="admin()"
+    [escritorio]="escritorio()"
+    [barberosDisponibles]="!!barberos().length"
+    (cerrar)="cerrarDetalle()"
+    (transicion)="transicionar(reserva, $event)"
+    (cancelar)="cancelar(reserva)"
+    (reprogramar)="reprogramar(reserva)"
+    (cambios)="verCambios(reserva)"
+  />
+}

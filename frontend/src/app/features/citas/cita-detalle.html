@@ -1,0 +1,66 @@
+<aside
+  class="detalle-cita"
+  role="region"
+  data-detalle-cita
+  [attr.aria-label]="'Detalle de la cita ' + reserva().codigo"
+>
+  <header>
+    <div>
+      <span class="sobrerotulo cifra">{{ reserva().codigo }}</span>
+      <h2>Cita {{ reserva().codigo }}</h2>
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      aria-label="Cerrar detalle"
+      data-cerrar-detalle
+      (click)="cerrar.emit()"
+    >
+      Cerrar
+    </button>
+  </header>
+  <app-estado-reserva-chip [estado]="reserva().estado" />
+  <dl>
+    <div>
+      <dt>Cliente</dt>
+      <dd>{{ reserva().cliente.nombre }}</dd>
+    </div>
+    <div>
+      <dt>Teléfono</dt>
+      <dd>
+        @if (reserva().cliente.telefono; as numero) {
+          <a class="telefono cifra" [href]="'tel:' + numero">{{ telefono(numero) }}</a>
+        } @else {
+          Sin teléfono registrado
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Servicio</dt>
+      <dd>{{ reserva().servicio.nombre }}</dd>
+    </div>
+    <div>
+      <dt>Barbero</dt>
+      <dd>{{ reserva().barbero.nombre }}</dd>
+    </div>
+    <div>
+      <dt>Horario</dt>
+      <dd>{{ reserva().inicio | fechaLima: 'hora' }}–{{ reserva().fin | fechaLima: 'hora' }}</dd>
+    </div>
+    <div>
+      <dt>Precio de referencia</dt>
+      <dd class="cifra">{{ reserva().precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}</dd>
+    </div>
+  </dl>
+  <app-agenda-acciones
+    [reserva]="reserva()"
+    [admin]="admin()"
+    [escritorio]="escritorio()"
+    [semana]="false"
+    [barberosDisponibles]="barberosDisponibles()"
+    (transicion)="transicion.emit($event)"
+    (cancelar)="cancelar.emit()"
+    (reprogramar)="reprogramar.emit()"
+    (cambios)="cambios.emit()"
+  />
+</aside>

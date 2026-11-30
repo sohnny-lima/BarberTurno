@@ -5,6 +5,9 @@ import { RutasNegocio } from '../core/negocio/rutas-negocio';
 import { NegocioActual } from '../core/negocio/negocio-actual';
 import { NOMBRES_PAPEL } from '../core/modelos/negocios';
 import { BarberiaActual } from './barberia-actual';
+import { MARCA } from '../core/marca/marca';
+import { Isotipo } from '../core/marca/isotipo';
+import { AvisoSuscripcion } from '../features/suscripcion/aviso-suscripcion';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -36,10 +39,13 @@ import { TituloPagina } from '../shared/titulo-pagina';
 import { RegionMenu } from '../shared/region-menu';
 import { AvisosService } from '../core/notificaciones/avisos-service';
 
+const INICIO = { ruta: '/inicio', texto: 'Inicio' };
 const CUENTA = { ruta: '/perfil', texto: 'Mi cuenta' };
 const AGENDA = { ruta: '/agenda', texto: 'Agenda' };
 const ADMIN = [
+  INICIO,
   AGENDA,
+  { ruta: '/citas', texto: 'Citas' },
   { ruta: '/reservar', texto: 'Reserva asistida' },
   { ruta: '/admin/servicios', texto: 'Servicios' },
   { ruta: '/admin/barberos', texto: 'Barberos' },
@@ -53,6 +59,8 @@ const ADMIN = [
   selector: 'app-shell',
   imports: [
     AvisosPwa,
+    AvisoSuscripcion,
+    Isotipo,
     BarberiaActual,
     MatButtonModule,
     MatMenuModule,
@@ -101,6 +109,8 @@ export class Shell {
     ),
     { initialValue: this.router.url },
   );
+  /** Nombre comercial central (V2-DA-150). */
+  readonly marca = MARCA;
   readonly navegacionCompleta = computed(
     () => this.sesion.autenticado() && !this.sesion.debeCambiarPassword(),
   );
@@ -109,7 +119,6 @@ export class Shell {
       this.movil() &&
       !this.teclado.abierto() &&
       this.navegacionCompleta() &&
-      this.negocio.rol() !== 'ADMIN' &&
       !this.zonaPlataforma(),
   );
   readonly puedePlataforma = computed(
@@ -125,7 +134,7 @@ export class Shell {
     const ruta = this.ruta().split('?')[0];
     if (ruta.endsWith('/reservar'))
       return this.negocio.rol() === 'ADMIN' ? 'Reserva asistida' : 'Reservar un turno';
-    return this.enlaces().find((enlace) => enlace.ruta === ruta)?.texto ?? 'BarberTurno';
+    return this.enlaces().find((enlace) => enlace.ruta === ruta)?.texto ?? MARCA.nombre;
   });
   readonly iniciales = computed(() =>
     (this.sesion.usuario()?.nombre ?? '')
@@ -164,13 +173,17 @@ export class Shell {
           ...(this.negocio.usuario()?.rolNegocio === 'PROPIETARIO' ||
           this.negocio.usuario()?.rolNegocio === 'ENCARGADO'
             ? [
+                { ruta: '/clientes', texto: 'Clientes' },
                 { ruta: '/equipo', texto: 'Equipo' },
                 { ruta: '/invitaciones', texto: 'Invitaciones' },
                 { ruta: '/whatsapp', texto: 'WhatsApp' },
               ]
             : []),
           ...(this.negocio.usuario()?.rolNegocio === 'PROPIETARIO'
-            ? [{ ruta: '/configuracion', texto: 'Configuración' }]
+            ? [
+                { ruta: '/plan', texto: 'Su plan' },
+                { ruta: '/configuracion', texto: 'Configuración' },
+              ]
             : []),
           CUENTA,
         ]);
@@ -183,6 +196,34 @@ export class Shell {
         ];
     }
   });
+  readonly enlacesDia = computed(() =>
+    this.enlaces().filter((enlace) =>
+      ['/inicio', '/agenda', '/citas', '/clientes', '/reservar'].some((ruta) =>
+        enlace.ruta.endsWith(ruta),
+      ),
+    ),
+  );
+  /** Barra inferior del ADMIN en el celular: como máximo cuatro destinos; Citas y Clientes van en «Más». */
+  readonly enlacesInferiores = computed(() =>
+    this.enlacesDia().filter(
+      (enlace) => !['/citas', '/clientes'].some((ruta) => enlace.ruta.endsWith(ruta)),
+    ),
+  );
+  readonly enlacesBarberia = computed(() =>
+    this.enlaces().filter((enlace) =>
+      [
+        '/admin/servicios',
+        '/admin/barberos',
+        '/admin/horarios',
+        '/admin/reportes',
+        '/usuarios',
+        '/equipo',
+        '/invitaciones',
+        '/whatsapp',
+        '/configuracion',
+      ].some((ruta) => enlace.ruta.endsWith(ruta)),
+    ),
+  );
   readonly nombreRol = computed(() => {
     if (!this.negocio.slug())
       return this.puedePlataforma() ? 'Administración de la plataforma' : '';
@@ -287,11 +328,14 @@ export class Shell {
     }
   }
   icono(ruta: string) {
+    if (ruta.endsWith('/inicio'))
+      return 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10';
     if (ruta.endsWith('/equipo'))
       return 'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0M5 21v-2a7 7 0 0 1 14 0v2M18 4a3 3 0 0 1 0 6M21 20v-2a6 6 0 0 0-3-5';
     if (ruta.endsWith('/invitaciones')) return 'M3 5h18v14H3zM3 6l9 7 9-7';
     if (ruta.endsWith('/whatsapp'))
       return 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z';
+    if (ruta.endsWith('/plan')) return 'M3 6h18v12H3zM3 10h18M7 15h4';
     if (ruta.endsWith('/configuracion'))
       return 'M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0';
     if (ruta.startsWith('/plataforma') || ruta === '/negocios')
@@ -303,6 +347,9 @@ export class Shell {
       return 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4';
     if (ruta.endsWith('/servicios'))
       return 'M9 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 9l13 11M8 15L21 4';
+    if (ruta.endsWith('/citas')) return 'M9 6h12M9 12h12M9 18h12M4 6h1M4 12h1M4 18h1';
+    if (ruta.endsWith('/clientes'))
+      return 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8';
     if (ruta.endsWith('/horarios')) return 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2';
     return 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M12 13v5M9 15h6';
   }

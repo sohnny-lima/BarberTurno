@@ -1,6 +1,7 @@
 import { test as base, expect, request, type APIRequestContext } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { vaciar } from './base-datos';
 
@@ -9,6 +10,10 @@ export const test = base.extend<object, { servidor: string }>({
     async ({ browserName }, use) => {
       expect(['chromium', 'firefox']).toContain(browserName);
       vaciar();
+      // Buzón local de correo (V2-DA-134): la recuperación de acceso deja aquí cada mensaje en .txt.
+      process.env['BT_CORREO_BUZON'] = resolve('tmp/correos-e2e');
+      rmSync(process.env['BT_CORREO_BUZON'], { recursive: true, force: true });
+      mkdirSync(process.env['BT_CORREO_BUZON'], { recursive: true });
       const java = resolve(process.env['JAVA_HOME']!, 'bin/java.exe');
       const jar = resolve('../backend/target/barberturno-0.0.1-SNAPSHOT.jar');
       const proceso = spawn(

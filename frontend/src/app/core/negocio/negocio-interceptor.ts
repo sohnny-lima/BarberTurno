@@ -1,7 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { EMPTY, filter, takeUntil } from 'rxjs';
-import { NegocioActual, ORIGEN_NEGOCIO } from './negocio-actual';
+import { CONSULTA_PUBLICA_NEGOCIO, NegocioActual, ORIGEN_NEGOCIO } from './negocio-actual';
 
 /** Cancela el transporte y verifica también el origen antes de propagar una respuesta. */
 export const negocioInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
@@ -10,6 +10,15 @@ export const negocioInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
   }
   const negocio = inject(NegocioActual);
   const origen = peticion.context.get(ORIGEN_NEGOCIO);
+  const url = peticion.url.split('?')[0] ?? '';
+  if (
+    !origen &&
+    peticion.context.get(CONSULTA_PUBLICA_NEGOCIO) &&
+    peticion.method === 'GET' &&
+    /^\/api\/n\/[a-z0-9-]+\/negocio$/.test(url)
+  ) {
+    return siguiente(peticion.clone({ headers: peticion.headers.delete('X-BT-Papel') }));
+  }
   if (
     !origen ||
     !negocio.vigente(origen) ||

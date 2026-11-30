@@ -6,24 +6,30 @@ mat-form-field {
   margin-top: 6px;
 }
 label {
-  font-size: 14px;
+  font: var(--fuente-pequeno);
 }
 fieldset {
   min-width: 0;
   padding: 0;
-  margin: 16px 0;
+  margin: var(--espacio-4) 0;
   border: 1px solid var(--color-linea);
-  border-radius: 16px;
+  border-radius: var(--radius-tarjeta);
   overflow: hidden;
-  background: white;
+  background: var(--color-superficie);
 }
 .cliente {
   display: flex;
-  gap: 12px;
+  gap: var(--espacio-3);
   align-items: center;
-  padding: 12px 14px;
+  padding: var(--espacio-3) 14px;
   min-height: 72px;
   cursor: pointer;
+}
+.cliente:hover {
+  background: var(--color-superficie-2);
+}
+.cliente:has(input:checked) {
+  background: var(--color-seleccion-fondo);
 }
 .cliente + .cliente {
   border-top: 1px solid var(--color-linea);
@@ -34,10 +40,11 @@ fieldset {
   min-width: 0;
 }
 strong {
-  font-size: 16px;
+  font: var(--fuente-cuerpo-fuerte);
+  color: var(--color-tinta);
 }
 small {
-  font-size: 14px;
+  font: var(--fuente-pequeno);
   color: var(--color-texto-2);
   overflow-wrap: anywhere;
 }
@@ -46,17 +53,20 @@ small {
   height: 44px;
   flex: 0 0 44px;
   border-radius: 50%;
-  background: var(--color-verde-claro);
-  color: var(--color-verde);
+  background: var(--color-superficie-2);
+  color: var(--color-principal);
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-weight: var(--peso-subtitulo);
+}
+.cliente:has(input:checked) .iniciales {
+  background: var(--color-superficie);
 }
 input[type='radio'] {
   width: 22px;
   height: 22px;
   flex: 0 0 22px;
-  accent-color: var(--color-verde);
+  accent-color: var(--color-principal);
 }
 .oculto {
   position: absolute;

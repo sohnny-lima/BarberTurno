@@ -1,4 +1,10 @@
-# BarberTurno
+# BarberIA
+
+**BarberIA** · Plataforma de reservas y gestión para barberías. *Tu barbería, en orden.* Más citas. Menos desorden: organiza tu agenda, administra tu equipo y permite que tus clientes reserven online.
+
+> Marca comercial definitiva desde el 30/11/2026. El repositorio, el paquete Java `pe.barberturno`, las bases, los roles y el paquete Android `pe.barberturno.app` conservan su nombre técnico original (BarberTurno) para no romper instalaciones, enlaces ni datos (V2-DA-151). Detalle de la plataforma comercial en [`docs/v2/29-saas-comercial.md`](docs/v2/29-saas-comercial.md).
+
+## Origen académico (BarberTurno v1)
 
 Sistema web de reservas y turnos para una barbería de una sede en Huamanga, Perú. Proyecto académico de Integrador I: Sistemas Software (UTP). Arquitectura A1: Angular 22, Spring Boot 4.1.1 / Java 21 y PostgreSQL 18; toda la lógica de negocio reside en Java. Los datos de demostración son ficticios.
 

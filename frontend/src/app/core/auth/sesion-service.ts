@@ -26,12 +26,13 @@ export class SesionService {
 
   cargar() {
     const generacion = this.generacion;
+    const habiaIdentidad = this.usuario() !== null;
     return this.api.sesion().pipe(
       filter(() => generacion === this.generacion),
       tap((usuario) => this.aceptar(usuario)),
       catchError((error: HttpErrorResponse) => {
         if (generacion !== this.generacion) return of(null);
-        this.limpiar();
+        this.limpiar({ conservarBorradorAnonimo: !habiaIdentidad });
         return error.status === 401 ? of(null) : throwError(() => error);
       }),
     );
@@ -54,6 +55,10 @@ export class SesionService {
   actualizarPerfil(perfil: PerfilDto) {
     this.identidad.update((usuario) => (usuario ? { ...usuario, nombre: perfil.nombre } : null));
   }
+  /** Acepta una identidad devuelta por una operación autenticada de Google. */
+  aceptarIdentidad(usuario: UsuarioSesionDto) {
+    this.aceptar(usuario);
+  }
   generacionActual() {
     return this.generacion;
   }
@@ -73,10 +78,11 @@ export class SesionService {
     }
     this.identidad.set(usuario);
   }
-  limpiar() {
+  limpiar(opciones: { conservarBorradorAnonimo?: boolean } = {}) {
+    const conservarReserva = opciones.conservarBorradorAnonimo === true;
     this.generacion++;
     this.identidad.set(null);
-    this.negocio.limpiar();
+    this.negocio.limpiar({ conservarReserva });
     this.cierrePendiente = Promise.all([...this.limpiezas].map((limpiar) => limpiar())).then(
       () => undefined,
     );

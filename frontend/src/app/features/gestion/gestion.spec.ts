@@ -275,7 +275,50 @@ describe('Aceptación global de invitaciones', () => {
     http.expectOne('/api/invitaciones/capacidad-ficticia').flush({ ...datos, estado });
     f.detectChanges();
     expect(f.nativeElement.textContent).toContain(mensaje);
+    expect(f.nativeElement.querySelector('.estado-vacio h1')?.textContent).toBe(
+      'Invitación no válida',
+    );
+    expect(f.nativeElement.querySelector('.estado-vacio svg')).not.toBeNull();
+    expect(f.nativeElement.querySelector('.estado-vacio a')?.textContent).toContain(
+      'Ir a mis barberías',
+    );
     expect(f.nativeElement.textContent).not.toContain('Aceptar invitación');
+  });
+  it('un token inexistente presenta el mismo estado vacío de invitación no válida', () => {
+    const f = TestBed.createComponent(Aceptacion);
+    http
+      .expectOne('/api/invitaciones/capacidad-ficticia')
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('.estado-vacio h1')?.textContent).toBe(
+      'Invitación no válida',
+    );
+    expect(f.nativeElement.textContent).toContain('Esta invitación ya no es válida.');
+  });
+  it('un error temporal de consulta ofrece reintentar sin perder la explicación', () => {
+    const f = TestBed.createComponent(Aceptacion);
+    http
+      .expectOne('/api/invitaciones/capacidad-ficticia')
+      .flush(
+        { detail: 'No pudimos consultar la invitación.' },
+        { status: 503, statusText: 'Unavailable' },
+      );
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('.estado-vacio h1')?.textContent).toBe(
+      'No se pudo consultar la invitación',
+    );
+    // Un 5xx se explica con el mensaje genérico de la aplicación (mostrarErrores), no con el detalle.
+    expect(f.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+      'No pudimos completar la solicitud. Intente nuevamente.',
+    );
+    f.nativeElement.querySelector('button').click();
+    http
+      .expectOne('/api/invitaciones/capacidad-ficticia')
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('.estado-vacio h1')?.textContent).toBe(
+      'Invitación no válida',
+    );
   });
   it('registro usa correo fijo enmascarado sin campo editable ni correo en el cuerpo', () => {
     const f = TestBed.createComponent(Aceptacion);

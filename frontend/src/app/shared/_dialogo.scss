@@ -5,17 +5,21 @@
   :host {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: calc(
+      100dvh - var(--espacio-8) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    max-width: calc(
+      100vw - var(--espacio-8) - env(safe-area-inset-left) - env(safe-area-inset-right)
+    );
     @include mat.dialog-overrides(
       (
-        container-shape: 20px,
-        subhead-font: var(--font-cuerpo),
-        subhead-weight: 700,
-        subhead-size: 22px,
-        headline-padding: 24px 24px 16px,
-        with-actions-content-padding: 0 24px 24px,
-        actions-padding: 0 24px 24px,
+        container-shape: var(--radius-dialogo),
+        subhead-font: var(--fuente-subtitulo),
+        subhead-weight: var(--peso-subtitulo),
+        subhead-size: var(--texto-subtitulo),
+        headline-padding: var(--espacio-6) var(--espacio-6) var(--espacio-4),
+        with-actions-content-padding: 0 var(--espacio-6) var(--espacio-6),
+        actions-padding: 0 var(--espacio-6) var(--espacio-6),
       )
     );
   }
@@ -28,7 +32,7 @@
     overflow: auto;
   }
   mat-dialog-actions {
-    gap: 8px;
+    gap: var(--espacio-2);
     flex-wrap: wrap;
     justify-content: flex-end;
   }

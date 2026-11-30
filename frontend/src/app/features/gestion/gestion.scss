@@ -2,12 +2,19 @@
 @include formulario.contenido;
 table {
   border-collapse: collapse;
+  width: 100%;
 }
 th,
 td {
-  padding: 12px;
+  padding: var(--espacio-3);
   text-align: left;
   border-bottom: 1px solid var(--color-linea);
+  font: var(--fuente-pequeno);
+}
+th {
+  background: var(--color-superficie-2);
+  color: var(--color-texto-2);
+  font: var(--fuente-etiqueta);
 }
 th:last-child,
 td:last-child {
@@ -15,26 +22,70 @@ td:last-child {
 }
 .formulario {
   display: grid;
-  gap: 24px;
+  gap: var(--espacio-6);
 }
 .campos {
   display: grid;
-  gap: 24px;
+  gap: var(--espacio-6);
   grid-template-columns: minmax(0, 1fr);
 }
 .acciones-fila,
 td:last-child {
   button {
-    margin: 0 4px 8px;
+    margin: 0 var(--espacio-1) var(--espacio-2);
   }
 }
 .yo {
-  margin-left: 8px;
+  margin-left: var(--espacio-2);
   color: var(--color-texto-2);
-  font-size: 13px;
+  font: var(--fuente-etiqueta);
 }
 mat-slide-toggle {
-  margin-top: 24px;
+  margin-top: var(--espacio-6);
+}
+.herramientas {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--espacio-4);
+}
+.ficha {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-tarjeta);
+  padding: var(--espacio-4);
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font: var(--fuente-seccion);
+  }
+
+  p {
+    margin: var(--espacio-2) 0 0;
+  }
+}
+.ficha-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+.estado {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding-inline: var(--espacio-3);
+  border-radius: var(--radius-pildora);
+  background: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+  border: 1px solid var(--color-exito-borde);
+  font: var(--fuente-etiqueta);
+}
+.estado.inactivo,
+.estado.suspendido {
+  background: var(--color-fondo-desactivado);
+  color: var(--color-texto-2);
+  border-color: var(--color-linea);
 }
 @media (min-width: 768px) {
   .campos {

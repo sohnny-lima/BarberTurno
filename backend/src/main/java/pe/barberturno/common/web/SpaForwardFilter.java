@@ -13,13 +13,15 @@ import org.springframework.web.util.UrlPathHelper;
 /**
  * Sirve la entrada Angular para navegaciones HTML sin extensión, conservando API y rutas técnicas.
  * Se instala después de la autorización y no se registra como filtro del contenedor.
+ * Reserva desde V2-ACC E1 los prefijos del futuro retorno OAuth ({@code /oauth2}, {@code /login/oauth2}) para
+ * que nunca se sirvan como pantalla Angular; sin cliente OAuth configurado siguen cerrados (401).
  * @author Sohnny Walter Lima Infanzón
  * @version 1.0
  */
 public class SpaForwardFilter extends OncePerRequestFilter {
     private static final UrlPathHelper RUTAS = new UrlPathHelper();
     private static final List<String> PREFIJOS_RESERVADOS =
-            List.of("/api", "/actuator", "/v3/api-docs", "/swagger-ui");
+            List.of("/api", "/actuator", "/v3/api-docs", "/swagger-ui", "/oauth2", "/login/oauth2");
 
     /**
      * Crea el filtro sin dependencias; la misma política de rutas se comparte con la autorización.

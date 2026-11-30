@@ -36,9 +36,14 @@ class PlataformaIT extends PlataformaPruebaBase {
         var filas = mapper.readTree(lista.body());
         assertThat(lista.body()).doesNotContain(enlace);
         for (var fila : filas) {
-            assertThat(fila.properties()).hasSize(5);
+            assertThat(fila.properties()).hasSize(8);
             assertThat(fila.has("enlaceInvitacion") || fila.has("token") || fila.has("correoPropietario")).isFalse();
-            if (fila.get("id").asLong() == id) assertThat(fila.get("miembrosActivos").asLong()).isZero();
+            if (fila.get("id").asLong() == id) {
+                assertThat(fila.get("miembrosActivos").asLong()).isZero();
+                assertThat(fila.get("plan").asString()).isEqualTo("PRO");
+                assertThat(fila.get("estadoSuscripcion").asString()).isEqualTo("PILOTO");
+                assertThat(fila.get("vence").isNull()).isTrue();
+            }
             if (fila.get("id").asLong() == a) assertThat(fila.get("miembrosActivos").asLong()).isEqualTo(2);
         }
         assertThat(auditorias()).isEqualTo(antes + 2);

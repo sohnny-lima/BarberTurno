@@ -6,6 +6,7 @@ import { test, expect, escribir, sesionApi } from './fixture';
 import { sql } from './base-datos';
 import { capturarV2 } from './evidencia-v2';
 import type { BarberoDto, ServicioDto } from '../src/app/core/modelos/catalogo';
+import { MARCA } from '../src/app/core/marca/marca';
 import type { NotificacionDto } from '../src/app/core/modelos/notificaciones';
 import type { Pagina } from '../src/app/core/modelos/pagina';
 import type { ReservaDto } from '../src/app/core/modelos/reservas';
@@ -84,19 +85,32 @@ async function revisar(page: Page, testInfo: TestInfo, nombre: string) {
   ).toBe(true);
 }
 
+/** Bloque (cuadrícula) o tarjeta (celular) visible de la cita en la Agenda visual (V2-UI E6). */
 function citaAgenda(page: Page, codigo: string) {
-  return page
-    .getByRole('article', { name: codigo, exact: true })
-    .or(page.getByRole('row', { name: codigo, exact: true }));
+  return page.locator(`app-agenda [data-codigo="${codigo}"]`).filter({ visible: true }).first();
+}
+
+/** Abre el panel de detalle de la cita (o reutiliza el abierto si es la misma). */
+async function detalleCita(page: Page, cita: Locator) {
+  const codigo = await cita.getAttribute('data-codigo');
+  const detalle = page.locator('[data-detalle-cita]');
+  const etiqueta = 'Detalle de la cita ' + codigo;
+  if ((await detalle.isVisible()) && (await detalle.getAttribute('aria-label')) === etiqueta)
+    return detalle;
+  if (await detalle.isVisible()) await page.keyboard.press('Escape');
+  await cita.click();
+  await expect(detalle).toHaveAttribute('aria-label', etiqueta);
+  return detalle;
 }
 
 async function accionAgenda(page: Page, cita: Locator, nombre: string) {
   await expect(page.locator('app-agenda .linea-tiempo')).toHaveAttribute('aria-busy', 'false');
   await expect(cita).toBeVisible();
-  const principal = cita.getByRole('button', { name: nombre, exact: true });
+  const detalle = await detalleCita(page, cita);
+  const principal = detalle.getByRole('button', { name: nombre, exact: true });
   if (await principal.isVisible()) await principal.click();
   else {
-    await cita.getByRole('button', { name: /^Más acciones para / }).click();
+    await detalle.getByRole('button', { name: /^Más acciones para / }).click();
     await page.getByRole('menuitem', { name: nombre, exact: true }).click();
   }
 }
@@ -182,6 +196,28 @@ async function seleccionar(page: Page, etiqueta: string, opcion: string) {
   }
   await page.getByRole('combobox', { name: etiqueta, exact: true }).click();
   await page.getByRole('option', { name: opcion, exact: true }).click();
+}
+
+/**
+ * Espera a que el armazón termine de colocarse tras un cambio de tamaño. El lateral pasa de fijo
+ * (desde 768 px) a desplegable con BreakpointObserver, de forma asíncrona y con transición del margen:
+ * medir en el primer fotograma daba el contenido con el hueco del lateral (diagnóstico de la prueba 04,
+ * 29/11/2026: 2 de 150 medidas a 360 px con la cuadrícula de 65 px).
+ */
+async function esperarArmazon(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const contenido = document.querySelector('mat-sidenav-content')!.getBoundingClientRect();
+        const lateral = document.querySelector('mat-sidenav');
+        const caja = lateral?.getBoundingClientRect();
+        const fijo = innerWidth >= 768 && !!caja && caja.width > 0;
+        return fijo
+          ? Math.abs(contenido.left - caja!.right) < 1 && Math.abs(caja!.left) < 1
+          : contenido.left < 1;
+      }),
+    )
+    .toBe(true);
 }
 
 /** Compara el token enviado por el navegador sin imprimir su valor en informes ni aserciones. */
@@ -515,17 +551,19 @@ test('03 · Carlos inicia y completa la atención y confirma BT-100 en Semana', 
   await accionAgenda(page, solicitud, 'Confirmar');
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar', exact: true }).click();
   await expect(solicitud).toContainText('Confirmada');
-  if (page.viewportSize()!.width >= 1200) {
-    const cabeceras = solicitud.locator('..').getByRole('columnheader');
-    const celdas = solicitud.getByRole('cell');
-    await expect(celdas).toHaveCount(6);
-    for (let indice = 0; indice < 6; indice++) {
-      const cabecera = await cabeceras.nth(indice).boundingBox();
-      const celda = await celdas.nth(indice).boundingBox();
-      expect(cabecera).not.toBeNull();
-      expect(celda).not.toBeNull();
-      expect(Math.abs(cabecera!.x - celda!.x)).toBeLessThan(1);
-    }
+  await expect(solicitud).toHaveAttribute('aria-label', /, Confirmada$/);
+  if (page.viewportSize()!.width >= 768) {
+    // Semana en siete columnas: el bloque queda dentro de la columna de su día.
+    await expect(page.locator('app-agenda .agenda-semana .dia-semana')).toHaveCount(7);
+    const columna = await page
+      .locator('app-agenda .dia-semana')
+      .filter({ has: page.locator(`[data-codigo="${pendiente}"]`) })
+      .boundingBox();
+    const caja = await solicitud.boundingBox();
+    expect(columna).not.toBeNull();
+    expect(caja).not.toBeNull();
+    expect(caja!.x).toBeGreaterThanOrEqual(columna!.x - 1);
+    expect(caja!.x + caja!.width).toBeLessThanOrEqual(columna!.x + columna!.width + 1);
   }
   await revisar(page, testInfo, 'agenda-semana');
 });
@@ -538,7 +576,8 @@ test('04 · administrador edita servicio y jornada, prueba bloqueos y concilia r
   await page.getByLabel('Fecha de Lima', { exact: true }).fill('2026-09-28');
   await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
   const cita = citaAgenda(page, cercana);
-  const mas = cita.getByRole('button', { name: `Más acciones para ${cercana}`, exact: true });
+  const detalle = await detalleCita(page, cita);
+  const mas = detalle.getByRole('button', { name: `Más acciones para ${cercana}`, exact: true });
   for (const tecla of ['Enter', 'Space']) {
     await mas.focus();
     await mas.press(tecla);
@@ -694,6 +733,7 @@ test('04 · administrador edita servicio y jornada, prueba bloqueos y concilia r
     const disposicion = page.locator('app-horarios .disposicion');
     if (width >= 1200) await expect(disposicion).toHaveClass(/dos-columnas/);
     else await expect(disposicion).not.toHaveClass(/dos-columnas/);
+    await esperarArmazon(page);
     // Leer todas las cajas en el mismo frame: el navegador puede ajustar el scroll al redimensionar.
     const { semana, bloqueos, alta } = await page.locator('app-horarios').evaluate((pagina) => {
       const caja = (id: string) => {
@@ -973,11 +1013,9 @@ test('07 · registro con privacidad y edición persistente del perfil (CP-01)', 
   page,
 }, testInfo) => {
   await page.goto('/registro?returnUrl=/n/barberturno/reservar');
-  const fotoRegistro = page.locator('app-composicion-acceso img');
-  if ((page.viewportSize()?.width ?? 1440) >= 1024) {
-    await expect(fotoRegistro).toBeVisible();
-    expect((await fotoRegistro.boundingBox())!.height).toBeLessThanOrEqual(640);
-  } else await expect(fotoRegistro).toBeHidden();
+  // V2-UI: el acceso es una tarjeta con la marca, sin fotografía.
+  await expect(page.locator('app-composicion-acceso img')).toHaveCount(0);
+  await expect(page.locator('app-composicion-acceso .marca-barberturno')).toBeVisible();
   const correo = `registro-${testInfo.project.name}@ejemplo.test`;
   await page.getByLabel('Nombre', { exact: true }).fill('Cliente E2E de registro');
   await page.getByLabel('Correo', { exact: true }).fill(correo);
@@ -1010,7 +1048,7 @@ test('07 · registro con privacidad y edición persistente del perfil (CP-01)', 
   const cuenta = page.locator('app-perfil .pagina-cuenta');
   const seguridad = page.getByRole('link', { name: 'Cambiar contraseña', exact: true });
   const parrafoSeguridad = page.getByText(
-    'Cambie la contraseña con la que ingresa a BarberTurno.',
+    `Cambie la contraseña con la que ingresa a ${MARCA.nombre}.`,
     { exact: true },
   );
   await expect(seguridad).toHaveAttribute('mat-stroked-button', '');
@@ -1429,7 +1467,7 @@ test('11 · Mis citas conserva filtros al reintentar y presenta vacío e histori
   await expect(page.locator('article.tique')).toHaveCount(0);
 });
 
-test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia a tabla desde 1200 px', async ({
+test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y muestra la cuadrícula desde 768 px', async ({
   page,
 }, testInfo) => {
   await ingresar(page, 'multirol@ejemplo.test');
@@ -1440,24 +1478,51 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia
   await page.getByRole('button', { name: 'Actualizar agenda', exact: true }).click();
   await expect(citaAgenda(page, cercana)).toBeVisible();
   const original = page.viewportSize()!;
-  for (const width of [768, 1199, 1200]) {
+  for (const width of [767, 768, 1023, 1024, 1199, 1200]) {
     await page.setViewportSize({ width, height: 900 });
-    const cita = page.locator(`app-agenda-cita[aria-label="${cercana}"]`);
-    await expect(cita).toHaveAttribute('role', width >= 1200 ? 'row' : 'article');
-    await expect(page.getByRole('table')).toHaveCount(width >= 1200 ? 1 : 0);
-    const horario = await cita.locator('.intervalo strong').boundingBox();
-    const cliente = await cita.locator('.cliente strong').boundingBox();
-    expect(horario).not.toBeNull();
-    expect(cliente).not.toBeNull();
-    expect(horario!.x + horario!.width).toBeLessThan(cliente!.x);
-    const telefono = cita.getByRole('link', { name: /^\d{3} \d{3} \d{3}$/ });
+    const cita = citaAgenda(page, cercana);
+    await expect(cita).toBeVisible();
+    // Desde 768 px, cuadrícula con una sola columna (filtro Carlos); por debajo, lista de tarjetas.
+    await expect(page.locator('app-agenda .cuadricula')).toBeVisible({ visible: width >= 768 });
+    if (width >= 768) await expect(page.locator('app-agenda .columna-barbero')).toHaveCount(1);
+    await expect(cita).toHaveAttribute(
+      'aria-label',
+      /^\d{2}:\d{2} a \d{2}:\d{2}, .+, (Pendiente|Confirmada|En atención|Completada|No asistió|Cancelada)$/,
+    );
+    const detalle = await detalleCita(page, cita);
+    const telefono = detalle.getByRole('link', { name: /^\d{3} \d{3} \d{3}$/ });
     await expect(telefono).toBeVisible();
     const numero = (await telefono.textContent())!.trim();
     await expect(telefono).toHaveAttribute('href', 'tel:' + numero.replaceAll(' ', ''));
     const areaTelefono = await telefono.boundingBox();
     expect(areaTelefono).not.toBeNull();
     expect(areaTelefono!.height).toBeGreaterThanOrEqual(44);
+    // El panel no tapa la cuadrícula: desde 1200 px queda a su derecha; por debajo es una hoja inferior
+    // que empieza donde termina el lateral fijo (desde 768 px), sin quedar debajo de él.
+    await esperarArmazon(page);
+    if (width >= 1200) await expect(page.locator('app-agenda')).toHaveClass(/con-detalle/);
+    else await expect(page.locator('app-agenda')).not.toHaveClass(/con-detalle/);
+    const caja = await detalle.boundingBox();
+    if (width >= 1200) {
+      const bordes = await page
+        .locator('app-agenda .columna-barbero')
+        .evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().right));
+      expect(Math.max(...bordes)).toBeLessThanOrEqual(caja!.x + 1);
+    } else {
+      const lateral = width >= 768 ? await page.locator('mat-sidenav').boundingBox() : null;
+      expect(Math.abs(caja!.x - (lateral ? lateral.x + lateral.width : 0))).toBeLessThanOrEqual(1);
+      expect(caja!.x + caja!.width).toBeGreaterThanOrEqual(width - 1);
+      // Llega abajo del todo o, en el celular, hasta la barra inferior.
+      // La barra inferior solo existe por debajo de 768 px.
+      const barra = (await page.locator('.barra-inferior').count())
+        ? await page.locator('.barra-inferior').boundingBox()
+        : null;
+      expect(caja!.y + caja!.height).toBeGreaterThanOrEqual((barra?.y ?? 900) - 1);
+    }
     await revisar(page, testInfo, `agenda-${width}`);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-detalle-cita]')).toHaveCount(0);
+    await expect(cita).toBeFocused();
   }
   await page.setViewportSize(original);
   let soltar!: () => void;
@@ -1502,11 +1567,13 @@ test('12 · Agenda conserva filtros al reintentar, agrupa días vacíos y cambia
   await expect(page.getByLabel('Barbero', { exact: true })).toContainText('Carlos');
   await page.getByRole('radio', { name: 'Semana', exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Semana', exact: true })).toBeChecked();
-  await expect(page.locator('.dias-vacios').first()).toBeVisible();
-  await expect(page.locator('.dias-vacios').first()).toHaveAttribute(
-    'aria-label',
-    /^Agenda del \d{4}-\d{2}-\d{2} al \d{4}-\d{2}-\d{2}$/,
-  );
+  if (page.viewportSize()!.width < 768) {
+    await expect(page.locator('.dias-vacios').first()).toBeVisible();
+    await expect(page.locator('.dias-vacios').first()).toHaveAttribute(
+      'aria-label',
+      /^Agenda del \d{4}-\d{2}-\d{2} al \d{4}-\d{2}-\d{2}$/,
+    );
+  } else await expect(page.locator('app-agenda .agenda-semana .dia-semana')).toHaveCount(7);
   await revisar(page, testInfo, 'agenda-semana-admin');
 });
 
@@ -1936,6 +2003,9 @@ test('20 · plataforma exige rol global, crea barbería y gestiona su invitació
   await capturarGestion(page, info, 'plataforma');
   await page.getByRole('button', { name: 'Nueva barbería', exact: true }).click();
   const dialogo = page.getByRole('dialog');
+  // El diálogo enfoca el primer campo al terminar su animación: escribir antes (Firefox) hacía que el
+  // foco tardío llevara al «Nombre» el texto de la dirección web (causa de la intermitencia de la 20).
+  await expect(dialogo.getByLabel('Nombre', { exact: true })).toBeFocused();
   await dialogo.getByLabel('Nombre', { exact: true }).fill('Barbería Prueba');
   await dialogo.getByLabel('Dirección web', { exact: true }).fill('prueba-plataforma');
   await dialogo

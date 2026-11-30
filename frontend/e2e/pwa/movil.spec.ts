@@ -204,15 +204,15 @@ test.describe('CP-7 · Instalabilidad y Manifest PWA', () => {
     expect(manifest.id).toBe('/');
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
-    expect(manifest.name).toBe('BarberTurno');
-    expect(manifest.short_name).toBe('BarberTurno');
-    expect(manifest.description).toBe('BarberTurno · Reservas y turnos para barberías');
+    expect(manifest.name).toBe('BarberIA');
+    expect(manifest.short_name).toBe('BarberIA');
+    expect(manifest.description).toBe('BarberIA · Plataforma de reservas y gestión para barberías');
     expect(manifest.display).toBe('standalone');
     expect(manifest.orientation).toBe('any');
     expect(manifest.lang).toBe('es-PE');
     expect(manifest.dir).toBe('ltr');
-    expect(manifest.theme_color).toBe('#145c43');
-    expect(manifest.background_color).toBe('#f6f8f7');
+    expect(manifest.theme_color).toBe('#09090B');
+    expect(manifest.background_color).toBe('#FAFAFA');
     expect(manifest.screenshots).toBeUndefined();
     expect(manifest.shortcuts).toBeUndefined();
     expect(manifest.related_applications).toBeUndefined();
@@ -266,7 +266,7 @@ test.describe('CP-7 · Instalabilidad y Manifest PWA', () => {
     await expect(manifestLink).toHaveAttribute('href', 'manifest.webmanifest');
 
     const themeColor = page.locator('meta[name="theme-color"]');
-    await expect(themeColor).toHaveAttribute('content', '#145c43');
+    await expect(themeColor).toHaveAttribute('content', '#09090B');
 
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute('content', 'Reservas y turnos para barberías');

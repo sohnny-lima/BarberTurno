@@ -8,8 +8,8 @@ form {
 mat-dialog-content.formulario {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
+  gap: var(--espacio-4);
+  padding-top: var(--espacio-2);
   max-height: none;
 }
 mat-form-field {
@@ -21,14 +21,14 @@ mat-form-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 12px;
+  gap: var(--espacio-3);
 }
 .password-generar > button {
-  margin-top: 6px;
+  margin-top: var(--espacio-1);
 }
 .ayuda {
   color: var(--color-texto-2);
-  font: 400 13px/18px var(--font-cuerpo);
+  font: var(--fuente-pequeno);
   margin: 0;
   flex-shrink: 0;
 }

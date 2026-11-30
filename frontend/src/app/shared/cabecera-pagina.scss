@@ -1,21 +1,21 @@
 :host {
   display: block;
-  margin-bottom: 24px;
+  margin-bottom: var(--espacio-6);
 }
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--espacio-4);
 }
 h1 {
-  font: 700 28px/36px var(--font-cuerpo);
+  font: var(--fuente-titulo);
   margin: 0;
 }
 p {
   color: var(--color-texto-2);
-  font: 400 16px/24px var(--font-cuerpo);
-  margin: 12px 0 0;
+  font: var(--fuente-cuerpo);
+  margin: var(--espacio-3) 0 0;
 }
 .accion:empty {
   display: none;

@@ -1,9 +1,19 @@
 <app-composicion-acceso>
   <app-cabecera-pagina
+    class="titulo-marca"
     titulo="Iniciar sesión"
     subtitulo="Acceda a sus citas de la barbería."
     [ocultarEnMovil]="false"
   />
+  @if (urlVolverReserva) {
+    <section class="contexto-reserva" aria-label="Contexto de la reserva">
+      <strong>Reservando en {{ nombreBarberia() ?? barberiaRetorno }}</strong>
+    </section>
+  }
+  @if (urlVolverReserva) {
+    <a mat-button [routerLink]="urlVolverReserva">Volver a la reserva</a>
+  }
+  <app-boton-google [returnUrl]="returnUrlValidado" />
   <app-seccion-formulario>
     <form
       class="formulario"
@@ -33,13 +43,21 @@
         />
         <mat-error>{{ errorCampo(formulario.controls.password) }}</mat-error>
       </mat-form-field>
+      <a
+        mat-button
+        routerLink="/recuperar"
+        [queryParams]="{ correo: formulario.controls.correo.value || null }"
+        >¿Olvidó su contraseña?</a
+      >
       @if (mensaje()) {
         <app-estado-contenido tipo="error" [texto]="mensaje()" />
       }
       <div class="acciones-formulario">
         <button mat-flat-button type="submit" [disabled]="cargando()">
           {{ cargando() ? 'Ingresando…' : 'Ingresar' }}</button
-        ><a mat-button routerLink="/registro" [queryParams]="{ returnUrl }">Crear cuenta</a>
+        ><a mat-button routerLink="/registro" [queryParams]="{ returnUrl: returnUrlValidado }"
+          >Crear cuenta</a
+        >
       </div>
     </form>
   </app-seccion-formulario>

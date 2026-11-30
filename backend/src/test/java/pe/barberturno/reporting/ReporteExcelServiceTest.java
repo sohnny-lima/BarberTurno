@@ -64,7 +64,7 @@ class ReporteExcelServiceTest {
             assertThat(libro.isMacroEnabled()).isFalse();
             var hoja = libro.getSheet("Resumen");
             assertThat(hoja).isNotNull();
-            assertThat(hoja.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Reporte de reservas · BarberTurno");
+            assertThat(hoja.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Reporte de reservas · " + pe.barberturno.common.config.Marca.NOMBRE);
             assertThat(valor(hoja, "Fecha de generación (Lima)").getStringCellValue()).isEqualTo("30/09/2026 23:30:00 -05:00");
             assertThat(valor(hoja, "Desde").getStringCellValue()).isEqualTo("2026-10-01");
             assertThat(valor(hoja, "Hasta").getStringCellValue()).isEqualTo("2026-10-01");
