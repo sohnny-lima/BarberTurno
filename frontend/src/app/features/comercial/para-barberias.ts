@@ -172,7 +172,7 @@ export class ParaBarberias implements OnInit {
       titulo: 'Agenda semanal',
       descripcion: 'Panorama completo de los siete días de la semana con conteo por estado.',
       width: 1440,
-      height: 1656,
+      height: 1646,
     },
     {
       src: '/comercial/agenda-detalle.png',
@@ -207,7 +207,7 @@ export class ParaBarberias implements OnInit {
       descripcion:
         'Totales por estado, distribución por servicio y profesional, y exportación a .xlsx.',
       width: 1440,
-      height: 1518,
+      height: 1523,
     },
     {
       src: '/comercial/servicios.png',
@@ -223,7 +223,7 @@ export class ParaBarberias implements OnInit {
       titulo: 'Reserva desde el celular: servicio',
       descripcion: 'El cliente elige el servicio y su barbero preferido desde su teléfono.',
       width: 390,
-      height: 1338,
+      height: 844,
       movil: true,
     },
     {
@@ -232,7 +232,7 @@ export class ParaBarberias implements OnInit {
       titulo: 'Reserva desde el celular: día y hora',
       descripcion: 'Horarios disponibles calculados en tiempo real según la jornada del equipo.',
       width: 390,
-      height: 1454,
+      height: 844,
       movil: true,
     },
   ];
