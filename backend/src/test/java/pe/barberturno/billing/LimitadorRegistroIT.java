@@ -90,6 +90,16 @@ class LimitadorRegistroIT extends SuscripcionPruebaBase {
         assertThat(alta("10.5.0.1", "ses-6", "ses6").statusCode()).isEqualTo(201);
     }
 
+    @Test
+    void registroDeInvitado_sextoIntentoDesdeLaMismaIp_responde429() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            assertThat(postAnonimo("10.6.0.1", "/api/invitaciones/token-ficticio-" + i + "/registro", "{}").statusCode())
+                    .isNotEqualTo(429);
+        }
+        assertThat(postAnonimo("10.6.0.1", "/api/invitaciones/token-ficticio-6/registro", "{}").statusCode())
+                .isEqualTo(429);
+    }
+
     private HttpResponse<String> alta(String ip, String slug, String alias) throws Exception {
         return postAnonimo(ip, "/api/registro-negocio", cuerpoAlta(slug, alias));
     }

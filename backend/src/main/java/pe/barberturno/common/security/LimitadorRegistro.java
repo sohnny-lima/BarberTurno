@@ -46,6 +46,7 @@ public class LimitadorRegistro {
 
     private final Map<String, EntradaClave> claves = new LinkedHashMap<>();
     private EntradaVentana ventanaGlobal;
+    private Instant proximaPurga;
 
     /**
      * Construye el limitador con los valores por defecto aprobados en V2-DA-155.
@@ -186,6 +187,7 @@ public class LimitadorRegistro {
     public synchronized void reiniciar() {
         claves.clear();
         ventanaGlobal = null;
+        proximaPurga = null;
     }
 
     private void comprobarVentanaSimple(String capa, String clave, String resumen, Duration duracion, int maximo) {
@@ -212,11 +214,23 @@ public class LimitadorRegistro {
         entrada.intentos++;
     }
 
+    /**
+     * Número de claves vigentes o pendientes de purga; solo para comprobar en pruebas que el mapa no crece.
+     * @return cantidad de claves de IP, correo y cuenta guardadas
+     */
+    synchronized int clavesRegistradas() {
+        return claves.size();
+    }
+
     private void asegurarCapacidad(Instant ahora) {
         if (claves.size() < maxClaves) {
             return;
         }
-        claves.entrySet().removeIf(entry -> entry.getValue().vencida(ahora));
+        // Purga amortizada: con el mapa lleno se recorre como mucho una vez por minuto (revisión Codex 178-1).
+        if (proximaPurga == null || !ahora.isBefore(proximaPurga)) {
+            claves.entrySet().removeIf(entry -> entry.getValue().vencida(ahora));
+            proximaPurga = ahora.plus(Duration.ofMinutes(1));
+        }
         if (claves.size() >= maxClaves) {
             long espera = ventanaGlobal != null && ahora.isBefore(ventanaGlobal.venceEn)
                     ? segundosRestantes(ahora, ventanaGlobal.venceEn)

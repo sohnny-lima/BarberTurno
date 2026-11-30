@@ -187,7 +187,7 @@ public class SecurityConfig {
                 .failureHandler(oauth2FailureHandler)));
         http.addFilterBefore(new ResolutorNegocio(contexto, directorio, respuestas,
                         entorno.acceptsProfiles(Profiles.of("twilio"))), SecurityContextHolderFilter.class)
-                .addFilterAfter(new LimitadorRegistroFilter(limitador, respuestas), ResolutorNegocio.class)
+                .addFilterAfter(new LimitadorRegistroFilter(limitador, respuestas), CsrfFilter.class)
                 .addFilterAfter(new PasswordTemporalFilter(respuestas), BearerTokenAuthenticationFilter.class)
                 .addFilterAfter(new RolNegocioFilter(contexto, respuestas, directorio, politicaPlan), PasswordTemporalFilter.class)
                 .addFilterAfter(new SpaForwardFilter(), AuthorizationFilter.class)

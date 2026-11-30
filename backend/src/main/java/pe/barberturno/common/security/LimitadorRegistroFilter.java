@@ -52,8 +52,9 @@ public class LimitadorRegistroFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
         if ("POST".equalsIgnoreCase(request.getMethod()) && esRutaRegistro( obtenerRuta(request))) {
             try {
-                limitador.comprobarIp(request.getRemoteAddr());
+                // El tope global va primero: si está agotado no se reserva ninguna clave de IP (revisión Codex 178-1).
                 limitador.comprobarGlobal();
+                limitador.comprobarIp(request.getRemoteAddr());
             } catch (LimiteRegistroException rechazo) {
                 response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(rechazo.segundosEspera()));
                 errores.escribir(request, response, rechazo.codigo(), rechazo.getMessage());
