@@ -191,11 +191,11 @@ describe('Vista de reserva guiada', () => {
       .querySelector('input[data-profesional="2"]')
       ?.closest('.profesional') as HTMLElement;
     expect((servicio.querySelector('input[type="radio"]') as HTMLInputElement).checked).toBe(true);
-    expect(servicio.querySelector('.marca-elegido')?.textContent).toContain('✓');
+    expect(servicio.querySelector('.marca-elegido svg')).not.toBeNull();
     expect((profesional.querySelector('input[type="radio"]') as HTMLInputElement).checked).toBe(
       true,
     );
-    expect(profesional.querySelector('.marca-elegido')?.textContent).toContain('✓');
+    expect(profesional.querySelector('.marca-elegido svg')).not.toBeNull();
   });
   it('muestra tarjetas, precios, pago presencial y stepper lineal', () => {
     const f = preparar('');
@@ -252,6 +252,43 @@ describe('Vista de reserva guiada', () => {
       expect(document.activeElement).toBe(f.nativeElement.querySelector('[data-paso="2"]')),
     );
   });
+  it.each([
+    [
+      'sin servicios activos',
+      [],
+      [{ id: 2, nombre: 'Ficticio A', especialidad: 'Corte', activo: true }],
+    ],
+    [
+      'sin profesionales activos',
+      [{ id: 1, nombre: 'Corte', descripcion: '', duracionMin: 30, precio: 25, activo: true }],
+      [],
+    ],
+  ])(
+    '%s: explica que no hay reservas en línea y no muestra los pasos',
+    (_caso, servicios, barberos) => {
+      const fixture = TestBed.createComponent(Reservar);
+      http.expectOne('/api/n/prueba/servicios?incluirInactivos=false').flush(servicios);
+      http.expectOne('/api/n/prueba/barberos?incluirInactivos=false').flush(barberos);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('h1')?.textContent).toContain('Reservas en línea no disponibles');
+      expect(el.querySelector('.no-disponible')?.textContent).toContain(
+        'Esta barbería aún no recibe reservas',
+      );
+      expect(el.querySelector('.no-disponible a')?.getAttribute('href')).toBe('/');
+      expect((el.querySelector('.distribucion') as HTMLElement).hidden).toBe(true);
+      expect(el.textContent).not.toContain('Elija su servicio, día y hora');
+    },
+  );
+
+  it('muestra la descripción del servicio junto a su duración', () => {
+    const f = preparar();
+    expect(f.nativeElement.querySelector('.servicio .descripcion')?.textContent?.trim()).toBe(
+      'Clásico',
+    );
+    expect(f.nativeElement.querySelector('.no-disponible')).toBeNull();
+  });
+
   it('muestra Sin preferencia como selección inicial del profesional', async () => {
     const f = preparar('');
     await f.whenStable();

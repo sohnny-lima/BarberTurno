@@ -93,6 +93,10 @@ export class Shell {
   private retirarCajon?: () => void;
   readonly sesion = inject(SesionService);
   readonly negocio = inject(NegocioActual);
+  /** Nombre de la barbería para la cabecera; nunca el identificador técnico de una dirección inexistente. */
+  readonly nombreBarberia = computed(() =>
+    this.negocio.estado()?.tipo === 'inexistente' ? null : this.negocio.nombre(),
+  );
   readonly avisos = inject(AvisosService);
   private readonly dialogos = inject(MatDialog);
   private dialogoAvisosActivo = false;

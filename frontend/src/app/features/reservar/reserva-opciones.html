@@ -39,11 +39,26 @@
         ></span>
         <span class="detalle"
           ><strong>{{ servicio.nombre }}</strong
-          ><small>{{ servicio.duracionMin }} min</small></span
-        >
+          ><small>{{ servicio.duracionMin }} min</small>
+          @if (servicio.descripcion.trim()) {
+            <small class="descripcion">{{ servicio.descripcion }}</small>
+          }
+        </span>
         <strong class="precio cifra">S/ {{ servicio.precio.toFixed(2) }}</strong>
         @if (store.servicioId() === servicio.id) {
-          <span class="marca-elegido" aria-hidden="true">✓</span>
+          <span class="marca-elegido" aria-hidden="true"
+            ><svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+          ></span>
           <span class="oculto" [id]="'estado-servicio-' + servicio.id">Seleccionado</span>
         }
         <input
@@ -92,7 +107,19 @@
       />
       <span><strong>Sin preferencia</strong><small>Ve las horas de todos</small></span>
       @if (store.preferencia() === null) {
-        <span class="marca-elegido" aria-hidden="true">✓</span>
+        <span class="marca-elegido" aria-hidden="true"
+          ><svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+        ></span>
       }
     </label>
     @for (barbero of store.barberos(); track barbero.id) {
@@ -111,7 +138,19 @@
           ><small>{{ barbero.especialidad }}</small></span
         >
         @if (store.preferencia() === barbero.id) {
-          <span class="marca-elegido" aria-hidden="true">✓</span>
+          <span class="marca-elegido" aria-hidden="true"
+            ><svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+          ></span>
         }
       </label>
     }

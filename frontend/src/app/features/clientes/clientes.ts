@@ -62,10 +62,13 @@ export class Clientes {
   readonly pagina = signal(0);
   readonly tamano = signal(20);
   readonly total = signal(0);
+  readonly tituloVacio = computed(() =>
+    this.qAplicado() ? 'Sin resultados' : 'Aún no hay clientes',
+  );
   readonly textoVacio = computed(() =>
     this.qAplicado()
-      ? 'No se encontraron clientes para la búsqueda.'
-      : 'Aún no hay clientes registrados en esta barbería.',
+      ? `No hay clientes que coincidan con «${this.qAplicado()}». Pruebe con otro nombre o teléfono.`
+      : 'Aparecen aquí cuando reservan en su página o cuando usted registra una cita para ellos.',
   );
 
   constructor() {
@@ -97,6 +100,11 @@ export class Clientes {
     this.pagina.set(0);
     this.sincronizarUrl();
     this.cargar();
+  }
+
+  limpiarBusqueda() {
+    this.busqueda.setValue('');
+    this.buscar();
   }
 
   cambiarActivos(activos: boolean) {

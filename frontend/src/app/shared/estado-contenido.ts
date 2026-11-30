@@ -14,6 +14,9 @@ import { MatButtonModule } from '@angular/material/button';
       </div>
     } @else {
       <div [class]="tipo()" [attr.role]="tipo() === 'error' ? 'alert' : 'status'">
+        @if ((tipo() === 'vacio' || tipo() === 'aviso') && titulo()) {
+          <p class="titulo">{{ titulo() }}</p>
+        }
         <p>{{ texto() }}</p>
         @if (reintento()) {
           <button mat-button type="button" (click)="reintentar.emit()">{{ reintento() }}</button>
@@ -27,6 +30,7 @@ import { MatButtonModule } from '@angular/material/button';
 export class EstadoContenido {
   readonly tipo = input.required<'carga' | 'error' | 'vacio' | 'aviso'>();
   readonly texto = input.required<string>();
+  readonly titulo = input('');
   readonly forma = input<'lista' | 'formulario'>('lista');
   readonly reintento = input('');
   readonly reintentar = output<void>();

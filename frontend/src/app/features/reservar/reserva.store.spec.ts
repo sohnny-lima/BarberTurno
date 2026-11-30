@@ -557,8 +557,37 @@ describe('Store de reserva guiada', () => {
       franjas();
       expect(store.enviando()).toBe(false);
       expect(store.mensaje()).not.toBe('');
+      // Es un rechazo de la reserva, no un fallo al consultar horas: sin «revise su conexión».
+      expect(store.errorConsulta()).toBe(false);
     },
   );
+  it('reinicializar tras un fallo de consulta limpia el indicador', () => {
+    seleccion();
+    store.cargarFranjas();
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/disponibilidad')
+      .flush({ detail: 'Servicio no disponible' }, { status: 503, statusText: 'Unavailable' });
+    expect(store.errorConsulta()).toBe(true);
+    store.inicializar();
+    expect(store.errorConsulta()).toBe(false);
+    catalogos();
+    // La selección restaurada puede volver a consultar horas: se responde para cerrar la prueba.
+    http
+      .match((r) => r.url === '/api/n/prueba/disponibilidad')
+      .forEach((r) => r.flush({ duracionMin: 30, franjas: [] }));
+  });
+  it('un fallo al consultar las horas sí se marca como error de consulta', () => {
+    seleccion();
+    store.cargarFranjas();
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/disponibilidad')
+      .flush({ detail: 'Servicio no disponible' }, { status: 503, statusText: 'Unavailable' });
+    expect(store.errorConsulta()).toBe(true);
+    expect(store.mensaje()).toBe('Servicio no disponible');
+    // Cualquier otro mensaje posterior (p. ej., referencia de reprogramación inválida) no hereda el indicador.
+    store.mensaje.set('La referencia de la reserva no es válida.');
+    expect(store.errorConsulta()).toBe(false);
+  });
   it('el límite activo presenta el detalle y habilita el enlace a Mis citas', () => {
     seleccion();
     sesion();

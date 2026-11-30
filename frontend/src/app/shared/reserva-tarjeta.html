@@ -34,6 +34,27 @@
       {{ reserva().duracionMin }} min,
       {{ reserva().codigo }}
     </p>
+    @if (evento(); as evento) {
+      <div class="calendario" role="group" aria-label="Añadir la cita a su calendario">
+        <span>Añadir a su calendario:</span>
+        <a
+          mat-button
+          [href]="enlaceGoogle(evento)"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Google Calendar (abre otra pestaña con la cita lista para guardar)"
+          >Google Calendar</a
+        >
+        <button
+          mat-button
+          type="button"
+          aria-label="Descargar archivo .ics para Apple, Outlook u otro calendario"
+          (click)="descargarIcs(evento)"
+        >
+          Otro calendario (.ics)
+        </button>
+      </div>
+    }
     @if (mostrarAyuda()) {
       <p class="ayuda">Esta cita no permite cambios por la web. Comuníquese con la barbería.</p>
     }

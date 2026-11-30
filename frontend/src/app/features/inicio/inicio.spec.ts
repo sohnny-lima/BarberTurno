@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { prepararNegocio } from '../../core/negocio/negocio-prueba';
+import { RolPersonal } from '../../core/modelos/negocios';
+import { NegocioActual } from '../../core/negocio/negocio-actual';
+import { prepararNegocio, usuarioNegocio } from '../../core/negocio/negocio-prueba';
 import { ReservaDto } from '../../core/modelos/reservas';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
 import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
@@ -11,6 +13,11 @@ import { Inicio } from './inicio';
 describe('Inicio del panel de administración', () => {
   let http: HttpTestingController;
   const hoy = fechaHoyLima();
+
+  function asignarRolNegocio(rolNegocio: RolPersonal | null) {
+    const negocio = TestBed.inject(NegocioActual);
+    negocio.actualizarSesion({ ...negocio.usuario()!, rolNegocio });
+  }
 
   const citaPendiente: ReservaDto = {
     ...RESERVA_PRUEBA,
@@ -84,13 +91,30 @@ describe('Inicio del panel de administración', () => {
     const textoKpis = [...tarjetasKpi].map((t) => ({
       titulo: t.querySelector('.kpi-titulo')?.textContent?.trim(),
       cifra: t.querySelector('.cifra')?.textContent?.trim(),
+      detalle: t.querySelector('.kpi-detalle')?.textContent?.trim(),
     }));
 
     expect(textoKpis).toEqual([
-      { titulo: 'Citas hoy', cifra: '2' },
-      { titulo: 'Por confirmar', cifra: '1' },
-      { titulo: 'En atención', cifra: '0' },
-      { titulo: 'Completadas', cifra: '1' },
+      {
+        titulo: 'Citas hoy',
+        cifra: '2',
+        detalle: 'Todas las registradas para hoy',
+      },
+      {
+        titulo: 'Por confirmar',
+        cifra: '1',
+        detalle: 'En estado pendiente',
+      },
+      {
+        titulo: 'En atención',
+        cifra: '0',
+        detalle: 'Atendiéndose en este momento',
+      },
+      {
+        titulo: 'Completadas',
+        cifra: '1',
+        detalle: 'Atenciones terminadas hoy',
+      },
     ]);
 
     // Requiere atención visible
@@ -242,5 +266,104 @@ describe('Inicio del panel de administración', () => {
     expect(nativo.querySelector('.tarjeta-para-empezar')).toBeNull();
     expect(nativo.querySelector('h1')?.textContent).toContain('1 cita hoy, 1 por confirmar');
     expect(nativo.querySelector('app-estado-contenido[tipo="error"]')).toBeNull();
+  });
+
+  it('muestra Su página de reservas con el slug, copia al portapapeles y anuncia éxito o fallo', async () => {
+    asignarRolNegocio('PROPIETARIO');
+    const escribir = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      value: { writeText: escribir },
+      configurable: true,
+    });
+
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [],
+        pagina: 0,
+        totalPaginas: 1,
+      });
+    http.expectOne((r) => r.url === '/api/n/prueba/servicios').flush([]);
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+    const bloquePagina = nativo.querySelector('.pagina-reservas');
+    expect(bloquePagina).not.toBeNull();
+
+    const enlaceEsperado = `${globalThis.location.origin}/n/prueba`;
+    expect(bloquePagina?.querySelector('[data-enlace-publico]')?.textContent?.trim()).toBe(
+      enlaceEsperado,
+    );
+
+    const enlaceAbrir = bloquePagina?.querySelector('a');
+    expect(enlaceAbrir?.textContent?.trim()).toBe('Abrir página');
+    expect(enlaceAbrir?.getAttribute('href')).toBe('/n/prueba/reservar');
+
+    const botonCopiar = bloquePagina?.querySelector('button') as HTMLButtonElement;
+    expect(botonCopiar.textContent?.trim()).toBe('Copiar enlace');
+    botonCopiar.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(escribir).toHaveBeenCalledWith(enlaceEsperado);
+    expect(bloquePagina?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'Enlace copiado.',
+    );
+
+    escribir.mockRejectedValueOnce(new Error('Sin permiso'));
+    botonCopiar.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(bloquePagina?.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      'No se pudo copiar. Seleccione y copie el enlace manualmente.',
+    );
+  });
+
+  it('adapta los accesos rápidos y Su página de reservas según los permisos del rol', () => {
+    asignarRolNegocio('PROPIETARIO');
+    const fixture = TestBed.createComponent(Inicio);
+    fixture.detectChanges();
+
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [],
+        pagina: 0,
+        totalPaginas: 1,
+      });
+    http.expectOne((r) => r.url === '/api/n/prueba/servicios').flush([]);
+    fixture.detectChanges();
+
+    const nativo = fixture.nativeElement as HTMLElement;
+    const titulosAcceso = () =>
+      [...nativo.querySelectorAll('.accesos-rapidos .acceso-titulo')].map((el) =>
+        el.textContent?.trim(),
+      );
+
+    expect(nativo.querySelector('.pagina-reservas')).not.toBeNull();
+    expect(titulosAcceso()).toEqual([
+      'Servicios',
+      'Barberos',
+      'Horarios',
+      'Clientes',
+      'Reportes',
+      'Primeros pasos',
+    ]);
+
+    // Un ADMIN sin rolNegocio de propietario/encargado solo ve las secciones generales de ADMIN
+    asignarRolNegocio(null);
+    fixture.detectChanges();
+    expect(nativo.querySelector('.pagina-reservas')).toBeNull();
+    expect(titulosAcceso()).toEqual(['Servicios', 'Barberos', 'Horarios', 'Reportes']);
+
+    // Un rol sin permiso de administración (BARBERO) no ve ni página de reservas ni accesos rápidos
+    TestBed.inject(NegocioActual).actualizarSesion(usuarioNegocio('BARBERO'));
+    fixture.detectChanges();
+    expect(nativo.querySelector('.pagina-reservas')).toBeNull();
+    expect(nativo.querySelector('.accesos-rapidos')).toBeNull();
   });
 });

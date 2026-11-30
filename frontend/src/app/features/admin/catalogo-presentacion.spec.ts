@@ -160,7 +160,7 @@ for (const config of [
       f.detectChanges();
       expect(raiz.querySelector('[role=alert]')).toBeNull();
       expect(raiz.querySelector('[role=status]')?.textContent).toContain(
-        'No hay ' + config.recurso + ' para mostrar.',
+        'No hay ' + config.recurso + ' activos',
       );
       raiz.querySelector<HTMLButtonElement>('app-estado-contenido button')!.click();
       expect(dialogos.open).toHaveBeenCalledWith(

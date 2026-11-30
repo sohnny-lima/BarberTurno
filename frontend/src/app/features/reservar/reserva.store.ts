@@ -70,6 +70,17 @@ export class ReservaStore {
   readonly cliente = signal<UsuarioAdminDto | null>(null);
   readonly asistida = computed(() => this.negocio.rol() === 'ADMIN' && !this.reserva());
   readonly cargando = signal(false);
+  /** Verdadero cuando el catálogo de esta inicialización llegó sin error (aunque venga vacío). */
+  readonly catalogoListo = signal(false);
+  /** Mensaje que produjo el último fallo al consultar las horas libres. */
+  private readonly mensajeConsulta = signal<string | null>(null);
+  /**
+   * El mensaje visible es el de un fallo al consultar las horas libres (no un rechazo al reservar ni
+   * otro aviso). Derivado: cualquier mensaje posterior distinto lo desactiva sin depender de cada camino.
+   */
+  readonly errorConsulta = computed(
+    () => !!this.mensaje() && this.mensaje() === this.mensajeConsulta(),
+  );
   readonly consultando = signal(false);
   readonly enviando = signal(false);
   readonly necesitaAlta = signal(false);
@@ -108,6 +119,8 @@ export class ReservaStore {
       .pipe(
         switchMap((id) => {
           this.cargando.set(true);
+          this.catalogoListo.set(false);
+          this.mensajeConsulta.set(null);
           this.mensaje.set('');
           this.reserva.set(null);
           this.servicioId.set(null);
@@ -138,6 +151,7 @@ export class ReservaStore {
         this.servicios.set(servicios.filter((s) => s.activo));
         this.barberos.set(barberos.filter((b) => b.activo));
         this.reserva.set(reserva);
+        this.catalogoListo.set(true);
         if (reserva) {
           this.borrarSeleccion();
           this.servicioId.set(reserva.servicio.id);
@@ -161,6 +175,7 @@ export class ReservaStore {
           const servicioId = this.servicioId();
           if (servicioId === null || this.cargando()) return EMPTY;
           this.consultando.set(true);
+          this.mensajeConsulta.set(null);
           return this.disponibilidadApi
             .consultar({
               servicioId,
@@ -172,6 +187,7 @@ export class ReservaStore {
               takeUntil(this.negocio.cambios$),
               catchError((error: HttpErrorResponse) => {
                 this.mostrarError(error);
+                this.mensajeConsulta.set(this.mensaje());
                 return EMPTY;
               }),
               finalize(() => this.consultando.set(false)),
@@ -407,6 +423,8 @@ export class ReservaStore {
     );
   }
   private vaciar() {
+    this.catalogoListo.set(false);
+    this.mensajeConsulta.set(null);
     this.servicios.set([]);
     this.barberos.set([]);
     this.servicioId.set(null);
@@ -433,6 +451,7 @@ export class ReservaStore {
   }
   private mostrarError(error: HttpErrorResponse) {
     marcarPresentado(error);
+    this.mensajeConsulta.set(null);
     const problema = error.error as Partial<ProblemDetail> | null;
     this.mensaje.set(
       problema?.detail ||

@@ -38,7 +38,13 @@
     (reintentar)="cargar()"
   />
 } @else if (!filas().length) {
-  <app-estado-contenido tipo="vacio" [texto]="textoVacio()" />
+  <app-estado-contenido tipo="vacio" [titulo]="tituloVacio()" [texto]="textoVacio()">
+    @if (qAplicado()) {
+      <button mat-stroked-button type="button" (click)="limpiarBusqueda()">Limpiar búsqueda</button>
+    } @else if (!negocio.soloLectura()) {
+      <a mat-flat-button [routerLink]="negocio.ruta('reservar')">Nueva cita</a>
+    }
+  </app-estado-contenido>
 } @else {
   <app-lista-adaptable nombre="Clientes de la barbería" [tabla]="tabla" [tarjetas]="tarjetas" />
 }

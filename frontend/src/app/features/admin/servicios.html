@@ -25,8 +25,18 @@
     (reintentar)="cargar()"
   />
 } @else if (!filas().length) {
-  <app-estado-contenido tipo="vacio" texto="No hay servicios para mostrar.">
-    <button mat-flat-button [disabled]="soloLectura()" (click)="editar()">Nuevo servicio</button>
+  <app-estado-contenido
+    tipo="vacio"
+    [titulo]="inactivos() ? 'Aún no hay servicios' : 'No hay servicios activos'"
+    [texto]="
+      inactivos()
+        ? 'Cree su primer servicio con su precio y duración. Sus clientes solo pueden reservar servicios activos.'
+        : 'Cree un servicio o revise los desactivados con «Mostrar inactivos». Sus clientes solo pueden reservar servicios activos.'
+    "
+  >
+    @if (!soloLectura()) {
+      <button mat-flat-button (click)="editar()">Nuevo servicio</button>
+    }
   </app-estado-contenido>
 } @else {
   <app-lista-adaptable nombre="Servicios" [tabla]="tabla" [tarjetas]="tarjetas" />

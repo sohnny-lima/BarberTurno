@@ -174,3 +174,18 @@ article {
     padding: 0 var(--espacio-5) var(--espacio-5);
   }
 }
+.calendario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-2);
+  margin-top: var(--espacio-3);
+  color: var(--color-texto-2);
+  font: var(--fuente-pequeno);
+}
+.calendario > span {
+  flex-basis: 100%;
+}
+.calendario :is(a, button) {
+  min-height: var(--alto-control);
+}

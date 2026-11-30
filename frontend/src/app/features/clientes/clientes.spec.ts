@@ -176,11 +176,18 @@ describe('Lista de clientes', () => {
     expect(f.componentInstance.soloActivos()).toBe(false);
   });
 
-  it('distingue el estado vacío «sin clientes» del estado «sin resultados» para una búsqueda', () => {
+  it('distingue el estado vacío «sin clientes» del estado «sin resultados» y permite limpiar la búsqueda sin duplicar peticiones', () => {
+    vi.useFakeTimers();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const f = preparar([]);
-    expect(f.nativeElement.textContent).toContain(
-      'Aún no hay clientes registrados en esta barbería.',
+    const vacioInicial = (f.nativeElement as HTMLElement).querySelector('app-estado-contenido');
+    expect(vacioInicial?.querySelector('.titulo')?.textContent).toBe('Aún no hay clientes');
+    expect(vacioInicial?.textContent).toContain(
+      'Aparecen aquí cuando reservan en su página o cuando usted registra una cita para ellos.',
     );
+    const enlaceNuevaCita = vacioInicial?.querySelector('a');
+    expect(enlaceNuevaCita?.textContent?.trim()).toBe('Nueva cita');
+    expect(enlaceNuevaCita?.getAttribute('href')).toBe('/n/prueba/reservar');
 
     f.componentInstance.busqueda.setValue('Inexistente');
     f.componentInstance.buscar();
@@ -188,7 +195,39 @@ describe('Lista de clientes', () => {
       .expectOne((r) => r.url === '/api/n/prueba/clientes')
       .flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
     f.detectChanges();
-    expect(f.nativeElement.textContent).toContain('No se encontraron clientes para la búsqueda.');
+
+    const vacioBusqueda = (f.nativeElement as HTMLElement).querySelector('app-estado-contenido');
+    expect(vacioBusqueda?.querySelector('.titulo')?.textContent).toBe('Sin resultados');
+    expect(vacioBusqueda?.textContent).toContain(
+      'No hay clientes que coincidan con «Inexistente». Pruebe con otro nombre o teléfono.',
+    );
+
+    const botonLimpiar = vacioBusqueda?.querySelector('button') as HTMLButtonElement | null;
+    expect(botonLimpiar?.textContent?.trim()).toBe('Limpiar búsqueda');
+    botonLimpiar?.click();
+
+    expect(f.componentInstance.busqueda.value).toBe('');
+    expect(f.componentInstance.qAplicado()).toBe('');
+    const recarga = http.expectOne((r) => r.url === '/api/n/prueba/clientes');
+    expect(recarga.request.params.has('q')).toBe(false);
+    expect(navegar).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { q: null, activos: 'true' },
+        replaceUrl: true,
+      }),
+    );
+    recarga.flush({
+      contenido: [clienteDemo],
+      pagina: 0,
+      tamano: 20,
+      totalElementos: 1,
+      totalPaginas: 1,
+    });
+    vi.advanceTimersByTime(350);
+    http.expectNone('/api/n/prueba/clientes');
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Luis Huamán');
   });
 
   it('muestra error con botón Reintentar y pagina conservando los filtros', () => {

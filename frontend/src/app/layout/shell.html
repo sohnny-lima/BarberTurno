@@ -192,20 +192,20 @@
         @if (!navegacionCompleta()) {
           <span class="marca"
             ><span aria-hidden="true" class="simbolo"><app-isotipo /></span>
-            <span [title]="negocio.nombre() ?? marca.nombre"
+            <span [title]="nombreBarberia() ?? marca.nombre"
               >{{ marca.nombre }}
-              @if (negocio.nombre()) {
-                <small class="nombre-barberia">{{ negocio.nombre() }}</small>
+              @if (nombreBarberia()) {
+                <small class="nombre-barberia">{{ nombreBarberia() }}</small>
               }
             </span>
           </span>
         } @else if (movil()) {
           <span
             class="titulo-pagina"
-            [title]="tituloPagina() + (negocio.nombre() ? ' · ' + negocio.nombre() : '')"
+            [title]="tituloPagina() + (nombreBarberia() ? ' · ' + nombreBarberia() : '')"
             >{{ tituloPagina() }}
-            @if (negocio.nombre()) {
-              <small class="nombre-barberia">{{ negocio.nombre() }}</small>
+            @if (nombreBarberia()) {
+              <small class="nombre-barberia">{{ nombreBarberia() }}</small>
             }
           </span>
         }
