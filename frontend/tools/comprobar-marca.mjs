@@ -63,6 +63,17 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 
+// 2c. El servidor usa la misma marca (backend/src/main/java/pe/barberturno/common/config/Marca.java).
+const rutaMarcaServidor = join(raizFrontend, '..', 'backend', 'src', 'main', 'java', 'pe', 'barberturno', 'common', 'config', 'Marca.java');
+try {
+  const servidor = /NOMBRE\s*=\s*"([^"]+)"/.exec(readFileSync(rutaMarcaServidor, 'utf8'));
+  if (!servidor || servidor[1] !== nombreMarca) {
+    errores.push(`Marca.java: NOMBRE es "${servidor ? servidor[1] : ''}" y debe ser "${nombreMarca}".`);
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+
 // 3. Listar las apariciones restantes de «BarberTurno» en src/app/**/*.{html,ts} fuera de *.spec.ts.
 function listarArchivosApp(directorio) {
   return readdirSync(directorio).flatMap((nombre) => {

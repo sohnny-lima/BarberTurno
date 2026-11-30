@@ -39,7 +39,7 @@ import pe.barberturno.whatsapp.dto.EstadoVinculoProfesionalDto;
 public class VinculoProfesionalWhatsAppService {
     private static final String ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final String SIN_ACCESO = "Este WhatsApp no tiene acceso a una agenda de esta barbería.";
-    private static final String CODIGO_INVALIDO = "El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.";
+    private static final String CODIGO_INVALIDO = "El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".";
     private static final String LIMITE = "Demasiados intentos. Vuelve a intentarlo más tarde.";
     private final EntityManager entidades;
     private final ProveedorNegocioActual negocio;

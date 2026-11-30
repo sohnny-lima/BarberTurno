@@ -122,7 +122,7 @@ class VinculoProfesionalWhatsAppIT extends WhatsAppSalidaPruebaBase {
         // Segundo intento con el mismo código ya usado
         enviarTexto(NUMERO_A, "51999111222", "Otro Celular", "vincular " + dto.codigo());
         var respReutilizado = ultimoMensaje(a, "51999111222");
-        assertThat(respReutilizado.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.");
+        assertThat(respReutilizado.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".");
 
         // No se vinculó el nuevo número
         int vinculosNuevo = ejecutor.ejecutar(a, () -> sql.queryForObject(
@@ -140,7 +140,7 @@ class VinculoProfesionalWhatsAppIT extends WhatsAppSalidaPruebaBase {
 
         enviarTexto(NUMERO_A, WA_BARBERO, "Carlos Barbero", "vincular " + dto.codigo());
         var respuesta = ultimoMensaje(a, WA_BARBERO);
-        assertThat(respuesta.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.");
+        assertThat(respuesta.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".");
 
         int vinculos = ejecutor.ejecutar(a, () -> sql.queryForObject(
                 "SELECT count(*) FROM vinculo_whatsapp_profesional WHERE wa_id=?", Integer.class, WA_BARBERO));
@@ -157,7 +157,7 @@ class VinculoProfesionalWhatsAppIT extends WhatsAppSalidaPruebaBase {
         enviarTexto(NUMERO_A, WA_BARBERO, "Carlos Barbero", "vincular " + dtoB.codigo());
 
         var respuesta = ultimoMensaje(a, WA_BARBERO);
-        assertThat(respuesta.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.");
+        assertThat(respuesta.texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".");
 
         int vinculosEnA = ejecutor.ejecutar(a, () -> sql.queryForObject(
                 "SELECT count(*) FROM vinculo_whatsapp_profesional WHERE wa_id=?", Integer.class, WA_BARBERO));
@@ -173,7 +173,7 @@ class VinculoProfesionalWhatsAppIT extends WhatsAppSalidaPruebaBase {
 
         // Código 1 anterior quedó invalidado/eliminado
         enviarTexto(NUMERO_A, WA_BARBERO, "Carlos Barbero", "vincular " + codigo1.codigo());
-        assertThat(ultimoMensaje(a, WA_BARBERO).texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.");
+        assertThat(ultimoMensaje(a, WA_BARBERO).texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".");
 
         // Código 2 nuevo sí funciona
         enviarTexto(NUMERO_A, WA_BARBERO, "Carlos Barbero", "vincular " + codigo2.codigo());
@@ -187,7 +187,7 @@ class VinculoProfesionalWhatsAppIT extends WhatsAppSalidaPruebaBase {
         // Primeros 4 fallos responden con código inválido
         for (int i = 1; i <= 4; i++) {
             enviarTexto(NUMERO_A, waFallos, "Fallo User", "vincular CODIGO" + i);
-            assertThat(ultimoMensaje(a, waFallos).texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de BarberTurno.");
+            assertThat(ultimoMensaje(a, waFallos).texto()).isEqualTo("El código no es válido o caducó. Genera uno nuevo desde tu cuenta de " + pe.barberturno.common.config.Marca.NOMBRE + ".");
         }
 
         // Quinto fallo responde con bloqueo
