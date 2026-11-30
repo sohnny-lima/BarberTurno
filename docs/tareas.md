@@ -1,5 +1,40 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX2 · Encargo 189: **Hecha; revisada por el coordinador con observaciones** (30/11/2026),
+> en `tarea/V2-UX2-pulido`, base `a286571`. Revisadas las 66 capturas y la web
+> comercial; ocho correcciones de presentación: foco Material único de 3 px,
+> títulos breves en barra móvil, foto de reserva compacta, separación de secciones
+> de Configuración, chips y herramientas de Equipo, usted en el vínculo del
+> barbero y retirada de promesas comerciales de funciones inexistentes.
+> Commits: `52eefc2b4d6a6ea9cde1aa1fbe1f2765ebd3a889`,
+> `58fd7150959ea1ff42adc68f173e949ede55dbc0`. Lint, formato y build correctos
+> (523,09 kB, sin avisos); unitarias **861/861 en 85 archivos**. Comprobación
+> local con HTTP ficticio: 16 vistas a 390×844/1440×900, **0 desbordes,
+> 0 errores de página y 0 infracciones axe**; 22 PNG y mediciones conservados.
+> Evidencia y notas de cierre: [v2-ux2-189.md](pruebas/v2-ux2-189.md).
+> Decisiones menores: título de barra opcional con h1 completo; el grid controla
+> los espacios de Configuración; foco en el borde Material, sin anillo interior.
+> Hallazgos: capturas de pasos/carga que deben repetirse; CTA de alta comercial
+> durante carga/error del catálogo (sin tocar por veto del encargo); ayudas
+> técnicas de Configuración pendientes de lenguaje. Sin deuda funcional nueva.
+> Cierre documental por asunto `docs: cerrar revisión visual y evidencias del encargo 189 [V2-UX2]`
+> (hash propio en informe final). **Merge: ninguno**, por instrucción expresa.
+> Sin backend, cambios de contrato, permisos, integraciones, registro de dueños,
+> documentos protegidos, Azure, `.local/`, push o publicación. Sin procesos
+> propios ni worktrees nuevos. README y Javadoc no requieren cambios.
+> **Revisión del coordinador (Claude, 30/11/2026):** aprobadas las correcciones 1–7.
+> La 8 se **revierte**: las filas «Próximamente» del Pro y la respuesta sobre sedes
+> son la decisión V2-DA-142 (Pro publicado con precio y funciones «Próximamente», sin
+> compra), no promesas de funciones disponibles. El hallazgo del CTA de alta se
+> **corrige**: `registroAbierto` valía `true` mientras el catálogo cargaba o fallaba y
+> mostraba «Empezar prueba gratis» con el registro cerrado; ahora solo se ofrece si el
+> servidor lo confirma y el aviso de cierre solo aparece si lo informa (prueba nueva).
+> La 1 (foco) también se **revierte**: el E2E 01 exige el anillo propio del campo
+> enfocado (revisión g156b) y falló en los cuatro proyectos. Codex (190) aprobó la
+> corrección del CTA y detectó otro acceso al alta en `/terminos` («Registrar
+> barbería» sin consultar el catálogo); se retira ese enlace (el alta solo se ofrece
+> desde `/para-barberias`). Unitarias **862/862**, lint, formato y build en verde.
+
 > V2-REAL · Encargos 165/165b/165c: **En curso** (18/11/2026), en
 > `tarea/V2-REAL-bot-mensajes`, base `a75ef1e` de `tarea/V2-REAL-apk-version`.
 > Alcance autorizado: resultados/resúmenes completos, acciones sobre esa cita,

@@ -29,7 +29,7 @@
       <div class="acciones-presentacion">
         @if (registroAbierto()) {
           <a mat-flat-button routerLink="/registro-negocio">Empezar prueba gratis</a>
-        } @else {
+        } @else if (registroCerrado()) {
           <p class="aviso aviso-info" role="status">El alta de nuevas barberías abrirá pronto</p>
         }
         <a mat-stroked-button href="#precios">Ver planes y precios</a>

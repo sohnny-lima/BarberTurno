@@ -97,8 +97,14 @@ export class ParaBarberias implements OnInit {
     () => this.catalogo()?.planes.find((p) => p.codigo === 'PRO') ?? null,
   );
 
-  /** Indica si el alta pública de nuevas barberías está abierta según el catálogo. */
-  readonly registroAbierto = computed(() => this.catalogo()?.registroAbierto ?? true);
+  /**
+   * Indica si el alta pública de nuevas barberías está abierta. Solo es cierto cuando el
+   * catálogo del servidor lo confirma: mientras carga o si falla, no se ofrece el alta.
+   */
+  readonly registroAbierto = computed(() => this.catalogo()?.registroAbierto === true);
+
+  /** Indica que el servidor informó el alta pública como cerrada. */
+  readonly registroCerrado = computed(() => this.catalogo()?.registroAbierto === false);
 
   /** Días de prueba gratuita informados por el servidor. */
   readonly diasPrueba = computed(() => this.catalogo()?.diasPrueba ?? 7);

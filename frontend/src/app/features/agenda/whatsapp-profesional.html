@@ -6,8 +6,8 @@
         <p>
           {{
             estado.vinculado
-              ? 'Tu WhatsApp está vinculado a tu agenda.'
-              : 'Todavía no has vinculado tu WhatsApp.'
+              ? 'Su WhatsApp está vinculado a su agenda.'
+              : 'Todavía no ha vinculado su WhatsApp.'
           }}
         </p>
         @if (estado.vinculadoEn) {
@@ -18,13 +18,13 @@
       }
       @if (codigo(); as codigo) {
         <p class="codigo">{{ codigo.codigo }}</p>
-        <p>Envía «vincular {{ codigo.codigo }}» al WhatsApp de la barbería.</p>
+        <p>Envíe «vincular {{ codigo.codigo }}» al WhatsApp de la barbería.</p>
         <p>Caduca el {{ fecha(codigo.caducaEn) }} (Lima). Es de un solo uso.</p>
-        <p>Después, escribe «agenda hoy» o «agenda mañana».</p>
+        <p>Después, escriba «agenda hoy» o «agenda mañana».</p>
       }
     </div>
     <p id="aviso-whatsapp-profesional">
-      Se guardará el identificador de tu WhatsApp para enviarte tu agenda.
+      Se guardará el identificador de su WhatsApp para enviarle su agenda.
     </p>
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

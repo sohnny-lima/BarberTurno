@@ -91,6 +91,6 @@ export class WhatsAppProfesional {
     marcarPresentado(error);
     this.codigo.set(null);
     if (error.status === 404) this.disponible.set(false);
-    else this.error.set('No pudimos actualizar el vínculo. Vuelve a intentarlo.');
+    else this.error.set('No pudimos actualizar el vínculo. Vuelva a intentarlo.');
   }
 }

@@ -1,0 +1,398 @@
+[
+  {
+    "archivo": "01-visitante-inicio-escritorio.png",
+    "url": "/",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "02-visitante-ingresar-escritorio.png",
+    "url": "/ingresar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "03-visitante-registro-escritorio.png",
+    "url": "/registro",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "04-visitante-reservar-elegant-escritorio.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "05-visitante-reservar-kusi-escritorio.png",
+    "url": "/n/kusi/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "06-visitante-barberia-inexistente-escritorio.png",
+    "url": "/n/no-existe/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "10-cliente-reserva-servicio-escritorio.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "11-cliente-reserva-horas-escritorio.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "12-cliente-reserva-confirmar-escritorio.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "13-cliente-mis-citas-escritorio.png",
+    "url": "/n/elegant/mis-citas",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "14-cliente-sus-barberias-escritorio.png",
+    "url": "/n/elegant/reservar?papel=cliente",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "15-cliente-perfil-escritorio.png",
+    "url": "/perfil",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "20-dueno-inicio-escritorio.png",
+    "url": "/n/elegant/inicio",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "21-dueno-agenda-escritorio.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "22-dueno-citas-escritorio.png",
+    "url": "/n/elegant/citas",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "23-dueno-clientes-escritorio.png",
+    "url": "/n/elegant/clientes",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "24-dueno-admin-servicios-escritorio.png",
+    "url": "/n/elegant/admin/servicios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "25-dueno-admin-barberos-escritorio.png",
+    "url": "/n/elegant/admin/barberos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "26-dueno-admin-horarios-escritorio.png",
+    "url": "/n/elegant/admin/horarios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "27-dueno-admin-reportes-escritorio.png",
+    "url": "/n/elegant/admin/reportes",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "28-dueno-admin-usuarios-escritorio.png",
+    "url": "/n/elegant/admin/usuarios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "29-dueno-equipo-escritorio.png",
+    "url": "/n/elegant/equipo",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "30-dueno-invitaciones-escritorio.png",
+    "url": "/n/elegant/invitaciones",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "31-dueno-whatsapp-escritorio.png",
+    "url": "/n/elegant/whatsapp",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "32-dueno-configuracion-escritorio.png",
+    "url": "/n/elegant/configuracion",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "33-dueno-plan-escritorio.png",
+    "url": "/n/elegant/plan",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "34-dueno-primeros-pasos-escritorio.png",
+    "url": "/n/elegant/primeros-pasos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "40-dueno-cliente-ficha-escritorio.png",
+    "url": "/n/elegant/clientes/1",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "42-dueno-dialogo-nuevo-servicio-escritorio.png",
+    "url": "/n/elegant/admin/servicios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "50-barbero-agenda-escritorio.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "01-visitante-inicio-celular.png",
+    "url": "/",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "02-visitante-ingresar-celular.png",
+    "url": "/ingresar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "03-visitante-registro-celular.png",
+    "url": "/registro",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "04-visitante-reservar-elegant-celular.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "05-visitante-reservar-kusi-celular.png",
+    "url": "/n/kusi/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "06-visitante-barberia-inexistente-celular.png",
+    "url": "/n/no-existe/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "10-cliente-reserva-servicio-celular.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "11-cliente-reserva-horas-celular.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "12-cliente-reserva-confirmar-celular.png",
+    "url": "/n/elegant/reservar",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "13-cliente-mis-citas-celular.png",
+    "url": "/n/elegant/mis-citas",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "14-cliente-sus-barberias-celular.png",
+    "url": "/n/elegant/reservar?papel=cliente",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "15-cliente-perfil-celular.png",
+    "url": "/perfil",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "20-dueno-inicio-celular.png",
+    "url": "/n/elegant/inicio",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "21-dueno-agenda-celular.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "22-dueno-citas-celular.png",
+    "url": "/n/elegant/citas",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "23-dueno-clientes-celular.png",
+    "url": "/n/elegant/clientes",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "24-dueno-admin-servicios-celular.png",
+    "url": "/n/elegant/admin/servicios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "25-dueno-admin-barberos-celular.png",
+    "url": "/n/elegant/admin/barberos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "26-dueno-admin-horarios-celular.png",
+    "url": "/n/elegant/admin/horarios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "27-dueno-admin-reportes-celular.png",
+    "url": "/n/elegant/admin/reportes",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "28-dueno-admin-usuarios-celular.png",
+    "url": "/n/elegant/admin/usuarios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "29-dueno-equipo-celular.png",
+    "url": "/n/elegant/equipo",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "30-dueno-invitaciones-celular.png",
+    "url": "/n/elegant/invitaciones",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "31-dueno-whatsapp-celular.png",
+    "url": "/n/elegant/whatsapp",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "32-dueno-configuracion-celular.png",
+    "url": "/n/elegant/configuracion",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "33-dueno-plan-celular.png",
+    "url": "/n/elegant/plan",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "34-dueno-primeros-pasos-celular.png",
+    "url": "/n/elegant/primeros-pasos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "40-dueno-cliente-ficha-celular.png",
+    "url": "/n/elegant/clientes/1",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "42-dueno-dialogo-nuevo-servicio-celular.png",
+    "url": "/n/elegant/admin/servicios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "50-barbero-agenda-celular.png",
+    "url": "/n/elegant/agenda",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "60-nueva-primeros-pasos-escritorio.png",
+    "url": "/n/nueva-mx3uhu3o/primeros-pasos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "61-nueva-inicio-escritorio.png",
+    "url": "/n/nueva-mx3uhu3o/inicio",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "62-nueva-servicios-escritorio.png",
+    "url": "/n/nueva-mx3uhu3o/admin/servicios",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "63-nueva-barberos-escritorio.png",
+    "url": "/n/nueva-mx3uhu3o/admin/barberos",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "64-nueva-agenda-escritorio.png",
+    "url": "/n/nueva-mx3uhu3o/agenda",
+    "desborde": false,
+    "axe": []
+  },
+  {
+    "archivo": "65-nueva-reserva-publica-celular.png",
+    "url": "/n/nueva-mx3uhu3o/reservar",
+    "desborde": false,
+    "axe": []
+  }
+]

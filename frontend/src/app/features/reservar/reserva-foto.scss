@@ -14,10 +14,10 @@ img {
 }
 @media (max-width: 767.98px) {
   figure {
-    margin-bottom: var(--espacio-5);
+    margin-bottom: var(--espacio-3);
   }
   img {
-    height: 148px;
+    height: var(--espacio-16);
     border-radius: var(--radius-tarjeta);
   }
 }

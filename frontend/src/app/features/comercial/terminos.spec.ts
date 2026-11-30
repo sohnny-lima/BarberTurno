@@ -29,7 +29,8 @@ describe('Terminos', () => {
     expect(texto).toContain('Pronto publicaremos nuestros canales de atención');
 
     expect(elemento.querySelector('a[href="/para-barberias"]')).not.toBeNull();
-    expect(elemento.querySelector('a[href="/registro-negocio"]')).not.toBeNull();
+    // El alta solo se ofrece desde /para-barberias, que consulta si el registro está abierto.
+    expect(elemento.querySelector('a[href="/registro-negocio"]')).toBeNull();
     expect(elemento.querySelector('a[href="/privacidad"]')).not.toBeNull();
   });
 });

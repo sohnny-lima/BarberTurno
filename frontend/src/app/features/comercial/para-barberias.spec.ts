@@ -132,6 +132,22 @@ describe('ParaBarberias', () => {
     expect(elemento.querySelector('a[href="/registro-negocio"]')).toBeNull();
   });
 
+  it('registro_mientrasCargaOConError_noOfreceElAltaNiAfirmaQueEstaCerrada', () => {
+    const fixture = TestBed.createComponent(ParaBarberias);
+    fixture.detectChanges();
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    expect(elemento.querySelector('a[href="/registro-negocio"]')).toBeNull();
+    expect(elemento.textContent).not.toContain('El alta de nuevas barberías abrirá pronto');
+
+    http
+      .expectOne('/api/planes')
+      .flush({ detail: 'Error temporal' }, { status: 503, statusText: 'Service Unavailable' });
+    fixture.detectChanges();
+
+    expect(elemento.querySelector('a[href="/registro-negocio"]')).toBeNull();
+  });
+
   it('cargarPlanes_errorDeRed_muestraEstadoErrorYPermiteReintentar', () => {
     const fixture = TestBed.createComponent(ParaBarberias);
     fixture.detectChanges();

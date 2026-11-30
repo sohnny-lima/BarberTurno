@@ -25,13 +25,15 @@ import { TituloPagina } from './titulo-pagina';
 })
 export class CabeceraPagina {
   readonly titulo = input.required<string>();
+  /** Nombre breve en la barra móvil; el h1 conserva el título completo. */
+  readonly tituloBarra = input('');
   readonly subtitulo = input('');
   readonly ocultarEnMovil = input(true);
   constructor() {
     const barra = inject(TituloPagina);
-    effect(() => barra.texto.set(this.titulo()));
+    effect(() => barra.texto.set(this.tituloBarra() || this.titulo()));
     inject(DestroyRef).onDestroy(() => {
-      if (barra.texto() === this.titulo()) barra.texto.set(null);
+      if (barra.texto() === (this.tituloBarra() || this.titulo())) barra.texto.set(null);
     });
   }
 }
