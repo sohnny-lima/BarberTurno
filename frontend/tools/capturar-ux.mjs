@@ -174,6 +174,33 @@ for (const tamano of ['escritorio', 'celular']) {
         await capturar(p, '41-dueno-menu-abierto', tamano, false);
       }
     }
+    // Diálogo de alta: las acciones finales deben quedar al alcance (dentro de la ventana o desplazables).
+    await p.goto(`${BASE}/n/elegant/admin/servicios`);
+    await p.waitForTimeout(900);
+    await p
+      .getByRole('button', { name: 'Nuevo servicio' })
+      .filter({ visible: true })
+      .first()
+      .click()
+      .catch(() => {});
+    await p
+      .getByRole('dialog')
+      .waitFor()
+      .catch(() => {});
+    await p.waitForTimeout(600);
+    const acciones = await p
+      .locator('mat-dialog-actions button, [mat-dialog-actions] button')
+      .last()
+      .evaluate((b) => {
+        b.scrollIntoView({ block: 'nearest' });
+        const r = b.getBoundingClientRect();
+        return r.bottom <= window.innerHeight && r.top >= 0;
+      })
+      .catch(() => null);
+    console.log(
+      `Diálogo Nuevo servicio (${tamano}): acción final visible tras desplazar = ${acciones}`,
+    );
+    await capturar(p, '42-dueno-dialogo-nuevo-servicio', tamano, false);
     await c.close();
   }
   // 4. Barbero y persona compartida.

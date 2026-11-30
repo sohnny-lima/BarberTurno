@@ -27,8 +27,12 @@
 } @else if (!filas().length) {
   <app-estado-contenido
     tipo="vacio"
-    titulo="Aún no hay servicios"
-    texto="Cree su primer servicio con su precio y duración. Sus clientes solo pueden reservar servicios activos."
+    [titulo]="inactivos() ? 'Aún no hay servicios' : 'No hay servicios activos'"
+    [texto]="
+      inactivos()
+        ? 'Cree su primer servicio con su precio y duración. Sus clientes solo pueden reservar servicios activos.'
+        : 'Cree un servicio o revise los desactivados con «Mostrar inactivos». Sus clientes solo pueden reservar servicios activos.'
+    "
   >
     @if (!soloLectura()) {
       <button mat-flat-button (click)="editar()">Nuevo servicio</button>

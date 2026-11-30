@@ -37,9 +37,9 @@ describe('Administración de barberos', () => {
     fixture.detectChanges();
 
     const vacio = (fixture.nativeElement as HTMLElement).querySelector('app-estado-contenido');
-    expect(vacio?.querySelector('.titulo')?.textContent).toBe('Aún no hay barberos');
+    expect(vacio?.querySelector('.titulo')?.textContent).toBe('No hay barberos activos');
     expect(vacio?.textContent).toContain(
-      'Agregue a quienes atienden. Cada barbero necesita un horario para que aparezcan horas libres.',
+      'Agregue a quienes atienden o revise los desactivados con «Mostrar inactivos». Cada barbero activo necesita un horario.',
     );
 
     const boton = vacio?.querySelector('button') as HTMLButtonElement | null;
@@ -55,7 +55,20 @@ describe('Administración de barberos', () => {
     fixture.detectChanges();
 
     const vacio = (fixture.nativeElement as HTMLElement).querySelector('app-estado-contenido');
-    expect(vacio?.querySelector('.titulo')?.textContent).toBe('Aún no hay barberos');
+    expect(vacio?.querySelector('.titulo')?.textContent).toBe('No hay barberos activos');
     expect(vacio?.querySelector('button')).toBeNull();
+  });
+
+  it('con «Mostrar inactivos» y sin registros invita a crear el primero', () => {
+    const fixture = TestBed.createComponent(Barberos);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=false').flush([]);
+    fixture.componentInstance.cargar(true);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=true').flush([]);
+    fixture.detectChanges();
+    const vacio = (fixture.nativeElement as HTMLElement).querySelector('app-estado-contenido');
+    expect(vacio?.querySelector('.titulo')?.textContent).toBe('Aún no hay barberos');
+    expect(vacio?.textContent).toContain(
+      'Agregue a quienes atienden. Cada barbero necesita un horario para que aparezcan horas libres.',
+    );
   });
 });

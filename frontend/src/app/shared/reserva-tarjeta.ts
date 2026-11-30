@@ -1,6 +1,15 @@
 import { NegocioActual } from '../core/negocio/negocio-actual';
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { ReservaDto } from '../core/modelos/reservas';
@@ -22,7 +31,14 @@ export class ReservaTarjeta {
   readonly tique = input(false);
   readonly fecha = (instante: string, formato: 'larga' | 'dia' | 'numero' | 'mes' = 'larga') =>
     fechaPresentacion(instante, formato).toLocaleLowerCase('es-PE').replace(/\.$/, '');
-  readonly ahora = input(Date.now());
+  /** Instante fijo para pruebas; sin él, la tarjeta usa un reloj de presentación que avanza cada 30 s. */
+  readonly ahora = input<number | null>(null);
+  private readonly reloj = signal(Date.now());
+  private readonly instante = computed(() => this.ahora() ?? this.reloj());
+  constructor() {
+    const intervalo = setInterval(() => this.reloj.set(Date.now()), 30_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(intervalo));
+  }
   readonly cancelar = output<ReservaDto>();
   // Solo decide si mostrar una explicación. Las acciones obedecen siempre al DTO.
   readonly mostrarAyuda = computed(() => {
@@ -31,7 +47,7 @@ export class ReservaTarjeta {
       !r.permisos.reprogramar &&
       !r.permisos.cancelar &&
       ['PENDIENTE', 'CONFIRMADA'].includes(r.estado) &&
-      Date.parse(r.inicio) > this.ahora()
+      Date.parse(r.inicio) > this.instante()
     );
   });
   /**
@@ -41,7 +57,7 @@ export class ReservaTarjeta {
   readonly evento = computed<EventoCita | null>(() => {
     const r = this.reserva();
     if (!this.tique() || !['PENDIENTE', 'CONFIRMADA'].includes(r.estado)) return null;
-    if (Date.parse(r.inicio) <= this.ahora()) return null;
+    if (Date.parse(r.inicio) <= this.instante()) return null;
     const negocio = this.negocio.nombre();
     return {
       uid: r.codigo,
@@ -59,7 +75,7 @@ export class ReservaTarjeta {
   /** Descarga el evento como archivo .ics, sin enviarlo a ningún servicio. */
   descargarIcs(evento: EventoCita) {
     const url = URL.createObjectURL(
-      new Blob([contenidoIcs(evento, new Date(this.ahora()))], {
+      new Blob([contenidoIcs(evento, new Date(this.instante()))], {
         type: 'text/calendar;charset=utf-8',
       }),
     );

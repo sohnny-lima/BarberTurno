@@ -74,4 +74,22 @@ describe('Tarjeta de cita: añadir al calendario', () => {
     crearUrl.mockRestore();
     clic.mockRestore();
   });
+
+  it('retira el calendario cuando la cita empieza con la pantalla abierta', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T09:59:40-05:00'));
+    try {
+      const f = TestBed.createComponent(ReservaTarjeta);
+      f.componentRef.setInput('reserva', reserva());
+      f.componentRef.setInput('tique', true);
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('.calendario')).not.toBeNull();
+      vi.advanceTimersByTime(30_000);
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('.calendario')).toBeNull();
+      f.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
