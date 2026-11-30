@@ -36,8 +36,10 @@ Estado: **Aplicada** (en esta entrega) · **Ya existía** (no se rehace) · **Pr
 
 ## 3. Verificaciones de esta entrega
 
-- Unitarias del frontend completas, lint con los comprobadores de estilo y de marca, `format:check` y _build_; E2E completos (Chromium y Firefox, 1440 y 360 px) sobre el árbol integrado; capturas después con desborde y axe; revisión cruzada (Codex en solo lectura; las partes de Claude y de Gemini las revisa quien no las escribió).
-- Aislamiento entre Elegant y Kusi y roles por barbería: sin cambios de servidor en esta entrega; los cubren las pruebas existentes (`v2-acc-segunda-barberia`, `v2-fn-*`, pruebas de integración de RLS) y la prueba de humo en producción posterior al despliegue.
+- Unitarias 860/860, lint con los comprobadores de estilo y de marca, `format:check` y _build_; E2E 124/124 (Chromium y Firefox, 1440 y 360 px) sobre el jar desplegado; capturas antes/después con 0 desbordes y 0 infracciones axe; detector de Impeccable sin hallazgos. Detalle en [`pruebas/v2-ux/README.md`](pruebas/v2-ux/README.md).
+- Revisión cruzada: Codex 184–188 (5 hallazgos, todos corregidos y aprobados). Además, las capturas destaparon un defecto previo: un rechazo al reservar (franja ocupada o cita solapada) se presentaba como «No se pudieron consultar las horas libres… revise su conexión»; ahora ese aviso solo aparece si falla la consulta de horas.
+- Aislamiento entre negocios y roles: sin cambios de servidor en esta entrega; lo cubren las pruebas existentes (`v2-acc-segunda-barberia`, `v2-fn-*`, integración con RLS) y la prueba de humo en producción tras el despliegue (403/404 entre dos barberías temporales, ya retiradas).
+- Despliegue: `428cb18` en el App Service existente, con respaldo previo; registro de dueños cerrado; Google, correo, cobro y WhatsApp siguen sin anunciarse.
 
 ## 4. Propuestas aparte (no implementadas ni anunciadas)
 
