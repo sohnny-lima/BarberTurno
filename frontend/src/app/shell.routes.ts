@@ -54,8 +54,7 @@ export const rutasShell: Routes = [
   },
   {
     path: 'restablecer',
-    loadComponent: () =>
-      import('./features/auth/restablecer').then((modulo) => modulo.Restablecer),
+    loadComponent: () => import('./features/auth/restablecer').then((modulo) => modulo.Restablecer),
   },
   {
     path: 'registro',

@@ -94,9 +94,13 @@ describe('SuscripcionNegocio', () => {
       referencia: 'operación ficticia',
       registradoEn: '2026-11-29T05:00:00Z',
     };
-    http
-      .expectOne('/api/plataforma/negocios/21/suscripcion')
-      .flush({ ...piloto, plan: 'PLUS', modalidad: 'PAGADA', estado: 'ACTIVA', pagos: [detallePago] });
+    http.expectOne('/api/plataforma/negocios/21/suscripcion').flush({
+      ...piloto,
+      plan: 'PLUS',
+      modalidad: 'PAGADA',
+      estado: 'ACTIVA',
+      pagos: [detallePago],
+    });
     fixture.detectChanges();
     expect(fixture.componentInstance.pagoRegistrado()).toEqual(detallePago);
     expect(fixture.nativeElement.textContent).toContain('123.45');
@@ -105,17 +109,15 @@ describe('SuscripcionNegocio', () => {
 
   it('muestra errores 403 y 409 sin sustituir el detalle del servidor', () => {
     const fixture = TestBed.createComponent(SuscripcionNegocio);
-    http.expectOne('/api/plataforma/negocios/21/suscripcion').flush(
-      { detail: 'Acceso denegado.' },
-      { status: 403, statusText: 'Forbidden' },
-    );
+    http
+      .expectOne('/api/plataforma/negocios/21/suscripcion')
+      .flush({ detail: 'Acceso denegado.' }, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No tiene permisos para administrar');
     fixture.componentInstance.cargar();
-    http.expectOne('/api/plataforma/negocios/21/suscripcion').flush(
-      { detail: 'No se puede iniciar la prueba.' },
-      { status: 409, statusText: 'Conflict' },
-    );
+    http
+      .expectOne('/api/plataforma/negocios/21/suscripcion')
+      .flush({ detail: 'No se puede iniciar la prueba.' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No se puede iniciar la prueba.');
   });
@@ -128,10 +130,9 @@ describe('SuscripcionNegocio', () => {
     http
       .expectOne('/api/plataforma/negocios/21/suscripcion/pagos')
       .flush({ ...piloto, plan: 'PLUS', modalidad: 'PAGADA', estado: 'ACTIVA' });
-    http.expectOne('/api/plataforma/negocios/21/suscripcion').flush(
-      { detail: 'No disponible.' },
-      { status: 503, statusText: 'Unavailable' },
-    );
+    http
+      .expectOne('/api/plataforma/negocios/21/suscripcion')
+      .flush({ detail: 'No disponible.' }, { status: 503, statusText: 'Unavailable' });
     expect(fixture.componentInstance.detallePagoPendiente()).toBe(true);
     fixture.componentInstance.registrarPago();
     http.expectNone('/api/plataforma/negocios/21/suscripcion/pagos');

@@ -7,13 +7,18 @@
       <h3 id="detalle-suscripcion">Detalle</h3>
       <p><strong>Plan:</strong> {{ nombrePlan(plan.plan) }}</p>
       <p><strong>Estado:</strong> {{ nombreEstado(plan.estado) }}</p>
-      <p><strong>Modalidad:</strong> {{ plan.modalidad === 'PILOTO' ? 'Piloto' : plan.modalidad === 'PRUEBA' ? 'Prueba' : 'Pagada' }}</p>
+      <p>
+        <strong>Modalidad:</strong>
+        {{
+          plan.modalidad === 'PILOTO' ? 'Piloto' : plan.modalidad === 'PRUEBA' ? 'Prueba' : 'Pagada'
+        }}
+      </p>
       <p>
         <strong>Vencimiento:</strong>
         @if (plan.estado === 'EN_GRACIA' && plan.graciaFin) {
           periodo de gracia hasta el <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>
         } @else if (plan.periodoFin || plan.pruebaFin) {
-          <time>{{ (plan.periodoFin || plan.pruebaFin) | fechaLima: 'fecha' }}</time>
+          <time>{{ plan.periodoFin || plan.pruebaFin | fechaLima: 'fecha' }}</time>
         } @else {
           Sin vencimiento
         }
@@ -86,7 +91,9 @@
         <mat-form-field>
           <mat-label>Referencia (opcional)</mat-label>
           <input matInput maxlength="80" formControlName="referencia" />
-          @if (formularioPago.controls.referencia.invalid && formularioPago.controls.referencia.touched) {
+          @if (
+            formularioPago.controls.referencia.invalid && formularioPago.controls.referencia.touched
+          ) {
             <mat-error>{{ errorCampo(formularioPago.controls.referencia) }}</mat-error>
           }
         </mat-form-field>
@@ -120,10 +127,18 @@
           @for (pago of plan.pagos; track pago.id) {
             <li>
               <strong>{{ importe(pago.montoCentimos, pago.moneda) }}</strong>
-              <span>{{ nombrePlan(pago.plan) }} · {{ pago.meses }} meses · {{ nombreMedio(pago.medio) }}</span>
-              <span>Periodo: {{ pago.periodoInicio | fechaLima: 'fecha' }} – {{ pago.periodoFin | fechaLima: 'fecha' }}</span>
+              <span
+                >{{ nombrePlan(pago.plan) }} · {{ pago.meses }} meses ·
+                {{ nombreMedio(pago.medio) }}</span
+              >
+              <span
+                >Periodo: {{ pago.periodoInicio | fechaLima: 'fecha' }} –
+                {{ pago.periodoFin | fechaLima: 'fecha' }}</span
+              >
               <span>Registrado: {{ pago.registradoEn | fechaLima }}</span>
-              @if (pago.referencia) { <span>Referencia: {{ pago.referencia }}</span> }
+              @if (pago.referencia) {
+                <span>Referencia: {{ pago.referencia }}</span>
+              }
             </li>
           }
         </ol>
@@ -135,7 +150,12 @@
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button type="button" [disabled]="guardando()" (click)="referencia.close(modificado())">
+  <button
+    mat-button
+    type="button"
+    [disabled]="guardando()"
+    (click)="referencia.close(modificado())"
+  >
     Cerrar
   </button>
 </mat-dialog-actions>

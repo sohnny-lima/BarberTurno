@@ -104,7 +104,9 @@ describe('Lista de clientes', () => {
     vi.useFakeTimers();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const f = preparar();
-    const campo = (f.nativeElement as HTMLElement).querySelector('input[type="search"]') as HTMLInputElement;
+    const campo = (f.nativeElement as HTMLElement).querySelector(
+      'input[type="search"]',
+    ) as HTMLInputElement;
     campo.value = 'Luis';
     campo.dispatchEvent(new Event('input', { bubbles: true }));
     vi.advanceTimersByTime(350);

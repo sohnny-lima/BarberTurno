@@ -1,10 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import {
-  RegistrarPagoDto,
-  SuscripcionDto,
-  SuscripcionPlataformaDto,
-} from '../modelos/suscripcion';
+import { RegistrarPagoDto, SuscripcionDto, SuscripcionPlataformaDto } from '../modelos/suscripcion';
 import { NegocioActual } from '../negocio/negocio-actual';
 
 @Injectable({ providedIn: 'root' })

@@ -92,7 +92,9 @@ for (const viewport of [
     const telefonoFormateado = viewport.width === 1440 ? '999 888 777' : '999 888 666';
     await page.getByRole('button', { name: 'Editar', exact: true }).click();
     const dialogo = page.getByRole('dialog');
-    await expect(dialogo.getByRole('heading', { name: 'Editar cliente', exact: true })).toBeVisible();
+    await expect(
+      dialogo.getByRole('heading', { name: 'Editar cliente', exact: true }),
+    ).toBeVisible();
     await dialogo.getByLabel('Teléfono', { exact: true }).fill(nuevoTelefono);
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(dialogo).toHaveCount(0);

@@ -117,7 +117,9 @@ describe('Agenda operativa', () => {
     ancho.next(valor);
     const fixture = crear();
     fixture.componentInstance.periodo.set({ desde: '2026-10-05', hasta: '2026-10-05' });
-    fixture.componentInstance.filas.set([{ ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' }]);
+    fixture.componentInstance.filas.set([
+      { ...RESERVA_PRUEBA, inicio: '2026-10-05T09:30:00-05:00' },
+    ]);
     expect(abrirDetalle(fixture)).not.toBeNull();
     expect(fixture.nativeElement.classList.contains('con-detalle')).toBe(sitio);
   });

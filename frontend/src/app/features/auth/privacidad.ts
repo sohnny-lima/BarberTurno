@@ -14,9 +14,9 @@ import { RouterLink } from '@angular/router';
       datos: <a href="mailto:limasoin.sli@gmail.com">limasoin.sli@gmail.com</a>.
     </p>
     <p>
-      Al crear su cuenta, {{ marca.nombre }} trata su nombre, correo, teléfono y contraseña (la contraseña
-      se guarda de forma irreversible). Al reservar, registra la barbería, el servicio, el
-      profesional, la fecha y el estado de sus citas.
+      Al crear su cuenta, {{ marca.nombre }} trata su nombre, correo, teléfono y contraseña (la
+      contraseña se guarda de forma irreversible). Al reservar, registra la barbería, el servicio,
+      el profesional, la fecha y el estado de sus citas.
     </p>
     <h2>WhatsApp y servicios externos</h2>
     <p>

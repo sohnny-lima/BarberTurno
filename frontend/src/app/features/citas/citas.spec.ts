@@ -25,9 +25,11 @@ describe('Citas', () => {
   let navegacion: Record<string, unknown> | undefined;
   const router = {
     url: '/n/prueba/citas',
-    createUrlTree: vi.fn((_comandos: unknown[], opciones: { queryParams: Record<string, unknown> }) => ({
-      queryParams: opciones.queryParams,
-    })),
+    createUrlTree: vi.fn(
+      (_comandos: unknown[], opciones: { queryParams: Record<string, unknown> }) => ({
+        queryParams: opciones.queryParams,
+      }),
+    ),
     serializeUrl: vi.fn((arbol: { queryParams: Record<string, unknown> }) =>
       JSON.stringify(arbol.queryParams),
     ),
@@ -100,7 +102,9 @@ describe('Citas', () => {
   function cargarInicial(contenido = [RESERVA_PRUEBA]) {
     const fixture = TestBed.createComponent(Citas);
     const barberos = http.expectOne('/api/n/prueba/barberos?incluirInactivos=true');
-    barberos.flush([{ id: 3, nombre: 'Profesional ficticio', especialidad: 'Corte', activo: true }]);
+    barberos.flush([
+      { id: 3, nombre: 'Profesional ficticio', especialidad: 'Corte', activo: true },
+    ]);
     const lista = http.expectOne((req) => req.url === '/api/n/prueba/reservas');
     lista.flush({
       contenido,
@@ -133,14 +137,16 @@ describe('Citas', () => {
       totalPaginas: 0,
     });
 
-    parametros.next(convertToParamMap({
-      desde: '2026-10-01',
-      hasta: '2026-10-07',
-      q: 'Cliente',
-      estado: 'PENDIENTE',
-      pagina: '2',
-      tamano: '50',
-    }));
+    parametros.next(
+      convertToParamMap({
+        desde: '2026-10-01',
+        hasta: '2026-10-07',
+        q: 'Cliente',
+        estado: 'PENDIENTE',
+        pagina: '2',
+        tamano: '50',
+      }),
+    );
     const volver = http.expectOne((req) => req.url === '/api/n/prueba/reservas');
     expect(componente.formulario.controls.q.value).toBe('Cliente');
     expect(componente.formulario.controls.estado.value).toBe('PENDIENTE');
@@ -159,8 +165,7 @@ describe('Citas', () => {
     expect(anterior.cancelled).toBe(true);
     const nueva = http.expectOne((req) => req.url === '/api/n/prueba/reservas');
     expect(nueva.request.params.get('estado')).toBe('CONFIRMADA');
-    nueva
-      .flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
+    nueva.flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
   });
 
   it('espera 300 ms para aplicar la búsqueda y muestra vacíos distintos', () => {
@@ -184,7 +189,8 @@ describe('Citas', () => {
     const fixture = cargarInicial();
     const componente = fixture.componentInstance;
     componente.cargar();
-    http.expectOne((req) => req.url === '/api/n/prueba/reservas')
+    http
+      .expectOne((req) => req.url === '/api/n/prueba/reservas')
       .flush({ detail: 'No disponible' }, { status, statusText: 'Error' });
     fixture.detectChanges();
     expect(componente.mensaje()).toBe(
@@ -192,7 +198,8 @@ describe('Citas', () => {
     );
     expect(fixture.nativeElement.textContent).toContain('Reintentar');
     componente.reintentar();
-    http.expectOne((req) => req.url === '/api/n/prueba/reservas')
+    http
+      .expectOne((req) => req.url === '/api/n/prueba/reservas')
       .flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
   });
 
@@ -210,7 +217,13 @@ describe('Citas', () => {
     fixture.componentInstance.transicionar(pendiente, 'CONFIRMADA');
     cerrado.next('guardada');
     const recarga = http.expectOne((req) => req.url === '/api/n/prueba/reservas');
-    recarga.flush({ contenido: [actualizado], pagina: 0, tamano: 20, totalElementos: 1, totalPaginas: 1 });
+    recarga.flush({
+      contenido: [actualizado],
+      pagina: 0,
+      tamano: 20,
+      totalElementos: 1,
+      totalPaginas: 1,
+    });
     expect(fixture.componentInstance.filas()[0].estado).toBe('CONFIRMADA');
     expect(fixture.componentInstance.detalle()?.estado).toBe('CONFIRMADA');
   });
@@ -223,9 +236,13 @@ describe('Citas', () => {
     fila.click();
     fixture.detectChanges();
     await new Promise((resolver) => setTimeout(resolver));
-    const cerrar = fixture.nativeElement.querySelector('[data-cerrar-detalle]') as HTMLButtonElement;
+    const cerrar = fixture.nativeElement.querySelector(
+      '[data-cerrar-detalle]',
+    ) as HTMLButtonElement;
     expect(cerrar).toBe(document.activeElement);
-    fixture.nativeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.nativeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
     await Promise.resolve();
     fixture.detectChanges();
     expect(fixture.componentInstance.detalle()).toBeNull();

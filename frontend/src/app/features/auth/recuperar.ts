@@ -2,7 +2,14 @@ import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { SeccionFormulario } from '../../shared/seccion-formulario';
 import { EstadoContenido } from '../../shared/estado-contenido';
 import { ComposicionAcceso } from '../../shared/composicion-acceso';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';

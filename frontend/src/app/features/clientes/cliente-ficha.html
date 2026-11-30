@@ -117,10 +117,7 @@
         (reintentar)="cargarHistorial()"
       />
     } @else if (!filas().length) {
-      <app-estado-contenido
-        tipo="vacio"
-        texto="Este cliente no registra citas en el último año."
-      />
+      <app-estado-contenido tipo="vacio" texto="Este cliente no registra citas en el último año." />
     } @else {
       <app-lista-adaptable
         nombre="Historial de citas del cliente"
@@ -174,7 +171,9 @@
           <app-estado-reserva-chip [estado]="r.estado" />
         </div>
         <p class="ayuda cifra">{{ r.codigo }}</p>
-        <p class="datos"><strong>{{ r.servicio.nombre }}</strong> · {{ r.barbero.nombre }}</p>
+        <p class="datos">
+          <strong>{{ r.servicio.nombre }}</strong> · {{ r.barbero.nombre }}
+        </p>
         <p class="datos cifra">Precio: S/ {{ r.precioRef.toFixed(2) }}</p>
       </div>
     }

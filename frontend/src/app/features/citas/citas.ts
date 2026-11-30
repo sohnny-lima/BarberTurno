@@ -10,12 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -91,7 +86,10 @@ interface FiltrosCitas {
     CitaDetalle,
     CurrencyPipe,
   ],
-  providers: [provideNativeDateAdapter(), { provide: MatPaginatorIntl, useFactory: paginadorEspanol }],
+  providers: [
+    provideNativeDateAdapter(),
+    { provide: MatPaginatorIntl, useFactory: paginadorEspanol },
+  ],
   templateUrl: './citas.html',
   styleUrl: './citas.scss',
   host: {
@@ -314,7 +312,9 @@ export class Citas {
     this.origenDetalle = origen;
     this.idDetalle = reserva.id;
     this.detalle.set(reserva);
-    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('[data-cerrar-detalle]')?.focus());
+    setTimeout(() =>
+      this.host.nativeElement.querySelector<HTMLElement>('[data-cerrar-detalle]')?.focus(),
+    );
   }
 
   cerrarDetalle() {
@@ -421,13 +421,15 @@ export class Citas {
     }
     this.escrituraUrl.pendiente = true;
     this.cargar();
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams,
-      replaceUrl: true,
-    }).then(() => {
-      this.escrituraUrl.pendiente = false;
-    });
+    void this.router
+      .navigate([], {
+        relativeTo: this.route,
+        queryParams,
+        replaceUrl: true,
+      })
+      .then(() => {
+        this.escrituraUrl.pendiente = false;
+      });
   }
 
   private obtenerFiltros(): FiltrosCitas | null {
@@ -461,13 +463,16 @@ export class Citas {
     const tamano = Number(parametros.get('tamano'));
     this.restaurando = true;
     try {
-      this.formulario.patchValue({
-        q: q.length >= 2 && q.length <= 60 ? q : '',
-        fechasPreset: tieneRango ? 'propio' : 'treinta',
-        fechas: { desde: fechaDatepicker(desde), hasta: fechaDatepicker(hasta) },
-        barberoId: Number.isInteger(barbero) && barbero > 0 ? barbero : null,
-        estado: estado && estado in ESTADOS_RESERVA ? estado : null,
-      }, { emitEvent: false });
+      this.formulario.patchValue(
+        {
+          q: q.length >= 2 && q.length <= 60 ? q : '',
+          fechasPreset: tieneRango ? 'propio' : 'treinta',
+          fechas: { desde: fechaDatepicker(desde), hasta: fechaDatepicker(hasta) },
+          barberoId: Number.isInteger(barbero) && barbero > 0 ? barbero : null,
+          estado: estado && estado in ESTADOS_RESERVA ? estado : null,
+        },
+        { emitEvent: false },
+      );
       this.textoBusqueda.set(q.length >= 2 && q.length <= 60 ? q : '');
       this.ultimoTextoAplicado = this.formulario.controls.q.value.trim();
       this.pagina.set(Number.isInteger(pagina) && pagina >= 0 ? pagina : 0);
@@ -480,6 +485,8 @@ export class Citas {
   private fechaParametro(valor: string | null): string | null {
     if (!valor || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
     const fecha = new Date(valor + 'T12:00:00Z');
-    return Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== valor ? null : valor;
+    return Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== valor
+      ? null
+      : valor;
   }
 }

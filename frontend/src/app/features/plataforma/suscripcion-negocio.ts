@@ -1,12 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -171,12 +166,7 @@ export class SuscripcionNegocio {
 
   registrarPago() {
     this.formularioPago.markAllAsTouched();
-    if (
-      this.formularioPago.invalid ||
-      this.guardando() ||
-      this.detallePagoPendiente()
-    )
-      return;
+    if (this.formularioPago.invalid || this.guardando() || this.detallePagoPendiente()) return;
     const raw = this.formularioPago.getRawValue();
     const datos: RegistrarPagoDto = {
       plan: raw.plan,
@@ -267,12 +257,17 @@ export class SuscripcionNegocio {
   private mensajeError(error: HttpErrorResponse) {
     if (error.status === 403) return 'No tiene permisos para administrar suscripciones.';
     if (error.status === 409)
-      return error.error?.detail ?? 'La suscripción cambió. Actualice la información e intente nuevamente.';
+      return (
+        error.error?.detail ??
+        'La suscripción cambió. Actualice la información e intente nuevamente.'
+      );
     return mostrarErrores(new FormGroup({}), error);
   }
 
   /** Importe guardado por el servidor, en la moneda del pago y con formato peruano. */
   protected importe(centimos: number, moneda: string): string {
-    return new Intl.NumberFormat('es-PE', { style: 'currency', currency: moneda }).format(centimos / 100);
+    return new Intl.NumberFormat('es-PE', { style: 'currency', currency: moneda }).format(
+      centimos / 100,
+    );
   }
 }

@@ -153,7 +153,9 @@ describe('Shell adaptable', () => {
     expect(textos.includes('Clientes')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('Citas')).toBe(rolNegocio !== 'BARBERO');
     // La barra inferior del celular no pasa de cuatro destinos: Citas y Clientes quedan en «Más».
-    expect(vista.componentInstance.enlacesInferiores().map((e) => e.texto)).not.toContain('Clientes');
+    expect(vista.componentInstance.enlacesInferiores().map((e) => e.texto)).not.toContain(
+      'Clientes',
+    );
     expect(textos.includes('Invitaciones')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('WhatsApp')).toBe(rolNegocio !== 'BARBERO');
     expect(textos.includes('Configuración')).toBe(rolNegocio === 'PROPIETARIO');

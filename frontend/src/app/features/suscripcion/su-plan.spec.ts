@@ -67,20 +67,19 @@ describe('SuPlan', () => {
       .flush(null, { status: 204, statusText: 'No Content' });
     cierre.next(true);
     cierre.complete();
-    http
-      .expectOne('/api/n/prueba/suscripcion')
-      .flush({ ...planPrueba, cancelada: true });
+    http.expectOne('/api/n/prueba/suscripcion').flush({ ...planPrueba, cancelada: true });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No se renovará; activa hasta el');
-    expect(fixture.nativeElement.querySelector('button')?.textContent ?? '').not.toContain('No renovar');
+    expect(fixture.nativeElement.querySelector('button')?.textContent ?? '').not.toContain(
+      'No renovar',
+    );
   });
 
   it('da un mensaje específico cuando el servidor deniega el acceso', () => {
     const fixture = TestBed.createComponent(SuPlan);
-    http.expectOne('/api/n/prueba/suscripcion').flush(
-      { detail: 'No tiene permisos.' },
-      { status: 403, statusText: 'Forbidden' },
-    );
+    http
+      .expectOne('/api/n/prueba/suscripcion')
+      .flush({ detail: 'No tiene permisos.' }, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain(
       'Su rol no puede consultar esta suscripción',

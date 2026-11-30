@@ -19,9 +19,9 @@ describe('PrimerosPasos', () => {
 
   it('marca como listos solo los pasos confirmados por servicios, horarios, equipo y página pública', () => {
     const fixture = TestBed.createComponent(PrimerosPasos);
-    http.expectOne('/api/n/prueba/servicios?incluirInactivos=false').flush([
-      { id: 1, nombre: 'Corte ficticio', activo: true },
-    ]);
+    http
+      .expectOne('/api/n/prueba/servicios?incluirInactivos=false')
+      .flush([{ id: 1, nombre: 'Corte ficticio', activo: true }]);
     http.expectOne('/api/n/prueba/barberos?incluirInactivos=true').flush([
       { id: 17, nombre: 'Barbero ficticio', activo: true },
       { id: 18, nombre: 'Barbero inactivo', activo: false },

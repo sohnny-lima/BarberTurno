@@ -24,19 +24,20 @@ interface FranjaDemo {
 async function prepararCitaDemo() {
   const api = await sesionApi('multirol@ejemplo.test');
   try {
-    const usuariosRespuesta = await api.get(
-      '/api/n/barberturno/usuarios?rol=CLIENTE&tamano=100',
-    );
+    const usuariosRespuesta = await api.get('/api/n/barberturno/usuarios?rol=CLIENTE&tamano=100');
     const usuarios = (await usuariosRespuesta.json()) as { contenido: UsuarioDemo[] };
     const cliente = usuarios.contenido.find((usuario) => usuario.correo === 'ana@ejemplo.test');
     if (!cliente) throw new Error('No se encontró la ficha demo de Ana.');
 
-    const servicios = (await (await api.get('/api/n/barberturno/servicios')).json()) as ServicioDemo[];
+    const servicios = (await (
+      await api.get('/api/n/barberturno/servicios')
+    ).json()) as ServicioDemo[];
     const servicio = servicios.find((item) => item.activo);
     if (!servicio) throw new Error('No hay servicios demo activos.');
 
     const barberos = (await (await api.get('/api/n/barberturno/barberos')).json()) as BarberoDemo[];
-    if (!barberos.some((barbero) => barbero.activo)) throw new Error('No hay barberos demo activos.');
+    if (!barberos.some((barbero) => barbero.activo))
+      throw new Error('No hay barberos demo activos.');
 
     for (const fecha of ['2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02']) {
       const disponibilidad = await api.get('/api/n/barberturno/disponibilidad', {
@@ -112,7 +113,9 @@ test('ADMIN busca una cita demo, filtra el estado y la cancela desde el detalle'
     exact: true,
   });
   await expect(detalle).toBeVisible();
-  await detalle.getByRole('button', { name: `Más acciones para ${cita.codigo}`, exact: true }).click();
+  await detalle
+    .getByRole('button', { name: `Más acciones para ${cita.codigo}`, exact: true })
+    .click();
   await page.getByRole('menuitem', { name: 'Cancelar', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: `Cancelar ${cita.codigo}` });
   await dialogo.getByLabel('Motivo obligatorio').fill('Prueba de interfaz');
@@ -129,9 +132,15 @@ test('ADMIN busca una cita demo, filtra el estado y la cancela desde el detalle'
     }),
   ).toBeVisible();
   // Cambiar un filtro cierra el detalle (por diseño): se vuelve a abrir para ver el estado nuevo.
-  await page.getByRole('button', { name: `Abrir cita ${cita.codigo}, ${cita.nombre}`, exact: true }).click();
-  await expect(page.locator('[data-detalle-cita] app-estado-reserva-chip')).toContainText('Cancelada');
+  await page
+    .getByRole('button', { name: `Abrir cita ${cita.codigo}, ${cita.nombre}`, exact: true })
+    .click();
+  await expect(page.locator('[data-detalle-cita] app-estado-reserva-chip')).toContainText(
+    'Cancelada',
+  );
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
   ).toBe(true);
 });

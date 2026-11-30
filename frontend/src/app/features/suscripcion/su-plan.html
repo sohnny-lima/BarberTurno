@@ -5,7 +5,12 @@
 @if (cargando()) {
   <app-estado-contenido tipo="carga" texto="Cargando su plan…" />
 } @else if (mensaje()) {
-  <app-estado-contenido tipo="error" [texto]="mensaje()" reintento="Reintentar" (reintentar)="cargar()" />
+  <app-estado-contenido
+    tipo="error"
+    [texto]="mensaje()"
+    reintento="Reintentar"
+    (reintentar)="cargar()"
+  />
 } @else if (suscripcion(); as plan) {
   <section class="tarjeta resumen" aria-labelledby="plan-titulo">
     <h2 id="plan-titulo">Plan {{ plan.plan === 'PLUS' ? 'Plus' : 'Pro' }}</h2>
@@ -20,12 +25,18 @@
         @if (plan.cancelada) {
           <p>
             No se renovará; activa hasta el
-            <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time>.
+            <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time
+            >.
           </p>
         } @else {
           <p>
             Prueba gratis: quedan {{ plan.diasRestantes ?? 0 }} días
-            @if (plan.pruebaFin) {(hasta el <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time>).} @else {.}
+            @if (plan.pruebaFin) {
+              (hasta el <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time
+              >).
+            } @else {
+              .
+            }
           </p>
         }
       }
@@ -33,31 +44,42 @@
         @if (plan.cancelada) {
           <p>
             No se renovará; activa hasta el
-            <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.
+            <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time
+            >.
           </p>
         } @else {
-          <p>Activa hasta el <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.</p>
+          <p>
+            Activa hasta el <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time
+            >.
+          </p>
         }
       }
       @case ('EN_GRACIA') {
         @if (plan.cancelada) {
           <p>
             No se renovará; periodo de gracia hasta el
-            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>.
+            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time
+            >.
           </p>
         } @else {
           <p>
             Pago pendiente: periodo de gracia hasta el
-            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>.
+            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time
+            >.
           </p>
         }
       }
       @case ('VENCIDA') {
-        <p>Puede consultar y exportar su información. Para volver a registrar cambios, renueve su plan.</p>
+        <p>
+          Puede consultar y exportar su información. Para volver a registrar cambios, renueve su
+          plan.
+        </p>
       }
     }
     <p>Límite de barberos activos: {{ plan.limiteBarberos }}.</p>
-    @if (propietario() && !plan.cancelada && plan.estado !== 'PILOTO' && plan.estado !== 'VENCIDA') {
+    @if (
+      propietario() && !plan.cancelada && plan.estado !== 'PILOTO' && plan.estado !== 'VENCIDA'
+    ) {
       <button mat-stroked-button class="riesgo" [disabled]="operando()" (click)="cancelar()">
         No renovar
       </button>
@@ -67,8 +89,8 @@
   <section class="tarjeta" aria-labelledby="funciones-titulo">
     <h2 id="funciones-titulo">Funciones incluidas</h2>
     <ul>
-    @for (funcion of plan.funciones; track funcion) {
-      <li>{{ nombreFuncion(funcion) }}</li>
+      @for (funcion of plan.funciones; track funcion) {
+        <li>{{ nombreFuncion(funcion) }}</li>
       }
     </ul>
     <p class="ayuda">Límite del plan: {{ plan.limiteBarberos }} barberos activos.</p>
@@ -77,8 +99,9 @@
   <section class="tarjeta" aria-labelledby="pago-titulo">
     <h2 id="pago-titulo">Cómo pagar</h2>
     <p>
-      El pago es manual por Yape, Plin o transferencia. La plataforma confirmará el pago y actualizará
-      su suscripción. Los datos de cobro se compartirán por un canal oficial cuando estén definidos.
+      El pago es manual por Yape, Plin o transferencia. La plataforma confirmará el pago y
+      actualizará su suscripción. Los datos de cobro se compartirán por un canal oficial cuando
+      estén definidos.
     </p>
   </section>
 }

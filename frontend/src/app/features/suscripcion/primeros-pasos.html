@@ -32,7 +32,13 @@
         </span>
         <div>
           <h3>Configure sus servicios</h3>
-          <p>{{ serviciosListos() ? 'Ya hay servicios disponibles.' : 'Agregue al menos un servicio activo.' }}</p>
+          <p>
+            {{
+              serviciosListos()
+                ? 'Ya hay servicios disponibles.'
+                : 'Agregue al menos un servicio activo.'
+            }}
+          </p>
         </div>
         <a mat-button [routerLink]="ruta('admin/servicios')">Administrar servicios</a>
       </li>
@@ -45,7 +51,13 @@
         </span>
         <div>
           <h3>Defina los horarios</h3>
-          <p>{{ horariosListos() ? 'Hay horarios semanales configurados.' : 'Configure una jornada semanal para un barbero activo.' }}</p>
+          <p>
+            {{
+              horariosListos()
+                ? 'Hay horarios semanales configurados.'
+                : 'Configure una jornada semanal para un barbero activo.'
+            }}
+          </p>
         </div>
         <a mat-button [routerLink]="ruta('admin/horarios')">Administrar horarios</a>
       </li>
@@ -58,7 +70,13 @@
         </span>
         <div>
           <h3>Agregue barberos</h3>
-          <p>{{ barberosListos() ? 'Tiene al menos un barbero activo.' : 'Agregue o active un barbero.' }}</p>
+          <p>
+            {{
+              barberosListos()
+                ? 'Tiene al menos un barbero activo.'
+                : 'Agregue o active un barbero.'
+            }}
+          </p>
         </div>
         <a mat-button [routerLink]="ruta('admin/barberos')">Administrar barberos</a>
       </li>

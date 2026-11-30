@@ -212,7 +212,9 @@ async function esperarArmazon(page: Page) {
         const lateral = document.querySelector('mat-sidenav');
         const caja = lateral?.getBoundingClientRect();
         const fijo = innerWidth >= 768 && !!caja && caja.width > 0;
-        return fijo ? Math.abs(contenido.left - caja!.right) < 1 && Math.abs(caja!.left) < 1 : contenido.left < 1;
+        return fijo
+          ? Math.abs(contenido.left - caja!.right) < 1 && Math.abs(caja!.left) < 1
+          : contenido.left < 1;
       }),
     )
     .toBe(true);

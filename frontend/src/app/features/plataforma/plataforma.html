@@ -77,7 +77,10 @@
         }}</span>
       </div>
       <p class="ayuda">/n/{{ fila.slug }}</p>
-      <p>Plan: {{ nombrePlan(fila.plan) }} · Suscripción: {{ nombreEstadoSuscripcion(fila.estadoSuscripcion) }}</p>
+      <p>
+        Plan: {{ nombrePlan(fila.plan) }} · Suscripción:
+        {{ nombreEstadoSuscripcion(fila.estadoSuscripcion) }}
+      </p>
       <p>Vence: {{ fila.vence ? (fila.vence | fechaLima: 'fecha') : 'Sin vencimiento' }}</p>
       <p>Miembros activos: {{ fila.miembrosActivos }}</p>
       <div class="acciones-fila">

@@ -48,9 +48,7 @@ describe('RegistroNegocio', () => {
     fixture.detectChanges();
 
     expect(pagina.formulario.controls.slug.value).toBe('barberia-san-cristobal');
-    expect(fixture.nativeElement.textContent).toContain(
-      'Vista previa: /n/barberia-san-cristobal',
-    );
+    expect(fixture.nativeElement.textContent).toContain('Vista previa: /n/barberia-san-cristobal');
 
     // Si el dueño edita el slug manualmente, ya no se sobrescribe al cambiar el nombre.
     pagina.formulario.controls.slug.setValue('san-cristobal-centro');

@@ -56,7 +56,9 @@ try {
   const twa = JSON.parse(readFileSync(rutaTwa, 'utf8'));
   for (const clave of ['name', 'launcherName']) {
     if (twa[clave] !== nombreMarca && twa[clave] !== nombreCortoMarca) {
-      errores.push(`android/twa-manifest.json: "${clave}" es "${twa[clave] ?? ''}" y debe ser "${nombreMarca}".`);
+      errores.push(
+        `android/twa-manifest.json: "${clave}" es "${twa[clave] ?? ''}" y debe ser "${nombreMarca}".`,
+      );
     }
   }
 } catch (error) {
@@ -64,11 +66,25 @@ try {
 }
 
 // 2c. El servidor usa la misma marca (backend/src/main/java/pe/barberturno/common/config/Marca.java).
-const rutaMarcaServidor = join(raizFrontend, '..', 'backend', 'src', 'main', 'java', 'pe', 'barberturno', 'common', 'config', 'Marca.java');
+const rutaMarcaServidor = join(
+  raizFrontend,
+  '..',
+  'backend',
+  'src',
+  'main',
+  'java',
+  'pe',
+  'barberturno',
+  'common',
+  'config',
+  'Marca.java',
+);
 try {
   const servidor = /NOMBRE\s*=\s*"([^"]+)"/.exec(readFileSync(rutaMarcaServidor, 'utf8'));
   if (!servidor || servidor[1] !== nombreMarca) {
-    errores.push(`Marca.java: NOMBRE es "${servidor ? servidor[1] : ''}" y debe ser "${nombreMarca}".`);
+    errores.push(
+      `Marca.java: NOMBRE es "${servidor ? servidor[1] : ''}" y debe ser "${nombreMarca}".`,
+    );
   }
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;

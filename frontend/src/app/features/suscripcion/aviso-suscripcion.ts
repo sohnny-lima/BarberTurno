@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SuscripcionApi } from '../../core/api/suscripcion-api';
@@ -91,8 +98,7 @@ export class AvisoSuscripcion {
   }
 
   texto(plan: SuscripcionDto) {
-    if (plan.estado === 'EN_PRUEBA')
-      return `Su prueba termina en ${plan.diasRestantes ?? 0} días.`;
+    if (plan.estado === 'EN_PRUEBA') return `Su prueba termina en ${plan.diasRestantes ?? 0} días.`;
     if (plan.estado === 'ACTIVA')
       return `Su mensualidad vence en ${plan.diasRestantes ?? 0} días; renueve para no pasar a solo lectura.`;
     if (plan.estado === 'EN_GRACIA') return 'Hay un pago pendiente de confirmación.';

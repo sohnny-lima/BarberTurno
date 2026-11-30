@@ -4,8 +4,7 @@ export const routes: Routes = [
   // Web de ventas (V2-DA-149): cabecera y pie propios, fuera del armazón del panel.
   {
     path: 'para-barberias',
-    loadComponent: () =>
-      import('./features/comercial/para-barberias').then((m) => m.ParaBarberias),
+    loadComponent: () => import('./features/comercial/para-barberias').then((m) => m.ParaBarberias),
   },
   {
     path: 'registro-negocio',

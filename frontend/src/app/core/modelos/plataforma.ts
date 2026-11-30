@@ -15,7 +15,9 @@ export interface CrearNegocioDto {
   slug: string;
   correoPropietario: string;
 }
-export interface NegocioCreadoDto
-  extends Omit<NegocioPlataformaDto, 'plan' | 'estadoSuscripcion' | 'vence'> {
+export interface NegocioCreadoDto extends Omit<
+  NegocioPlataformaDto,
+  'plan' | 'estadoSuscripcion' | 'vence'
+> {
   enlaceInvitacion: string;
 }
