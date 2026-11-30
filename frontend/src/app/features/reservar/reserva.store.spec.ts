@@ -584,6 +584,9 @@ describe('Store de reserva guiada', () => {
       .flush({ detail: 'Servicio no disponible' }, { status: 503, statusText: 'Unavailable' });
     expect(store.errorConsulta()).toBe(true);
     expect(store.mensaje()).toBe('Servicio no disponible');
+    // Cualquier otro mensaje posterior (p. ej., referencia de reprogramación inválida) no hereda el indicador.
+    store.mensaje.set('La referencia de la reserva no es válida.');
+    expect(store.errorConsulta()).toBe(false);
   });
   it('el límite activo presenta el detalle y habilita el enlace a Mis citas', () => {
     seleccion();

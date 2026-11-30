@@ -72,8 +72,15 @@ export class ReservaStore {
   readonly cargando = signal(false);
   /** Verdadero cuando el catálogo de esta inicialización llegó sin error (aunque venga vacío). */
   readonly catalogoListo = signal(false);
-  /** El mensaje actual viene de un fallo al consultar las horas libres (no de un rechazo al reservar). */
-  readonly errorConsulta = signal(false);
+  /** Mensaje que produjo el último fallo al consultar las horas libres. */
+  private readonly mensajeConsulta = signal<string | null>(null);
+  /**
+   * El mensaje visible es el de un fallo al consultar las horas libres (no un rechazo al reservar ni
+   * otro aviso). Derivado: cualquier mensaje posterior distinto lo desactiva sin depender de cada camino.
+   */
+  readonly errorConsulta = computed(
+    () => !!this.mensaje() && this.mensaje() === this.mensajeConsulta(),
+  );
   readonly consultando = signal(false);
   readonly enviando = signal(false);
   readonly necesitaAlta = signal(false);
@@ -113,7 +120,7 @@ export class ReservaStore {
         switchMap((id) => {
           this.cargando.set(true);
           this.catalogoListo.set(false);
-          this.errorConsulta.set(false);
+          this.mensajeConsulta.set(null);
           this.mensaje.set('');
           this.reserva.set(null);
           this.servicioId.set(null);
@@ -168,7 +175,7 @@ export class ReservaStore {
           const servicioId = this.servicioId();
           if (servicioId === null || this.cargando()) return EMPTY;
           this.consultando.set(true);
-          this.errorConsulta.set(false);
+          this.mensajeConsulta.set(null);
           return this.disponibilidadApi
             .consultar({
               servicioId,
@@ -180,7 +187,7 @@ export class ReservaStore {
               takeUntil(this.negocio.cambios$),
               catchError((error: HttpErrorResponse) => {
                 this.mostrarError(error);
-                this.errorConsulta.set(true);
+                this.mensajeConsulta.set(this.mensaje());
                 return EMPTY;
               }),
               finalize(() => this.consultando.set(false)),
@@ -417,7 +424,7 @@ export class ReservaStore {
   }
   private vaciar() {
     this.catalogoListo.set(false);
-    this.errorConsulta.set(false);
+    this.mensajeConsulta.set(null);
     this.servicios.set([]);
     this.barberos.set([]);
     this.servicioId.set(null);
@@ -444,7 +451,7 @@ export class ReservaStore {
   }
   private mostrarError(error: HttpErrorResponse) {
     marcarPresentado(error);
-    this.errorConsulta.set(false);
+    this.mensajeConsulta.set(null);
     const problema = error.error as Partial<ProblemDetail> | null;
     this.mensaje.set(
       problema?.detail ||
