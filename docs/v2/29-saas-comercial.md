@@ -256,7 +256,7 @@ Culqi: blog de KOM (2025) y tarifario oficial en PDF (<https://www.culqi.com/sta
 Todos los bloques hechos e integrados en `tarea/V2-SAAS-plataforma` (sin push ni merge a `main`). Copilot agotó su cuota mensual a mitad de S1: Claude completó S1 y corrigió S5; las revisiones que tocaban a Copilot pasaron a Codex. `verify` 4286/0, E2E 124/124, frontend 831/831. Evidencias: [`pruebas/v2-saas/`](pruebas/v2-saas/README.md).
 
 ## 13. Pendientes del responsable
-- **D-SAAS-1** Nombre definitivo (§9.1) y búsqueda en INDECOPI.
+- **D-SAAS-1** ~~Nombre definitivo~~ **BarberIA (30/11/2026, V2-DA-164)**; queda la búsqueda y el registro en INDECOPI.
 - **D-SAAS-2** Dominio y alojamiento de la web comercial; canales de contacto (correo y WhatsApp de la plataforma).
 - **D-SAAS-3** Cuenta de cobro (Yape/Plin/transferencia), comprobantes SUNAT de la plataforma, IGV incluido o no.
 - **D-SAAS-4** Términos de servicio y política de privacidad definitivos (el borrador de `/terminos` no es asesoría legal).
@@ -280,6 +280,7 @@ Todos los bloques hechos e integrados en `tarea/V2-SAAS-plataforma` (sin push ni
 - **V2-DA-149** Web de ventas en `/para-barberias`; `/` y `/n/{slug}` no cambian.
 - **V2-DA-150** Marca provisional «Turnofino», identificada como provisional, en una configuración central.
 - **V2-DA-151** Se cambia el nombre visible; los identificadores técnicos (paquete TWA, `start_url`, bases, paquetes Java) se conservan.
+- **V2-DA-164** (30/11/2026) Marca definitiva **BarberIA** en `MARCA`/`Marca.NOMBRE`, isotipo «B» de trazo (Zinc 950 + Zinc 50), iconos PWA/TWA regenerados, correo de recuperación con la marca; sin anunciar IA; identificadores técnicos sin cambios; TWA 1.1.0 (código 2) con la misma clave.
 - **V2-DA-152** Piloto Elegant/Kusi solo local, con datos ficticios identificados y modalidad `PILOTO`.
 - **V2-DA-153** (29/11, S1) Disparador de suscripción inicial `PILOTO` en V121 en lugar de insertarla en cada camino de creación; motivo: un negocio sin fila haría fallar el filtro de suscripción y la demo, el piloto y 15 fixtures creaban negocios por SQL.
 - **V2-DA-154** (29/11, S1) La plataforma rechaza registrar pagos del plan Pro mientras rija V2-DA-142 (409 `CONFLICTO`); los negocios piloto conservan `PRO`.

@@ -1,5 +1,7 @@
 # V2-SAAS · Propuestas de nombre para la plataforma
 
+> **Decisión (30/11/2026):** el responsable eligió **BarberIA** (fuera de esta lista), con la descripción «Plataforma de reservas y gestión para barberías», el eslogan «Tu barbería, en orden.», el título «Más citas. Menos desorden.» y el texto «Organiza tu agenda, administra tu equipo y permite que tus clientes reserven online.». Se aplicó en web, paneles, reservas, correo, metadatos, isotipo «B», iconos, PWA y TWA (V2-DA-164). La búsqueda en INDECOPI y el registro de la marca siguen pendientes del responsable; la «IA» del nombre **no** anuncia una función de inteligencia artificial (el asistente de WhatsApp no está en producción).
+
 > 29/11/2026 · Encargo del responsable: diez nombres cortos, fáciles de pronunciar y escribir en español, válidos para web y aplicación, que representen una plataforma para muchas barberías (sin confundirse con Barbería Elegant ni Barbería Kusi) y distintos de TotalBarber. **«Turnofino» sigue siendo provisional y no está aprobado. No se ha comprado ningún dominio ni cambiado la marca de forma definitiva** (V2-DA-150).
 
 ## 1. Método y límites
