@@ -66,7 +66,7 @@ Toda sentencia de borrado o inserción lleva `WHERE negocio_id = :id` o el id de
 
 ### 2.7 Procedimiento (responsable)
 1. Exportar desde la plataforma: `GET /api/plataforma/negocios/{id}/exportacion` (descarga JSON; guardarlo fuera del servidor, contiene datos personales de clientes).
-2. Para recuperar: **suspender el negocio** en la plataforma (bloquea sus escrituras), y en un proceso aparte con las variables de producción: `java -jar barberturno.jar --spring.profiles.active=prod,restauracion --spring.main.web-application-type=none --barberturno.restauracion.archivo=RUTA --barberturno.restauracion.confirmar-slug=SLUG`. Termina con código 0 y los recuentos por tabla, o 1 sin cambios.
+2. Para recuperar: **suspender el negocio** en la plataforma (bloquea sus escrituras), y en un proceso aparte con las variables de producción: `java -jar barberturno.jar --spring.profiles.active=prod,restauracion --barberturno.restauracion.archivo=RUTA --barberturno.restauracion.confirmar-slug=SLUG` (el perfil `restauracion`, el último, liga el servidor a 127.0.0.1 en un puerto libre, sin tareas programadas ni administrador inicial; revisión Codex 180). Termina con código 0 y los recuentos por tabla, o 1 sin cambios.
 3. Reactivar el negocio en la plataforma.
 
 ## 3. Pruebas exigidas

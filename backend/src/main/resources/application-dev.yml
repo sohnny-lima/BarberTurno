@@ -28,6 +28,13 @@ barberturno:
   seguridad:
     jwt-secret: ${BT_JWT_SECRET:}
     cookie-secure: ${BT_COOKIE_SECURE:false}
+    # Desarrollo y E2E registran muchas cuentas desde 127.0.0.1; producción usa los límites de V2-DA-155.
+    limite-registro:
+      ip-15min: 10000
+      ip-24h: 10000
+      correo-1h: 10000
+      global-1h: 10000
+      cuenta-24h: 10000
   # V2-REAL (18/11/2026): mismo texto que producción y enlace al aviso de la propia aplicación (V2-DA-117).
   # En prod no hay valor por defecto y la aplicación no arranca sin él.
   whatsapp:
