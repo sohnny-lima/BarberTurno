@@ -1,10 +1,27 @@
 # BarberTurno — Plan de tareas de implementación
 
-> V2-UX2 · Encargo 189: **En curso** (30/11/2026), en
-> `tarea/V2-UX2-pulido`, base `a286571`. Revisión visual de las 66 capturas
-> de V2-UX a 390/1440 px y de `/para-barberias`; hasta diez correcciones
-> verificables de presentación. Sin backend, cambios de contratos, permisos,
-> integraciones ni registro de dueños. Sin merge, push ni despliegue.
+> V2-UX2 · Encargo 189: **Hecha en local; pendiente de revisión** (30/11/2026),
+> en `tarea/V2-UX2-pulido`, base `a286571`. Revisadas las 66 capturas y la web
+> comercial; ocho correcciones de presentación: foco Material único de 3 px,
+> títulos breves en barra móvil, foto de reserva compacta, separación de secciones
+> de Configuración, chips y herramientas de Equipo, usted en el vínculo del
+> barbero y retirada de promesas comerciales de funciones inexistentes.
+> Commits: `52eefc2b4d6a6ea9cde1aa1fbe1f2765ebd3a889`,
+> `58fd7150959ea1ff42adc68f173e949ede55dbc0`. Lint, formato y build correctos
+> (523,09 kB, sin avisos); unitarias **861/861 en 85 archivos**. Comprobación
+> local con HTTP ficticio: 16 vistas a 390×844/1440×900, **0 desbordes,
+> 0 errores de página y 0 infracciones axe**; 22 PNG y mediciones conservados.
+> Evidencia y notas de cierre: [v2-ux2-189.md](pruebas/v2-ux2-189.md).
+> Decisiones menores: título de barra opcional con h1 completo; el grid controla
+> los espacios de Configuración; foco en el borde Material, sin anillo interior.
+> Hallazgos: capturas de pasos/carga que deben repetirse; CTA de alta comercial
+> durante carga/error del catálogo (sin tocar por veto del encargo); ayudas
+> técnicas de Configuración pendientes de lenguaje. Sin deuda funcional nueva.
+> Cierre documental por asunto `docs: cerrar revisión visual y evidencias del encargo 189 [V2-UX2]`
+> (hash propio en informe final). **Merge: ninguno**, por instrucción expresa.
+> Sin backend, cambios de contrato, permisos, integraciones, registro de dueños,
+> documentos protegidos, Azure, `.local/`, push o publicación. Sin procesos
+> propios ni worktrees nuevos. README y Javadoc no requieren cambios.
 
 > V2-REAL · Encargos 165/165b/165c: **En curso** (18/11/2026), en
 > `tarea/V2-REAL-bot-mensajes`, base `a75ef1e` de `tarea/V2-REAL-apk-version`.

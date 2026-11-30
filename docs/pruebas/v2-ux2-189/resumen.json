@@ -1,0 +1,1083 @@
+{
+  "results": [
+    {
+      "name": "reserva",
+      "width": 390,
+      "path": "/n/prueba/reservar",
+      "overflow": false,
+      "photo": {
+        "x": 16,
+        "y": 224.59375,
+        "w": 358,
+        "h": 64
+      },
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 358,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 326,
+          "h": 48
+        },
+        {
+          "w": 175.5625,
+          "h": 48
+        },
+        {
+          "w": 174.4375,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "Corte clásico",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "Corte degradado",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "radio",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "radio",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "",
+          "w": 298,
+          "h": 24
+        },
+        {
+          "text": "Open calendar",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "¿Tiene una barbería?",
+          "w": 121.65625,
+          "h": 15
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "comercial",
+      "width": 390,
+      "path": "/para-barberias",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 156.296875,
+          "h": 48
+        },
+        {
+          "w": 104.828125,
+          "h": 48
+        },
+        {
+          "w": 354,
+          "h": 48
+        }
+      ],
+      "targets": [],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "servicio-dialogo",
+      "width": 390,
+      "path": "/n/prueba/admin/servicios",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "Servicios Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [],
+      "chip": null,
+      "toggle": {
+        "x": 16,
+        "y": 223,
+        "w": 168.28125,
+        "h": 32
+      },
+      "focus": {
+        "innerOutline": "none",
+        "fieldBorder": "3px",
+        "active": true
+      },
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 358,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 94.09375,
+          "h": 48
+        },
+        {
+          "w": 89.484375,
+          "h": 48
+        },
+        {
+          "w": 122.078125,
+          "h": 48
+        },
+        {
+          "w": 89.484375,
+          "h": 48
+        },
+        {
+          "w": 122.078125,
+          "h": 48
+        },
+        {
+          "w": 85.59375,
+          "h": 48
+        },
+        {
+          "w": 302,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        },
+        {
+          "text": "text",
+          "w": 278,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 278,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 278,
+          "h": 24
+        }
+      ],
+      "formError": [
+        "Este campo es obligatorio."
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "configuracion",
+      "width": 390,
+      "path": "/n/prueba/configuracion",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "Configuración Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [
+        {
+          "top": 129,
+          "bottom": 367,
+          "margin": "0px"
+        },
+        {
+          "top": 391,
+          "bottom": 1081,
+          "margin": "0px"
+        }
+      ],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 358,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "text",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 292,
+          "h": 24
+        },
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "equipo",
+      "width": 390,
+      "path": "/n/prueba/equipo",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "Equipo Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [],
+      "chip": {
+        "x": 292.921875,
+        "y": 258,
+        "w": 64.078125,
+        "h": 26
+      },
+      "toggle": {
+        "x": 197.796875,
+        "y": 193,
+        "w": 176.203125,
+        "h": 32
+      },
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 358,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 128.59375,
+          "h": 48
+        },
+        {
+          "w": 176.40625,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "reportes",
+      "width": 390,
+      "path": "/n/prueba/admin/reportes",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "Reportes Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 356,
+          "h": 48
+        },
+        {
+          "w": 324,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "date",
+          "w": 292,
+          "h": 16
+        },
+        {
+          "text": "date",
+          "w": 292,
+          "h": 16
+        },
+        {
+          "text": "Primera página",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Página anterior",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Página siguiente",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Última página",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bandeja",
+      "width": 390,
+      "path": "/n/prueba/whatsapp",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "WhatsApp Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 356,
+          "h": 48
+        }
+      ],
+      "targets": [],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "barbero",
+      "width": 390,
+      "path": "/n/prueba/agenda",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": {
+        "text": "Agenda Barbería Ficticia",
+        "fits": true
+      },
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 42,
+          "h": 48
+        },
+        {
+          "w": 42,
+          "h": 48
+        },
+        {
+          "w": 76.453125,
+          "h": 48
+        },
+        {
+          "w": 324,
+          "h": 48
+        },
+        {
+          "w": 324,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "date",
+          "w": 135.546875,
+          "h": 16
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "reserva",
+      "width": 1440,
+      "path": "/n/prueba/reservar",
+      "overflow": false,
+      "photo": {
+        "x": 241,
+        "y": 300.796875,
+        "w": 654,
+        "h": 150
+      },
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 173.640625,
+          "h": 48
+        },
+        {
+          "w": 172.5,
+          "h": 48
+        },
+        {
+          "w": 238,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "Corte clásico",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "Corte degradado",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "radio",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "radio",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "text": "",
+          "w": 546,
+          "h": 24
+        },
+        {
+          "text": "Open calendar",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "¿Tiene una barbería?",
+          "w": 121.65625,
+          "h": 15
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "comercial",
+      "width": 1440,
+      "path": "/para-barberias",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 156.296875,
+          "h": 48
+        },
+        {
+          "w": 104.828125,
+          "h": 48
+        },
+        {
+          "w": 188.046875,
+          "h": 48
+        }
+      ],
+      "targets": [],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "servicio-dialogo",
+      "width": 1440,
+      "path": "/n/prueba/admin/servicios",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": {
+        "x": 312,
+        "y": 176,
+        "w": 168.28125,
+        "h": 32
+      },
+      "focus": {
+        "innerOutline": "none",
+        "fieldBorder": "3px",
+        "active": true
+      },
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 151.375,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 94.09375,
+          "h": 48
+        },
+        {
+          "w": 89.484375,
+          "h": 48
+        },
+        {
+          "w": 122.078125,
+          "h": 48
+        },
+        {
+          "w": 89.484375,
+          "h": 48
+        },
+        {
+          "w": 122.078125,
+          "h": 48
+        },
+        {
+          "w": 85.59375,
+          "h": 48
+        },
+        {
+          "w": 162.328125,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        },
+        {
+          "text": "text",
+          "w": 440,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 440,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 440,
+          "h": 24
+        }
+      ],
+      "formError": [
+        "Este campo es obligatorio."
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "configuracion",
+      "width": 1440,
+      "path": "/n/prueba/configuracion",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [
+        {
+          "top": 170,
+          "bottom": 424,
+          "margin": "0px"
+        },
+        {
+          "top": 448,
+          "bottom": 890,
+          "margin": "0px"
+        }
+      ],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 204.375,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "text",
+          "w": 998,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 471,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 471,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 471,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 471,
+          "h": 24
+        },
+        {
+          "text": "number",
+          "w": 471,
+          "h": 24
+        },
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "equipo",
+      "width": 1440,
+      "path": "/n/prueba/equipo",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": {
+        "x": 804.0625,
+        "y": 300,
+        "w": 64.078125,
+        "h": 26
+      },
+      "toggle": {
+        "x": 1215.796875,
+        "y": 170,
+        "w": 176.203125,
+        "h": 32
+      },
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 92.65625,
+          "h": 48
+        },
+        {
+          "w": 52,
+          "h": 48
+        },
+        {
+          "w": 128.59375,
+          "h": 48
+        },
+        {
+          "w": 176.40625,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "button",
+          "w": 52,
+          "h": 32
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "reportes",
+      "width": 1440,
+      "path": "/n/prueba/admin/reportes",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 159.421875,
+          "h": 48
+        },
+        {
+          "w": 97.390625,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        },
+        {
+          "w": 48,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "date",
+          "w": 213.5,
+          "h": 16
+        },
+        {
+          "text": "date",
+          "w": 213.5,
+          "h": 16
+        },
+        {
+          "text": "Primera página",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Página anterior",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Página siguiente",
+          "w": 40,
+          "h": 40
+        },
+        {
+          "text": "Última página",
+          "w": 40,
+          "h": 40
+        }
+      ],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "bandeja",
+      "width": 1440,
+      "path": "/n/prueba/whatsapp",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 118.09375,
+          "h": 48
+        }
+      ],
+      "targets": [],
+      "errors": [],
+      "axe": []
+    },
+    {
+      "name": "barbero",
+      "width": 1440,
+      "path": "/n/prueba/agenda",
+      "overflow": false,
+      "photo": null,
+      "firstService": null,
+      "title": null,
+      "sections": [],
+      "chip": null,
+      "toggle": null,
+      "focus": null,
+      "touchAreas": [
+        {
+          "w": 165.15625,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 44,
+          "h": 48
+        },
+        {
+          "w": 42,
+          "h": 48
+        },
+        {
+          "w": 42,
+          "h": 48
+        },
+        {
+          "w": 76.453125,
+          "h": 48
+        },
+        {
+          "w": 94.09375,
+          "h": 48
+        },
+        {
+          "w": 155.546875,
+          "h": 48
+        },
+        {
+          "w": 145.015625,
+          "h": 48
+        }
+      ],
+      "targets": [
+        {
+          "text": "date",
+          "w": 160,
+          "h": 16
+        }
+      ],
+      "errors": [],
+      "axe": []
+    }
+  ],
+  "unknown": []
+}
