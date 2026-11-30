@@ -1,0 +1,67 @@
+[
+  {
+    "archivo": "01-web-comercial-escritorio.png",
+    "url": "/para-barberias",
+    "desborde": false
+  },
+  {
+    "archivo": "02-inicio-buscar-barberia-escritorio.png",
+    "url": "/",
+    "desborde": false
+  },
+  {
+    "archivo": "03-ingresar-escritorio.png",
+    "url": "/ingresar",
+    "desborde": false
+  },
+  {
+    "archivo": "04-alta-de-duenos-escritorio.png",
+    "url": "/registro-negocio",
+    "desborde": false
+  },
+  {
+    "archivo": "05-recuperar-sin-correo-escritorio.png",
+    "url": "/recuperar",
+    "desborde": false
+  },
+  {
+    "archivo": "06-terminos-escritorio.png",
+    "url": "/terminos",
+    "desborde": false
+  },
+  {
+    "archivo": "01-web-comercial-celular.png",
+    "url": "/para-barberias",
+    "desborde": false
+  },
+  {
+    "archivo": "02-inicio-buscar-barberia-celular.png",
+    "url": "/",
+    "desborde": false
+  },
+  {
+    "archivo": "03-ingresar-celular.png",
+    "url": "/ingresar",
+    "desborde": false
+  },
+  {
+    "archivo": "04-alta-de-duenos-celular.png",
+    "url": "/registro-negocio",
+    "desborde": false
+  },
+  {
+    "archivo": "05-recuperar-sin-correo-celular.png",
+    "url": "/recuperar",
+    "desborde": false
+  },
+  {
+    "archivo": "06-terminos-celular.png",
+    "url": "/terminos",
+    "desborde": false
+  },
+  {
+    "archivo": "07-plataforma-escritorio.png",
+    "url": "/plataforma/negocios",
+    "desborde": false
+  }
+]
