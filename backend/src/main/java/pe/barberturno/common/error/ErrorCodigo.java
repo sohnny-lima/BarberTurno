@@ -153,6 +153,10 @@ public enum ErrorCodigo {
      */
     ERROR_INTERNO(500, "Error interno"),
     /**
+     * Demasiados intentos de registro en la ventana vigente; respuesta HTTP 429 con {@code Retry-After} (V2-DA-155).
+     */
+    DEMASIADOS_INTENTOS(429, "Demasiados intentos"),
+    /**
      * Recurso ocupado; respuesta HTTP 503 según catálogo §6.2.
      */
     RECURSO_OCUPADO(503, "Recurso ocupado");
