@@ -2,10 +2,16 @@
   <app-cabecera-pagina
     class="titulo-marca"
     titulo="Recuperar acceso"
-    subtitulo="Le enviaremos un enlace para crear una contraseña nueva."
+    [subtitulo]="
+      disponible() === true
+        ? 'Le enviaremos un enlace para crear una contraseña nueva.'
+        : 'Recupere el acceso a su cuenta.'
+    "
     [ocultarEnMovil]="false"
   />
-  @if (disponible() === false) {
+  @if (disponible() === null) {
+    <p class="mensaje-recuperacion" role="status">Comprobando las opciones de recuperación…</p>
+  } @else if (disponible() === false) {
     <p class="mensaje-recuperacion" role="status">
       La recuperación de contraseña por correo todavía no está disponible. Pida a la administración
       de su barbería que le asigne una contraseña temporal.

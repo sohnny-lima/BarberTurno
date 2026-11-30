@@ -70,4 +70,18 @@ describe('Recuperar acceso', () => {
     );
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });
+  it('mientras se consulta el servidor no muestra el formulario ni envía nada', () => {
+    TestBed.configureTestingModule({
+      imports: [Recuperar],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Recuperar);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Le enviaremos un enlace');
+    fixture.componentInstance.formulario.controls.correo.setValue('cliente@ejemplo.test');
+    fixture.componentInstance.enviar();
+    TestBed.inject(HttpTestingController).expectNone('/api/auth/recuperacion');
+    proveedores(false);
+  });
 });
