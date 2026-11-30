@@ -66,7 +66,8 @@ export class Recuperar implements OnInit {
   }
 
   enviar() {
-    if (this.cargando() || this.solicitado()) return;
+    // Sin proveedor de correo confirmado no se solicita nada (revisión Codex 183).
+    if (this.disponible() !== true || this.cargando() || this.solicitado()) return;
     this.formulario.markAllAsTouched();
     if (this.formulario.invalid) return;
     this.cargando.set(true);
