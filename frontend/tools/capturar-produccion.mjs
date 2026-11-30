@@ -16,8 +16,14 @@ const navegador = await chromium.launch();
 async function capturar(p, nombre, completa = true) {
   await p.waitForLoadState('networkidle').catch(() => {});
   await p.waitForTimeout(600);
-  const desborde = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  await p.screenshot({ path: join(DESTINO, `${nombre}.png`), fullPage: completa, animations: 'disabled' });
+  const desborde = await p.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
+  await p.screenshot({
+    path: join(DESTINO, `${nombre}.png`),
+    fullPage: completa,
+    animations: 'disabled',
+  });
   resumen.push({ archivo: `${nombre}.png`, url: p.url().replace(BASE, ''), desborde });
 }
 
@@ -25,7 +31,12 @@ for (const [tamano, viewport] of [
   ['escritorio', { width: 1440, height: 900 }],
   ['celular', { width: 390, height: 844 }],
 ]) {
-  const c = await navegador.newContext({ viewport, locale: 'es-PE', timezoneId: 'America/Lima', reducedMotion: 'reduce' });
+  const c = await navegador.newContext({
+    viewport,
+    locale: 'es-PE',
+    timezoneId: 'America/Lima',
+    reducedMotion: 'reduce',
+  });
   const p = await c.newPage();
   for (const [ruta, nombre] of [
     ['/para-barberias', '01-web-comercial'],
@@ -41,7 +52,11 @@ for (const [tamano, viewport] of [
   await c.close();
 }
 {
-  const c = await navegador.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-PE', timezoneId: 'America/Lima' });
+  const c = await navegador.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: 'es-PE',
+    timezoneId: 'America/Lima',
+  });
   const p = await c.newPage();
   await p.goto(`${BASE}/ingresar`);
   await p.getByLabel('Correo').fill('plataforma-demo@ejemplo.test');
@@ -54,4 +69,11 @@ for (const [tamano, viewport] of [
 }
 await navegador.close();
 writeFileSync(join(DESTINO, 'resumen.json'), JSON.stringify(resumen, null, 2));
-console.log(`Capturas: ${resumen.length}; con desborde: ${resumen.filter((r) => r.desborde).map((r) => r.archivo).join(', ') || 'ninguna'}`);
+console.log(
+  `Capturas: ${resumen.length}; con desborde: ${
+    resumen
+      .filter((r) => r.desborde)
+      .map((r) => r.archivo)
+      .join(', ') || 'ninguna'
+  }`,
+);
