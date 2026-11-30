@@ -202,6 +202,10 @@ describe('Ingreso desde la reserva guiada', () => {
     });
     const fixture = TestBed.createComponent(Ingresar);
     fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .match('/api/auth/proveedores')
+      .forEach((p) => p.flush({ google: false, recuperacionCorreo: true }));
+    fixture.detectChanges();
     const enlace = fixture.nativeElement.querySelector(
       'a[href^="/recuperar"]',
     ) as HTMLAnchorElement;
@@ -210,5 +214,26 @@ describe('Ingreso desde la reserva guiada', () => {
     fixture.componentInstance.formulario.controls.correo.setValue('cliente@ejemplo.test');
     fixture.detectChanges();
     expect(new URL(enlace.href).searchParams.get('correo')).toBe('cliente@ejemplo.test');
+  });
+  it('sin proveedor de correo no ofrece la recuperación de contraseña', () => {
+    TestBed.configureTestingModule({
+      imports: [Ingresar],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(Ingresar);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .match('/api/auth/proveedores')
+      .forEach((p) => p.flush({ google: false, recuperacionCorreo: false }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href^="/recuperar"]')).toBeNull();
   });
 });

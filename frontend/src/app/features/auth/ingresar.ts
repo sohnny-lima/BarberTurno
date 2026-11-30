@@ -10,7 +10,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,6 +21,7 @@ import { NegocioPublicoApi } from '../../core/api/negocio-publico-api';
 import { SesionService } from '../../core/auth/sesion-service';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
 import { BotonGoogle } from './boton-google';
+import { ProveedoresAutenticacion } from '../../core/auth/proveedores-autenticacion';
 
 @Component({
   selector: 'app-ingresar',
@@ -45,6 +46,13 @@ export class Ingresar implements OnInit {
   private readonly negocioPublico = inject(NegocioPublicoApi);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  /** La recuperación por correo solo se ofrece si el servidor tiene un proveedor de correo configurado. */
+  readonly recuperacionDisponible = toSignal(
+    inject(ProveedoresAutenticacion)
+      .consultar()
+      .pipe(map((p) => p.recuperacionCorreo === true)),
+    { initialValue: false },
+  );
   readonly returnUrl = inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl');
   readonly returnUrlValidado = this.validarRetorno(this.returnUrl);
   readonly urlVolverReserva = this.reservaDeRetorno();

@@ -5,7 +5,15 @@
     subtitulo="Le enviaremos un enlace para crear una contraseña nueva."
     [ocultarEnMovil]="false"
   />
-  @if (solicitado()) {
+  @if (disponible() === false) {
+    <p class="mensaje-recuperacion" role="status">
+      La recuperación de contraseña por correo todavía no está disponible. Pida a la administración
+      de su barbería que le asigne una contraseña temporal.
+    </p>
+    <div class="acciones-formulario">
+      <a mat-flat-button routerLink="/ingresar">Volver a ingresar</a>
+    </div>
+  } @else if (solicitado()) {
     <p class="mensaje-recuperacion" role="status">
       Si ese correo tiene una cuenta, le enviamos un enlace para crear una contraseña nueva. Revise
       también el correo no deseado. El enlace vence en 30 minutos.

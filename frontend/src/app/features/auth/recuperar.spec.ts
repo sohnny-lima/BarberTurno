@@ -6,6 +6,10 @@ import { Recuperar } from './recuperar';
 
 describe('Recuperar acceso', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+  const proveedores = (recuperacionCorreo: boolean) =>
+    TestBed.inject(HttpTestingController)
+      .match('/api/auth/proveedores')
+      .forEach((p) => p.flush({ google: false, recuperacionCorreo }));
 
   it('prefill correo desde el query param y presenta siempre el mensaje neutral tras 202', () => {
     TestBed.configureTestingModule({
@@ -23,6 +27,8 @@ describe('Recuperar acceso', () => {
       ],
     });
     const fixture = TestBed.createComponent(Recuperar);
+    fixture.detectChanges();
+    proveedores(true);
     fixture.detectChanges();
     expect(fixture.componentInstance.formulario.controls.correo.value).toBe('cliente@ejemplo.test');
     fixture.componentInstance.enviar();
@@ -43,9 +49,25 @@ describe('Recuperar acceso', () => {
     });
     const fixture = TestBed.createComponent(Recuperar);
     fixture.detectChanges();
+    proveedores(true);
+    fixture.detectChanges();
     fixture.componentInstance.formulario.controls.correo.setValue('correo-invalido');
     fixture.componentInstance.enviar();
     TestBed.inject(HttpTestingController).expectNone('/api/auth/recuperacion');
     expect(fixture.componentInstance.formulario.invalid).toBe(true);
+  });
+  it('sin proveedor de correo explica que no está disponible y no muestra el formulario', () => {
+    TestBed.configureTestingModule({
+      imports: [Recuperar],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(Recuperar);
+    fixture.detectChanges();
+    proveedores(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'La recuperación de contraseña por correo todavía no está disponible.',
+    );
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });
 });
