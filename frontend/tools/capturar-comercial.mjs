@@ -14,15 +14,28 @@ const navegador = await chromium.launch();
 const tamanos = [];
 
 async function contexto(ancho, alto) {
-  return navegador.newContext({ viewport: { width: ancho, height: alto }, locale: 'es-PE',
-    timezoneId: 'America/Lima', reducedMotion: 'reduce' });
+  return navegador.newContext({
+    viewport: { width: ancho, height: alto },
+    locale: 'es-PE',
+    timezoneId: 'America/Lima',
+    reducedMotion: 'reduce',
+  });
 }
 async function guardar(pagina, archivo, completa) {
   await pagina.waitForLoadState('networkidle').catch(() => {});
   await pagina.waitForTimeout(500);
-  await pagina.screenshot({ path: join(DESTINO, archivo), fullPage: completa, animations: 'disabled' });
-  const dim = await pagina.evaluate((c) => c ? [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
-    : [window.innerWidth, window.innerHeight], completa);
+  await pagina.screenshot({
+    path: join(DESTINO, archivo),
+    fullPage: completa,
+    animations: 'disabled',
+  });
+  const dim = await pagina.evaluate(
+    (c) =>
+      c
+        ? [document.documentElement.scrollWidth, document.documentElement.scrollHeight]
+        : [window.innerWidth, window.innerHeight],
+    completa,
+  );
   tamanos.push(`${archivo} ${dim[0]}x${dim[1]}`);
 }
 
@@ -41,9 +54,17 @@ async function guardar(pagina, archivo, completa) {
   await guardar(p, 'agenda-semana.png', true);
 
   // Detalle: se abre una cita de la propia semana (la vista de día de hoy puede no tener citas).
-  await p.locator('app-agenda [data-codigo]').filter({ visible: true }).first().waitFor({ timeout: 10000 });
+  await p
+    .locator('app-agenda [data-codigo]')
+    .filter({ visible: true })
+    .first()
+    .waitFor({ timeout: 10000 });
   await p.waitForTimeout(800);
-  await p.locator('app-agenda [data-codigo]').filter({ visible: true }).first().click({ timeout: 10000 });
+  await p
+    .locator('app-agenda [data-codigo]')
+    .filter({ visible: true })
+    .first()
+    .click({ timeout: 10000 });
   await p.locator('[data-detalle-cita]').waitFor({ timeout: 8000 });
   await p.evaluate(() => window.scrollTo(0, 0));
   await guardar(p, 'agenda-detalle.png', false);
@@ -72,7 +93,11 @@ async function guardar(pagina, archivo, completa) {
   await p.getByRole('radio', { name: 'Corte clásico Elegant', exact: true }).check();
   await guardar(p, 'reserva-celular-servicio.png', false);
   await p.getByRole('button', { name: 'Elegir fecha y hora', exact: true }).click();
-  await p.locator('[data-franja]').first().waitFor({ timeout: 10000 }).catch(() => {});
+  await p
+    .locator('[data-franja]')
+    .first()
+    .waitFor({ timeout: 10000 })
+    .catch(() => {});
   await guardar(p, 'reserva-celular-dia-hora.png', false);
   await c.close();
 }

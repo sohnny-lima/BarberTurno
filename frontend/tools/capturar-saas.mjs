@@ -16,14 +16,25 @@ const resumen = [];
 
 const navegador = await chromium.launch();
 async function contexto(tamano) {
-  return navegador.newContext({ viewport: TAMANOS[tamano], locale: 'es-PE', timezoneId: 'America/Lima', reducedMotion: 'reduce' });
+  return navegador.newContext({
+    viewport: TAMANOS[tamano],
+    locale: 'es-PE',
+    timezoneId: 'America/Lima',
+    reducedMotion: 'reduce',
+  });
 }
 async function capturar(pagina, nombre, tamano, completa = true) {
   await pagina.waitForLoadState('networkidle').catch(() => {});
   await pagina.waitForTimeout(400);
-  const desborde = await pagina.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  const desborde = await pagina.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  );
   const archivo = `${nombre}-${tamano}.png`;
-  await pagina.screenshot({ path: join(DESTINO, archivo), fullPage: completa, animations: 'disabled' });
+  await pagina.screenshot({
+    path: join(DESTINO, archivo),
+    fullPage: completa,
+    animations: 'disabled',
+  });
   resumen.push({ archivo, url: pagina.url().replace(BASE, ''), desborde });
 }
 async function ingresar(pagina, correo) {
@@ -77,10 +88,33 @@ for (const tamano of ['escritorio', 'celular']) {
 
 // 3. Piloto: propietario de Elegant, persona compartida y plataforma.
 for (const [correo, rutas, prefijo] of [
-  ['propietario.elegant@ejemplo.test', ['/n/elegant/inicio', '/n/elegant/agenda', '/n/elegant/citas', '/n/elegant/clientes', '/n/elegant/plan', '/n/elegant/primeros-pasos'], '10-elegant-propietario'],
-  ['propietario.kusi@ejemplo.test', ['/n/kusi/inicio', '/n/kusi/agenda', '/n/kusi/plan'], '20-kusi-propietario'],
-  ['valeria.compartida@ejemplo.test', ['/negocios', '/n/elegant/agenda', '/n/kusi/agenda', '/n/kusi/equipo'], '30-valeria-compartida'],
-  ['diego.compartido@ejemplo.test', ['/negocios', '/n/elegant/mis-citas', '/n/kusi/mis-citas'], '40-diego-compartido'],
+  [
+    'propietario.elegant@ejemplo.test',
+    [
+      '/n/elegant/inicio',
+      '/n/elegant/agenda',
+      '/n/elegant/citas',
+      '/n/elegant/clientes',
+      '/n/elegant/plan',
+      '/n/elegant/primeros-pasos',
+    ],
+    '10-elegant-propietario',
+  ],
+  [
+    'propietario.kusi@ejemplo.test',
+    ['/n/kusi/inicio', '/n/kusi/agenda', '/n/kusi/plan'],
+    '20-kusi-propietario',
+  ],
+  [
+    'valeria.compartida@ejemplo.test',
+    ['/negocios', '/n/elegant/agenda', '/n/kusi/agenda', '/n/kusi/equipo'],
+    '30-valeria-compartida',
+  ],
+  [
+    'diego.compartido@ejemplo.test',
+    ['/negocios', '/n/elegant/mis-citas', '/n/kusi/mis-citas'],
+    '40-diego-compartido',
+  ],
 ]) {
   const c = await contexto('escritorio');
   const p = await c.newPage();
@@ -88,7 +122,11 @@ for (const [correo, rutas, prefijo] of [
   for (const ruta of rutas) {
     await p.goto(`${BASE}${ruta}`);
     await p.waitForTimeout(800);
-    await capturar(p, `${prefijo}-${ruta.split('/').filter(Boolean).slice(-1)[0]}-${ruta.split('/')[2] ?? 'cuenta'}`, 'escritorio');
+    await capturar(
+      p,
+      `${prefijo}-${ruta.split('/').filter(Boolean).slice(-1)[0]}-${ruta.split('/')[2] ?? 'cuenta'}`,
+      'escritorio',
+    );
   }
   await c.close();
 }
@@ -107,4 +145,11 @@ for (const [correo, rutas, prefijo] of [
 }
 await navegador.close();
 writeFileSync(join(DESTINO, 'resumen.json'), JSON.stringify(resumen, null, 2));
-console.log(`Capturas: ${resumen.length}; con desborde horizontal: ${resumen.filter((r) => r.desborde).map((r) => r.archivo).join(', ') || 'ninguna'}`);
+console.log(
+  `Capturas: ${resumen.length}; con desborde horizontal: ${
+    resumen
+      .filter((r) => r.desborde)
+      .map((r) => r.archivo)
+      .join(', ') || 'ninguna'
+  }`,
+);

@@ -238,7 +238,7 @@ Recomendación: **Turnofino** (los tres dominios libres y nombre descriptivo) o 
 | IA | 0 | ≈ 1 por negocio con Haiku 5.5 | doc 09 §3 |
 | Pasarela | 0 (cobro manual) | ≈ 3,44 % + IGV por cobro con tarjeta (Culqi, dato de tercero) | §4 |
 
-Ingresos de referencia: 30 negocios × S/40 ≈ S/1200/mes frente a unos 30–60 USD de infraestructura. 
+Ingresos de referencia: 30 negocios × S/40 ≈ S/1200/mes frente a unos 30–60 USD de infraestructura.
 
 ### 11.1 Fuentes (29/11/2026)
 Culqi: blog de KOM (2025) y tarifario oficial en PDF (<https://www.culqi.com/static/files/tarifario_abril_26.pdf>, cifras no legibles en la búsqueda). Mercado Pago Perú: sin tarifa publicada encontrada para suscripciones. Azure Email: <https://learn.microsoft.com/azure/communication-services/concepts/email-pricing>. Resto: doc 09.
