@@ -30,7 +30,7 @@
 
 ## 4. Capturas
 
-- [`antes/`](antes/) y [`despues/`](despues/): el mismo recorrido local con el piloto ficticio Elegant/Kusi y una barbería recién creada; `resumen.json` con desborde y axe por pantalla. Las de «después» se tomaron con el jar de `95c60b8`. Los cambios posteriores (`59bc0bf` y `6c51f78`) solo afectan a la alerta que aparece cuando falla la consulta de horas, que estas pantallas no muestran.
+- [`antes/`](antes/) y [`despues/`](despues/): el mismo recorrido local con el piloto ficticio Elegant/Kusi y una barbería recién creada; `resumen.json` con desborde y axe por pantalla. Las de «después» se tomaron con el jar de `95c60b8`. Los cambios posteriores (`59bc0bf` y `6c51f78`) solo afectan a la alerta que aparece cuando falla la consulta de horas, que estas pantallas no muestran. «Mis citas» (`13-…`) se volvió a capturar con el jar desplegado (`6c51f78`) reservando para el día siguiente, porque a esa hora ya no quedaban horas libres en el día y el recorrido automático no llegó a reservar.
 - [`produccion/`](produccion/): producción real tras el despliegue: página pública de reservas con la descripción del servicio, horas y «Barbería no encontrada» con «Buscar otra barbería» (escritorio y celular), sobre la barbería temporal de la prueba de humo, ya retirada.
 
 ## 5. Pendientes (sin cambios)
