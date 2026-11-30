@@ -95,14 +95,24 @@ describe('ParaBarberias', () => {
     expect(tabla).not.toBeNull();
     expect(tabla.querySelector('caption')?.textContent?.trim().length).toBeGreaterThan(5);
     expect(tabla.querySelectorAll('th[scope="col"]').length).toBe(4);
-    expect(tabla.querySelectorAll('th[scope="row"]').length).toBeGreaterThanOrEqual(14);
+    expect(tabla.querySelectorAll('th[scope="row"]')).toHaveLength(9);
     expect(tabla.textContent).toContain('S/0');
     expect(tabla.textContent).toContain('7 días sin tarjeta');
     expect(tabla.textContent).toMatch(/S\/\s*40[.,]00/);
     expect(tabla.textContent).toMatch(/S\/\s*79[.,]90/);
     expect(tabla.textContent).toContain('Hasta 5');
     expect(tabla.textContent).toContain('Hasta 15');
-    expect(tabla.textContent).toContain('Próximamente');
+    expect(tabla.textContent).not.toContain('Próximamente');
+    for (const promesa of [
+      'Bot de WhatsApp',
+      'Recordatorios por WhatsApp',
+      'Varias sedes',
+      'Caja y cobros',
+      'Comisiones de barberos',
+      'Facturación electrónica',
+    ]) {
+      expect(tabla.textContent).not.toContain(promesa);
+    }
     expect(tabla.textContent).toContain('Disponible pronto');
 
     const celdaAccionPro = tabla.querySelector('.fila-acciones-plan td[data-plan="PRO"]');

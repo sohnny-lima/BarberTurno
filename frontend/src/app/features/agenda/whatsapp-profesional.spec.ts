@@ -46,8 +46,8 @@ describe('WhatsAppProfesional', () => {
     const texto = f.nativeElement.textContent;
 
     expect(texto).toContain('WhatsApp de la barbería');
-    expect(texto).toContain('Todavía no has vinculado tu WhatsApp.');
-    expect(texto).toContain('Se guardará el identificador de tu WhatsApp para enviarte tu agenda.');
+    expect(texto).toContain('Todavía no ha vinculado su WhatsApp.');
+    expect(texto).toContain('Se guardará el identificador de su WhatsApp para enviarle su agenda.');
 
     // Botón generar visible, desvincular ausente
     expect(
@@ -64,7 +64,7 @@ describe('WhatsAppProfesional', () => {
     const f = crear(true, '2026-11-12T10:00:00Z');
     const texto = f.nativeElement.textContent;
 
-    expect(texto).toContain('Tu WhatsApp está vinculado a tu agenda.');
+    expect(texto).toContain('Su WhatsApp está vinculado a su agenda.');
     expect(texto).toContain('Vinculado el');
 
     const botones = Array.from(f.nativeElement.querySelectorAll('button')).map((b) =>
@@ -88,7 +88,7 @@ describe('WhatsAppProfesional', () => {
 
     const texto = f.nativeElement.textContent;
     expect(texto).toContain('9XYZ-4W2P');
-    expect(texto).toContain('Envía «vincular 9XYZ-4W2P» al WhatsApp de la barbería.');
+    expect(texto).toContain('Envíe «vincular 9XYZ-4W2P» al WhatsApp de la barbería.');
     expect(texto).toContain('Es de un solo uso.');
     expect(texto).toContain('Caduca el');
     expect(texto).toContain('«agenda hoy» o «agenda mañana»');
@@ -108,7 +108,7 @@ describe('WhatsAppProfesional', () => {
     f.detectChanges();
 
     const texto = f.nativeElement.textContent;
-    expect(texto).toContain('Todavía no has vinculado tu WhatsApp.');
+    expect(texto).toContain('Todavía no ha vinculado su WhatsApp.');
     expect(f.componentInstance.estado()?.vinculado).toBe(false);
 
     const botones = Array.from(f.nativeElement.querySelectorAll('button')).map((b) =>
@@ -160,7 +160,7 @@ describe('WhatsAppProfesional', () => {
       expect(fixture.componentInstance.disponible()).toBe(true);
       expect(fixture.componentInstance.ocupado()).toBe(false);
       expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toBe(
-        'No pudimos actualizar el vínculo. Vuelve a intentarlo.',
+        'No pudimos actualizar el vínculo. Vuelva a intentarlo.',
       );
       expect(fixture.nativeElement.textContent).not.toContain('Detalle técnico');
       expect(abrir).not.toHaveBeenCalled();

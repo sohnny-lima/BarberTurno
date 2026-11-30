@@ -216,16 +216,6 @@
                     >
                       Hasta {{ limitePro() }}
                     </td>
-                  } @else {
-                    <td data-plan="PRUEBA" [class.plan-activo-movil]="planMovil() === 'PRUEBA'">
-                      <span class="estado-celda no-incluido">— No incluido</span>
-                    </td>
-                    <td data-plan="PLUS" [class.plan-activo-movil]="planMovil() === 'PLUS'">
-                      <span class="estado-celda no-incluido">— No incluido</span>
-                    </td>
-                    <td data-plan="PRO" [class.plan-activo-movil]="planMovil() === 'PRO'">
-                      <span class="etiqueta chip-proximamente">Próximamente</span>
-                    </td>
                   }
                 </tr>
               }

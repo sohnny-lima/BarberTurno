@@ -40,7 +40,7 @@ export interface CapturaDemostracionVista {
 
 export interface FilaComparativaPlan {
   funcion: string;
-  tipo: 'incluido' | 'barberos' | 'proximamente-pro';
+  tipo: 'incluido' | 'barberos';
 }
 
 export interface PreguntaFrecuenteVista {
@@ -271,30 +271,6 @@ export class ParaBarberias implements OnInit {
       funcion: 'App instalable (PWA)',
       tipo: 'incluido',
     },
-    {
-      funcion: 'Bot de WhatsApp',
-      tipo: 'proximamente-pro',
-    },
-    {
-      funcion: 'Recordatorios por WhatsApp',
-      tipo: 'proximamente-pro',
-    },
-    {
-      funcion: 'Varias sedes',
-      tipo: 'proximamente-pro',
-    },
-    {
-      funcion: 'Caja y cobros a clientes',
-      tipo: 'proximamente-pro',
-    },
-    {
-      funcion: 'Comisiones de barberos',
-      tipo: 'proximamente-pro',
-    },
-    {
-      funcion: 'Facturación electrónica SUNAT, DNI/RUC',
-      tipo: 'proximamente-pro',
-    },
   ];
 
   /** Preguntas frecuentes sobre prueba, pagos, cancelación, uso móvil, sedes y datos (§4 y §8). */
@@ -326,8 +302,7 @@ export class ParaBarberias implements OnInit {
     },
     {
       pregunta: '¿Puedo administrar varias sedes o sucursales desde una misma barbería?',
-      respuesta:
-        'Todavía no. Actualmente cada suscripción corresponde a una barbería con una sede incluida. La gestión de varias sedes está planificada como evolución futura.',
+      respuesta: 'Actualmente cada suscripción corresponde a una barbería con una sede incluida.',
     },
     {
       pregunta: '¿Qué pasa con mis datos y los de mis clientes?',
