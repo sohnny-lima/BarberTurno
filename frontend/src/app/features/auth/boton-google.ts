@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, Input, OnInit, signal } from '@angular/core';
-import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
+import { validarReturnUrl } from '../../core/api/google-api';
+import { ProveedoresAutenticacion } from '../../core/auth/proveedores-autenticacion';
 
 @Component({
   selector: 'app-boton-google',
@@ -71,7 +72,7 @@ import { GoogleApi, validarReturnUrl } from '../../core/api/google-api';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BotonGoogle implements OnInit {
-  private readonly api = inject(GoogleApi);
+  private readonly proveedores = inject(ProveedoresAutenticacion);
   private readonly document = inject(DOCUMENT);
   readonly habilitado = signal(false);
 
@@ -80,10 +81,9 @@ export class BotonGoogle implements OnInit {
   readonly navegadorInterno = this.esNavegadorInterno();
 
   ngOnInit() {
-    this.api.proveedores().subscribe({
-      next: (proveedores) => this.habilitado.set(proveedores.google),
-      error: () => this.habilitado.set(false),
-    });
+    this.proveedores
+      .consultar()
+      .subscribe((proveedores) => this.habilitado.set(proveedores.google));
   }
 
   get urlGoogle() {

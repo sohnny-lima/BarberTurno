@@ -50,6 +50,8 @@ export interface ProblemDetail {
 
 export interface ProveedoresAutenticacionDto {
   google: boolean;
+  /** Hay proveedor de correo: se ofrece «¿Olvidó su contraseña?» (sin él la opción no se muestra). */
+  recuperacionCorreo: boolean;
 }
 
 export interface PendienteGoogleDto {

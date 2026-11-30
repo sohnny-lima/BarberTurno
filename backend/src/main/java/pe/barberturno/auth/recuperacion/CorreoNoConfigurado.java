@@ -27,4 +27,13 @@ public class CorreoNoConfigurado implements EnvioCorreo {
     public void enviar(String destinatario, String asunto, String texto) {
         LOG.warn("Recuperación solicitada, pero no hay correo configurado.");
     }
+
+    /**
+     * Sin proveedor de correo no se ofrece la recuperación en la interfaz.
+     * @return siempre {@code false}
+     */
+    @Override
+    public boolean disponible() {
+        return false;
+    }
 }

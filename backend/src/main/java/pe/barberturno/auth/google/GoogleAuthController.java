@@ -44,6 +44,7 @@ public class GoogleAuthController {
     private final CookiesGoogle cookies;
     private final EmisorSesion emisorSesion;
     private final boolean googleHabilitado;
+    private final boolean recuperacionCorreo;
 
     /**
      * Construye el controlador inyectando servicios de autenticación y repositorio de usuarios.
@@ -53,10 +54,13 @@ public class GoogleAuthController {
      * @param cookies gestor de cookies firmadas
      * @param emisorSesion emisor compartido de cookies de sesión
      * @param googleHabilitado indicador de activación del proveedor Google
+     * @param envioCorreo envío de correo configurado; decide si se ofrece la recuperación por correo
      */
     public GoogleAuthController(GoogleAuthService googleAuthService, AuthService authService,
             UsuarioRepository usuarios, CookiesGoogle cookies, EmisorSesion emisorSesion,
-            @Value("${barberturno.google.habilitado:false}") boolean googleHabilitado) {
+            @Value("${barberturno.google.habilitado:false}") boolean googleHabilitado,
+            pe.barberturno.auth.recuperacion.EnvioCorreo envioCorreo) {
+        this.recuperacionCorreo = envioCorreo.disponible();
         this.googleAuthService = Objects.requireNonNull(googleAuthService, "googleAuthService");
         this.authService = Objects.requireNonNull(authService, "authService");
         this.usuarios = Objects.requireNonNull(usuarios, "usuarios");
@@ -71,7 +75,7 @@ public class GoogleAuthController {
      */
     @GetMapping("/proveedores")
     public ProveedoresDto proveedores() {
-        return new ProveedoresDto(googleHabilitado);
+        return new ProveedoresDto(googleHabilitado, recuperacionCorreo);
     }
 
     /**

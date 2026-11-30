@@ -33,6 +33,8 @@ class GoogleDeshabilitadoIT extends GoogleAuthPruebaBase {
         JsonNode json = mapper.readTree(respuesta.body());
         assertThat(json.has("google")).isTrue();
         assertThat(json.get("google").asBoolean()).isFalse();
+        // Sin SMTP ni buzón local (perfil test) no se ofrece la recuperación por correo.
+        assertThat(json.get("recuperacionCorreo").asBoolean()).isFalse();
     }
 
     @Test
