@@ -17,7 +17,15 @@
 @if (cargando()) {
   <app-estado-contenido tipo="carga" texto="Cargando equipo…" />
 } @else if (!visibles().length) {
-  <app-estado-contenido tipo="vacio" texto="No hay personas para mostrar." />
+  <app-estado-contenido
+    tipo="vacio"
+    titulo="Aún no hay personas en el equipo"
+    texto="Invite a encargados o barberos para que accedan con su propia cuenta."
+  >
+    @if (!soloLectura()) {
+      <a mat-flat-button [routerLink]="negocio.ruta('invitaciones')">Invitar</a>
+    }
+  </app-estado-contenido>
 } @else {
   <app-lista-adaptable nombre="Equipo" [tabla]="tabla" [tarjetas]="tarjetas" />
 }

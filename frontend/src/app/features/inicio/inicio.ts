@@ -20,6 +20,13 @@ import { EstadoContenido } from '../../shared/estado-contenido';
 import { EstadoReservaChip } from '../../shared/estado-reserva-chip';
 import { TituloPagina } from '../../shared/titulo-pagina';
 
+/** Enlace de acceso directo a una sección de la barbería desde el panel de inicio. */
+export interface AccesoRapido {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+}
+
 /**
  * Pantalla principal del dueño o encargado con el resumen operativo del día.
  *
@@ -52,6 +59,12 @@ export class Inicio {
   /** Indica si la barbería no posee ningún servicio activo configurado. */
   readonly sinServiciosActivos = signal(false);
 
+  /** Indica si hay una operación de copia al portapapeles en curso. */
+  readonly copiando = signal(false);
+
+  /** Mensaje accesible con el resultado de copiar el enlace público. */
+  readonly mensajeCopia = signal('');
+
   /** Total de citas programadas para el día de hoy. */
   readonly totalHoy = computed(() => this.filas().length);
 
@@ -78,12 +91,28 @@ export class Inicio {
     return `${total} ${palabra} hoy, ${pendientes} por confirmar`;
   });
 
-  /** Cuatro indicadores numéricos principales del día. */
+  /** Cuatro indicadores numéricos principales del día con su definición operativa. */
   readonly kpis = computed(() => [
-    { titulo: 'Citas hoy', valor: this.totalHoy() },
-    { titulo: 'Por confirmar', valor: this.porConfirmar() },
-    { titulo: 'En atención', valor: this.enAtencion() },
-    { titulo: 'Completadas', valor: this.completadas() },
+    {
+      titulo: 'Citas hoy',
+      valor: this.totalHoy(),
+      detalle: 'Todas las registradas para hoy',
+    },
+    {
+      titulo: 'Por confirmar',
+      valor: this.porConfirmar(),
+      detalle: 'En estado pendiente',
+    },
+    {
+      titulo: 'En atención',
+      valor: this.enAtencion(),
+      detalle: 'Atendiéndose en este momento',
+    },
+    {
+      titulo: 'Completadas',
+      valor: this.completadas(),
+      detalle: 'Atenciones terminadas hoy',
+    },
   ]);
 
   /** Próximas cinco citas no terminadas para mostrar en la lista principal. */
@@ -93,6 +122,77 @@ export class Inicio {
         (r) => r.estado !== 'COMPLETADA' && r.estado !== 'CANCELADA' && r.estado !== 'NO_ASISTIO',
       )
       .slice(0, 5),
+  );
+
+  /**
+   * Indica si el rol actual tiene acceso a las secciones de gestión del negocio
+   * (mismo criterio que `Shell` y `gestionGuard(['PROPIETARIO', 'ENCARGADO'])`).
+   */
+  readonly puedeGestionar = computed(
+    () =>
+      this.negocio.rol() === 'ADMIN' &&
+      (this.negocio.usuario()?.rolNegocio === 'PROPIETARIO' ||
+        this.negocio.usuario()?.rolNegocio === 'ENCARGADO'),
+  );
+
+  /** Enlace público de reservas de la barbería actual. */
+  readonly enlacePublico = computed(() => {
+    const slug = this.negocio.slug();
+    return slug ? `${globalThis.location.origin}/n/${slug}` : '';
+  });
+
+  /** Enlaces directos a las secciones existentes que el rol actual puede ver en la navegación. */
+  readonly accesosRapidos = computed<AccesoRapido[]>(() => {
+    if (this.negocio.rol() !== 'ADMIN') return [];
+    const gestor = this.puedeGestionar();
+    return [
+      {
+        titulo: 'Servicios',
+        descripcion: 'Precios, duraciones y catálogo activo.',
+        ruta: this.negocio.ruta('admin/servicios'),
+      },
+      {
+        titulo: 'Barberos',
+        descripcion: 'Profesionales que atienden y su estado.',
+        ruta: this.negocio.ruta('admin/barberos'),
+      },
+      {
+        titulo: 'Horarios',
+        descripcion: 'Jornada semanal y bloqueos por barbero.',
+        ruta: this.negocio.ruta('admin/horarios'),
+      },
+      ...(gestor
+        ? [
+            {
+              titulo: 'Clientes',
+              descripcion: 'Fichas locales e historial de visitas.',
+              ruta: this.negocio.ruta('clientes'),
+            },
+          ]
+        : []),
+      {
+        titulo: 'Reportes',
+        descripcion: 'Resumen de citas e ingresos del periodo.',
+        ruta: this.negocio.ruta('admin/reportes'),
+      },
+      ...(gestor
+        ? [
+            {
+              titulo: 'Primeros pasos',
+              descripcion: 'Lista para dejar lista su barbería.',
+              ruta: this.negocio.ruta('primeros-pasos'),
+            },
+          ]
+        : []),
+    ];
+  });
+
+  /** Indica si la columna secundaria tiene al menos un bloque visible. */
+  readonly tieneColumnaSecundaria = computed(
+    () =>
+      this.porConfirmar() > 0 ||
+      (this.puedeGestionar() && !!this.enlacePublico()) ||
+      this.accesosRapidos().length > 0,
   );
 
   /**
@@ -149,6 +249,24 @@ export class Inicio {
           this.error.set(mensaje);
         },
       });
+  }
+
+  /**
+   * Copia el enlace público de la barbería al portapapeles y anuncia el resultado.
+   */
+  async copiarEnlace(): Promise<void> {
+    const enlace = this.enlacePublico();
+    if (this.copiando() || !enlace) return;
+    this.copiando.set(true);
+    this.mensajeCopia.set('');
+    try {
+      await globalThis.navigator.clipboard.writeText(enlace);
+      this.mensajeCopia.set('Enlace copiado.');
+    } catch {
+      this.mensajeCopia.set('No se pudo copiar. Seleccione y copie el enlace manualmente.');
+    } finally {
+      this.copiando.set(false);
+    }
   }
 
   /**
