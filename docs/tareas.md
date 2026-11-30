@@ -1,6 +1,6 @@
 # BarberTurno — Plan de tareas de implementación
 
-> V2-UX2 · Encargo 189: **Hecha en local; pendiente de revisión** (30/11/2026),
+> V2-UX2 · Encargo 189: **Hecha; revisada por el coordinador con observaciones** (30/11/2026),
 > en `tarea/V2-UX2-pulido`, base `a286571`. Revisadas las 66 capturas y la web
 > comercial; ocho correcciones de presentación: foco Material único de 3 px,
 > títulos breves en barra móvil, foto de reserva compacta, separación de secciones
@@ -22,6 +22,14 @@
 > Sin backend, cambios de contrato, permisos, integraciones, registro de dueños,
 > documentos protegidos, Azure, `.local/`, push o publicación. Sin procesos
 > propios ni worktrees nuevos. README y Javadoc no requieren cambios.
+> **Revisión del coordinador (Claude, 30/11/2026):** aprobadas las correcciones 1–7.
+> La 8 se **revierte**: las filas «Próximamente» del Pro y la respuesta sobre sedes
+> son la decisión V2-DA-142 (Pro publicado con precio y funciones «Próximamente», sin
+> compra), no promesas de funciones disponibles. El hallazgo del CTA de alta se
+> **corrige**: `registroAbierto` valía `true` mientras el catálogo cargaba o fallaba y
+> mostraba «Empezar prueba gratis» con el registro cerrado; ahora solo se ofrece si el
+> servidor lo confirma y el aviso de cierre solo aparece si lo informa (prueba nueva).
+> Unitarias **862/862**, lint, formato y build en verde.
 
 > V2-REAL · Encargos 165/165b/165c: **En curso** (18/11/2026), en
 > `tarea/V2-REAL-bot-mensajes`, base `a75ef1e` de `tarea/V2-REAL-apk-version`.

@@ -40,7 +40,7 @@ export interface CapturaDemostracionVista {
 
 export interface FilaComparativaPlan {
   funcion: string;
-  tipo: 'incluido' | 'barberos';
+  tipo: 'incluido' | 'barberos' | 'proximamente-pro';
 }
 
 export interface PreguntaFrecuenteVista {
@@ -97,8 +97,14 @@ export class ParaBarberias implements OnInit {
     () => this.catalogo()?.planes.find((p) => p.codigo === 'PRO') ?? null,
   );
 
-  /** Indica si el alta pública de nuevas barberías está abierta según el catálogo. */
-  readonly registroAbierto = computed(() => this.catalogo()?.registroAbierto ?? true);
+  /**
+   * Indica si el alta pública de nuevas barberías está abierta. Solo es cierto cuando el
+   * catálogo del servidor lo confirma: mientras carga o si falla, no se ofrece el alta.
+   */
+  readonly registroAbierto = computed(() => this.catalogo()?.registroAbierto === true);
+
+  /** Indica que el servidor informó el alta pública como cerrada. */
+  readonly registroCerrado = computed(() => this.catalogo()?.registroAbierto === false);
 
   /** Días de prueba gratuita informados por el servidor. */
   readonly diasPrueba = computed(() => this.catalogo()?.diasPrueba ?? 7);
@@ -271,6 +277,30 @@ export class ParaBarberias implements OnInit {
       funcion: 'App instalable (PWA)',
       tipo: 'incluido',
     },
+    {
+      funcion: 'Bot de WhatsApp',
+      tipo: 'proximamente-pro',
+    },
+    {
+      funcion: 'Recordatorios por WhatsApp',
+      tipo: 'proximamente-pro',
+    },
+    {
+      funcion: 'Varias sedes',
+      tipo: 'proximamente-pro',
+    },
+    {
+      funcion: 'Caja y cobros a clientes',
+      tipo: 'proximamente-pro',
+    },
+    {
+      funcion: 'Comisiones de barberos',
+      tipo: 'proximamente-pro',
+    },
+    {
+      funcion: 'Facturación electrónica SUNAT, DNI/RUC',
+      tipo: 'proximamente-pro',
+    },
   ];
 
   /** Preguntas frecuentes sobre prueba, pagos, cancelación, uso móvil, sedes y datos (§4 y §8). */
@@ -302,7 +332,8 @@ export class ParaBarberias implements OnInit {
     },
     {
       pregunta: '¿Puedo administrar varias sedes o sucursales desde una misma barbería?',
-      respuesta: 'Actualmente cada suscripción corresponde a una barbería con una sede incluida.',
+      respuesta:
+        'Todavía no. Actualmente cada suscripción corresponde a una barbería con una sede incluida. La gestión de varias sedes está planificada como evolución futura.',
     },
     {
       pregunta: '¿Qué pasa con mis datos y los de mis clientes?',
