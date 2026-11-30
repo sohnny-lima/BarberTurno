@@ -30,6 +30,7 @@ import pe.barberturno.customers.ClienteRepository;
 public class AuthService {
     private static final Logger LOG = LoggerFactory.getLogger(AuthService.class);
     private static final String CREDENCIALES = "No se pudo iniciar sesión con las credenciales indicadas.";
+    private final pe.barberturno.common.security.LimitadorRegistro limitador;
     private final UsuarioRepository usuarios;
     private final BarberoRepository barberos;
     private final PasswordEncoder passwords;
@@ -50,10 +51,12 @@ public class AuthService {
      * @param membresias pertenencias explícitas sin CRUD global
      * @param negocio ámbito resuelto por la ruta o por un ejecutor explícito
      * @param clientes fichas locales para calcular el papel de cliente en cada petición
+     * @param limitador límite de intentos de registro por correo y por cuenta (V2-DA-155)
      */
     public AuthService(UsuarioRepository usuarios, BarberoRepository barberos,
             PasswordEncoder passwords, Clock clock, MembresiaRepository membresias, ProveedorNegocioActual negocio,
-            ClienteRepository clientes) {
+            ClienteRepository clientes, pe.barberturno.common.security.LimitadorRegistro limitador) {
+        this.limitador = limitador;
         this.usuarios = usuarios;
         this.barberos = barberos;
         this.passwords = passwords;
@@ -74,6 +77,7 @@ public class AuthService {
      */
     @Transactional
     public Usuario registrar(RegistroDto datos) {
+        limitador.comprobarCorreo(datos.correo());
         validarPassword(datos.password());
         String correo = normalizar(datos.correo());
         if (usuarios.findByCorreo(correo).isPresent()) {

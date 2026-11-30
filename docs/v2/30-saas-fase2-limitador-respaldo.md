@@ -20,7 +20,9 @@ Al superar cualquiera: **429 `DEMASIADOS_INTENTOS`** («Demasiados intentos. Vue
 ### 1.3 Diseño (V2-DA-156)
 - **En memoria**, ventana fija por clave con el `Clock` inyectado y limpieza de claves vencidas (mapa acotado, como máximo 50 000 claves: si se llena, se purgan primero las vencidas y después se rechaza como la capa global). Motivo: un solo nodo en Azure (B1) y coste 0. **Límite conocido:** con varias instancias cada una cuenta por separado; si se escala, pasar a una tabla o a Redis (anotado como pendiente).
 - Capa IP y global en un filtro `LimitadorRegistroFilter` de la cadena de seguridad, antes de la autenticación y después del resolutor de negocio. Capas correo y cuenta en los servicios (`AuthService.registrar`, `RegistroNegocioService`, registro de invitado y de Google), con el mismo componente `LimitadorRegistro`, para no leer el cuerpo en el filtro.
-- Propiedades `barberturno.seguridad.limite-registro.{ip-15min, ip-24h, correo-1h, global-1h, cuenta-24h, max-claves}` con los valores de §1.2; en el perfil `test` los mismos valores (las pruebas que necesiten más altas reinician el limitador con un método de prueba o lo configuran).
+- Propiedades `barberturno.seguridad.limite-registro.{ip-15min, ip-24h, correo-1h, global-1h, cuenta-24h, max-claves}` con los valores de §1.2. **Actualizado (implementación):** el perfil `test` los sube a 100 000 porque decenas de suites registran cuentas desde 127.0.0.1; `LimitadorRegistroIT` fija los valores reales con `@TestPropertySource`.
+- **Registro de invitado:** solo capas IP y global; el correo es el de la invitación y el token ya es secreto de un solo uso.
+- **Implementación:** Gemini g172 (componente, filtro, excepción) cortado por cuota; Claude completó registro del filtro, llamadas en servicios, propiedades y pruebas.
 - Registro en log: solo la capa y un resumen anonimizado (sin IP completa ni correo).
 
 ## 2. Exportación y restauración de un negocio (SAAS-P3)

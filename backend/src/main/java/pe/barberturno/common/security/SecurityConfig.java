@@ -104,6 +104,7 @@ public class SecurityConfig {
      * @param cookies política compartida de borrado de sesión que conserva los atributos de emisión
      * @param csrf repositorio compartido de CSRF para la SPA y los cambios explícitos de sesión
      * @param politicaPlan evaluación de vigencia de suscripciones para escrituras
+     * @param limitador límites de intentos de registro por IP y global (V2-DA-155)
      * @param apiDocsHabilitada habilitación de OpenAPI
      * @param swaggerHabilitado habilitación de Swagger
      * @param clientRegistrationRepository repositorio opcional de registros de cliente OAuth2
@@ -118,7 +119,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, Environment entorno, UsuarioJwtConverter converter,
             ContextoNegocio contexto, DirectorioNegocios directorio,
             RespuestaSeguridad respuestas, CookieSesion cookies, CookieCsrfTokenRepository csrf,
-            PoliticaPlan politicaPlan,
+            PoliticaPlan politicaPlan, LimitadorRegistro limitador,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsHabilitada,
             @Value("${springdoc.swagger-ui.enabled:false}") boolean swaggerHabilitado,
             Optional<ClientRegistrationRepository> clientRegistrationRepository,
@@ -186,6 +187,7 @@ public class SecurityConfig {
                 .failureHandler(oauth2FailureHandler)));
         http.addFilterBefore(new ResolutorNegocio(contexto, directorio, respuestas,
                         entorno.acceptsProfiles(Profiles.of("twilio"))), SecurityContextHolderFilter.class)
+                .addFilterAfter(new LimitadorRegistroFilter(limitador, respuestas), ResolutorNegocio.class)
                 .addFilterAfter(new PasswordTemporalFilter(respuestas), BearerTokenAuthenticationFilter.class)
                 .addFilterAfter(new RolNegocioFilter(contexto, respuestas, directorio, politicaPlan), PasswordTemporalFilter.class)
                 .addFilterAfter(new SpaForwardFilter(), AuthorizationFilter.class)
