@@ -890,7 +890,7 @@ for (const estado of ['carga', 'vacio', 'error'] as const) {
       estado === 'carga'
         ? 'Cargando barberos…'
         : estado === 'vacio'
-          ? 'No hay barberos para mostrar.'
+          ? 'Agregue a quienes atienden o revise los desactivados con «Mostrar inactivos». Cada barbero activo necesita un horario.'
           : 'No pudimos completar la solicitud. Intente nuevamente.';
     await expect(page.locator('main').getByText(mensaje, { exact: true })).toBeVisible();
     const control =
