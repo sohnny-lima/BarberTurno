@@ -561,6 +561,21 @@ describe('Store de reserva guiada', () => {
       expect(store.errorConsulta()).toBe(false);
     },
   );
+  it('reinicializar tras un fallo de consulta limpia el indicador', () => {
+    seleccion();
+    store.cargarFranjas();
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/disponibilidad')
+      .flush({ detail: 'Servicio no disponible' }, { status: 503, statusText: 'Unavailable' });
+    expect(store.errorConsulta()).toBe(true);
+    store.inicializar();
+    expect(store.errorConsulta()).toBe(false);
+    catalogos();
+    // La selección restaurada puede volver a consultar horas: se responde para cerrar la prueba.
+    http
+      .match((r) => r.url === '/api/n/prueba/disponibilidad')
+      .forEach((r) => r.flush({ duracionMin: 30, franjas: [] }));
+  });
   it('un fallo al consultar las horas sí se marca como error de consulta', () => {
     seleccion();
     store.cargarFranjas();

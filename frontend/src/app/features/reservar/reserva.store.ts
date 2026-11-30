@@ -113,6 +113,7 @@ export class ReservaStore {
         switchMap((id) => {
           this.cargando.set(true);
           this.catalogoListo.set(false);
+          this.errorConsulta.set(false);
           this.mensaje.set('');
           this.reserva.set(null);
           this.servicioId.set(null);
@@ -416,6 +417,7 @@ export class ReservaStore {
   }
   private vaciar() {
     this.catalogoListo.set(false);
+    this.errorConsulta.set(false);
     this.servicios.set([]);
     this.barberos.set([]);
     this.servicioId.set(null);
