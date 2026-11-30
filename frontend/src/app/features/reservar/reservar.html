@@ -425,13 +425,13 @@
   <div class="mensaje" role="alert">
     <p>
       <strong>{{
-        store.paso() === 1
+        store.errorConsulta()
           ? 'No se pudieron consultar las horas libres.'
           : 'No se pudo completar la solicitud.'
       }}</strong>
       {{ store.mensaje() }}
     </p>
-    @if (store.servicio() && store.paso() === 1) {
+    @if (store.servicio() && store.errorConsulta()) {
       <p>Revise su conexión y vuelva a intentarlo. Su servicio y profesional se conservan.</p>
       <button
         mat-stroked-button

@@ -557,8 +557,19 @@ describe('Store de reserva guiada', () => {
       franjas();
       expect(store.enviando()).toBe(false);
       expect(store.mensaje()).not.toBe('');
+      // Es un rechazo de la reserva, no un fallo al consultar horas: sin «revise su conexión».
+      expect(store.errorConsulta()).toBe(false);
     },
   );
+  it('un fallo al consultar las horas sí se marca como error de consulta', () => {
+    seleccion();
+    store.cargarFranjas();
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/disponibilidad')
+      .flush({ detail: 'Servicio no disponible' }, { status: 503, statusText: 'Unavailable' });
+    expect(store.errorConsulta()).toBe(true);
+    expect(store.mensaje()).toBe('Servicio no disponible');
+  });
   it('el límite activo presenta el detalle y habilita el enlace a Mis citas', () => {
     seleccion();
     sesion();

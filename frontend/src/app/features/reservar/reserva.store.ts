@@ -72,6 +72,8 @@ export class ReservaStore {
   readonly cargando = signal(false);
   /** Verdadero cuando el catálogo de esta inicialización llegó sin error (aunque venga vacío). */
   readonly catalogoListo = signal(false);
+  /** El mensaje actual viene de un fallo al consultar las horas libres (no de un rechazo al reservar). */
+  readonly errorConsulta = signal(false);
   readonly consultando = signal(false);
   readonly enviando = signal(false);
   readonly necesitaAlta = signal(false);
@@ -165,6 +167,7 @@ export class ReservaStore {
           const servicioId = this.servicioId();
           if (servicioId === null || this.cargando()) return EMPTY;
           this.consultando.set(true);
+          this.errorConsulta.set(false);
           return this.disponibilidadApi
             .consultar({
               servicioId,
@@ -176,6 +179,7 @@ export class ReservaStore {
               takeUntil(this.negocio.cambios$),
               catchError((error: HttpErrorResponse) => {
                 this.mostrarError(error);
+                this.errorConsulta.set(true);
                 return EMPTY;
               }),
               finalize(() => this.consultando.set(false)),
@@ -438,6 +442,7 @@ export class ReservaStore {
   }
   private mostrarError(error: HttpErrorResponse) {
     marcarPresentado(error);
+    this.errorConsulta.set(false);
     const problema = error.error as Partial<ProblemDetail> | null;
     this.mensaje.set(
       problema?.detail ||

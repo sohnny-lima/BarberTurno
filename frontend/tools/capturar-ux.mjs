@@ -96,7 +96,7 @@ for (const tamano of ['escritorio', 'celular']) {
     await capturar(p, '11-cliente-reserva-horas', tamano);
     await p
       .locator('.rejilla-horas button:not([disabled])')
-      .nth(2)
+      .nth(tamano === 'celular' ? 8 : 2) // horas distintas: el cliente no puede solapar sus citas
       .click()
       .catch(() => {});
     await p.waitForTimeout(400);
