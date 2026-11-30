@@ -270,7 +270,7 @@ class RestauracionNegocioIT {
                     """, elegantId);
 
             j.update("DELETE FROM public.membresia WHERE negocio_id = ? AND rol = 'ENCARGADO'", elegantId);
-            j.update("UPDATE public.conversacion SET modo = 'HUMANO' WHERE negocio_id = ?", elegantId);
+            j.update("UPDATE public.conversacion SET actualizado_en = actualizado_en + interval '1 day' WHERE negocio_id = ?", elegantId);
             j.update("UPDATE public.negocio SET nombre = 'Elegant Dañado', horizonte_dias = 7 WHERE id = ?",
                     elegantId);
             j.update("UPDATE public.suscripcion SET plan = 'PLUS', cancelada = true WHERE negocio_id = ?",
