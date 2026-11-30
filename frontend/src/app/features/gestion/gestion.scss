@@ -24,6 +24,9 @@ td:last-child {
   display: grid;
   gap: var(--espacio-6);
 }
+.formulario > app-seccion-formulario {
+  margin-block: 0;
+}
 .campos {
   display: grid;
   gap: var(--espacio-6);
@@ -47,6 +50,9 @@ mat-slide-toggle {
   display: flex;
   justify-content: flex-end;
   margin-bottom: var(--espacio-4);
+}
+.herramientas mat-slide-toggle {
+  margin-top: 0;
 }
 .ficha {
   background: var(--color-superficie);
@@ -73,8 +79,7 @@ mat-slide-toggle {
 .estado {
   display: inline-flex;
   align-items: center;
-  min-height: var(--alto-control);
-  padding-inline: var(--espacio-3);
+  padding: var(--espacio-1) var(--espacio-3);
   border-radius: var(--radius-pildora);
   background: var(--color-exito-fondo);
   color: var(--color-exito-texto);

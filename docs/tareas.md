@@ -1,5 +1,11 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX2 · Encargo 189: **En curso** (30/11/2026), en
+> `tarea/V2-UX2-pulido`, base `a286571`. Revisión visual de las 66 capturas
+> de V2-UX a 390/1440 px y de `/para-barberias`; hasta diez correcciones
+> verificables de presentación. Sin backend, cambios de contratos, permisos,
+> integraciones ni registro de dueños. Sin merge, push ni despliegue.
+
 > V2-REAL · Encargos 165/165b/165c: **En curso** (18/11/2026), en
 > `tarea/V2-REAL-bot-mensajes`, base `a75ef1e` de `tarea/V2-REAL-apk-version`.
 > Alcance autorizado: resultados/resúmenes completos, acciones sobre esa cita,

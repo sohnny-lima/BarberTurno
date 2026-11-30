@@ -76,6 +76,17 @@ describe('Patrones de presentación verde', () => {
     expect(TestBed.inject(TituloPagina).texto()).toBeNull();
   });
 
+  it('abrevia la barra móvil y conserva el título completo para lectores de pantalla y escritorio', () => {
+    const f = TestBed.createComponent(CabeceraPagina);
+    f.componentRef.setInput('titulo', 'Reportes e historial operativo');
+    f.componentRef.setInput('tituloBarra', 'Reportes');
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('h1').textContent).toBe('Reportes e historial operativo');
+    expect(TestBed.inject(TituloPagina).texto()).toBe('Reportes');
+    f.destroy();
+    expect(TestBed.inject(TituloPagina).texto()).toBeNull();
+  });
+
   it('proyecta una sola acción principal después del título y subtítulo', () => {
     const f = TestBed.createComponent(CabeceraPrueba);
     f.detectChanges();
