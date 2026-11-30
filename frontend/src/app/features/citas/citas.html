@@ -106,8 +106,11 @@
   } @else if (!filas().length) {
     <app-estado-contenido
       tipo="vacio"
+      [titulo]="busquedaActiva() ? 'Sin resultados' : 'Sin citas en este rango'"
       [texto]="
-        busquedaActiva() ? 'No hay citas para esta búsqueda.' : 'No hay citas en este rango.'
+        busquedaActiva()
+          ? 'No hay citas para esta búsqueda. Pruebe con otro cliente, teléfono o código.'
+          : 'No hay citas en este rango. Pruebe con otras fechas o cambie los filtros.'
       "
     />
   } @else {

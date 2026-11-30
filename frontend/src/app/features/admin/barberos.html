@@ -25,8 +25,14 @@
     (reintentar)="cargar()"
   />
 } @else if (!filas().length) {
-  <app-estado-contenido tipo="vacio" texto="No hay barberos para mostrar.">
-    <button mat-flat-button [disabled]="soloLectura()" (click)="editar()">Nuevo barbero</button>
+  <app-estado-contenido
+    tipo="vacio"
+    titulo="Aún no hay barberos"
+    texto="Agregue a quienes atienden. Cada barbero necesita un horario para que aparezcan horas libres."
+  >
+    @if (!soloLectura()) {
+      <button mat-flat-button (click)="editar()">Nuevo barbero</button>
+    }
   </app-estado-contenido>
 } @else {
   <app-lista-adaptable nombre="Barberos" [tabla]="tabla" [tarjetas]="tarjetas" />

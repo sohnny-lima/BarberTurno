@@ -45,11 +45,16 @@
         <section class="tarjeta-kpi">
           <span class="kpi-titulo">{{ kpi.titulo }}</span>
           <span class="cifra">{{ kpi.valor }}</span>
+          <span class="kpi-detalle">{{ kpi.detalle }}</span>
         </section>
       }
     </div>
 
-    <div class="columnas-inferiores" [class.sin-pendientes]="porConfirmar() === 0">
+    <div
+      class="columnas-inferiores"
+      [class.sin-pendientes]="porConfirmar() === 0"
+      [class.sin-secundaria]="!tieneColumnaSecundaria()"
+    >
       <section class="lo-que-sigue" aria-label="Lo que sigue hoy">
         <div class="cabecera-seccion">
           <h2>Lo que sigue</h2>
@@ -57,14 +62,20 @@
         </div>
 
         @if (filas().length === 0) {
-          <app-estado-contenido tipo="vacio" texto="No hay citas para hoy.">
-            <a
-              mat-button
-              class="boton-accion boton-primario"
-              [routerLink]="negocio.ruta('reservar')"
-            >
-              Nueva cita
-            </a>
+          <app-estado-contenido
+            tipo="vacio"
+            titulo="Sin citas hoy"
+            texto="No hay citas para hoy. Registre una cita o comparta su página de reservas."
+          >
+            @if (!negocio.soloLectura()) {
+              <a
+                mat-button
+                class="boton-accion boton-primario"
+                [routerLink]="negocio.ruta('reservar')"
+              >
+                Nueva cita
+              </a>
+            }
           </app-estado-contenido>
         } @else if (loQueSigue().length === 0) {
           <p class="sin-citas">No hay citas pendientes por atender hoy.</p>
@@ -88,25 +99,70 @@
         }
       </section>
 
-      <div class="columna-secundaria">
-        @if (porConfirmar() > 0) {
-          <section class="requiere-atencion" aria-label="Requiere atención">
-            <h2>Requiere atención</h2>
-            <a
-              [routerLink]="negocio.ruta('agenda')"
-              class="aviso-pendiente"
-              aria-label="Citas pendientes de confirmación: ir a la agenda"
-            >
-              <span aria-hidden="true" class="aviso-simbolo">!</span>
-              <span class="aviso-texto">
-                {{ porConfirmar() }}
-                {{ porConfirmar() === 1 ? 'cita espera' : 'citas esperan' }} confirmación
-              </span>
-              <span aria-hidden="true" class="aviso-flecha">›</span>
-            </a>
-          </section>
-        }
-      </div>
+      @if (tieneColumnaSecundaria()) {
+        <div class="columna-secundaria">
+          @if (porConfirmar() > 0) {
+            <section class="requiere-atencion" aria-label="Requiere atención">
+              <h2>Requiere atención</h2>
+              <a
+                [routerLink]="negocio.ruta('agenda')"
+                class="aviso-pendiente"
+                aria-label="Citas pendientes de confirmación: ir a la agenda"
+              >
+                <span aria-hidden="true" class="aviso-simbolo">!</span>
+                <span class="aviso-texto">
+                  {{ porConfirmar() }}
+                  {{ porConfirmar() === 1 ? 'cita espera' : 'citas esperan' }} confirmación
+                </span>
+                <span aria-hidden="true" class="aviso-flecha">›</span>
+              </a>
+            </section>
+          }
+
+          @if (puedeGestionar() && enlacePublico()) {
+            <section class="tarjeta-lateral pagina-reservas" aria-label="Su página de reservas">
+              <h2>Su página de reservas</h2>
+              <p class="descripcion-lateral">
+                Comparta este enlace para que sus clientes reserven en línea.
+              </p>
+              <p class="enlace-publico" data-enlace-publico>{{ enlacePublico() }}</p>
+              <div class="acciones-pagina">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="copiando()"
+                  (click)="copiarEnlace()"
+                >
+                  {{ copiando() ? 'Copiando…' : 'Copiar enlace' }}
+                </button>
+                <a mat-stroked-button [routerLink]="negocio.ruta('reservar')">Abrir página</a>
+              </div>
+              @if (mensajeCopia()) {
+                <p class="mensaje-copia" role="status">{{ mensajeCopia() }}</p>
+              }
+            </section>
+          }
+
+          @if (accesosRapidos().length > 0) {
+            <section class="tarjeta-lateral accesos-rapidos" aria-label="Accesos rápidos">
+              <h2>Accesos rápidos</h2>
+              <ul class="lista-accesos">
+                @for (acceso of accesosRapidos(); track acceso.ruta) {
+                  <li>
+                    <a class="enlace-acceso" [routerLink]="acceso.ruta">
+                      <span class="acceso-contenido">
+                        <strong class="acceso-titulo">{{ acceso.titulo }}</strong>
+                        <span class="acceso-descripcion">{{ acceso.descripcion }}</span>
+                      </span>
+                      <span aria-hidden="true" class="acceso-flecha">›</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
     </div>
   </div>
 }

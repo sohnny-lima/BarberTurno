@@ -171,6 +171,9 @@ describe('Citas', () => {
   it('espera 300 ms para aplicar la búsqueda y muestra vacíos distintos', () => {
     const fixture = cargarInicial([]);
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-estado-contenido .titulo')?.textContent).toBe(
+      'Sin citas en este rango',
+    );
     expect(fixture.nativeElement.textContent).toContain('No hay citas en este rango.');
     vi.useFakeTimers();
     fixture.componentInstance.formulario.controls.q.setValue('Ana');
@@ -182,6 +185,9 @@ describe('Citas', () => {
     expect(request.request.params.get('q')).toBe('Ana');
     request.flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-estado-contenido .titulo')?.textContent).toBe(
+      'Sin resultados',
+    );
     expect(fixture.nativeElement.textContent).toContain('No hay citas para esta búsqueda.');
   });
 
