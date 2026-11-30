@@ -1,4 +1,4 @@
-<article class="pagina-comercial">
+<div class="pagina-comercial">
   <header class="cabecera-comercial" aria-label="Cabecera comercial">
     <div class="marca-bloque">
       <span class="simbolo-marca" aria-hidden="true">✂</span>
@@ -21,6 +21,7 @@
     </div>
   </header>
 
+  <main id="contenido" tabindex="-1">
   <section class="presentacion tarjeta" aria-labelledby="titulo-presentacion">
     <p class="etiqueta">{{ marca().eslogan }}</p>
     <h1 id="titulo-presentacion" class="titulo-display">
@@ -304,6 +305,7 @@
     }
   </section>
 
+  </main>
   <footer class="pie-comercial" aria-label="Información legal y de marca">
     <div class="marca-pie">
       <strong>{{ marca().nombre }}</strong>
@@ -315,4 +317,4 @@
       <a routerLink="/">Busco una barbería</a>
     </nav>
   </footer>
-</article>
+</div>

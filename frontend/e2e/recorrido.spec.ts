@@ -6,6 +6,7 @@ import { test, expect, escribir, sesionApi } from './fixture';
 import { sql } from './base-datos';
 import { capturarV2 } from './evidencia-v2';
 import type { BarberoDto, ServicioDto } from '../src/app/core/modelos/catalogo';
+import { MARCA } from '../src/app/core/marca/marca';
 import type { NotificacionDto } from '../src/app/core/modelos/notificaciones';
 import type { Pagina } from '../src/app/core/modelos/pagina';
 import type { ReservaDto } from '../src/app/core/modelos/reservas';
@@ -1045,7 +1046,7 @@ test('07 · registro con privacidad y edición persistente del perfil (CP-01)', 
   const cuenta = page.locator('app-perfil .pagina-cuenta');
   const seguridad = page.getByRole('link', { name: 'Cambiar contraseña', exact: true });
   const parrafoSeguridad = page.getByText(
-    'Cambie la contraseña con la que ingresa a BarberTurno.',
+    `Cambie la contraseña con la que ingresa a ${MARCA.nombre}.`,
     { exact: true },
   );
   await expect(seguridad).toHaveAttribute('mat-stroked-button', '');

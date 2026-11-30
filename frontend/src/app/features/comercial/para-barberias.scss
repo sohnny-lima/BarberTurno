@@ -11,6 +11,16 @@
   min-width: 0;
 }
 
+.pagina-comercial > main {
+  display: grid;
+  gap: var(--espacio-8);
+  min-width: 0;
+}
+
+.pagina-comercial > main:focus {
+  outline: none;
+}
+
 .cabecera-comercial {
   display: flex;
   flex-wrap: wrap;

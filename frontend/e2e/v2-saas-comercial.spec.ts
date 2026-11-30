@@ -26,7 +26,7 @@ test('web comercial /para-barberias carga con sus anclas, tabla de precios desde
 
   for (const seccionId of ['funciones', 'demostracion', 'precios', 'preguntas', 'contacto']) {
     await expect(page.locator(`#${seccionId}`)).toBeVisible();
-    await expect(page.locator(`a[href="#${seccionId}"]`)).toBeVisible();
+    await expect(page.locator(`a[href="#${seccionId}"]`).first()).toBeVisible();
   }
 
   await expect(page.locator('#demostracion')).toContainText(
