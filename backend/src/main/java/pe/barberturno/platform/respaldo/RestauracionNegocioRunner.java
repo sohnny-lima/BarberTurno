@@ -20,8 +20,9 @@ import org.springframework.stereotype.Component;
  * Uso operativo con el negocio previamente <strong>suspendido</strong> desde la administración
  * de plataforma antes de restaurar:
  * <pre>{@code
- * java -jar app.jar --spring.profiles.active=prod,restauracion --spring.main.web-application-type=none --barberturno.restauracion.archivo=… --barberturno.restauracion.confirmar-slug=…
+ * java -jar app.jar --spring.profiles.active=prod,restauracion --barberturno.restauracion.archivo=… --barberturno.restauracion.confirmar-slug=…
  * }</pre>
+ * El perfil {@code restauracion} va el último: liga el servidor a 127.0.0.1 en un puerto libre.
  * Si faltan las propiedades {@code barberturno.restauracion.archivo} o
  * {@code barberturno.restauracion.confirmar-slug}, omite la operación sin efecto. Cuando ambas
  * están presentes, ejecuta la restauración, registra únicamente los recuentos por tabla o la clase
