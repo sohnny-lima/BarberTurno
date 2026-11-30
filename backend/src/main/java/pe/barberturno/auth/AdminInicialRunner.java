@@ -15,6 +15,8 @@ import org.springframework.core.annotation.Order;
  */
 @Component
 @Order(0)
+// En una restauración no se crea ni acredita ninguna cuenta antes de validar el archivo (revisión Codex 180-A2).
+@org.springframework.context.annotation.Profile("!restauracion")
 public class AdminInicialRunner implements ApplicationRunner {
     private final AuthService auth;
     private final pe.barberturno.common.tenancy.EjecutorEnNegocio ejecutor;
