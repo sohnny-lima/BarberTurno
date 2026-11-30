@@ -26,6 +26,7 @@ import pe.barberturno.users.UsuarioRepository;
  */
 @Service
 public class RegistroNegocioService {
+    private final pe.barberturno.common.security.LimitadorRegistro limitador;
     private final EntityManager entidades;
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwords;
@@ -42,10 +43,13 @@ public class RegistroNegocioService {
      * @param clock fuente única de instantes
      * @param diasPrueba duración de la prueba en días de 24 horas
      * @param registroAbierto bandera para habilitar altas públicas y autenticadas
+     * @param limitador límite de intentos de registro por correo y por cuenta (V2-DA-155)
      */
     public RegistroNegocioService(EntityManager entidades, UsuarioRepository usuarios, PasswordEncoder passwords,
             Clock clock, @org.springframework.beans.factory.annotation.Value("${barberturno.saas.dias-prueba:7}") int diasPrueba,
-            @org.springframework.beans.factory.annotation.Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto) {
+            @org.springframework.beans.factory.annotation.Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto,
+            pe.barberturno.common.security.LimitadorRegistro limitador) {
+        this.limitador = limitador;
         this.entidades = entidades;
         this.usuarios = usuarios;
         this.passwords = passwords;
@@ -65,6 +69,7 @@ public class RegistroNegocioService {
     @Transactional
     public Alta registrar(RegistroNegocioDto datos) {
         exigirRegistroAbierto();
+        limitador.comprobarCorreo(datos.correo());
         validarPassword(datos.password());
         Instant ahora = clock.instant();
         String correo = datos.correo().toLowerCase(Locale.ROOT);
@@ -94,6 +99,7 @@ public class RegistroNegocioService {
     public NegocioRegistradoDto crear(NuevoNegocioDto datos, UsuarioAutenticado actor) {
         exigirRegistroAbierto();
         if (actor == null) throw new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida.");
+        limitador.comprobarCuenta(actor.id());
         Usuario usuario = usuarios.bloquearPorId(actor.id()).filter(Usuario::isActivo)
                 .orElseThrow(() -> new NegocioException(ErrorCodigo.NO_AUTENTICADO, "Se requiere una sesión válida."));
         comprobarPruebaDisponible(usuario.getId());

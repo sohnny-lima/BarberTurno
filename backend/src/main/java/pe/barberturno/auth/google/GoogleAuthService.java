@@ -34,6 +34,7 @@ public class GoogleAuthService {
 
     private static final Logger LOG = LoggerFactory.getLogger(GoogleAuthService.class);
 
+    private final pe.barberturno.common.security.LimitadorRegistro limitador;
     private final AuthService authService;
     private final UsuarioRepository usuarios;
     private final IdentidadExternaRepository identidades;
@@ -49,10 +50,13 @@ public class GoogleAuthService {
      * @param clientes repositorio de fichas locales
      * @param auditoriaGoogle auditor de plataforma para eventos de vinculación
      * @param clock reloj para instantes de negocio
+     * @param limitador límite de intentos de registro por correo y por cuenta (V2-DA-155)
      */
     public GoogleAuthService(AuthService authService, UsuarioRepository usuarios,
             IdentidadExternaRepository identidades, ClienteRepository clientes,
-            AuditoriaGoogleService auditoriaGoogle, Clock clock) {
+            AuditoriaGoogleService auditoriaGoogle, Clock clock,
+            pe.barberturno.common.security.LimitadorRegistro limitador) {
+        this.limitador = limitador;
         this.authService = Objects.requireNonNull(authService, "authService");
         this.usuarios = Objects.requireNonNull(usuarios, "usuarios");
         this.identidades = Objects.requireNonNull(identidades, "identidades");
@@ -144,6 +148,7 @@ public class GoogleAuthService {
      */
     @Transactional
     public Usuario registrarCliente(String nombre, String correo, String telefono, String sub) {
+        limitador.comprobarCorreo(correo);
         String correoNorm = correo.toLowerCase(Locale.ROOT);
         if (identidades.findByProveedorAndSujeto("GOOGLE", sub).isPresent()) {
             throw new NegocioException(ErrorCodigo.IDENTIDAD_YA_VINCULADA, "Esta identidad de Google ya está vinculada.");
