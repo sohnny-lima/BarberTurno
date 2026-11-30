@@ -57,6 +57,18 @@ JSON UTF-8 `barberturno-negocio/1`:
 ### 2.5 Garantía de no afectar a otros negocios (V2-DA-159)
 Toda sentencia de borrado o inserción lleva `WHERE negocio_id = :id` o el id del propio negocio, y la prueba compara una **huella** (SHA-256 de todas las filas de todas las tablas con `negocio_id`, más las filas de `negocio`, `suscripcion` y `pago_suscripcion`) de cada otro negocio antes y después.
 
+### 2.6 Correcciones tras la revisión (Codex 179/180)
+- **V2-DA-161** La exportación excluye `operacion_pendiente`, `evento_whatsapp_entrante`, `turno_ia` y `llamada_ia` (colas de minutos, cargas crudas del webhook y trabajo de IA en curso; contienen nonces y capacidades). La restauración borra las del negocio y no inserta ninguna. El historial (`conversacion`, `mensaje_whatsapp`) se conserva; sus botones quedan inertes.
+- **V2-DA-162** El archivo debe traer exactamente las tablas esperadas, cada una como arreglo; si falta, sobra o cambia de tipo, se aborta **antes del primer cambio** (un archivo sin `pago_suscripcion` ya no borra el histórico).
+- **V2-DA-163** Con el perfil `restauracion` no corre ninguna tarea programada (`@EnableScheduling` pasa a `ConfiguracionProgramador` con `@Profile("!restauracion")`) y el runner cierra la aplicación con código 0/1.
+- Sin `setval` (no se revierte con `ROLLBACK`): en la misma base los ids nunca superan su secuencia; si un id del archivo la supera, se aborta («el archivo no procede de esta base»).
+- Cada id de usuario referenciado en las filas debe figurar en `usuariosReferenciados` con su correo y coincidir con la base.
+
+### 2.7 Procedimiento (responsable)
+1. Exportar desde la plataforma: `GET /api/plataforma/negocios/{id}/exportacion` (descarga JSON; guardarlo fuera del servidor, contiene datos personales de clientes).
+2. Para recuperar: **suspender el negocio** en la plataforma (bloquea sus escrituras), y en un proceso aparte con las variables de producción: `java -jar barberturno.jar --spring.profiles.active=prod,restauracion --spring.main.web-application-type=none --barberturno.restauracion.archivo=RUTA --barberturno.restauracion.confirmar-slug=SLUG`. Termina con código 0 y los recuentos por tabla, o 1 sin cambios.
+3. Reactivar el negocio en la plataforma.
+
 ## 3. Pruebas exigidas
 - `LimitadorRegistroTest` (unitaria con `Clock`): ventanas, vencimiento, claves independientes, tope de claves.
 - `LimitadorRegistroIT`: la sexta alta desde la misma IP en 15 min → 429 con `Retry-After` y sin cuenta creada; otra IP → 201; cuarto intento con el mismo correo desde IP distintas (`X-Forwarded-For`) → 429; tope global; `/api/mis-negocios` por cuenta; el inicio de sesión no se ve afectado.
