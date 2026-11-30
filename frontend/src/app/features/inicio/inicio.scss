@@ -444,8 +444,19 @@
     flex: 1 1 auto;
   }
 
+  /* En celular el nombre y el servicio se leen completos: el estado pasa debajo, sin recortes. */
   .fila-cita {
-    grid-template-columns: var(--espacio-16) minmax(0, 1fr) auto;
-    gap: var(--espacio-2);
+    grid-template-columns: var(--espacio-16) minmax(0, 1fr);
+    gap: var(--espacio-1) var(--espacio-2);
+    align-items: start;
+
+    .cita-datos :is(.cita-cliente, .cita-servicio-barbero) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cita-estado {
+      grid-column: 2;
+    }
   }
 }

@@ -279,11 +279,13 @@ describe('Inicio del panel de administración', () => {
     const fixture = TestBed.createComponent(Inicio);
     fixture.detectChanges();
 
-    http.expectOne((r) => r.url === '/api/n/prueba/reservas').flush({
-      contenido: [],
-      pagina: 0,
-      totalPaginas: 1,
-    });
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [],
+        pagina: 0,
+        totalPaginas: 1,
+      });
     http.expectOne((r) => r.url === '/api/n/prueba/servicios').flush([]);
     fixture.detectChanges();
 
@@ -326,11 +328,13 @@ describe('Inicio del panel de administración', () => {
     const fixture = TestBed.createComponent(Inicio);
     fixture.detectChanges();
 
-    http.expectOne((r) => r.url === '/api/n/prueba/reservas').flush({
-      contenido: [],
-      pagina: 0,
-      totalPaginas: 1,
-    });
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({
+        contenido: [],
+        pagina: 0,
+        totalPaginas: 1,
+      });
     http.expectOne((r) => r.url === '/api/n/prueba/servicios').flush([]);
     fixture.detectChanges();
 
