@@ -65,7 +65,8 @@ export class AvisoSuscripcion {
         .subscribe({
           next: (suscripcion) => {
             const mostrar =
-              (suscripcion.estado === 'EN_PRUEBA' && (suscripcion.diasRestantes ?? 99) <= 3) ||
+              ((suscripcion.estado === 'EN_PRUEBA' || suscripcion.estado === 'ACTIVA') &&
+                (suscripcion.diasRestantes ?? 99) <= 3) ||
               suscripcion.estado === 'EN_GRACIA' ||
               suscripcion.estado === 'VENCIDA';
             const respuesta = mostrar ? suscripcion : null;
@@ -92,6 +93,8 @@ export class AvisoSuscripcion {
   texto(plan: SuscripcionDto) {
     if (plan.estado === 'EN_PRUEBA')
       return `Su prueba termina en ${plan.diasRestantes ?? 0} días.`;
+    if (plan.estado === 'ACTIVA')
+      return `Su mensualidad vence en ${plan.diasRestantes ?? 0} días; renueve para no pasar a solo lectura.`;
     if (plan.estado === 'EN_GRACIA') return 'Hay un pago pendiente de confirmación.';
     return 'La suscripción venció. El panel está en solo lectura.';
   }

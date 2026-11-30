@@ -32,8 +32,8 @@
       @case ('ACTIVA') {
         @if (plan.cancelada) {
           <p>
-            No se renovará; periodo de gracia hasta el
-            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>.
+            No se renovará; activa hasta el
+            <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.
           </p>
         } @else {
           <p>Activa hasta el <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.</p>
@@ -42,8 +42,8 @@
       @case ('EN_GRACIA') {
         @if (plan.cancelada) {
           <p>
-            No se renovará; activa hasta el
-            <time>{{ plan.periodoFin | fechaLima: 'fecha' }}</time>.
+            No se renovará; periodo de gracia hasta el
+            <time>{{ plan.graciaFin | fechaLima: 'fecha' }}</time>.
           </p>
         } @else {
           <p>

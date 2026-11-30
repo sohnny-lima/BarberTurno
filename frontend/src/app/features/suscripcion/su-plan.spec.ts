@@ -86,4 +86,21 @@ describe('SuPlan', () => {
       'Su rol no puede consultar esta suscripción',
     );
   });
+  it('en gracia y sin renovación muestra la fecha de fin de la gracia, no la del periodo vencido', () => {
+    const fixture = TestBed.createComponent(SuPlan);
+    http.expectOne('/api/n/prueba/suscripcion').flush({
+      ...planPrueba,
+      modalidad: 'PAGADA',
+      estado: 'EN_GRACIA',
+      pruebaFin: undefined,
+      periodoFin: '2026-11-28T05:00:00Z',
+      graciaFin: '2026-12-01T05:00:00Z',
+      cancelada: true,
+    });
+    fixture.detectChanges();
+    const texto = fixture.nativeElement.textContent as string;
+    expect(texto).toContain('No se renovará; periodo de gracia hasta el');
+    expect(texto).toContain('01/12/2026');
+    expect(texto).not.toContain('28/11/2026');
+  });
 });
