@@ -36,11 +36,27 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Restauración lógica transaccional de un único negocio a partir de un archivo de exportación
- * {@code barberturno-negocio/1} (V2-DA-158, V2-DA-159, V2-DA-160).
- * Se conecta con el rol propietario ({@code BT_FLYWAY_USER}/{@code BT_FLYWAY_PASSWORD}), valida
- * el formato, el {@code slug} de confirmación, la versión actual de Flyway y la existencia de
- * todos los usuarios referenciados con el mismo identificador y correo, y reemplaza en una sola
- * transacción exclusivamente las filas del negocio objetivo sin alterar ninguna fila de otros negocios.
+ * {@code barberturno-negocio/1} (V2-DA-158, V2-DA-159, V2-DA-160, V2-DA-161, V2-DA-162).
+ * <p>
+ * Se conecta con el rol propietario ({@code BT_FLYWAY_USER}/{@code BT_FLYWAY_PASSWORD}) y, antes
+ * de realizar ningún cambio en la base de datos, valida:
+ * <ul>
+ *   <li>El formato {@code barberturno-negocio/1}, el {@code slug} de confirmación y la coincidencia
+ *       exacta de {@code versionEsquema} con la última versión aplicada de Flyway.</li>
+ *   <li>Que el objeto {@code tablas} contenga exactamente las tablas con {@code negocio_id} del
+ *       esquema menos las tablas transitorias excluidas ({@code operacion_pendiente},
+ *       {@code evento_whatsapp_entrante}, {@code turno_ia} y {@code llamada_ia}, V2-DA-161 y
+ *       V2-DA-162), cada una como arreglo JSON cuyas filas pertenecen al negocio restaurado.</li>
+ *   <li>Que todos los identificadores de usuario referenciados en las filas del archivo (columnas
+ *       con clave foránea a {@code usuario} descubiertas en {@code pg_constraint}) figuren en
+ *       {@code usuariosReferenciados} con su correo y coincidan con {@code public.usuario}.</li>
+ *   <li>Que para toda tabla con columna de identidad o secuencia ({@code negocio} y las tablas
+ *       exportables), el identificador máximo presente en el archivo no supere el {@code last_value}
+ *       actual de su secuencia en {@code pg_sequences}, sin invocar nunca {@code setval} (V2-DA-160).</li>
+ * </ul>
+ * En una sola transacción borra las filas actuales del negocio (incluidas las de las cuatro tablas
+ * transitorias excluidas, que no se reinsertan) y restaura sus datos persistentes —incluyendo el
+ * historial en {@code conversacion} y {@code mensaje_whatsapp}— sin alterar ninguna fila de otros negocios.
  *
  * @author Sohnny Walter Lima Infanzón
  * @version 2.0
@@ -49,6 +65,12 @@ import tools.jackson.databind.json.JsonMapper;
 public class RestauracionNegocioService {
 
     private static final Pattern IDENTIFICADOR_SQL = Pattern.compile("^[a-z0-9_]+$");
+
+    private static final Set<String> TABLAS_TRANSITORIAS_EXCLUIDAS = Set.of(
+            "evento_whatsapp_entrante",
+            "llamada_ia",
+            "operacion_pendiente",
+            "turno_ia");
 
     private final JsonMapper mapper;
     private final String url;
@@ -80,8 +102,10 @@ public class RestauracionNegocioService {
      * @param archivo ruta del archivo JSON {@code barberturno-negocio/1}
      * @param confirmarSlug {@code slug} explícito que debe coincidir con el del negocio exportado
      * @return mapa inmutable con el recuento de filas restauradas por tabla
-     * @throws IllegalArgumentException si el archivo no se puede leer, el formato es inválido o el {@code slug} no coincide
-     * @throws IllegalStateException si la versión de esquema no coincide, faltan usuarios o falla la transacción SQL
+     * @throws IllegalArgumentException si el archivo no se puede leer, el formato o las tablas son inválidos
+     *         o el {@code slug} no coincide
+     * @throws IllegalStateException si la versión de esquema difiere, faltan usuarios, algún id supera
+     *         la secuencia actual o falla la transacción SQL
      */
     public Map<String, Integer> restaurar(Path archivo, String confirmarSlug) {
         if (archivo == null || !Files.isRegularFile(archivo)) {
@@ -98,13 +122,15 @@ public class RestauracionNegocioService {
 
     /**
      * Restaura el negocio representado en el árbol JSON tras validar formato, {@code slug} de confirmación,
-     * versión de esquema Flyway y cuentas globales referenciadas.
+     * versión de esquema Flyway, conjunto exacto de tablas exportables, cuentas globales referenciadas
+     * y límites de secuencias de la base de datos.
      *
      * @param documento árbol JSON con formato {@code barberturno-negocio/1}
      * @param confirmarSlug {@code slug} de confirmación que debe coincidir con {@code negocio.slug}
      * @return mapa inmutable con el recuento de filas restauradas por tabla
-     * @throws IllegalArgumentException si el formato, la estructura o el {@code slug} de confirmación no son válidos
-     * @throws IllegalStateException si la versión de esquema difiere, falta algún usuario o falla el reemplazo SQL
+     * @throws IllegalArgumentException si el formato, las tablas o el {@code slug} de confirmación no son válidos
+     * @throws IllegalStateException si la versión de esquema difiere, falta algún usuario en
+     *         {@code usuariosReferenciados} o en la base, algún id supera su secuencia o falla el reemplazo SQL
      */
     public Map<String, Integer> restaurar(JsonNode documento, String confirmarSlug) {
         if (confirmarSlug == null || confirmarSlug.isBlank()) {
@@ -148,12 +174,19 @@ public class RestauracionNegocioService {
                 ejecutarFuncionConfig(con, "lock_timeout", "10s");
 
                 validarVersionEsquema(con, versionArchivo);
-                validarUsuariosReferenciados(con, nodoUsuarios, nodoTablas);
+
+                List<String> tablasConNegocio = descubrirTablasConNegocioId(con);
+                List<String> tablasExportables = tablasConNegocio.stream()
+                        .filter(t -> !TABLAS_TRANSITORIAS_EXCLUIDAS.contains(t))
+                        .toList();
+
+                validarTablasCompletas(nodoTablas, tablasExportables, negocioId);
+                validarUsuariosReferenciados(con, nodoUsuarios, nodoTablas, tablasExportables);
+                validarSecuencias(con, nodoNegocio, nodoTablas, tablasExportables);
 
                 ejecutarFuncionConfig(con, "app.negocio_id", Long.toString(negocioId));
                 boolean existeNegocio = bloquearYValidarNegocio(con, negocioId, slugArchivo);
 
-                List<String> tablasConNegocio = descubrirTablasConNegocioId(con);
                 List<String> ordenBorrado = calcularOrdenBorrado(con, tablasConNegocio);
                 List<String> ordenInsercion = new ArrayList<>(ordenBorrado);
                 Collections.reverse(ordenInsercion);
@@ -168,13 +201,11 @@ public class RestauracionNegocioService {
                 recuentos.put("negocio", 1);
 
                 for (String tabla : ordenInsercion) {
+                    if (TABLAS_TRANSITORIAS_EXCLUIDAS.contains(tabla)) {
+                        continue;
+                    }
                     int insertadas = insertarFilasDeNegocio(con, tabla, nodoTablas.path(tabla), negocioId);
                     recuentos.put(tabla, insertadas);
-                }
-
-                ajustarSecuenciaSiCorresponde(con, "negocio");
-                for (String tabla : ordenInsercion) {
-                    ajustarSecuenciaSiCorresponde(con, tabla);
                 }
 
                 ejecutarFuncionConfig(con, "app.negocio_id", "");
@@ -216,18 +247,99 @@ public class RestauracionNegocioService {
         }
     }
 
-    private void validarUsuariosReferenciados(Connection con, JsonNode nodoUsuarios, JsonNode nodoTablas)
-            throws SQLException {
+    private void validarTablasCompletas(JsonNode nodoTablas, List<String> tablasExportables, long negocioId) {
+        Set<String> esperadas = new TreeSet<>(tablasExportables);
+        Set<String> presentes = new TreeSet<>();
+        nodoTablas.properties().forEach(e -> presentes.add(e.getKey()));
+
+        Set<String> faltantes = new TreeSet<>(esperadas);
+        faltantes.removeAll(presentes);
+        if (!faltantes.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El archivo de exportación está incompleto; faltan las tablas: " + String.join(", ", faltantes));
+        }
+
+        Set<String> sobrantes = new TreeSet<>(presentes);
+        sobrantes.removeAll(esperadas);
+        if (!sobrantes.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El archivo de exportación contiene tablas no permitidas o desconocidas: "
+                            + String.join(", ", sobrantes));
+        }
+
+        for (String tabla : esperadas) {
+            JsonNode arreglo = nodoTablas.get(tabla);
+            if (arreglo == null || !arreglo.isArray()) {
+                throw new IllegalArgumentException(
+                        "El contenido de la tabla '" + tabla + "' en 'tablas' debe ser un arreglo JSON.");
+            }
+            for (JsonNode fila : arreglo) {
+                if (!fila.isObject()) {
+                    throw new IllegalArgumentException("Cada fila de '" + tabla + "' debe ser un objeto JSON.");
+                }
+                JsonNode negNode = fila.path("negocio_id");
+                if (!negNode.isNumber() || negNode.asLong() != negocioId) {
+                    throw new IllegalArgumentException("La tabla '" + tabla
+                            + "' contiene una fila cuyo negocio_id no coincide con el negocio restaurado.");
+                }
+            }
+        }
+    }
+
+    private void validarUsuariosReferenciados(Connection con, JsonNode nodoUsuarios, JsonNode nodoTablas,
+            List<String> tablasExportables) throws SQLException {
+        Map<Long, String> declaradosEnArchivo = new LinkedHashMap<>();
+        for (JsonNode item : nodoUsuarios) {
+            if (!item.isObject() || !item.path("id").isNumber() || !item.path("correo").isString()) {
+                throw new IllegalArgumentException("Entrada inválida en 'usuariosReferenciados'.");
+            }
+            long id = item.path("id").asLong();
+            String correoEsperado = item.path("correo").asString();
+            if (id <= 0 || correoEsperado.isBlank()) {
+                throw new IllegalArgumentException("Entrada inválida en 'usuariosReferenciados'.");
+            }
+            String previo = declaradosEnArchivo.put(id, correoEsperado);
+            if (previo != null && !previo.equals(correoEsperado)) {
+                throw new IllegalArgumentException(
+                        "Usuario duplicado con correos distintos en 'usuariosReferenciados': id=" + id);
+            }
+        }
+
+        Map<String, Set<String>> fkUsuarios = descubrirColumnasFkUsuario(con);
+        Set<Long> referenciadosEnFilas = new TreeSet<>();
+        for (String tabla : tablasExportables) {
+            Set<String> columnasFk = fkUsuarios.get(tabla);
+            if (columnasFk == null || columnasFk.isEmpty()) {
+                continue;
+            }
+            for (JsonNode fila : nodoTablas.path(tabla)) {
+                for (String col : columnasFk) {
+                    JsonNode val = fila.path(col);
+                    if (val != null && !val.isNull() && !val.isMissingNode()) {
+                        if (!val.isNumber() || val.asLong() <= 0) {
+                            throw new IllegalArgumentException(
+                                    "Identificador de usuario inválido en '" + tabla + "." + col + "'.");
+                        }
+                        referenciadosEnFilas.add(val.asLong());
+                    }
+                }
+            }
+        }
+
         List<String> faltantes = new ArrayList<>();
-        Set<Long> verificados = new HashSet<>();
+        if (declaradosEnArchivo.isEmpty()) {
+            faltantes.add("usuariosReferenciados está vacío");
+        }
+        for (Long uid : referenciadosEnFilas) {
+            if (!declaradosEnArchivo.containsKey(uid)) {
+                faltantes.add("id=" + uid + " (referenciado en tablas pero ausente en usuariosReferenciados)");
+            }
+        }
 
         try (PreparedStatement ps = con.prepareStatement("SELECT correo FROM public.usuario WHERE id = ?")) {
-            for (JsonNode item : nodoUsuarios) {
-                if (!item.isObject() || !item.path("id").isNumber() || !item.path("correo").isString()) {
-                    throw new IllegalArgumentException("Entrada inválida en 'usuariosReferenciados'.");
-                }
-                long id = item.path("id").asLong();
-                String correoEsperado = item.path("correo").asString();
+            for (Map.Entry<Long, String> entrada : declaradosEnArchivo.entrySet()) {
+                long id = entrada.getKey();
+                String correoEsperado = entrada.getValue();
                 ps.setLong(1, id);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
@@ -236,34 +348,6 @@ public class RestauracionNegocioService {
                         String correoActual = rs.getString(1);
                         if (!correoEsperado.equals(correoActual)) {
                             faltantes.add("id=" + id + " (esperado=" + correoEsperado + ", actual=" + correoActual + ")");
-                        } else {
-                            verificados.add(id);
-                        }
-                    }
-                }
-            }
-
-            Map<String, Set<String>> fkUsuarios = descubrirColumnasFkUsuario(con);
-            for (Map.Entry<String, Set<String>> entrada : fkUsuarios.entrySet()) {
-                JsonNode filas = nodoTablas.path(entrada.getKey());
-                if (!filas.isArray()) {
-                    continue;
-                }
-                for (JsonNode fila : filas) {
-                    for (String col : entrada.getValue()) {
-                        JsonNode val = fila.path(col);
-                        if (val.isNumber()) {
-                            long uid = val.asLong();
-                            if (!verificados.contains(uid)) {
-                                ps.setLong(1, uid);
-                                try (ResultSet rs = ps.executeQuery()) {
-                                    if (!rs.next()) {
-                                        faltantes.add("id=" + uid + " (en " + entrada.getKey() + "." + col + ")");
-                                    } else {
-                                        verificados.add(uid);
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -272,7 +356,63 @@ public class RestauracionNegocioService {
 
         if (!faltantes.isEmpty()) {
             throw new IllegalStateException(
-                    "Faltan usuarios referenciados en la base de datos: " + String.join(", ", faltantes));
+                    "Faltan usuarios referenciados en la base de datos o en 'usuariosReferenciados': "
+                            + String.join(", ", faltantes));
+        }
+    }
+
+    private void validarSecuencias(Connection con, JsonNode nodoNegocio, JsonNode nodoTablas,
+            List<String> tablasExportables) throws SQLException {
+        validarSecuenciaDeTabla(con, "negocio", List.of(nodoNegocio));
+        for (String tabla : tablasExportables) {
+            validarSecuenciaDeTabla(con, tabla, nodoTablas.path(tabla));
+        }
+    }
+
+    private void validarSecuenciaDeTabla(Connection con, String tabla, Iterable<JsonNode> filas) throws SQLException {
+        validarIdentificador(tabla);
+        try (PreparedStatement ps = con.prepareStatement("""
+                SELECT a.attname AS columna,
+                       s.last_value AS ultimo_valor
+                FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+                JOIN pg_class cs ON cs.oid = pg_get_serial_sequence(format('public.%I', c.relname), a.attname)::regclass
+                JOIN pg_namespace ns ON ns.oid = cs.relnamespace
+                JOIN pg_sequences s ON s.schemaname = ns.nspname AND s.sequencename = cs.relname
+                WHERE n.nspname = 'public'
+                  AND c.relname = ?
+                """)) {
+            ps.setString(1, tabla);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String columna = rs.getString("columna");
+                    long ultimoValor = rs.getLong("ultimo_valor");
+                    boolean secuenciaSinUsar = rs.wasNull();
+
+                    Long maxIdArchivo = null;
+                    for (JsonNode fila : filas) {
+                        JsonNode valNode = fila.path(columna);
+                        if (valNode == null || valNode.isNull() || valNode.isMissingNode() || !valNode.isNumber()) {
+                            throw new IllegalArgumentException(
+                                    "Falta el identificador numérico '" + columna + "' en una fila de '" + tabla + "'.");
+                        }
+                        long idFila = valNode.asLong();
+                        if (idFila <= 0) {
+                            throw new IllegalArgumentException(
+                                    "Identificador no positivo (" + idFila + ") en '" + tabla + "." + columna + "'.");
+                        }
+                        maxIdArchivo = (maxIdArchivo == null) ? idFila : Math.max(maxIdArchivo, idFila);
+                    }
+
+                    if (maxIdArchivo != null && (secuenciaSinUsar || maxIdArchivo > ultimoValor)) {
+                        throw new IllegalStateException("La tabla '" + tabla + "' contiene un id ("
+                                + maxIdArchivo + ") mayor que la secuencia actual ("
+                                + (secuenciaSinUsar ? "sin usar" : ultimoValor)
+                                + "): el archivo no procede de esta base.");
+                    }
+                }
+            }
         }
     }
 
@@ -403,13 +543,7 @@ public class RestauracionNegocioService {
                 ps.executeUpdate();
             }
         }
-        if (filasNode == null || filasNode.isMissingNode() || filasNode.isNull()) {
-            return 0;
-        }
-        if (!filasNode.isArray()) {
-            throw new IllegalArgumentException("El contenido de la tabla '" + tabla + "' debe ser un arreglo JSON.");
-        }
-        if (filasNode.isEmpty()) {
+        if (filasNode == null || filasNode.isMissingNode() || filasNode.isNull() || filasNode.isEmpty()) {
             return 0;
         }
 
@@ -418,14 +552,6 @@ public class RestauracionNegocioService {
         int total = 0;
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             for (JsonNode fila : filasNode) {
-                if (!fila.isObject()) {
-                    throw new IllegalArgumentException("Cada fila de '" + tabla + "' debe ser un objeto JSON.");
-                }
-                JsonNode negNode = fila.path("negocio_id");
-                if (!negNode.isNumber() || negNode.asLong() != negocioId) {
-                    throw new IllegalArgumentException("La tabla '" + tabla
-                            + "' contiene una fila cuyo negocio_id no coincide con el negocio restaurado.");
-                }
                 int idx = 1;
                 for (ColumnaMeta col : columnas) {
                     asignarParametro(ps, idx++, tabla, col, fila.path(col.nombre()));
@@ -500,63 +626,6 @@ public class RestauracionNegocioService {
             return Instant.parse(texto);
         } catch (Exception ignored) {
             return OffsetDateTime.parse(texto).toInstant();
-        }
-    }
-
-    private void ajustarSecuenciaSiCorresponde(Connection con, String tabla) throws SQLException {
-        validarIdentificador(tabla);
-        boolean tieneId = false;
-        for (ColumnaMeta col : columnasDe(con, tabla)) {
-            if ("id".equals(col.nombre())) {
-                tieneId = true;
-                break;
-            }
-        }
-        if (!tieneId) {
-            return;
-        }
-        String seqCompleta;
-        try (PreparedStatement ps = con.prepareStatement("SELECT pg_get_serial_sequence(?, 'id')")) {
-            ps.setString(1, "public.\"" + tabla + "\"");
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return;
-                }
-                seqCompleta = rs.getString(1);
-            }
-        }
-        if (seqCompleta == null || seqCompleta.isBlank()) {
-            return;
-        }
-        Long maxId;
-        try (PreparedStatement ps = con.prepareStatement("SELECT max(id) FROM public.\"" + tabla + "\"");
-             ResultSet rs = ps.executeQuery()) {
-            rs.next();
-            long valor = rs.getLong(1);
-            maxId = rs.wasNull() ? null : valor;
-        }
-        if (maxId == null) {
-            return;
-        }
-        String nombreSeq = seqCompleta.contains(".")
-                ? seqCompleta.substring(seqCompleta.lastIndexOf('.') + 1).replace("\"", "")
-                : seqCompleta.replace("\"", "");
-        try (PreparedStatement ps = con.prepareStatement("""
-                SELECT setval(?,
-                    greatest(
-                        ?,
-                        coalesce((SELECT last_value FROM pg_sequences WHERE schemaname = 'public' AND sequencename = ?), ?),
-                        coalesce((SELECT start_value FROM pg_sequences WHERE schemaname = 'public' AND sequencename = ?), ?)
-                    ),
-                    true)
-                """)) {
-            ps.setString(1, seqCompleta);
-            ps.setLong(2, maxId);
-            ps.setString(3, nombreSeq);
-            ps.setLong(4, maxId);
-            ps.setString(5, nombreSeq);
-            ps.setLong(6, maxId);
-            ps.executeQuery();
         }
     }
 

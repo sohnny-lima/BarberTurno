@@ -3,6 +3,7 @@ package pe.barberturno.platform.respaldo;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -55,7 +56,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Pruebas de integración en PostgreSQL ({@code barberturno_v2_test}) para la exportación lógica
- * de un negocio ({@code GET /api/plataforma/negocios/{id}/exportacion}, V2-DA-157).
+ * de un negocio ({@code GET /api/plataforma/negocios/{id}/exportacion}, V2-DA-157, V2-DA-161).
  *
  * @author Sohnny Walter Lima Infanzón
  * @version 2.0
@@ -79,6 +80,14 @@ class ExportacionNegocioIT {
     private static final String CORREO_ADMIN = "plataforma.exportacion@ejemplo.test";
     private static final String SECRETO_CANAL_ELEGANT = "token-secreto-meta-elegant-998877";
     private static final String SECRETO_CANAL_KUSI = "token-secreto-meta-kusi-112233";
+    private static final byte[] NONCE_ELEGANT = "nonce-elegant-16".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] NONCE_KUSI = "nonce-kusi-16-ab".getBytes(StandardCharsets.UTF_8);
+
+    private static final Set<String> TABLAS_TRANSITORIAS_EXCLUIDAS = Set.of(
+            "evento_whatsapp_entrante",
+            "llamada_ia",
+            "operacion_pendiente",
+            "turno_ia");
 
     private static final List<String> TEXTOS_EXCLUSIVOS_KUSI = List.of(
             "Barbería Kusi",
@@ -94,6 +103,8 @@ class ExportacionNegocioIT {
             "Sebastián Soto",
             "Mariana Cáceres",
             "Joaquín Palomino",
+            "Ficha WhatsApp Kusi (ficticia)",
+            "Turno IA Kusi (ficticio)",
             "propietario.kusi@ejemplo.test",
             "encargado.kusi@ejemplo.test",
             "barbero1.kusi@ejemplo.test",
@@ -198,6 +209,9 @@ class ExportacionNegocioIT {
                         (negocio_id, correo, rol, token_hash, estado, expira_en, invitada_por, creado_en, actualizado_en)
                     VALUES (?, 'invitado.kusi@ejemplo.test', 'BARBERO', ?, 'PENDIENTE', ?, ?, ?, ?)
                     """, kusiId, new byte[]{1, 2, 3, 4}, finMes, adminPlataforma.getId(), ahora, ahora);
+
+            sembrarWhatsAppEIa(j, elegantId, "Elegant", NONCE_ELEGANT);
+            sembrarWhatsAppEIa(j, kusiId, "Kusi", NONCE_KUSI);
         }
     }
 
@@ -208,16 +222,19 @@ class ExportacionNegocioIT {
     }
 
     /**
-     * Comprueba que la exportación de Barbería Elegant contiene sus filas de todas las tablas con
-     * {@code negocio_id}, la fila de {@code negocio}, {@code suscripcion} y {@code pago_suscripcion},
-     * ninguna fila ni dato de Barbería Kusi, ningún hash de contraseña ni secreto cifrado de
-     * {@code canal_whatsapp}, adjunto con {@code Cache-Control: no-store} y registro en
-     * {@code auditoria_plataforma} con {@code EXPORTAR_NEGOCIO}.
+     * Comprueba que la exportación de Barbería Elegant contiene sus filas de todas las tablas
+     * exportables con {@code negocio_id} (incluidas {@code conversacion} y {@code mensaje_whatsapp}),
+     * excluye las tablas transitorias y de capacidades ({@code operacion_pendiente},
+     * {@code evento_whatsapp_entrante}, {@code turno_ia} y {@code llamada_ia}, V2-DA-161) y sus
+     * {@code nonce}, no incluye ninguna fila de Barbería Kusi, ningún hash de contraseña ni secreto
+     * cifrado de {@code canal_whatsapp}, devuelve adjunto con {@code Cache-Control: no-store} y
+     * registra {@code EXPORTAR_NEGOCIO} en {@code auditoria_plataforma}.
      *
      * @throws Exception si falla la petición HTTP
      */
     @Test
-    void exportarElegant_contieneTodasSusFilasNingunaDeKusiSinPasswordsNiSecretosYAudita() throws Exception {
+    void exportarElegant_contieneTodasSusFilasNingunaDeKusiSinTransitoriasNoncesPasswordsNiSecretosYAudita()
+            throws Exception {
         Cookie sesionAdmin = login(CORREO_ADMIN);
         long auditoriasAntes = jdbc.queryForObject(
                 "SELECT count(*) FROM public.auditoria_plataforma WHERE accion = 'EXPORTAR_NEGOCIO'", Long.class);
@@ -270,7 +287,7 @@ class ExportacionNegocioIT {
         assertThat(negocioNode.path("slug").asString()).isEqualTo("elegant");
         assertThat(negocioNode.path("nombre").asString()).isEqualTo("Barbería Elegant");
 
-        // 4. Todas las tablas con negocio_id descubiertas en information_schema están presentes
+        // 4. Tablas con negocio_id menos las 4 transitorias excluidas (V2-DA-161)
         List<String> tablasEsperadas = jdbc.queryForList("""
                 SELECT c.table_name
                 FROM information_schema.columns c
@@ -280,19 +297,26 @@ class ExportacionNegocioIT {
                   AND c.column_name = 'negocio_id'
                   AND t.table_type = 'BASE TABLE'
                 ORDER BY c.table_name
-                """, String.class);
+                """, String.class).stream()
+                .filter(t -> !TABLAS_TRANSITORIAS_EXCLUIDAS.contains(t))
+                .toList();
         JsonNode tablasNode = raiz.path("tablas");
         assertThat(tablasNode.isObject()).isTrue();
         var nombresTablasJson = new ArrayList<String>();
         tablasNode.properties().forEach(e -> nombresTablasJson.add(e.getKey()));
-        assertThat(nombresTablasJson).containsExactlyElementsOf(tablasEsperadas).doesNotContain("usuario");
+        assertThat(nombresTablasJson)
+                .containsExactlyElementsOf(tablasEsperadas)
+                .contains("conversacion", "mensaje_whatsapp")
+                .doesNotContain("usuario", "operacion_pendiente", "evento_whatsapp_entrante", "turno_ia", "llamada_ia");
 
         // 5. Recuentos de filas de Elegant y verificación de que todas llevan negocio_id = elegantId
         assertThat(tablasNode.path("servicio").size()).isEqualTo(4);
         assertThat(tablasNode.path("barbero").size()).isEqualTo(2);
         assertThat(tablasNode.path("jornada").size()).isEqualTo(24);
         assertThat(tablasNode.path("bloqueo").size()).isEqualTo(1);
-        assertThat(tablasNode.path("cliente").size()).isEqualTo(5);
+        assertThat(tablasNode.path("cliente").size()).isEqualTo(6);
+        assertThat(tablasNode.path("conversacion").size()).isEqualTo(1);
+        assertThat(tablasNode.path("mensaje_whatsapp").size()).isEqualTo(1);
         assertThat(tablasNode.path("reserva").size()).isEqualTo(5);
         assertThat(tablasNode.path("auditoria_reserva").size()).isEqualTo(5);
         assertThat(tablasNode.path("notificacion").size()).isEqualTo(10);
@@ -320,14 +344,24 @@ class ExportacionNegocioIT {
         assertThat(Base64.getDecoder().decode(tokenHashBase64)).hasSize(32);
         assertThat(tablasNode.path("reserva").get(0).path("inicio").asString()).endsWith("Z");
 
-        // 7. Sin secretos de canal_whatsapp ni hashes de contraseña de usuario
+        // 7. Sin tablas transitorias, nonces, secretos de canal_whatsapp ni hashes de contraseña
         JsonNode canalElegant = tablasNode.path("canal_whatsapp").get(0);
         assertThat(canalElegant.path("token_cifrado").isNull()).isTrue();
         String secretoBase64Elegant = Base64.getEncoder()
                 .encodeToString(SECRETO_CANAL_ELEGANT.getBytes(StandardCharsets.UTF_8));
         String secretoBase64Kusi = Base64.getEncoder()
                 .encodeToString(SECRETO_CANAL_KUSI.getBytes(StandardCharsets.UTF_8));
+        String nonceBase64Elegant = Base64.getEncoder().encodeToString(NONCE_ELEGANT);
+        String nonceBase64Kusi = Base64.getEncoder().encodeToString(NONCE_KUSI);
         assertThat(cuerpo)
+                .doesNotContain("operacion_pendiente")
+                .doesNotContain("evento_whatsapp_entrante")
+                .doesNotContain("turno_ia")
+                .doesNotContain("llamada_ia")
+                .doesNotContain("\"nonce\"")
+                .doesNotContain(nonceBase64Elegant)
+                .doesNotContain(nonceBase64Kusi)
+                .doesNotContain("Turno IA Elegant (ficticio)")
                 .doesNotContain(SECRETO_CANAL_ELEGANT)
                 .doesNotContain(SECRETO_CANAL_KUSI)
                 .doesNotContain(secretoBase64Elegant)
@@ -410,6 +444,55 @@ class ExportacionNegocioIT {
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM public.auditoria_plataforma WHERE accion = 'EXPORTAR_NEGOCIO'", Long.class))
                 .isEqualTo(auditoriasAntes);
+    }
+
+    private void sembrarWhatsAppEIa(JdbcTemplate j, long negocioId, String sufijo, byte[] nonce) {
+        j.queryForObject("SELECT set_config('app.negocio_id', ?, false)", String.class, Long.toString(negocioId));
+        Timestamp ahora = Timestamp.from(reloj.instant());
+        Timestamp masUnaHora = Timestamp.from(reloj.instant().plusSeconds(3600));
+        Date hoy = Date.valueOf(TiempoNegocio.fechaLima(reloj.instant()));
+
+        j.update("""
+                INSERT INTO public.evento_whatsapp_entrante
+                    (clave_idempotencia, tipo, phone_number_id, negocio_id, cuerpo, proximo_intento, recibido_en)
+                VALUES (?, 'MENSAJE', ?, ?, '{}'::jsonb, ?, ?)
+                """, "evt-" + sufijo, "20000-" + negocioId, negocioId, ahora, ahora);
+
+        Long fichaId = j.queryForObject("""
+                INSERT INTO public.cliente (nombre, wa_id, creado_en, actualizado_en)
+                VALUES (?, '51999000164', ?, ?)
+                RETURNING id
+                """, Long.class, "Ficha WhatsApp " + sufijo + " (ficticia)", ahora, ahora);
+
+        Long convId = j.queryForObject("""
+                INSERT INTO public.conversacion (cliente_id, wa_id, creado_en, actualizado_en)
+                VALUES (?, '51999000164', ?, ?)
+                RETURNING id
+                """, Long.class, fichaId, ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.mensaje_whatsapp
+                    (conversacion_id, direccion, origen, tipo, contenido, estado, proximo_intento, creado_en, actualizado_en)
+                VALUES (?, 'SALIENTE', 'ASISTENTE', 'TEXTO', '{"texto":"Hola (ficticio)"}'::jsonb, 'PENDIENTE', ?, ?, ?)
+                """, convId, ahora, ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.operacion_pendiente
+                    (conversacion_id, cliente_id, tipo, datos, nonce, expira_en, creado_en, actualizado_en)
+                VALUES (?, ?, 'CREAR', '{}'::jsonb, ?, ?, ?, ?)
+                """, convId, fichaId, nonce, masUnaHora, ahora, ahora);
+
+        Long turnoId = j.queryForObject("""
+                INSERT INTO public.turno_ia (conversacion_id, revision, texto, creado_en, actualizado_en)
+                VALUES (?, 0, ?, ?, ?)
+                RETURNING id
+                """, Long.class, convId, "Turno IA " + sufijo + " (ficticio)", ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.llamada_ia
+                    (turno_id, numero, conversacion_id, dia, modelo, coste_reservado_micro_usd)
+                VALUES (?, 1, ?, ?, 'ficticio', 1)
+                """, turnoId, convId, hoy);
     }
 
     private Cookie login(String correo) throws Exception {

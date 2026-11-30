@@ -37,11 +37,15 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Exportación lógica completa de un negocio en formato JSON {@code barberturno-negocio/1} (V2-DA-157).
+ * Exportación lógica completa de un negocio en formato JSON {@code barberturno-negocio/1}
+ * (V2-DA-157, V2-DA-161).
  * Audita la operación en {@code auditoria_plataforma} con la acción {@code EXPORTAR_NEGOCIO} y lee
- * todas las tablas con columna {@code negocio_id} dentro del contexto RLS del negocio en una única
+ * las tablas con columna {@code negocio_id} dentro del contexto RLS del negocio en una única
  * transacción de solo lectura con aislamiento {@code REPEATABLE READ}, excluyendo la tabla global
- * {@code usuario} y los secretos cifrados de {@code canal_whatsapp}.
+ * {@code usuario}, los secretos cifrados de {@code canal_whatsapp} y las tablas transitorias o de
+ * capacidades {@code operacion_pendiente}, {@code evento_whatsapp_entrante}, {@code turno_ia} y
+ * {@code llamada_ia} (colas y operaciones efímeras con nonces, cargas crudas del webhook y trabajo
+ * de IA en curso), mientras conserva {@code conversacion} y {@code mensaje_whatsapp} como historial.
  *
  * @author Sohnny Walter Lima Infanzón
  * @version 2.0
@@ -53,6 +57,12 @@ public class ExportacionNegocioService {
     public static final String FORMATO = "barberturno-negocio/1";
 
     private static final Pattern IDENTIFICADOR_SQL = Pattern.compile("^[a-z0-9_]+$");
+
+    private static final Set<String> TABLAS_TRANSITORIAS_EXCLUIDAS = Set.of(
+            "evento_whatsapp_entrante",
+            "llamada_ia",
+            "operacion_pendiente",
+            "turno_ia");
 
     private final JdbcTemplate jdbc;
     private final EjecutorEnNegocio ejecutor;
@@ -278,7 +288,9 @@ public class ExportacionNegocioService {
                   AND c.column_name = 'negocio_id'
                   AND t.table_type = 'BASE TABLE'
                 ORDER BY c.table_name
-                """, String.class);
+                """, String.class).stream()
+                .filter(tabla -> !TABLAS_TRANSITORIAS_EXCLUIDAS.contains(tabla))
+                .toList();
     }
 
     private Map<String, Set<String>> descubrirColumnasFkUsuario() {

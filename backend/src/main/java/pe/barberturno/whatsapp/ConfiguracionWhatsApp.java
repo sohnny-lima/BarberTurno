@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Activa las propiedades y la programación de trabajos de la entrada y la salida de WhatsApp. El procesador
@@ -16,7 +15,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @version 1.1
  */
 @Configuration
-@EnableScheduling
 @EnableConfigurationProperties({WhatsAppPropiedades.class, SalidaWhatsAppPropiedades.class})
 public class ConfiguracionWhatsApp {
     private static final Logger LOG = LoggerFactory.getLogger(ConfiguracionWhatsApp.class);

@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -14,6 +15,8 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,18 +27,23 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Profile;
+import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import pe.barberturno.common.config.ConfiguracionProgramador;
 import pe.barberturno.common.tenancy.ContextoNegocio;
 import pe.barberturno.common.tenancy.DirectorioNegocios;
 import pe.barberturno.common.tenancy.EjecutorEnNegocio;
+import pe.barberturno.common.time.TiempoNegocio;
 import pe.barberturno.demo.DatosPilotoRunner;
 import pe.barberturno.demo.DatosPilotoService;
 import pe.barberturno.support.JdbcNegocioPruebas;
@@ -44,6 +52,7 @@ import pe.barberturno.support.RelojAjustable;
 import pe.barberturno.users.Rol;
 import pe.barberturno.users.Usuario;
 import pe.barberturno.users.UsuarioRepository;
+import pe.barberturno.whatsapp.ConfiguracionWhatsApp;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -57,10 +66,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Pruebas de integración en PostgreSQL ({@code barberturno_v2_test}) para la restauración lógica
  * de un negocio ({@link RestauracionNegocioService} y {@link RestauracionNegocioRunner},
- * V2-DA-158, V2-DA-159, V2-DA-160).
- * Demuestra mediante huella SHA-256 de todas las filas ordenadas por clave primaria que restaurar
- * Barbería Elegant recupera exactamente su estado exportado y no modifica ni una sola fila de
- * Barbería Kusi ni de otros negocios.
+ * V2-DA-158, V2-DA-159, V2-DA-160, V2-DA-161, V2-DA-162, V2-DA-163).
+ * Demuestra mediante huella SHA-256 de todas las filas ordenadas por clave primaria y de la huella
+ * global de plataforma y otros negocios que restaurar Barbería Elegant recupera exactamente su
+ * estado exportado, vacía sus tablas transitorias excluidas sin tocar las de Barbería Kusi, no
+ * altera secuencias y revierte por completo cualquier fallo a mitad de la transacción.
  *
  * @author Sohnny Walter Lima Infanzón
  * @version 2.0
@@ -82,6 +92,14 @@ class RestauracionNegocioIT {
 
     private static final String CLAVE = "ClavePilotoRestauracion32";
     private static final String CORREO_ADMIN = "plataforma.restauracion@ejemplo.test";
+    private static final byte[] NONCE_ELEGANT = "nonce-rest-el-16".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] NONCE_KUSI = "nonce-rest-ku-16".getBytes(StandardCharsets.UTF_8);
+
+    private static final Set<String> TABLAS_TRANSITORIAS_EXCLUIDAS = Set.of(
+            "evento_whatsapp_entrante",
+            "llamada_ia",
+            "operacion_pendiente",
+            "turno_ia");
 
     @TempDir
     Path directorioTemporal;
@@ -173,6 +191,9 @@ class RestauracionNegocioIT {
                         (negocio_id, waba_id, phone_number_id, numero_visible, token_cifrado, estado, creado_en, actualizado_en)
                     VALUES (?, '100002', '200002', '+51999111002', ?, 'ACTIVO', ?, ?)
                     """, kusiId, "secreto-intacto-kusi".getBytes(StandardCharsets.UTF_8), ahora, ahora);
+
+            sembrarWhatsAppEIa(j, elegantId, "Elegant", NONCE_ELEGANT);
+            sembrarWhatsAppEIa(j, kusiId, "Kusi", NONCE_KUSI);
         }
     }
 
@@ -184,34 +205,47 @@ class RestauracionNegocioIT {
 
     /**
      * Comprueba el ciclo completo de exportación, modificación/borrado de datos de Elegant
-     * (reservas, servicios, una membresía, suscripción y fila de negocio) y restauración:
-     * Elegant vuelve exactamente al estado de la exportación (misma huella SHA-256), la huella
-     * SHA-256 de Kusi permanece idéntica antes y después, y restaurar dos veces seguidas es idempotente.
+     * (reservas, servicios, membresía, conversación, mensaje, suscripción y fila de negocio) y
+     * restauración mediante {@link RestauracionNegocioRunner}: Elegant recupera exactamente la
+     * huella SHA-256 de sus tablas exportables (incluyendo {@code conversacion} y
+     * {@code mensaje_whatsapp}), sus 4 tablas transitorias ({@code operacion_pendiente},
+     * {@code evento_whatsapp_entrante}, {@code turno_ia} y {@code llamada_ia}) quedan vacías,
+     * las de Kusi permanecen intactas, la huella global de todos los demás negocios y tablas de
+     * plataforma no cambia, el runner cierra su contexto con código {@code 0} y restaurar dos
+     * veces seguidas es idempotente sin alterar secuencias.
      *
      * @throws Exception si falla la exportación o la restauración
      */
     @Test
-    void exportarModificarBorrarYRestaurar_recuperaElegantConMismaHuella_conservaHuellaDeKusi_yEsIdempotente()
+    void exportarModificarBorrarYRestaurar_recuperaElegantConMismaHuella_limpiaTransitorias_conservaHuellaGlobalYDeKusi_yEsIdempotente()
             throws Exception {
-        String huellaKusiAntes = huellaSha256(kusiId);
-        Map<String, List<String>> filasKusiAntes = filasPorTabla(kusiId);
-        String huellaInicialAntes = huellaSha256(1L);
+        for (String transitoria : TABLAS_TRANSITORIAS_EXCLUIDAS) {
+            assertThat(contarFilasNegocio(elegantId, transitoria)).as("semilla Elegant %s", transitoria).isOne();
+            assertThat(contarFilasNegocio(kusiId, transitoria)).as("semilla Kusi %s", transitoria).isOne();
+        }
+        assertThat(contarFilasNegocio(elegantId, "conversacion")).isOne();
+        assertThat(contarFilasNegocio(elegantId, "mensaje_whatsapp")).isOne();
+
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        Map<String, List<String>> filasKusiAntes = filasPorTabla(kusiId, true);
+        Map<String, List<String>> estadoGlobalAntes = estadoGlobalExcepto(elegantId);
+        String huellaGlobalAntes = huellaGlobalExceptoSha256(elegantId);
 
         // 1. Exportar Elegant
         byte[] jsonExportado = descargarExportacion(elegantId);
         Path archivoRespaldo = directorioTemporal.resolve("negocio-elegant.json");
         Files.write(archivoRespaldo, jsonExportado);
 
-        String huellaElegantExportada = huellaSha256(elegantId);
-        Map<String, List<String>> filasElegantExportadas = filasPorTabla(elegantId);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        String huellaElegantExportada = huellaExportableSha256(elegantId);
+        Map<String, List<String>> filasElegantExportadas = filasPorTabla(elegantId, false);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
 
-        // 2. Modificar y borrar datos de Elegant (reservas, servicios, una membresía, negocio y suscripción)
+        // 2. Modificar y borrar datos de Elegant
         try (Connection con = conexionPropietario()) {
             JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
             fijarContexto(j, elegantId);
 
-            // Borrar notificaciones, auditorías y 3 reservas de Elegant, y alterar las restantes
             j.update("DELETE FROM public.notificacion WHERE negocio_id = ?", elegantId);
             j.update("DELETE FROM public.auditoria_reserva WHERE negocio_id = ?", elegantId);
             List<Long> reservasElegant = j.queryForList(
@@ -223,7 +257,6 @@ class RestauracionNegocioIT {
             }
             j.update("UPDATE public.reserva SET estado = 'CANCELADA', version = 9 WHERE negocio_id = ?", elegantId);
 
-            // Modificar servicios existentes, borrar uno sin reservas restantes e insertar uno nuevo
             j.update("UPDATE public.servicio SET precio = 99.90, nombre = nombre || ' Alterado' WHERE negocio_id = ?",
                     elegantId);
             j.update("""
@@ -236,40 +269,181 @@ class RestauracionNegocioIT {
                     VALUES (?, 'Servicio intruso temporal', 'Temporal (ficticio)', 20, 10.00, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                     """, elegantId);
 
-            // Borrar una membresía de Elegant (encargado) y modificar otra
-            j.update("""
-                    DELETE FROM public.membresia
-                    WHERE negocio_id = ? AND rol = 'ENCARGADO'
-                    """, elegantId);
-
-            // Modificar fila de negocio y suscripción de Elegant
+            j.update("DELETE FROM public.membresia WHERE negocio_id = ? AND rol = 'ENCARGADO'", elegantId);
+            j.update("UPDATE public.conversacion SET modo = 'HUMANO' WHERE negocio_id = ?", elegantId);
             j.update("UPDATE public.negocio SET nombre = 'Elegant Dañado', horizonte_dias = 7 WHERE id = ?",
                     elegantId);
             j.update("UPDATE public.suscripcion SET plan = 'PLUS', cancelada = true WHERE negocio_id = ?",
                     elegantId);
         }
 
-        // Comprobar que Elegant cambió y Kusi sigue intacto
-        assertThat(huellaSha256(elegantId)).isNotEqualTo(huellaElegantExportada);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaExportableSha256(elegantId)).isNotEqualTo(huellaElegantExportada);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
 
-        // 3. Restaurar Elegant mediante RestauracionNegocioRunner
-        var runner = new RestauracionNegocioRunner(restauracionService, archivoRespaldo.toString(), "elegant");
+        Map<String, Long> secuenciasAntesRestaurar = estadoSecuencias();
+
+        // 3. Restaurar Elegant mediante RestauracionNegocioRunner con cierre de contexto
+        GenericApplicationContext ctxRunner = new GenericApplicationContext();
+        ctxRunner.refresh();
+        RunnerCapturador runner = new RunnerCapturador(
+                restauracionService, ctxRunner, archivoRespaldo.toString(), "elegant");
         runner.run(new DefaultApplicationArguments());
 
-        // 4. Elegant vuelve exactamente al estado exportado y Kusi tiene huella idéntica
-        assertThat(filasPorTabla(elegantId)).isEqualTo(filasElegantExportadas);
-        assertThat(huellaSha256(elegantId)).isEqualTo(huellaElegantExportada);
-        assertThat(filasPorTabla(kusiId)).isEqualTo(filasKusiAntes);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
-        assertThat(huellaSha256(1L)).isEqualTo(huellaInicialAntes);
+        assertThat(runner.codigoSalida()).isZero();
+        assertThat(ctxRunner.isActive()).isFalse();
 
-        // 5. Restaurar dos veces seguidas es idempotente
-        runner.run(new DefaultApplicationArguments());
-        assertThat(filasPorTabla(elegantId)).isEqualTo(filasElegantExportadas);
-        assertThat(huellaSha256(elegantId)).isEqualTo(huellaElegantExportada);
-        assertThat(filasPorTabla(kusiId)).isEqualTo(filasKusiAntes);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        // 4. Elegant vuelve exactamente al estado exportado, vacía transitorias y conserva Kusi y huella global
+        assertThat(filasPorTabla(elegantId, false)).isEqualTo(filasElegantExportadas);
+        assertThat(huellaExportableSha256(elegantId)).isEqualTo(huellaElegantExportada);
+        assertThat(contarFilasNegocio(elegantId, "conversacion")).isOne();
+        assertThat(contarFilasNegocio(elegantId, "mensaje_whatsapp")).isOne();
+        for (String transitoria : TABLAS_TRANSITORIAS_EXCLUIDAS) {
+            assertThat(contarFilasNegocio(elegantId, transitoria))
+                    .as("tabla transitoria vaciada en Elegant: %s", transitoria)
+                    .isZero();
+            assertThat(contarFilasNegocio(kusiId, transitoria))
+                    .as("tabla transitoria intacta en Kusi: %s", transitoria)
+                    .isOne();
+        }
+        assertThat(filasPorTabla(kusiId, true)).isEqualTo(filasKusiAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(estadoGlobalExcepto(elegantId)).isEqualTo(estadoGlobalAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntesRestaurar);
+
+        // 5. Restaurar una segunda vez es completamente idempotente
+        String huellaCompletaElegantTrasPrimera = huellaCompletaSha256(elegantId);
+        GenericApplicationContext ctxRunner2 = new GenericApplicationContext();
+        ctxRunner2.refresh();
+        RunnerCapturador runner2 = new RunnerCapturador(
+                restauracionService, ctxRunner2, archivoRespaldo.toString(), "elegant");
+        runner2.run(new DefaultApplicationArguments());
+
+        assertThat(runner2.codigoSalida()).isZero();
+        assertThat(ctxRunner2.isActive()).isFalse();
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaCompletaElegantTrasPrimera);
+        assertThat(huellaExportableSha256(elegantId)).isEqualTo(huellaElegantExportada);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntesRestaurar);
+    }
+
+    /**
+     * Comprueba que un archivo manipulado con un {@code id} mayor que el {@code last_value} actual
+     * de su secuencia en {@code pg_sequences} aborta antes del primer cambio con el mensaje
+     * «el archivo no procede de esta base» y no modifica ningún dato ni ninguna secuencia (179-A1).
+     *
+     * @throws Exception si falla la exportación o la lectura
+     */
+    @Test
+    void restaurar_conIdMayorQueSecuencia_abortaSinCambiarDatosNiSecuencias() throws Exception {
+        byte[] jsonExportado = descargarExportacion(elegantId);
+        ObjectNode documento = (ObjectNode) mapper.readTree(new String(jsonExportado, StandardCharsets.UTF_8));
+
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
+        long ultimoPagoSeq = secuenciasAntes.get("pago_suscripcion_id_seq");
+        ObjectNode pagoNode = (ObjectNode) documento.path("tablas").path("pago_suscripcion").get(0);
+        pagoNode.put("id", ultimoPagoSeq + 50_000L);
+
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        String huellaGlobalAntes = huellaGlobalExceptoSha256(elegantId);
+
+        assertThatThrownBy(() -> restauracionService.restaurar(documento, "elegant"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("pago_suscripcion")
+                .hasMessageContaining("el archivo no procede de esta base");
+
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
+    }
+
+    /**
+     * Comprueba que si a {@code tablas} le falta una tabla exportable (como {@code pago_suscripcion}),
+     * contiene una tabla excluida o desconocida, o el valor de una tabla no es un arreglo JSON,
+     * la restauración aborta antes del primer cambio y no borra el histórico (179-A3, V2-DA-162).
+     *
+     * @throws Exception si falla la exportación o la lectura
+     */
+    @Test
+    void restaurar_conTablaFaltanteSobranteOTipoIncorrecto_abortaSinBorrarHistoricoNiCambiarDatos()
+            throws Exception {
+        byte[] jsonExportado = descargarExportacion(elegantId);
+        String jsonTexto = new String(jsonExportado, StandardCharsets.UTF_8);
+
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        String huellaGlobalAntes = huellaGlobalExceptoSha256(elegantId);
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
+        long pagosAntes = contarFilasNegocio(elegantId, "pago_suscripcion");
+        assertThat(pagosAntes).isPositive();
+
+        // Caso 1: falta pago_suscripcion
+        ObjectNode docSinPagos = (ObjectNode) mapper.readTree(jsonTexto);
+        ((ObjectNode) docSinPagos.path("tablas")).remove("pago_suscripcion");
+        assertThatThrownBy(() -> restauracionService.restaurar(docSinPagos, "elegant"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("pago_suscripcion");
+        assertThat(contarFilasNegocio(elegantId, "pago_suscripcion")).isEqualTo(pagosAntes);
+
+        // Caso 2: sobra una tabla transitoria excluida (operacion_pendiente)
+        ObjectNode docConExcluida = (ObjectNode) mapper.readTree(jsonTexto);
+        ((ObjectNode) docConExcluida.path("tablas")).putArray("operacion_pendiente");
+        assertThatThrownBy(() -> restauracionService.restaurar(docConExcluida, "elegant"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("operacion_pendiente");
+
+        // Caso 3: tipo incorrecto (objeto en lugar de arreglo)
+        ObjectNode docTipoIncorrecto = (ObjectNode) mapper.readTree(jsonTexto);
+        ((ObjectNode) docTipoIncorrecto.path("tablas")).putObject("pago_suscripcion");
+        assertThatThrownBy(() -> restauracionService.restaurar(docTipoIncorrecto, "elegant"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("pago_suscripcion");
+
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
+    }
+
+    /**
+     * Fuerza un fallo a mitad de la restauración mediante una fila que viola una restricción
+     * {@code CHECK} en {@code auditoria_reserva} (una de las últimas tablas en el orden topológico
+     * de inserción, tras haberse ejecutado todos los borrados e inserciones previas) y verifica que
+     * la transacción se revierte íntegramente: Elegant (incluidas sus tablas transitorias), Kusi,
+     * la huella global y todas las secuencias quedan exactamente como antes (179-A6).
+     *
+     * @throws Exception si falla la exportación o la lectura
+     */
+    @Test
+    void restaurar_conFalloAMitadPorViolacionDeCheckEnTablaTardia_revierteTodoSinCambiarHuellasNiSecuencias()
+            throws Exception {
+        byte[] jsonExportado = descargarExportacion(elegantId);
+        ObjectNode documento = (ObjectNode) mapper.readTree(new String(jsonExportado, StandardCharsets.UTF_8));
+
+        ArrayNode auditoriasReserva = (ArrayNode) documento.path("tablas").path("auditoria_reserva");
+        assertThat(auditoriasReserva.size()).isPositive();
+        ObjectNode ultimaFila = (ObjectNode) auditoriasReserva.get(auditoriasReserva.size() - 1);
+        ultimaFila.put("accion", "ACCION_INVALIDA_CHECK");
+
+        Map<String, List<String>> filasElegantAntes = filasPorTabla(elegantId, true);
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        String huellaGlobalAntes = huellaGlobalExceptoSha256(elegantId);
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
+
+        assertThatThrownBy(() -> restauracionService.restaurar(documento, "elegant"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Fallo al restaurar el negocio 'elegant'");
+
+        assertThat(filasPorTabla(elegantId, true)).isEqualTo(filasElegantAntes);
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
     }
 
     /**
@@ -284,100 +458,145 @@ class RestauracionNegocioIT {
         ObjectNode documento = (ObjectNode) mapper.readTree(new String(jsonExportado, StandardCharsets.UTF_8));
         documento.put("versionEsquema", "999");
 
-        Path archivoInvalido = directorioTemporal.resolve("version-distinta.json");
-        Files.writeString(archivoInvalido, mapper.writeValueAsString(documento), StandardCharsets.UTF_8);
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
 
-        String huellaElegantAntes = huellaSha256(elegantId);
-        String huellaKusiAntes = huellaSha256(kusiId);
-
-        assertThatThrownBy(() -> new RestauracionNegocioRunner(
-                restauracionService, archivoInvalido.toString(), "elegant")
-                .run(new DefaultApplicationArguments()))
+        assertThatThrownBy(() -> restauracionService.restaurar(documento, "elegant"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("versión de esquema");
 
-        assertThat(huellaSha256(elegantId)).isEqualTo(huellaElegantAntes);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
     }
 
     /**
-     * Comprueba que si falta algún usuario referenciado en la base de datos o su correo no coincide,
-     * la restauración aborta listando la cuenta ausente sin crear cuentas ni modificar ningún negocio.
+     * Comprueba que si {@code usuariosReferenciados} está vacío, está incompleto respecto a las
+     * claves foráneas a {@code usuario} presentes en las filas del archivo, contiene un usuario
+     * inexistente o un correo distinto al de la base, la restauración aborta sin crear cuentas
+     * ni modificar ningún negocio (179-A5).
      *
      * @throws Exception si falla la lectura o serialización JSON
      */
     @Test
-    void restaurar_conUsuarioReferenciadoAusenteOConCorreoDistinto_abortaSinCrearCuentasNiCambios()
+    void restaurar_conUsuariosReferenciadosVaciosIncompletosAusentesOConCorreoDistinto_abortaSinCrearCuentasNiCambios()
             throws Exception {
         byte[] jsonExportado = descargarExportacion(elegantId);
+        String jsonTexto = new String(jsonExportado, StandardCharsets.UTF_8);
 
-        // Caso 1: usuario con id inexistente
-        ObjectNode docAusente = (ObjectNode) mapper.readTree(new String(jsonExportado, StandardCharsets.UTF_8));
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
+        long totalUsuariosAntes = sql.queryForObject("SELECT count(*) FROM public.usuario", Long.class);
+
+        // Caso 1: lista usuariosReferenciados vaciada
+        ObjectNode docListaVacia = (ObjectNode) mapper.readTree(jsonTexto);
+        ((ArrayNode) docListaVacia.path("usuariosReferenciados")).removeAll();
+        assertThatThrownBy(() -> restauracionService.restaurar(docListaVacia, "elegant"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("usuariosReferenciados");
+
+        // Caso 2: lista usuariosReferenciados incompleta (falta un usuario referenciado en las tablas)
+        ObjectNode docIncompleto = (ObjectNode) mapper.readTree(jsonTexto);
+        ArrayNode listaIncompleta = (ArrayNode) docIncompleto.path("usuariosReferenciados");
+        long idEliminado = listaIncompleta.get(0).path("id").asLong();
+        listaIncompleta.remove(0);
+        assertThatThrownBy(() -> restauracionService.restaurar(docIncompleto, "elegant"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("id=" + idEliminado);
+
+        // Caso 3: usuario con id inexistente en la base
+        ObjectNode docAusente = (ObjectNode) mapper.readTree(jsonTexto);
         ArrayNode usuariosNode = (ArrayNode) docAusente.path("usuariosReferenciados");
         ObjectNode fantasma = usuariosNode.addObject();
         fantasma.put("id", 987654L);
         fantasma.put("correo", "ausente.ficticio@ejemplo.test");
-
-        String huellaElegantAntes = huellaSha256(elegantId);
-        String huellaKusiAntes = huellaSha256(kusiId);
-        long totalUsuariosAntes = sql.queryForObject("SELECT count(*) FROM public.usuario", Long.class);
-
         assertThatThrownBy(() -> restauracionService.restaurar(docAusente, "elegant"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("987654")
                 .hasMessageContaining("ausente.ficticio@ejemplo.test");
 
-        // Caso 2: usuario existente pero con correo distinto en el archivo
-        ObjectNode docCorreoDistinto = (ObjectNode) mapper.readTree(new String(jsonExportado, StandardCharsets.UTF_8));
+        // Caso 4: usuario existente pero con correo distinto en el archivo
+        ObjectNode docCorreoDistinto = (ObjectNode) mapper.readTree(jsonTexto);
         ObjectNode primerUsuario = (ObjectNode) docCorreoDistinto.path("usuariosReferenciados").get(0);
         primerUsuario.put("correo", "correo.alterado@ejemplo.test");
-
         assertThatThrownBy(() -> restauracionService.restaurar(docCorreoDistinto, "elegant"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("correo.alterado@ejemplo.test");
 
         assertThat(sql.queryForObject("SELECT count(*) FROM public.usuario", Long.class))
                 .isEqualTo(totalUsuariosAntes);
-        assertThat(huellaSha256(elegantId)).isEqualTo(huellaElegantAntes);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
     }
 
     /**
-     * Comprueba que un {@code slug} de confirmación distinto al del archivo aborta sin cambios,
-     * y que {@link RestauracionNegocioRunner} sin propiedades requeridas no produce ningún efecto.
+     * Comprueba que un {@code slug} de confirmación distinto al del archivo hace que
+     * {@link RestauracionNegocioRunner} cierre el contexto con código de salida {@code 1} sin
+     * cambios en la base de datos, que sin propiedades requeridas no produce efecto ni cierra el
+     * contexto, y que {@link ConfiguracionProgramador} aísla {@code @EnableScheduling} bajo
+     * {@code @Profile("!restauracion")} (179-A4, V2-DA-163).
      *
      * @throws Exception si falla la exportación o lectura
      */
     @Test
-    void restaurar_conSlugDeConfirmacionDistintoOFaltante_abortaOSinEfectoSinCambios() throws Exception {
+    void restaurar_conSlugDeConfirmacionDistintoOFaltante_cierraConCodigoUnoOSinEfectoYVerificaAislamientoDeProgramador()
+            throws Exception {
         byte[] jsonExportado = descargarExportacion(elegantId);
         Path archivoRespaldo = directorioTemporal.resolve("elegant-slug.json");
         Files.write(archivoRespaldo, jsonExportado);
 
-        String huellaElegantAntes = huellaSha256(elegantId);
-        String huellaKusiAntes = huellaSha256(kusiId);
+        String huellaElegantAntes = huellaCompletaSha256(elegantId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
 
-        assertThatThrownBy(() -> new RestauracionNegocioRunner(
-                restauracionService, archivoRespaldo.toString(), "kusi")
-                .run(new DefaultApplicationArguments()))
+        // 1. Slug de confirmación distinto: servicio lanza IllegalArgumentException y runner sale con código 1
+        assertThatThrownBy(() -> restauracionService.restaurar(archivoRespaldo, "kusi"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("slug de confirmación");
 
-        // Runner sin propiedades: sin efecto
-        new RestauracionNegocioRunner(restauracionService, "", "elegant")
-                .run(new DefaultApplicationArguments());
-        new RestauracionNegocioRunner(restauracionService, archivoRespaldo.toString(), "   ")
-                .run(new DefaultApplicationArguments());
+        GenericApplicationContext ctxFallo = new GenericApplicationContext();
+        ctxFallo.refresh();
+        RunnerCapturador runnerFallo = new RunnerCapturador(
+                restauracionService, ctxFallo, archivoRespaldo.toString(), "kusi");
+        runnerFallo.run(new DefaultApplicationArguments());
+        assertThat(runnerFallo.codigoSalida()).isOne();
+        assertThat(ctxFallo.isActive()).isFalse();
 
-        assertThat(huellaSha256(elegantId)).isEqualTo(huellaElegantAntes);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        // 2. Runner sin propiedades requeridas: sin efecto y sin cerrar el contexto
+        GenericApplicationContext ctxSinPropiedades = new GenericApplicationContext();
+        ctxSinPropiedades.refresh();
+        RunnerCapturador runnerSinArchivo = new RunnerCapturador(
+                restauracionService, ctxSinPropiedades, "", "elegant");
+        runnerSinArchivo.run(new DefaultApplicationArguments());
+        assertThat(runnerSinArchivo.codigoSalida()).isEqualTo(-1);
+        assertThat(ctxSinPropiedades.isActive()).isTrue();
+
+        RunnerCapturador runnerSinSlug = new RunnerCapturador(
+                restauracionService, ctxSinPropiedades, archivoRespaldo.toString(), "   ");
+        runnerSinSlug.run(new DefaultApplicationArguments());
+        assertThat(runnerSinSlug.codigoSalida()).isEqualTo(-1);
+        assertThat(ctxSinPropiedades.isActive()).isTrue();
+        ctxSinPropiedades.close();
+
+        // 3. Aislamiento de @EnableScheduling fuera del perfil restauracion (V2-DA-163)
+        assertThat(ConfiguracionWhatsApp.class.isAnnotationPresent(EnableScheduling.class)).isFalse();
+        assertThat(ConfiguracionProgramador.class.isAnnotationPresent(EnableScheduling.class)).isTrue();
+        Profile perfilProgramador = ConfiguracionProgramador.class.getAnnotation(Profile.class);
+        assertThat(perfilProgramador).isNotNull();
+        assertThat(perfilProgramador.value()).containsExactly("!restauracion");
+
+        assertThat(huellaCompletaSha256(elegantId)).isEqualTo(huellaElegantAntes);
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
     }
 
     /**
      * Comprueba que al restaurar un negocio borrado por completo (incluida su fila en {@code negocio}
      * y con un {@code canal_whatsapp} y conversaciones con mensajes pendientes), el disparador
      * {@code negocio_suscripcion_inicial} se sustituye por la suscripción exportada, el canal de
-     * WhatsApp queda inactivo ({@code DESCONECTADO}) y sin secreto, y la huella de Kusi no cambia.
+     * WhatsApp queda inactivo ({@code DESCONECTADO}) y sin secreto, las tablas transitorias quedan
+     * vacías, y la huella de Kusi y las secuencias no cambian.
      *
      * @throws Exception si falla la exportación o restauración
      */
@@ -400,17 +619,37 @@ class RestauracionNegocioIT {
                     """, elegantId);
         }
 
-        String huellaKusiAntes = huellaSha256(kusiId);
+        String huellaKusiAntes = huellaCompletaSha256(kusiId);
+        String huellaGlobalAntes = huellaGlobalExceptoSha256(elegantId);
         byte[] jsonExportado = descargarExportacion(elegantId);
+        Map<String, Long> secuenciasAntes = estadoSecuencias();
 
         // Borrar por completo Elegant (incluyendo su fila en negocio)
         try (Connection con = conexionPropietario()) {
             JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
             fijarContexto(j, elegantId);
+            j.update("UPDATE public.cliente SET anonimizada_en = CURRENT_TIMESTAMP WHERE negocio_id = ?", elegantId);
+            j.update("""
+                    UPDATE public.mensaje_whatsapp
+                    SET estado = 'FALLIDO', error_codigo = 'MENSAJE_CADUCADO', actualizado_en = CURRENT_TIMESTAMP
+                    WHERE negocio_id = ? AND estado = 'PENDIENTE'
+                    """, elegantId);
+            j.update("""
+                    UPDATE public.turno_ia
+                    SET estado = 'DESCARTADO', texto = NULL, reclamado_hasta = NULL, actualizado_en = CURRENT_TIMESTAMP
+                    WHERE negocio_id = ? AND estado = 'PENDIENTE'
+                    """, elegantId);
+            j.update("""
+                    UPDATE public.operacion_pendiente
+                    SET estado = 'ANULADA', actualizado_en = CURRENT_TIMESTAMP
+                    WHERE negocio_id = ? AND estado = 'VIGENTE'
+                    """, elegantId);
             for (String tabla : List.of(
-                    "notificacion", "auditoria_reserva", "reserva", "bloqueo", "jornada",
-                    "barbero", "servicio", "vinculo_cliente", "cliente", "membresia",
-                    "invitacion", "canal_whatsapp", "pago_suscripcion", "suscripcion",
+                    "llamada_ia", "turno_ia", "operacion_pendiente", "mensaje_whatsapp", "conversacion",
+                    "evento_whatsapp_entrante", "uso_ia", "codigo_vinculo_whatsapp",
+                    "vinculo_whatsapp_profesional", "notificacion", "auditoria_reserva", "reserva",
+                    "bloqueo", "jornada", "barbero", "servicio", "vinculo_cliente", "cliente",
+                    "membresia", "invitacion", "canal_whatsapp", "pago_suscripcion", "suscripcion",
                     "auditoria_plataforma")) {
                 j.update("DELETE FROM public.\"" + tabla + "\" WHERE negocio_id = ?", elegantId);
             }
@@ -432,7 +671,102 @@ class RestauracionNegocioIT {
                 elegantId))
                 .containsEntry("estado", "DESCONECTADO")
                 .containsEntry("token_cifrado", null);
-        assertThat(huellaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(contarFilasNegocio(elegantId, "conversacion")).isOne();
+        assertThat(contarFilasNegocio(elegantId, "mensaje_whatsapp")).isOne();
+        for (String transitoria : TABLAS_TRANSITORIAS_EXCLUIDAS) {
+            assertThat(contarFilasNegocio(elegantId, transitoria)).isZero();
+        }
+        assertThat(huellaCompletaSha256(kusiId)).isEqualTo(huellaKusiAntes);
+        assertThat(huellaGlobalExceptoSha256(elegantId)).isEqualTo(huellaGlobalAntes);
+        assertThat(estadoSecuencias()).isEqualTo(secuenciasAntes);
+    }
+
+    private void sembrarWhatsAppEIa(JdbcTemplate j, long negocioId, String sufijo, byte[] nonce) {
+        fijarContexto(j, negocioId);
+        Timestamp ahora = Timestamp.from(reloj.instant());
+        Timestamp masUnaHora = Timestamp.from(reloj.instant().plusSeconds(3600));
+        Date hoy = Date.valueOf(TiempoNegocio.fechaLima(reloj.instant()));
+
+        j.update("""
+                INSERT INTO public.evento_whatsapp_entrante
+                    (clave_idempotencia, tipo, phone_number_id, negocio_id, cuerpo, proximo_intento, recibido_en)
+                VALUES (?, 'MENSAJE', ?, ?, '{}'::jsonb, ?, ?)
+                """, "evt-rest-" + sufijo, "30000-" + negocioId, negocioId, ahora, ahora);
+
+        Long fichaId = j.queryForObject("""
+                INSERT INTO public.cliente (nombre, wa_id, creado_en, actualizado_en)
+                VALUES (?, '51999000164', ?, ?)
+                RETURNING id
+                """, Long.class, "Ficha WhatsApp " + sufijo + " (ficticia)", ahora, ahora);
+
+        Long convId = j.queryForObject("""
+                INSERT INTO public.conversacion (cliente_id, wa_id, creado_en, actualizado_en)
+                VALUES (?, '51999000164', ?, ?)
+                RETURNING id
+                """, Long.class, fichaId, ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.mensaje_whatsapp
+                    (conversacion_id, direccion, origen, tipo, contenido, estado, proximo_intento, creado_en, actualizado_en)
+                VALUES (?, 'SALIENTE', 'ASISTENTE', 'TEXTO', '{"texto":"Confirmación (ficticio)"}'::jsonb, 'PENDIENTE', ?, ?, ?)
+                """, convId, ahora, ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.operacion_pendiente
+                    (conversacion_id, cliente_id, tipo, datos, nonce, expira_en, creado_en, actualizado_en)
+                VALUES (?, ?, 'CREAR', '{}'::jsonb, ?, ?, ?, ?)
+                """, convId, fichaId, nonce, masUnaHora, ahora, ahora);
+
+        Long turnoId = j.queryForObject("""
+                INSERT INTO public.turno_ia (conversacion_id, revision, texto, creado_en, actualizado_en)
+                VALUES (?, 0, ?, ?, ?)
+                RETURNING id
+                """, Long.class, convId, "Turno IA " + sufijo + " (ficticio)", ahora, ahora);
+
+        j.update("""
+                INSERT INTO public.llamada_ia
+                    (turno_id, numero, conversacion_id, dia, modelo, coste_reservado_micro_usd)
+                VALUES (?, 1, ?, ?, 'ficticio', 1)
+                """, turnoId, convId, hoy);
+
+        j.update("INSERT INTO public.uso_ia (dia) VALUES (?)", hoy);
+
+        Long barberoId = j.queryForObject(
+                "SELECT id FROM public.barbero WHERE negocio_id = ? ORDER BY id LIMIT 1", Long.class, negocioId);
+        j.update("""
+                INSERT INTO public.codigo_vinculo_whatsapp (barbero_id, codigo_hash, caduca_en, creado_en)
+                VALUES (?, ?, ?, ?)
+                """, barberoId, String.format("%064d", negocioId), masUnaHora, ahora);
+        j.update("""
+                INSERT INTO public.vinculo_whatsapp_profesional (barbero_id, wa_id, creado_en)
+                VALUES (?, ?, ?)
+                """, barberoId, "51999000" + negocioId, ahora);
+    }
+
+    private long contarFilasNegocio(long negocioId, String tabla) throws SQLException {
+        try (Connection con = conexionPropietario()) {
+            JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
+            fijarContexto(j, negocioId);
+            return j.queryForObject(
+                    "SELECT count(*) FROM public.\"" + tabla + "\" WHERE negocio_id = ?", Long.class, negocioId);
+        }
+    }
+
+    private Map<String, Long> estadoSecuencias() throws SQLException {
+        try (Connection con = conexionPropietario()) {
+            JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
+            Map<String, Long> resultado = new LinkedHashMap<>();
+            j.query("""
+                    SELECT sequencename, last_value
+                    FROM pg_sequences
+                    WHERE schemaname = 'public'
+                    ORDER BY sequencename
+                    """, rs -> {
+                long val = rs.getLong("last_value");
+                resultado.put(rs.getString("sequencename"), rs.wasNull() ? null : val);
+            });
+            return resultado;
+        }
     }
 
     private byte[] descargarExportacion(long negocioId) throws Exception {
@@ -466,8 +800,19 @@ class RestauracionNegocioIT {
         return solicitud.cookie(token).header("X-XSRF-TOKEN", token.getValue());
     }
 
-    private String huellaSha256(long negocioId) throws Exception {
-        Map<String, List<String>> mapa = filasPorTabla(negocioId);
+    private String huellaCompletaSha256(long negocioId) throws Exception {
+        return calcularSha256(filasPorTabla(negocioId, true));
+    }
+
+    private String huellaExportableSha256(long negocioId) throws Exception {
+        return calcularSha256(filasPorTabla(negocioId, false));
+    }
+
+    private String huellaGlobalExceptoSha256(long negocioExcluidoId) throws Exception {
+        return calcularSha256(estadoGlobalExcepto(negocioExcluidoId));
+    }
+
+    private static String calcularSha256(Map<String, List<String>> mapa) throws Exception {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, List<String>> entrada : mapa.entrySet()) {
             sb.append(entrada.getKey()).append('=').append(entrada.getValue()).append('\n');
@@ -477,7 +822,38 @@ class RestauracionNegocioIT {
         return HexFormat.of().formatHex(digest);
     }
 
-    private Map<String, List<String>> filasPorTabla(long negocioId) throws SQLException {
+    private Map<String, List<String>> estadoGlobalExcepto(long negocioExcluidoId) throws SQLException {
+        try (Connection con = conexionPropietario()) {
+            JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
+            Map<String, List<String>> resultado = new LinkedHashMap<>();
+            resultado.put("global:usuario", j.queryForList(
+                    "SELECT row_to_json(t)::text FROM public.usuario t ORDER BY id ASC", String.class));
+            resultado.put("global:flyway_schema_history", j.queryForList(
+                    "SELECT row_to_json(t)::text FROM public.flyway_schema_history t ORDER BY installed_rank ASC",
+                    String.class));
+            resultado.put("global:negocio", j.queryForList(
+                    "SELECT row_to_json(t)::text FROM public.negocio t WHERE id <> ? ORDER BY id ASC",
+                    String.class, negocioExcluidoId));
+
+            List<Long> otrosNegocios = j.queryForList(
+                    "SELECT id FROM public.negocio WHERE id <> ? ORDER BY id ASC", Long.class, negocioExcluidoId);
+            List<String> tablas = descubrirTablasConNegocioId(j);
+
+            for (Long otroId : otrosNegocios) {
+                fijarContexto(j, otroId);
+                for (String tabla : tablas) {
+                    String orden = ordenClavePrimaria(j, tabla);
+                    List<String> filas = j.queryForList(
+                            "SELECT row_to_json(t)::text FROM public.\"" + tabla + "\" t WHERE negocio_id = ? ORDER BY " + orden,
+                            String.class, otroId);
+                    resultado.put("negocio:" + otroId + ":" + tabla, filas);
+                }
+            }
+            return resultado;
+        }
+    }
+
+    private Map<String, List<String>> filasPorTabla(long negocioId, boolean incluirTransitorias) throws SQLException {
         try (Connection con = conexionPropietario()) {
             JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
             fijarContexto(j, negocioId);
@@ -486,18 +862,10 @@ class RestauracionNegocioIT {
                     "SELECT row_to_json(t)::text FROM public.negocio t WHERE id = ? ORDER BY id ASC",
                     String.class, negocioId));
 
-            List<String> tablas = j.queryForList("""
-                    SELECT c.table_name
-                    FROM information_schema.columns c
-                    JOIN information_schema.tables t
-                      ON t.table_schema = c.table_schema AND t.table_name = c.table_name
-                    WHERE c.table_schema = 'public'
-                      AND c.column_name = 'negocio_id'
-                      AND t.table_type = 'BASE TABLE'
-                    ORDER BY c.table_name
-                    """, String.class);
-
-            for (String tabla : tablas) {
+            for (String tabla : descubrirTablasConNegocioId(j)) {
+                if (!incluirTransitorias && TABLAS_TRANSITORIAS_EXCLUIDAS.contains(tabla)) {
+                    continue;
+                }
                 String orden = ordenClavePrimaria(j, tabla);
                 List<String> filas = j.queryForList(
                         "SELECT row_to_json(t)::text FROM public.\"" + tabla + "\" t WHERE negocio_id = ? ORDER BY " + orden,
@@ -506,6 +874,19 @@ class RestauracionNegocioIT {
             }
             return resultado;
         }
+    }
+
+    private static List<String> descubrirTablasConNegocioId(JdbcTemplate j) {
+        return j.queryForList("""
+                SELECT c.table_name
+                FROM information_schema.columns c
+                JOIN information_schema.tables t
+                  ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+                WHERE c.table_schema = 'public'
+                  AND c.column_name = 'negocio_id'
+                  AND t.table_type = 'BASE TABLE'
+                ORDER BY c.table_name
+                """, String.class);
     }
 
     private static String ordenClavePrimaria(JdbcTemplate j, String tabla) {
@@ -549,5 +930,26 @@ class RestauracionNegocioIT {
             throw new IllegalStateException("Base de datos no autorizada para pruebas.");
         }
         return c;
+    }
+
+    private static final class RunnerCapturador extends RestauracionNegocioRunner {
+
+        private final AtomicInteger codigoSalida = new AtomicInteger(-1);
+
+        RunnerCapturador(RestauracionNegocioService servicio,
+                GenericApplicationContext contexto,
+                String archivo,
+                String confirmarSlug) {
+            super(servicio, contexto, archivo, confirmarSlug);
+        }
+
+        @Override
+        protected void terminarProceso(int codigo) {
+            codigoSalida.set(codigo);
+        }
+
+        int codigoSalida() {
+            return codigoSalida.get();
+        }
     }
 }
