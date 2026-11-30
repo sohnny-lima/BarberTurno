@@ -1,15 +1,17 @@
 /**
  * Configuración centralizada de la marca comercial de la plataforma (V2-DA-150, V2-DA-151).
  *
- * Mientras el responsable define la denominación definitiva y completa la búsqueda en INDECOPI
- * (D-SAAS-1), se publica «Turnofino» identificada explícitamente como nombre provisional.
+ * Marca definitiva «BarberIA», elegida por el responsable el 30/11/2026 (D-SAAS-1). La búsqueda en INDECOPI
+ * y el registro de la marca siguen siendo trámites del responsable.
  */
 export const MARCA = {
-  nombre: 'Turnofino',
-  nombreCorto: 'Turnofino',
-  provisional: true,
-  eslogan: 'Reservas y turnos para barberías',
-  descripcion: 'Plataforma web de reservas, agenda y gestión de turnos para barberías.',
+  nombre: 'BarberIA',
+  nombreCorto: 'BarberIA',
+  provisional: false,
+  eslogan: 'Tu barbería, en orden.',
+  descripcion: 'Plataforma de reservas y gestión para barberías',
+  titular: 'Más citas. Menos desorden.',
+  texto: 'Organiza tu agenda, administra tu equipo y permite que tus clientes reserven online.',
   correoContacto: null as string | null,
   whatsappContacto: null as string | null,
 } as const;

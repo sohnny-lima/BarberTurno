@@ -62,8 +62,9 @@ describe('ParaBarberias', () => {
 
     const elemento = fixture.nativeElement as HTMLElement;
     expect(elemento.querySelectorAll('h1')).toHaveLength(1);
-    expect(elemento.textContent).toContain('Turnofino');
-    expect(elemento.textContent).toContain('Nombre provisional');
+    expect(elemento.textContent).toContain('BarberIA');
+    expect(elemento.querySelector('h1')?.textContent?.trim()).toBe('Más citas. Menos desorden.');
+    expect(elemento.textContent).not.toContain('Nombre provisional');
 
     // Enlaces de cabecera y anclas obligatorias.
     expect(elemento.querySelector('a[href="/"]')?.textContent?.trim()).toBe('Busco una barbería');

@@ -204,9 +204,9 @@ test.describe('CP-7 · Instalabilidad y Manifest PWA', () => {
     expect(manifest.id).toBe('/');
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
-    expect(manifest.name).toBe('Turnofino');
-    expect(manifest.short_name).toBe('Turnofino');
-    expect(manifest.description).toBe('Turnofino · Reservas y turnos para barberías');
+    expect(manifest.name).toBe('BarberIA');
+    expect(manifest.short_name).toBe('BarberIA');
+    expect(manifest.description).toBe('BarberIA · Plataforma de reservas y gestión para barberías');
     expect(manifest.display).toBe('standalone');
     expect(manifest.orientation).toBe('any');
     expect(manifest.lang).toBe('es-PE');

@@ -50,9 +50,11 @@ public class EnvioCorreoRecuperacionListener {
         try {
             String base = propiedades.urlPublica() == null ? "" : propiedades.urlPublica().replaceAll("/+$", "");
             String enlace = base + "/restablecer#" + evento.token();
-            envio.enviar(evento.destinatario(), "Enlace para crear una contraseña nueva",
-                    "Para crear una contraseña nueva, abra este enlace:\n\n" + enlace
-                            + "\n\nEl enlace vence en 30 minutos y solo se puede usar una vez.");
+            String marca = pe.barberturno.common.config.Marca.NOMBRE;
+            envio.enviar(evento.destinatario(), marca + " · Enlace para crear una contraseña nueva",
+                    "Para crear una contraseña nueva en " + marca + ", abra este enlace:\n\n" + enlace
+                            + "\n\nEl enlace vence en 30 minutos y solo se puede usar una vez.\n\n"
+                            + marca + " · Tu barbería, en orden.");
         } catch (RuntimeException excepcion) {
             LOG.warn("No se pudo entregar un correo de recuperación.");
         }

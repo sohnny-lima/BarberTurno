@@ -12,7 +12,9 @@
     [opened]="!movil() && navegacionCompleta()"
   >
     <div class="riel">
-      <div class="marca"><span aria-hidden="true" class="simbolo">✂</span> {{ marca.nombre }}</div>
+      <div class="marca">
+        <span aria-hidden="true" class="simbolo"><app-isotipo /></span> {{ marca.nombre }}
+      </div>
       @if (movil()) {
         <button mat-button class="cerrar-menu" (click)="menu.close()">Cerrar menú</button>
       }
@@ -189,7 +191,7 @@
         }
         @if (!navegacionCompleta()) {
           <span class="marca"
-            ><span aria-hidden="true" class="simbolo">✂</span>
+            ><span aria-hidden="true" class="simbolo"><app-isotipo /></span>
             <span [title]="negocio.nombre() ?? marca.nombre"
               >{{ marca.nombre }}
               @if (negocio.nombre()) {

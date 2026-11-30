@@ -15,6 +15,7 @@ import { finalize } from 'rxjs';
 import { PlanesApi } from '../../core/api/planes-api';
 import { ConfiguracionMarca, MARCA } from '../../core/marca/marca';
 import { MarcaProvisional } from '../../core/marca/marca-provisional';
+import { Isotipo } from '../../core/marca/isotipo';
 import { CatalogoPlanesDto, PlanCatalogoDto } from '../../core/modelos/planes';
 import { marcarPresentado } from '../../core/notificaciones/errores-presentados';
 import { EstadoContenido } from '../../shared/estado-contenido';
@@ -62,7 +63,7 @@ const FORMATEADOR_SOLES = new Intl.NumberFormat('es-PE', {
  */
 @Component({
   selector: 'app-para-barberias',
-  imports: [MatButtonModule, RouterLink, MarcaProvisional, EstadoContenido],
+  imports: [Isotipo, MatButtonModule, RouterLink, MarcaProvisional, EstadoContenido],
   templateUrl: './para-barberias.html',
   styleUrl: './para-barberias.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,7 +140,8 @@ export class ParaBarberias implements OnInit {
       titulo: 'Servicios, precios, horarios y bloqueos',
       descripcion:
         'Configure su catálogo de servicios con duración y precio en soles, defina la jornada semanal de cada barbero y registre descansos o ausencias.',
-      icono: 'M9 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 9l13 11M8 15L21 4',
+      icono:
+        'M9 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 9l13 11M8 15L21 4',
     },
     {
       titulo: 'Equipo con roles e invitaciones',
@@ -270,7 +272,7 @@ export class ParaBarberias implements OnInit {
       tipo: 'incluido',
     },
     {
-      funcion: 'Bot de WhatsApp (menús e IA)',
+      funcion: 'Bot de WhatsApp',
       tipo: 'proximamente-pro',
     },
     {

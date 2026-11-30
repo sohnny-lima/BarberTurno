@@ -9,8 +9,8 @@ package pe.barberturno.common.config;
  * @version 2.0
  */
 public final class Marca {
-    /** Nombre comercial provisional, pendiente de la decisión D-SAAS-1. */
-    public static final String NOMBRE = "Turnofino";
+    /** Nombre comercial definitivo, elegido por el responsable el 30/11/2026 (D-SAAS-1). */
+    public static final String NOMBRE = "BarberIA";
 
     private Marca() { }
 }

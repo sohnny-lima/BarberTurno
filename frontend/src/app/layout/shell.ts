@@ -6,6 +6,7 @@ import { NegocioActual } from '../core/negocio/negocio-actual';
 import { NOMBRES_PAPEL } from '../core/modelos/negocios';
 import { BarberiaActual } from './barberia-actual';
 import { MARCA } from '../core/marca/marca';
+import { Isotipo } from '../core/marca/isotipo';
 import { AvisoSuscripcion } from '../features/suscripcion/aviso-suscripcion';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -59,6 +60,7 @@ const ADMIN = [
   imports: [
     AvisosPwa,
     AvisoSuscripcion,
+    Isotipo,
     BarberiaActual,
     MatButtonModule,
     MatMenuModule,
