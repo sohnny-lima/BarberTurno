@@ -29,7 +29,11 @@
 > **corrige**: `registroAbierto` valía `true` mientras el catálogo cargaba o fallaba y
 > mostraba «Empezar prueba gratis» con el registro cerrado; ahora solo se ofrece si el
 > servidor lo confirma y el aviso de cierre solo aparece si lo informa (prueba nueva).
-> Unitarias **862/862**, lint, formato y build en verde.
+> La 1 (foco) también se **revierte**: el E2E 01 exige el anillo propio del campo
+> enfocado (revisión g156b) y falló en los cuatro proyectos. Codex (190) aprobó la
+> corrección del CTA y detectó otro acceso al alta en `/terminos` («Registrar
+> barbería» sin consultar el catálogo); se retira ese enlace (el alta solo se ofrece
+> desde `/para-barberias`). Unitarias **862/862**, lint, formato y build en verde.
 
 > V2-REAL · Encargos 165/165b/165c: **En curso** (18/11/2026), en
 > `tarea/V2-REAL-bot-mensajes`, base `a75ef1e` de `tarea/V2-REAL-apk-version`.

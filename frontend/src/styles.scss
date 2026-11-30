@@ -125,7 +125,6 @@ html {
       outlined-outline-color: var(--color-borde-control),
       outlined-hover-outline-color: var(--color-tinta),
       outlined-focus-outline-color: var(--color-foco),
-      outlined-focus-outline-width: 3px,
       outlined-label-text-color: var(--color-texto-2),
       outlined-hover-label-text-color: var(--color-texto-2),
       outlined-focus-label-text-color: var(--color-tinta),
@@ -252,11 +251,12 @@ main#contenido:focus-visible {
   outline: 3px solid var(--color-foco);
   outline-offset: -2px;
 }
-input[matInput]:focus-visible,
-textarea[matInput]:focus-visible {
-  // El campo Material ya dibuja su borde de foco; un anillo interior lo duplica.
-  outline: none;
-  box-shadow: none;
+input[matInput]:focus-visible {
+  // Mismo foco de 3 px, con las esquinas redondeadas del campo (revisión visual g156b).
+  border-radius: var(--radius-pequeno);
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-superficie);
 }
 
 // Jerarquía tipográfica: títulos rectos con el peso y el tracking de la propuesta A.
