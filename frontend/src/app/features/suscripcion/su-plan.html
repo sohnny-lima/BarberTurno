@@ -25,7 +25,7 @@
         } @else {
           <p>
             Prueba gratis: quedan {{ plan.diasRestantes ?? 0 }} días
-            @if (plan.pruebaFin) { (hasta el <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time>) }.
+            @if (plan.pruebaFin) {(hasta el <time>{{ plan.pruebaFin | fechaLima: 'fecha' }}</time>).} @else {.}
           </p>
         }
       }

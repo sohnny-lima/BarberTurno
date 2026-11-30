@@ -51,7 +51,6 @@
           "#mat-input-2",
           "span[mattextprefix=\"\"]",
           "#mat-input-3",
-          "#mat-mdc-hint-4",
           "#mat-input-4"
         ]
       }
@@ -60,7 +59,7 @@
       {
         "selector": "#mat-input-2",
         "componente": "Valor de campo",
-        "estado": "con foco",
+        "estado": "normal",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,
@@ -94,21 +93,9 @@
         "imagen": false
       },
       {
-        "selector": "#mat-mdc-hint-4",
-        "componente": "Pista de campo",
-        "estado": "normal",
-        "color": "#52525c",
-        "fondo": "#ffffff",
-        "ratio": 7.72,
-        "minimo": 4.5,
-        "exento": false,
-        "cumple": true,
-        "imagen": false
-      },
-      {
         "selector": "#mat-input-4",
         "componente": "Valor de campo",
-        "estado": "normal",
+        "estado": "con foco",
         "color": "#09090b",
         "fondo": "#ffffff",
         "ratio": 19.9,

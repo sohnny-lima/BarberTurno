@@ -252,6 +252,9 @@ Culqi: blog de KOM (2025) y tarifario oficial en PDF (<https://www.culqi.com/sta
 | **S3** | Piloto Elegant/Kusi (§10): aprovisionamiento con perfil `piloto` y pruebas de aislamiento | Gemini | Codex | Crítica (aislamiento) |
 | **S5** | «Su plan» y banda de aviso, Primeros pasos, panel de suscripciones en la plataforma | Copilot | Gemini | Normal |
 
+### 12.1 Estado (29/11/2026, noche)
+Todos los bloques hechos e integrados en `tarea/V2-SAAS-plataforma` (sin push ni merge a `main`). Copilot agotó su cuota mensual a mitad de S1: Claude completó S1 y corrigió S5; las revisiones que tocaban a Copilot pasaron a Codex. `verify` 4286/0, E2E 124/124, frontend 831/831. Evidencias: [`pruebas/v2-saas/`](pruebas/v2-saas/README.md).
+
 ## 13. Pendientes del responsable
 - **D-SAAS-1** Nombre definitivo (§9.1) y búsqueda en INDECOPI.
 - **D-SAAS-2** Dominio y alojamiento de la web comercial; canales de contacto (correo y WhatsApp de la plataforma).
