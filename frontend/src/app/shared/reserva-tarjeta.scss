@@ -183,6 +183,9 @@ article {
   color: var(--color-texto-2);
   font: var(--fuente-pequeno);
 }
+.calendario > span {
+  flex-basis: 100%;
+}
 .calendario :is(a, button) {
   min-height: var(--alto-control);
 }

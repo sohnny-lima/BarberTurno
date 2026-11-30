@@ -179,7 +179,7 @@ export class Inicio {
         ? [
             {
               titulo: 'Primeros pasos',
-              descripcion: 'Lista para dejar lista su barbería.',
+              descripcion: 'Lo que falta para recibir reservas.',
               ruta: this.negocio.ruta('primeros-pasos'),
             },
           ]

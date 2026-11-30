@@ -20,7 +20,7 @@
   font: var(--fuente-display);
   letter-spacing: var(--tracking-titulo);
 }
-.cabecera-barberia p:last-child {
+.cabecera-barberia p:not(.nombre-barberia) {
   margin: var(--espacio-2) 0 0;
   color: var(--color-texto-2);
 }
