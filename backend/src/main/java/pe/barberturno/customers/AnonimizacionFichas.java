@@ -79,7 +79,9 @@ public class AnonimizacionFichas {
         }
         entidades.createNativeQuery("""
                 UPDATE cliente SET nombre='Cliente eliminado', wa_id=NULL, telefono=NULL, activo=false,
-                    anonimizada_en=:ahora, actualizado_en=:ahora WHERE id=:id AND negocio_id=:negocio
+                    anonimizada_en=:ahora, actualizado_en=:ahora,
+                    nota_equipo=NULL, nota_actualizada_en=NULL, nota_actualizada_por=NULL
+                    WHERE id=:id AND negocio_id=:negocio
                 """).setParameter("id", fichaId).setParameter("negocio", negocioId)
                 .setParameter("ahora", reloj.instant()).executeUpdate();
         if (!conversaciones.isEmpty()) {

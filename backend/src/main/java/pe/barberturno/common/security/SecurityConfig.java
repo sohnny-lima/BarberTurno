@@ -91,6 +91,7 @@ public class SecurityConfig {
      * Equipo permite gestión ADMIN y salida propia del personal; el servicio distingue propietario y encargado.
      * Vínculo profesional exige sesión; el servicio impone perfil y membresía activos con 404, y conserva CSRF.
      * Configuración admite ADMIN efectivo y exige propietario vigente también en el servicio.
+     * Notas de fichas exigen ADMIN; desde cita admiten BARBERO asignado, comprobado por el servicio.
      * La proyección pública GET de negocio expone solo los parámetros aprobados en V2-DA-44.
      * Añade filtro de contraseña temporal y errores RFC 9457; borra BT_SESION ante fallos del token (DA-22).
      * Sirve GET/HEAD de la SPA fuera de prefijos técnicos, sin abrir API. Impone CSP sin scripts en línea,
@@ -257,6 +258,7 @@ public class SecurityConfig {
                     permisos.requestMatchers(HttpMethod.GET, "/api/reservas/mias").hasRole("CLIENTE");
                     permisos.requestMatchers(HttpMethod.GET, "/api/reservas").hasAnyRole("BARBERO", "ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/reservas/{id}").authenticated();
+                    permisos.requestMatchers(HttpMethod.PUT, "/api/reservas/{id}/nota-cliente").hasAnyRole("BARBERO", "ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/reservas/{id}/cancelacion", "/api/reservas/{id}/reprogramacion").hasAnyRole("CLIENTE", "ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/reservas/{id}/transiciones").hasAnyRole("BARBERO", "ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/reservas/{id}/auditoria").authenticated();
@@ -271,6 +273,7 @@ public class SecurityConfig {
                     permisos.requestMatchers(HttpMethod.GET, "/api/clientes").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/clientes/{id}").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PATCH, "/api/clientes/{id}").hasRole("ADMIN");
+                    permisos.requestMatchers(HttpMethod.PUT, "/api/clientes/{id}/nota").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/usuarios/{id}/restablecer-password").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PATCH, "/api/usuarios/{id}/estado").hasRole("ADMIN");
                     permisos.anyRequest().denyAll();

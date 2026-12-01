@@ -14,7 +14,8 @@ class NegocioPublicoIT extends PlataformaPruebaBase {
             assertThat(r.statusCode()).isEqualTo(200);
             var dto = mapper.readTree(r.body());
             assertThat(dto.properties()).extracting(java.util.Map.Entry::getKey).containsExactlyInAnyOrder(
-                    "slug", "nombre", "horizonteDias", "anticipacionCambioClienteMin", "limiteReservasActivas", "confirmacionManual");
+                    "slug", "nombre", "horizonteDias", "anticipacionCambioClienteMin", "limiteReservasActivas", "confirmacionManual", "whatsappPublico");
+            assertThat(dto.get("whatsappPublico").isNull()).isTrue();
             assertThat(dto.get("slug").asString()).isEqualTo(slug);
             assertThat(dto.get("nombre").asString()).isEqualTo("Negocio ficticio");
             assertThat(dto.get("horizonteDias").asInt()).isEqualTo(slug.equals("a") ? 7 : 15);

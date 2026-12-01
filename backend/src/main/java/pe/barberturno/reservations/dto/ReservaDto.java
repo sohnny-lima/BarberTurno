@@ -9,6 +9,7 @@ import pe.barberturno.common.security.UsuarioAutenticado;
 import pe.barberturno.common.time.TiempoNegocio;
 import pe.barberturno.reservations.*;
 import pe.barberturno.users.Rol;
+import pe.barberturno.customers.PermisosNotaCliente;
 
 /**
  * Proyección §6.3 con referencias RN-13 y permisos calculados únicamente por el servidor (DA-15).
@@ -36,11 +37,17 @@ public record ReservaDto(long id, String codigo, ClienteDto cliente, RecursoDto 
      * @param fichaId identidad local siempre presente
      * @param nombre nombre visible
      * @param telefono contacto para personal o nulo
+     * @param notaEquipo preferencias locales solo para el equipo autorizado
+     * @param notaActualizadaEn última edición o retirada de la nota, omitida sin permiso
+     * @param puedeAnotar permiso del servidor, omitido para clientes y personal no asignado
      * @author Sohnny Walter Lima Infanzón
      * @version 1.0
      */
     public record ClienteDto(Long id, long fichaId, String nombre,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String telefono) { }
+            @JsonInclude(JsonInclude.Include.NON_NULL) String telefono,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String notaEquipo,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Instant notaActualizadaEn,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean puedeAnotar) { }
 
     /**
      * Identidad y nombre de un recurso contratado, sin datos internos del catálogo o personal.
@@ -75,11 +82,14 @@ public record ReservaDto(long id, String codigo, ClienteDto cliente, RecursoDto 
             ParametrosReserva parametros) {
         boolean propietario = actor.rol() == Rol.CLIENTE && reserva.getCliente().getUsuario() != null && actor.id() == reserva.getCliente().getUsuario().getId();
         boolean asignado = actor.barberoId().filter(reserva.getBarbero().getId()::equals).isPresent();
+        boolean equipo = PermisosNotaCliente.sobreReserva(actor, reserva);
         var permisos = PermisosReserva.calcular(reserva, actor.rol(), propietario, asignado, ahora, parametros);
         return new ReservaDto(reserva.getId(), "BT-" + reserva.getId(),
                 new ClienteDto(reserva.getCliente().getUsuario() == null ? null : reserva.getCliente().getUsuario().getId(),
                         reserva.getCliente().getId(), reserva.getCliente().getNombre(),
-                        actor.rol() == Rol.CLIENTE ? null : reserva.getCliente().getTelefono()),
+                        actor.rol() == Rol.CLIENTE ? null : reserva.getCliente().getTelefono(),
+                        equipo ? reserva.getCliente().getNotaEquipo() : null,
+                        equipo ? reserva.getCliente().getNotaActualizadaEn() : null, equipo ? Boolean.TRUE : null),
                 new RecursoDto(reserva.getBarbero().getId(), reserva.getBarbero().getNombreVisible()),
                 new RecursoDto(reserva.getServicio().getId(), reserva.getServicio().getNombre()),
                 TiempoNegocio.aLima(reserva.getInicio()), TiempoNegocio.aLima(reserva.getFin()),

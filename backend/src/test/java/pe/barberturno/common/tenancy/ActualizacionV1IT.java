@@ -422,8 +422,8 @@ class ActualizacionV1IT extends MigracionPruebaBase {
 
     /** Columnas añadidas por migraciones posteriores a las versiones de partida; nacen nulas o con valor por defecto ('WEB' en reserva). */
     static final java.util.Map<String, java.util.Set<String>> COLUMNAS_NUEVAS = java.util.Map.of(
-            "negocio", java.util.Set.of("ia_habilitada", "ia_presupuesto_mensual_usd", "ia_llamadas_dia_conversacion", "ia_entradas_minuto", "ia_aviso_limite_en"),
-            "cliente", java.util.Set.of("wa_id", "anonimizada_en"),
+            "negocio", java.util.Set.of("ia_habilitada", "ia_presupuesto_mensual_usd", "ia_llamadas_dia_conversacion", "ia_entradas_minuto", "ia_aviso_limite_en", "whatsapp_publico"),
+            "cliente", java.util.Set.of("wa_id", "anonimizada_en", "nota_equipo", "nota_actualizada_en", "nota_actualizada_por"),
             "notificacion", java.util.Set.of("conversacion_id"),
             "conversacion", java.util.Set.of("derivada_en", "motivo_derivacion", "ultima_respuesta_personal_en", "revision", "minuto_entradas", "entradas_minuto"),
             "mensaje_whatsapp", java.util.Set.of("enviado_por"),
