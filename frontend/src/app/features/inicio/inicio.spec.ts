@@ -9,6 +9,7 @@ import { ReservaDto } from '../../core/modelos/reservas';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
 import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
 import { Inicio } from './inicio';
+import { TituloPagina } from '../../shared/titulo-pagina';
 
 describe('Inicio del panel de administración', () => {
   let http: HttpTestingController;
@@ -83,6 +84,7 @@ describe('Inicio del panel de administración', () => {
 
     // Título de frase
     expect(nativo.querySelector('h1')?.textContent).toContain('2 citas hoy, 1 por confirmar');
+    expect(TestBed.inject(TituloPagina).texto()).toBe('Inicio');
 
     // Cuatro tarjetas de cifras
     const tarjetasKpi = nativo.querySelectorAll('.tarjeta-kpi');
