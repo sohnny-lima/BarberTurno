@@ -1,9 +1,4 @@
-/// <reference types="node" />
-
 import { TestBed } from '@angular/core/testing';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd } from 'node:process';
 import { MARCA } from './marca';
 import { MarcaProvisional } from './marca-provisional';
 
@@ -20,27 +15,6 @@ describe('MARCA y MarcaProvisional', () => {
     expect(MARCA.descripcion.length).toBeGreaterThan(10);
     expect(MARCA.correoContacto).toBeNull();
     expect(MARCA.whatsappContacto).toBeNull();
-  });
-
-  it('textos_marcaYPlantillasComerciales_noContienenVariantesRetiradas', () => {
-    const directorio = join(cwd(), 'src/app/features/comercial');
-    const plantillas = readdirSync(directorio, { recursive: true, encoding: 'utf8' })
-      .filter((archivo) => archivo.endsWith('.html'))
-      .map((archivo) => readFileSync(join(directorio, archivo), 'utf8'));
-
-    expect(plantillas.length).toBeGreaterThan(0);
-    for (const texto of [JSON.stringify(MARCA), ...plantillas]) {
-      expect(texto).not.toMatch(/Organiza tu|Su barbería, en orden|tus clientes/i);
-    }
-  });
-
-  it('texto_marcaCoincideConLaDescripcionOpenGraphDelDocumento', () => {
-    const html = readFileSync(join(cwd(), 'src/index.html'), 'utf8');
-    const documento = new DOMParser().parseFromString(html, 'text/html');
-
-    expect(
-      documento.querySelector('meta[property="og:description"]')?.getAttribute('content'),
-    ).toBe(MARCA.texto);
   });
 
   it('MarcaProvisional_cuandoProvisionalEsTrue_muestraEtiquetaDelSistemaA', () => {

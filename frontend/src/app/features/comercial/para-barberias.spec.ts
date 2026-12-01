@@ -70,7 +70,9 @@ describe('ParaBarberias', () => {
     expect(elemento.textContent).toContain(
       'Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.',
     );
-    expect(elemento.textContent?.replace(MARCA.eslogan, '')).not.toMatch(/\b(tu|tus|te)\b/i);
+    const sinEslogan = elemento.cloneNode(true) as HTMLElement;
+    sinEslogan.querySelector('.presentacion .etiqueta')?.remove();
+    expect(sinEslogan.textContent).not.toMatch(/\b(tu|tus|te)\b/i);
     expect(elemento.querySelector('h1')?.textContent?.trim()).toBe('Más citas. Menos desorden.');
     expect(elemento.textContent).not.toContain('Nombre provisional');
 
