@@ -34,6 +34,7 @@
       {{ reserva().duracionMin }} min,
       {{ reserva().codigo }}
     </p>
+    <app-contacto-whatsapp [cita]="reserva()" />
     @if (evento(); as evento) {
       <div class="calendario" role="group" aria-label="Añadir la cita a su calendario">
         <span>Añadir a su calendario:</span>

@@ -2,6 +2,7 @@ import { NegocioActual } from '../negocio/negocio-actual';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Pagina } from '../modelos/pagina';
+import { ClienteDto } from '../modelos/clientes';
 import {
   AuditoriaDto,
   ConsultaAgenda,
@@ -17,6 +18,15 @@ import {
 export class ReservasApi {
   private readonly http = inject(HttpClient);
   private readonly negocio = inject(NegocioActual).cliente();
+  anotarCliente(id: number, texto: string) {
+    return this.http.put<ClienteDto>(
+      this.negocio.url('/reservas/') + id + '/nota-cliente',
+      { texto },
+      {
+        context: this.negocio.contexto(),
+      },
+    );
+  }
   obtener(id: number) {
     return this.http.get<ReservaDto>(this.negocio.url('/reservas/') + id, {
       context: this.negocio.contexto(),

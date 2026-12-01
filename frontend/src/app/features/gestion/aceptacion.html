@@ -1,5 +1,5 @@
 @if (cargando()) {
-  <app-cabecera-pagina titulo="Invitación" [ocultarEnMovil]="false" />
+  <app-cabecera-pagina ayuda="invitacion" titulo="Invitación" [ocultarEnMovil]="false" />
   <app-estado-contenido tipo="carga" texto="Consultando invitación…" />
 } @else if (estadoNoValido()) {
   <section class="tarjeta estado-vacio" role="status">
@@ -37,7 +37,7 @@
     <a mat-button routerLink="/negocios">Ir a mis barberías</a>
   </section>
 } @else {
-  <app-cabecera-pagina titulo="Invitación" [ocultarEnMovil]="false" />
+  <app-cabecera-pagina ayuda="invitacion" titulo="Invitación" [ocultarEnMovil]="false" />
   <app-seccion-formulario>
     @if (invitacion(); as dato) {
       <h2>

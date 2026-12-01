@@ -41,6 +41,13 @@ public class Cliente {
     @Column(name = "anonimizada_en")
     private Instant anonimizadaEn;
 
+    @Column(name = "nota_equipo", length = 500)
+    private String notaEquipo;
+    @Column(name = "nota_actualizada_en")
+    private Instant notaActualizadaEn;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "nota_actualizada_por")
+    private Usuario notaActualizadaPor;
+
     /** Hidrata la ficha exclusivamente desde JPA. */
     protected Cliente() { }
 
@@ -89,6 +96,37 @@ public class Cliente {
         if (anonimizadaEn != null) throw new pe.barberturno.common.error.NegocioException(
                 pe.barberturno.common.error.ErrorCodigo.CONFLICTO, "Una ficha anonimizada no admite cambios.");
     }
+
+    /**
+     * Identifica una ficha cuyos datos personales fueron retirados de forma irreversible.
+     * @return si la ficha fue anonimizada y no admite edición ni editor de notas
+     */
+    public boolean isAnonimizada() { return anonimizadaEn != null; }
+
+    /**
+     * Sustituye las preferencias locales del equipo; el texto en blanco retira la nota.
+     * @param texto preferencias de hasta quinientos caracteres, o nulo para borrar
+     * @param autor cuenta del integrante autorizado por el servicio
+     * @param ahora instante del reloj inyectado
+     * @throws pe.barberturno.common.error.NegocioException si la ficha fue anonimizada o el texto excede el límite
+     * @throws NullPointerException si falta el autor o el instante
+     */
+    public void anotar(String texto, Usuario autor, Instant ahora) {
+        exigirIdentificable();
+        if (texto != null && texto.length() > 500) throw new pe.barberturno.common.error.NegocioException(
+                pe.barberturno.common.error.ErrorCodigo.VALIDACION, "La nota admite hasta 500 caracteres.");
+        Objects.requireNonNull(autor);
+        Objects.requireNonNull(ahora);
+        this.notaEquipo = texto == null || texto.isBlank() ? null : texto;
+        this.notaActualizadaEn = ahora;
+        this.notaActualizadaPor = autor;
+        this.actualizadoEn = ahora;
+    }
+
+    /** {@return preferencias locales; su proyección exige permiso del equipo} */
+    public String getNotaEquipo() { return notaEquipo; }
+    /** {@return instante de la última edición o retirada de la nota, o nulo sin ediciones} */
+    public Instant getNotaActualizadaEn() { return notaActualizadaEn; }
 
     /** {@return identificador de ficha, independiente del de la cuenta} */
     public Long getId() { return id; }

@@ -32,6 +32,7 @@ export interface RegistroInvitadoDto {
   aceptaPrivacidad: boolean;
 }
 export interface ConfiguracionNegocioDto {
+  whatsappPublico: string | null;
   nombre: string;
   anticipacionCambioClienteMin: number;
   horizonteDias: number;

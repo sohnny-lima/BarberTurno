@@ -14,6 +14,7 @@ import { fechaCivil } from '../../core/tiempo/fecha-datepicker';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
 import { Reservar } from './reservar';
 import { TituloPagina } from '../../shared/titulo-pagina';
+import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
 
 describe('Vista de reserva guiada', () => {
   let http: HttpTestingController;
@@ -447,7 +448,9 @@ describe('Vista de reserva guiada', () => {
       const f = preparar();
       await f.whenStable();
       expect(f.nativeElement.querySelectorAll('h1')).toHaveLength(1);
-      expect(f.nativeElement.querySelector('h1').classList.contains('oculto')).toBe(esMovil);
+      expect(
+        f.nativeElement.querySelector('h1').closest('header').classList.contains('titulo-movil'),
+      ).toBe(esMovil);
       expect(TestBed.inject(TituloPagina).texto()).toBe('Reservar un turno');
       seleccionar(f);
       await f.whenStable();
@@ -544,5 +547,12 @@ describe('Vista de reserva guiada', () => {
     expect(f.nativeElement.querySelector('picture source').getAttribute('srcset')).toBe(
       '/fotos/interior-vacio.webp',
     );
+  });
+  it('no presenta una confirmación intermedia inalcanzable con contacto de la cita', () => {
+    const f = preparar();
+    f.componentInstance.store.resultado.set(RESERVA_PRUEBA);
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('[aria-label="Reserva registrada"]')).toBeNull();
+    expect(f.nativeElement.querySelector('app-cabecera-pagina bt-ayuda')).not.toBeNull();
   });
 });

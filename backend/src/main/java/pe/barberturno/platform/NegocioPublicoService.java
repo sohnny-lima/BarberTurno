@@ -27,7 +27,7 @@ public class NegocioPublicoService {
     }
 
     /**
-     * Lee los seis campos aprobados y vuelve a comprobar el estado activo en esta transacción.
+     * Lee los parámetros públicos aprobados y comprueba el estado activo en esta transacción.
      * @return parámetros actuales del negocio solicitado
      * @throws NegocioException si el negocio no existe o está suspendido
      */
@@ -35,12 +35,12 @@ public class NegocioPublicoService {
     public NegocioPublicoDto consultar() {
         var filas = entidades.createNativeQuery("""
                 select slug, nombre, horizonte_dias, anticipacion_cambio_cliente_min,
-                    limite_reservas_activas, confirmacion_manual
+                    limite_reservas_activas, confirmacion_manual, whatsapp_publico
                 from negocio where id=:id and estado='ACTIVO'
                 """, Object[].class).setParameter("id", negocio.negocioActual().orElseThrow()).getResultList();
         if (filas.isEmpty()) throw new NegocioException(ErrorCodigo.NO_ENCONTRADO, "No se encontró el negocio.");
         Object[] f = (Object[]) filas.getFirst();
         return new NegocioPublicoDto((String) f[0], (String) f[1], ((Number) f[2]).intValue(),
-                ((Number) f[3]).intValue(), ((Number) f[4]).intValue(), (Boolean) f[5]);
+                ((Number) f[3]).intValue(), ((Number) f[4]).intValue(), (Boolean) f[5], (String) f[6]);
     }
 }

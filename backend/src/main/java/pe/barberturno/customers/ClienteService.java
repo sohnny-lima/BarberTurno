@@ -84,7 +84,7 @@ public class ClienteService {
     @Transactional(readOnly = true)
     public ClienteDto obtener(long id, UsuarioAutenticado actor) {
         exigirGestion(actor);
-        return ClienteDto.desde(clientes.findByNegocioIdAndId(negocio.negocioActual().orElseThrow(), id).orElseThrow(this::noEncontrado));
+        return ClienteDto.desde(clientes.findByNegocioIdAndId(negocio.negocioActual().orElseThrow(), id).orElseThrow(this::noEncontrado), true);
     }
 
     /**
@@ -100,7 +100,7 @@ public class ClienteService {
         exigirGestion(actor);
         var cliente = clientes.bloquearEnNegocio(negocio.negocioActual().orElseThrow(), id).orElseThrow(this::noEncontrado);
         cliente.actualizarDatos(datos.nombre(), datos.telefono(), reloj.instant());
-        return ClienteDto.desde(clientes.saveAndFlush(cliente));
+        return ClienteDto.desde(clientes.saveAndFlush(cliente), true);
     }
 
     private void exigirGestion(UsuarioAutenticado actor) {

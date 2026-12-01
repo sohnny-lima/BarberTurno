@@ -1,4 +1,8 @@
-<app-cabecera-pagina titulo="Configuración" subtitulo="Parámetros de esta barbería." />
+<app-cabecera-pagina
+  ayuda="configuracion"
+  titulo="Configuración"
+  subtitulo="Parámetros de esta barbería."
+/>
 @if (errorCarga()) {
   <app-estado-contenido tipo="error" [texto]="errorCarga()" />
 }
@@ -26,6 +30,25 @@
           enterkeyhint="next"
         /><mat-error>{{ errorCampo(formulario.controls.nombre) }}</mat-error></mat-form-field
       >
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>WhatsApp público (opcional)</mat-label>
+        <input
+          matInput
+          type="tel"
+          inputmode="numeric"
+          formControlName="whatsappPublico"
+          maxlength="9"
+          autocomplete="tel-national"
+        />
+        <mat-hint
+          >Se mostrará en su página de reservas para que sus clientes le escriban. Déjelo vacío para
+          no mostrarlo.</mat-hint
+        >
+        <mat-error>{{
+          formulario.controls.whatsappPublico.getError('servidor') ||
+            'Ingrese nueve dígitos que empiecen por 9.'
+        }}</mat-error>
+      </mat-form-field>
       <p class="ayuda">Dirección web: /n/{{ negocio.slug() }}</p>
       <p class="ayuda">Zona horaria: América/Lima</p>
       <p class="ayuda">Los cambia la plataforma.</p></app-seccion-formulario

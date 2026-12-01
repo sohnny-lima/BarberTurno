@@ -22,6 +22,7 @@ import { SesionService } from '../../core/auth/sesion-service';
   selector: 'app-negocios',
   imports: [MatButtonModule, CabeceraPagina, EstadoContenido, RouterLink],
   template: `<app-cabecera-pagina
+      ayuda="misBarberias"
       titulo="Sus barberías"
       subtitulo="Elija dónde quiere trabajar o reservar."
     >

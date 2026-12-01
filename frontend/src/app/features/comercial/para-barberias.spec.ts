@@ -63,6 +63,11 @@ describe('ParaBarberias', () => {
     const elemento = fixture.nativeElement as HTMLElement;
     expect(elemento.querySelectorAll('h1')).toHaveLength(1);
     expect(elemento.textContent).toContain('BarberIA');
+    expect(elemento.textContent).toContain('Su barbería, en orden.');
+    expect(elemento.textContent).toContain(
+      'Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.',
+    );
+    expect(elemento.textContent).not.toMatch(/\b(tu|tus|te)\b/i);
     expect(elemento.querySelector('h1')?.textContent?.trim()).toBe('Más citas. Menos desorden.');
     expect(elemento.textContent).not.toContain('Nombre provisional');
 

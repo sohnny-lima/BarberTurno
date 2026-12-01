@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import {
   ChangeDetectionStrategy,
@@ -53,6 +54,8 @@ import { ESTADOS_RESERVA, ICONOS_ESTADO_RESERVA } from '../../shared/estado-rese
 import { TituloPagina } from '../../shared/titulo-pagina';
 import { ReservaEsqueleto } from '../reservar/reserva-esqueleto';
 import { AgendaAcciones } from './agenda-acciones';
+import { NotaEquipo } from '../../shared/nota-equipo';
+import { ClienteDto } from '../../core/modelos/clientes';
 import { EstadoReservaChip } from '../../shared/estado-reserva-chip';
 import { WhatsAppProfesional } from './whatsapp-profesional';
 import { mostrarErrores } from '../../shared/formulario';
@@ -86,6 +89,8 @@ const fechaValida: ValidatorFn = (control) => {
 @Component({
   selector: 'app-agenda',
   imports: [
+    CabeceraPagina,
+    NotaEquipo,
     ReactiveFormsModule,
     MatButtonModule,
     MatButtonToggleModule,
@@ -157,6 +162,22 @@ export class Agenda {
   readonly bloqueosPorBarbero = signal<Record<number, BloqueoDto[]>>({});
   readonly avisoHorarios = signal('');
   readonly detalle = signal<ReservaDto | null>(null);
+  actualizarNota(ficha: ClienteDto) {
+    const actualizar = (reserva: ReservaDto): ReservaDto =>
+      reserva.cliente.fichaId === ficha.id
+        ? {
+            ...reserva,
+            cliente: {
+              ...reserva.cliente,
+              notaEquipo: ficha.notaEquipo,
+              notaActualizadaEn: ficha.notaActualizadaEn,
+              puedeAnotar: ficha.puedeAnotar,
+            },
+          }
+        : reserva;
+    this.filas.update((filas) => filas.map(actualizar));
+    this.detalle.update((reserva) => (reserva ? actualizar(reserva) : null));
+  }
   private origenDetalle?: HTMLElement;
   readonly cargando = signal(false);
   readonly mensaje = signal('');

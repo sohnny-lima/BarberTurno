@@ -28,6 +28,7 @@ const miembro: EquipoDto = {
   motivoRevocacion: null,
 };
 const configuracion = {
+  whatsappPublico: null,
   nombre: 'Barbería ficticia',
   horizonteDias: 18,
   anticipacionCambioClienteMin: 10,
@@ -185,6 +186,37 @@ describe('Gestión del negocio', () => {
       .expectOne('/api/n/prueba/invitaciones')
       .flush({ detail: 'No puede invitar ese rol.' }, { status: 403, statusText: 'Forbidden' });
     expect(f.componentInstance.mensaje()).toBe('No puede invitar ese rol.');
+  });
+  it('configura el WhatsApp opcional, valida formato y muestra el error junto al campo', () => {
+    const f = TestBed.createComponent(Configuracion);
+    http
+      .expectOne('/api/n/prueba/configuracion')
+      .flush({ ...configuracion, whatsappPublico: '999111222' });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('WhatsApp público (opcional)');
+    expect(f.nativeElement.textContent).toContain(
+      'Se mostrará en su página de reservas para que sus clientes le escriban. Déjelo vacío para no mostrarlo.',
+    );
+    const control = f.componentInstance.formulario.controls.whatsappPublico;
+    for (const valor of ['899111222', '99911122', '99911122a']) {
+      control.setValue(valor);
+      f.componentInstance.guardar();
+      expect(control.invalid).toBe(true);
+      http.expectNone('/api/n/prueba/configuracion');
+    }
+    control.setValue('');
+    expect(control.valid).toBe(true);
+    f.componentInstance.guardar();
+    const r = http.expectOne('/api/n/prueba/configuracion');
+    expect(r.request.body.whatsappPublico).toBe('');
+    r.flush(
+      { errores: [{ campo: 'whatsappPublico', mensaje: 'Revise su número público.' }] },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('mat-error').textContent).toContain(
+      'Revise su número público.',
+    );
   });
   it('configuración usa datos reales, límites técnicos y muestra el 409 del cupo', () => {
     const f = TestBed.createComponent(Configuracion);

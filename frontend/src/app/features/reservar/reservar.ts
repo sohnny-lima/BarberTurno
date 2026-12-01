@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { NgTemplateOutlet } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
@@ -37,10 +38,13 @@ import { ReservaEsqueleto } from './reserva-esqueleto';
 import { ReservaSeleccion } from './reserva-seleccion';
 import { ReservaStore } from './reserva.store';
 import { sumarDias } from '../../core/tiempo/semana-lima';
+import { ContactoWhatsApp } from '../../shared/contacto-whatsapp';
 
 @Component({
   selector: 'app-reservar',
   imports: [
+    CabeceraPagina,
+    ContactoWhatsApp,
     NgTemplateOutlet,
     ReactiveFormsModule,
     ReservaAsistente,

@@ -26,7 +26,7 @@ class ConfiguracionNegocioIT extends PlataformaPruebaBase {
         return mapper.createObjectNode().put("nombre", "Nombre local")
                 .put("anticipacionCambioClienteMin", 120).put("horizonteDias", 30)
                 .put("limiteReservasActivas", 3).put("limiteBarberosActivos", 10)
-                .put("confirmacionManual", false).put("toleranciaInicioMin", 15);
+                .put("confirmacionManual", false).put("toleranciaInicioMin", 15).putNull("whatsappPublico");
     }
     HttpResponse<String> guardar(ObjectNode datos) throws Exception {
         return http(titular, "PUT", RUTA, datos.toString(), token(titular));

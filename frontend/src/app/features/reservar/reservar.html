@@ -4,21 +4,21 @@
       <p class="nombre-barberia titulo-marca titulo-display">{{ store.negocio.nombre() }}</p>
       @if (!sinOferta()) {
         <p>Elija su servicio, día y hora. Pago presencial en la barbería.</p>
+        <app-contacto-whatsapp />
       }
     </header>
   }
-  <h1
-    [class.inicio-publico]="!store.asistida() && !store.reserva() && store.paso() === 0"
-    [class.oculto]="movil() && store.sesion.autenticado()"
-  >
-    {{ titulo() }}
-  </h1>
-  <p class="subtitulo">
-    {{ subtitulo() }}
-    @if (!sinOferta()) {
-      Todas las horas corresponden a Lima.
-    }
-  </p>
+  <app-cabecera-pagina
+    [ayuda]="store.reserva() ? 'reprogramar' : 'reservar'"
+    [titulo]="titulo()"
+    [tituloSecundario]="!store.asistida() && !store.reserva() && store.paso() === 0"
+    [ocultarEnMovil]="movil() && store.sesion.autenticado()"
+    [subtitulo]="
+      !store.asistida() && !store.reserva() && store.paso() === 0
+        ? ''
+        : subtitulo() + (sinOferta() ? '' : ' Todas las horas corresponden a Lima.')
+    "
+  />
   @if (store.mensaje() && store.paso() !== 1) {
     <ng-container [ngTemplateOutlet]="alerta" />
   }
@@ -30,6 +30,7 @@
   }
   @if (sinOferta()) {
     <section class="no-disponible" role="status" aria-labelledby="titulo-no-disponible">
+      <app-contacto-whatsapp />
       <p id="titulo-no-disponible" class="no-disponible-titulo">
         {{
           gestiona() ? 'Su página aún no recibe reservas' : 'Esta barbería aún no recibe reservas'

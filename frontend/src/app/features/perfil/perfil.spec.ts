@@ -73,11 +73,16 @@ describe('Perfil propio', () => {
     expect(f.nativeElement.querySelectorAll('h1')).toHaveLength(1);
     expect(f.nativeElement.querySelector('.titulo-movil h1').textContent).toBe('Mi cuenta');
     expect(
-      Array.from(f.nativeElement.querySelectorAll('h2'), (e) => (e as HTMLElement).textContent),
+      Array.from(
+        f.nativeElement.querySelectorAll('app-seccion-formulario h2'),
+        (e) => (e as HTMLElement).textContent,
+      ),
     ).toEqual(['Datos personales', 'Seguridad']);
-    expect(f.nativeElement.querySelector('a[href="/cambiar-password"]').textContent.trim()).toBe(
-      'Cambiar contraseña',
-    );
+    expect(
+      f.nativeElement
+        .querySelector('app-seccion-formulario a[href="/cambiar-password"]')
+        .textContent.trim(),
+    ).toBe('Cambiar contraseña');
     expect(f.nativeElement.textContent).toContain(
       `Cambie la contraseña con la que ingresa a ${MARCA.nombre}.`,
     );
@@ -115,7 +120,7 @@ describe('Perfil propio', () => {
     const cuenta = getComputedStyle(raiz.querySelector('.pagina-cuenta')!);
     expect(cuenta.maxWidth).toBe('720px');
     expect(cuenta.marginInline).toBe('0px');
-    const enlace = raiz.querySelector('a[href="/cambiar-password"]')!;
+    const enlace = raiz.querySelector('app-seccion-formulario a[href="/cambiar-password"]')!;
     expect(enlace.hasAttribute('mat-stroked-button')).toBe(true);
   });
 });

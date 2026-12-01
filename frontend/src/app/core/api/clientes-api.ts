@@ -42,4 +42,14 @@ export class ClientesApi {
       context: this.negocio.contexto(),
     });
   }
+
+  anotar(id: number, texto: string) {
+    return this.http.put<ClienteDto>(
+      this.negocio.url('/clientes/') + id + '/nota',
+      { texto },
+      {
+        context: this.negocio.contexto(),
+      },
+    );
+  }
 }

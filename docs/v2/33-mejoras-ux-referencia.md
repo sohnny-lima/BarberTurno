@@ -44,8 +44,8 @@ Estado: **Aplicada** (en esta entrega) · **Ya existía** (no se rehace) · **Pr
 ## 4. Propuestas aparte (no implementadas ni anunciadas)
 
 1. **Directorio opcional de barberías** con publicación explícita por el dueño (nunca automática ni para el piloto), sin verificaciones ni reseñas inventadas.
-2. **Contacto por WhatsApp desde la reserva** con el número público que configure cada barbería (nuevo dato y consentimiento); abre un mensaje que la persona envía, sin automatización.
-3. **Preferencias del cliente** por barbería (nota visible para el barbero), con alcance y privacidad definidos.
+2. **Aplicada en V2-UX3** ([34](34-v2-ux3-contacto-notas-ayuda.md)), 01/12/2026. **Contacto por WhatsApp desde la reserva** con el número público que configure cada barbería (nuevo dato y consentimiento); abre un mensaje que la persona envía, sin automatización.
+3. **Aplicada en V2-UX3** ([34](34-v2-ux3-contacto-notas-ayuda.md)), 01/12/2026. **Preferencias del cliente** por barbería (nota visible para el barbero), con alcance y privacidad definidos.
 4. **Reclamación de historial** con verificación de titularidad y decisión registrada por la barbería.
-5. **Ayuda por tarea** (sin asistente ni IA) enlazada desde cada pantalla.
+5. **Aplicada en V2-UX3** ([34](34-v2-ux3-contacto-notas-ayuda.md)), 01/12/2026. **Ayuda por tarea** (sin asistente ni IA) enlazada desde cada pantalla.
 6. Caja, comisiones, inventario, cupones, campañas, sucursales, depósitos y facturación electrónica: cada uno necesita su propio alcance.

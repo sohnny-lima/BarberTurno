@@ -45,6 +45,14 @@
   </div>
 }
 <div class="acciones-cita" [attr.role]="escritorio() ? 'cell' : null">
+  @if (reserva().cliente.puedeAnotar !== undefined) {
+    <app-nota-equipo
+      [datos]="reserva().cliente"
+      [id]="reserva().id"
+      origen="reserva"
+      (guardada)="notaGuardada.emit($event)"
+    />
+  }
   <app-agenda-acciones
     [reserva]="reserva()"
     [admin]="admin()"

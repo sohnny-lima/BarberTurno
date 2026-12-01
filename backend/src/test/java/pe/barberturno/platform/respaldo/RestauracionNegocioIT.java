@@ -219,6 +219,14 @@ class RestauracionNegocioIT {
     @Test
     void exportarModificarBorrarYRestaurar_recuperaElegantConMismaHuella_limpiaTransitorias_conservaHuellaGlobalYDeKusi_yEsIdempotente()
             throws Exception {
+        // V123: las columnas y la FK nueva deben viajar por el mecanismo genérico.
+        try (Connection con = conexionPropietario()) {
+            JdbcTemplate j = new JdbcTemplate(new SingleConnectionDataSource(con, true));
+            fijarContexto(j, elegantId);
+            j.update("UPDATE negocio SET whatsapp_publico='999111222' WHERE id=?", elegantId);
+            j.update("UPDATE cliente SET nota_equipo='Prefiere tijera', nota_actualizada_en=?, nota_actualizada_por=? WHERE negocio_id=?",
+                    Timestamp.from(reloj.instant()), adminPlataforma.getId(), elegantId);
+        }
         for (String transitoria : TABLAS_TRANSITORIAS_EXCLUIDAS) {
             assertThat(contarFilasNegocio(elegantId, transitoria)).as("semilla Elegant %s", transitoria).isOne();
             assertThat(contarFilasNegocio(kusiId, transitoria)).as("semilla Kusi %s", transitoria).isOne();
@@ -233,6 +241,9 @@ class RestauracionNegocioIT {
 
         // 1. Exportar Elegant
         byte[] jsonExportado = descargarExportacion(elegantId);
+        String contenidoV123 = new String(jsonExportado, StandardCharsets.UTF_8);
+        assertThat(contenidoV123).contains("whatsapp_publico", "999111222", "nota_equipo", "Prefiere tijera",
+                "nota_actualizada_en", "nota_actualizada_por");
         Path archivoRespaldo = directorioTemporal.resolve("negocio-elegant.json");
         Files.write(archivoRespaldo, jsonExportado);
 

@@ -1,5 +1,44 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX3 · Encargo 192: **Hecha** (Codex sin cuota al redactar el cierre; documentos completados por el coordinador) (30/11/2026), en
+> `tarea/V2-UX3-contacto-notas-ayuda`, continuación de `473523d` y `1fbffc7`.
+> Ayuda en 24 pantallas y 31 variantes, con catálogo por rol, panel en línea,
+> Escape/foco/ARIA y enlaces internos del papel vigente; cabecera común también
+> en Inicio, Agenda, Reservar y Mis citas. Comercial en usted y aviso Zinc;
+> contacto accesible/validado, nota sin éxito residual y editor omitido tras
+> anonimizar. Excepción backend limitada a Cliente, los dos DTO y sus pruebas.
+> Frontend: lint, formato y build correctos (521,32 kB, sin avisos);
+> **894/894 unitarias en 89 archivos**. Java focal **40/40** y verify ampliado
+> **2.656/2.656**, cobertura por paquete ≥ 88,48 % y Javadoc sin avisos.
+> Focal E2E bandeja + UX3 **4/4**; E2E completo **136/136** (21,2 min, Chromium y Firefox a 1440 y 360 px).
+> Commits: `3dcd69bc9313f279e050943606d50aff50be18c2`,
+> `24204b0e5793127a69346dd982ac49b8b36176ec`,
+> `6e6ac6df603ceb7169b526b000a685e0b1ad9904`,
+> `43e766219b56f6a2443cd30930a83291c7ea9c62`,
+> `68207731a09afc1bb1d7583a4fcf6553877be292`,
+> `d33d3f7185d31edb9269a4cb29d0203907998700`.
+> Evidencia y tabla literal completa: [v2-ux3-192.md](pruebas/v2-ux3-192.md).
+> Notas de cierre: sin cambios de diseño; prefijo `bt` permitido solo en Ayuda,
+> reserva pública con título secundario e Inicio con barra breve; reprogramación
+> y cabeceras auxiliares tienen ayuda propia. Se aclara V2-DA-166 conforme al
+> encargo. El verify focal no alcanza el 70 % global: se amplían pruebas existentes
+> sin bajar controles. Los fixtures heredados alteraban el rol de multirol y
+> confundían región/campo; se descubre un propietario por API y se usa `textbox`.
+> Sin deuda funcional nueva; se registra un timeout intermitente preexistente
+> del test del menú de Shell, repetido correctamente sin cambiar tiempos.
+> **Merge: ninguno** por instrucción expresa; sin push ni Azure. Capturador UX
+> preparado, ejecución reservada al coordinador. README sin cambios de arranque
+> o pruebas. Protegidos, APF2, etiqueta T-03-registro y `.local/` sin ediciones;
+> sin datos reales, secretos expuestos, servicios nuevos, agentes ni worktrees.
+
+> V2-UX3 · Encargo 191: **En curso** (30/11/2026), en
+> `tarea/V2-UX3-contacto-notas-ayuda`, base desplegada `3ee94c1`, especificación
+> `5189dd7`. Solo funciones 1 y 2 de `docs/v2/34-v2-ux3-contacto-notas-ayuda.md`:
+> WhatsApp público y nota del cliente para el equipo. Sin ayuda por pantalla,
+> detalles visuales, merge, push, Azure ni capturas. Por la prohibición expresa
+> del encargo no se lee `.local/coordinacion/`; los contratos se documentan en v2,
+> sin modificar arquitectura ni requisitos protegidos.
+
 > V2-UX2 · Encargo 189: **Hecha; revisada por el coordinador con observaciones** (30/11/2026),
 > en `tarea/V2-UX2-pulido`, base `a286571`. Revisadas las 66 capturas y la web
 > comercial; ocho correcciones de presentación: foco Material único de 3 px,

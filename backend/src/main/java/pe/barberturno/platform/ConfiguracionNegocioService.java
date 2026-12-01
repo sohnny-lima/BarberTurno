@@ -53,16 +53,16 @@ public class ConfiguracionNegocioService {
         Object[] fila = (Object[]) entidades.createNativeQuery("""
                 select nombre, anticipacion_cambio_cliente_min, horizonte_dias,
                     limite_reservas_activas, limite_barberos_activos, confirmacion_manual,
-                    tolerancia_inicio_min from negocio where id=:negocio
+                    tolerancia_inicio_min, whatsapp_publico from negocio where id=:negocio
                 """, Object[].class).setParameter("negocio", idNegocio()).getSingleResult();
         return new ConfiguracionNegocioDto((String) fila[0], ((Number) fila[1]).intValue(),
                 ((Number) fila[2]).intValue(), ((Number) fila[3]).intValue(),
-                ((Number) fila[4]).intValue(), (Boolean) fila[5], ((Number) fila[6]).intValue());
+                ((Number) fila[4]).intValue(), (Boolean) fila[5], ((Number) fila[6]).intValue(), (String) fila[7]);
     }
 
     /**
      * Sustituye la configuración editable de forma atómica y sin superar el cupo ya ocupado.
-     * El SQL enumera las columnas autorizadas por V112; no escribe estado, slug, zona ni rejilla.
+     * El SQL enumera las columnas autorizadas por V112/V123; no escribe estado, slug, zona ni rejilla.
      * @param datos valores completos validados por la API
      * @param actor propietario cuya membresía se revalida después del bloqueo previo
      * @return valores guardados disponibles para la siguiente petición
@@ -84,11 +84,12 @@ public class ConfiguracionNegocioService {
                 update negocio set nombre=:nombre, anticipacion_cambio_cliente_min=:anticipacion,
                     horizonte_dias=:horizonte, limite_reservas_activas=:reservas,
                     limite_barberos_activos=:barberos, confirmacion_manual=:manual,
-                    tolerancia_inicio_min=:tolerancia, actualizado_en=:ahora where id=:negocio
+                    tolerancia_inicio_min=:tolerancia, whatsapp_publico=:whatsapp, actualizado_en=:ahora where id=:negocio
                 """).setParameter("nombre", datos.nombre()).setParameter("anticipacion", datos.anticipacionCambioClienteMin())
                 .setParameter("horizonte", datos.horizonteDias()).setParameter("reservas", datos.limiteReservasActivas())
                 .setParameter("barberos", datos.limiteBarberosActivos()).setParameter("manual", datos.confirmacionManual())
-                .setParameter("tolerancia", datos.toleranciaInicioMin()).setParameter("ahora", clock.instant())
+                .setParameter("tolerancia", datos.toleranciaInicioMin()).setParameter("whatsapp", datos.whatsappPublico())
+                .setParameter("ahora", clock.instant())
                 .setParameter("negocio", idNegocio()).executeUpdate();
         return datos;
     }
