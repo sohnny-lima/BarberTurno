@@ -4,6 +4,7 @@
       <p class="nombre-barberia titulo-marca titulo-display">{{ store.negocio.nombre() }}</p>
       @if (!sinOferta()) {
         <p>Elija su servicio, día y hora. Pago presencial en la barbería.</p>
+        <app-contacto-whatsapp />
       }
     </header>
   }
@@ -22,6 +23,12 @@
   @if (store.mensaje() && store.paso() !== 1) {
     <ng-container [ngTemplateOutlet]="alerta" />
   }
+  @if (store.resultado(); as cita) {
+    <section class="aviso aviso-exito" role="status" aria-label="Reserva registrada">
+      <p>Reserva {{ cita.codigo }} registrada.</p>
+      <app-contacto-whatsapp [cita]="cita" />
+    </section>
+  }
   @if (store.cargando()) {
     <app-reserva-esqueleto texto="Cargando servicios y profesionales…" />
   }
@@ -30,6 +37,7 @@
   }
   @if (sinOferta()) {
     <section class="no-disponible" role="status" aria-labelledby="titulo-no-disponible">
+      <app-contacto-whatsapp />
       <p id="titulo-no-disponible" class="no-disponible-titulo">
         {{
           gestiona() ? 'Su página aún no recibe reservas' : 'Esta barbería aún no recibe reservas'

@@ -98,6 +98,30 @@ describe('Ficha de cliente y edición local', () => {
 
   afterEach(() => http.verify());
 
+  it('presenta el editor con el permiso del DTO, guarda y conserva el aviso exacto', () => {
+    const f = TestBed.createComponent(ClienteFicha);
+    http
+      .expectOne('/api/n/prueba/clientes/7')
+      .flush({ ...fichaDemo, notaEquipo: 'Prefiere tijera', puedeAnotar: true });
+    http
+      .expectOne((r) => r.url === '/api/n/prueba/reservas')
+      .flush({ contenido: [], totalElementos: 0 });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain(
+      'Solo la ve el equipo de Barbería ficticia. Anote preferencias de servicio; no registre datos de salud ni otros datos sensibles.',
+    );
+    const campo = f.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    expect(campo.value).toBe('Prefiere tijera');
+    campo.value = 'Sin productos';
+    campo.dispatchEvent(new Event('input'));
+    f.nativeElement.querySelector('app-nota-equipo button[type=submit]').click();
+    http
+      .expectOne('/api/n/prueba/clientes/7/nota')
+      .flush({ ...fichaDemo, notaEquipo: 'Sin productos', puedeAnotar: true });
+    f.detectChanges();
+    expect(f.componentInstance.cliente()?.notaEquipo).toBe('Sin productos');
+  });
+
   it('carga datos de la ficha, cifras KPI, enlace tel: y el historial filtrado por fichaId', () => {
     const f = TestBed.createComponent(ClienteFicha);
     http.expectOne('/api/n/prueba/clientes/7').flush(fichaDemo);

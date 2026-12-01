@@ -1,4 +1,9 @@
-export interface ClienteDto {
+export interface NotaEquipoDto {
+  notaEquipo?: string | null;
+  notaActualizadaEn?: string | null;
+  puedeAnotar?: boolean;
+}
+export interface ClienteDto extends NotaEquipoDto {
   id: number;
   nombre: string;
   telefono: string | null;

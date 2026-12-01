@@ -108,6 +108,29 @@ describe('Agenda operativa', () => {
     fixture.detectChanges();
     return fixture.nativeElement.querySelector('[data-detalle-cita]') as HTMLElement;
   }
+  it('detalle presenta y guarda la nota autorizada con privacidad sin cambiar la reserva', () => {
+    const f = crear();
+    const cita = {
+      ...RESERVA_PRUEBA,
+      cliente: { ...RESERVA_PRUEBA.cliente, puedeAnotar: true, notaEquipo: 'Prefiere tijera' },
+    };
+    f.componentInstance.filas.set([cita]);
+    f.componentInstance.detalle.set(cita);
+    f.detectChanges();
+    const detalle = f.nativeElement.querySelector('[data-detalle-cita]') as HTMLElement;
+    expect(detalle.textContent).toContain(
+      'Solo la ve el equipo de Barbería ficticia. Anote preferencias de servicio; no registre datos de salud ni otros datos sensibles.',
+    );
+    const campo = detalle.querySelector('textarea')!;
+    campo.value = 'Sin productos';
+    campo.dispatchEvent(new Event('input'));
+    detalle.querySelector<HTMLButtonElement>('app-nota-equipo button[type=submit]')!.click();
+    http
+      .expectOne('/api/n/prueba/reservas/' + cita.id + '/nota-cliente')
+      .flush({ id: cita.cliente.fichaId, notaEquipo: 'Sin productos', puedeAnotar: true });
+    expect(f.componentInstance.detalle()?.cliente.notaEquipo).toBe('Sin productos');
+    expect(f.componentInstance.filas()[0].version).toBe(cita.version);
+  });
   it.each([
     [800, false],
     [1199, false],

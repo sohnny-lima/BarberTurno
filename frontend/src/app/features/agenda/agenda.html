@@ -453,6 +453,14 @@
         <dd class="cifra">{{ reserva.precioRef | currency: 'PEN' : 'S/' : '1.2-2' : 'es-PE' }}</dd>
       </div>
     </dl>
+    @if (reserva.cliente.puedeAnotar !== undefined) {
+      <app-nota-equipo
+        [datos]="reserva.cliente"
+        [id]="reserva.id"
+        origen="reserva"
+        (guardada)="actualizarNota($event)"
+      />
+    }
     <app-agenda-acciones
       [reserva]="reserva"
       [admin]="admin()"

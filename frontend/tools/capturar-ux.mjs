@@ -17,6 +17,32 @@ const TAMANOS = { escritorio: { width: 1440, height: 900 }, celular: { width: 39
 const resumen = [];
 const navegador = await chromium.launch();
 
+// V2-UX3: siembra únicamente preferencias ficticias y contacto público en el piloto local.
+// Se ejecutará por el coordinador junto al resto del recorrido; no cambia identidad ni tokens.
+async function prepararContactoNotas() {
+  const c = await contexto('escritorio');
+  const p = await c.newPage();
+  try {
+    await ingresar(p, 'propietario.elegant@ejemplo.test');
+    await p.goto(`${BASE}/n/elegant/configuracion`);
+    await p.getByLabel('WhatsApp público (opcional)', { exact: true }).fill('999111222');
+    await p.getByRole('button', { name: 'Guardar configuración', exact: true }).click();
+    await p.getByText('Configuración guardada.', { exact: false }).waitFor();
+    await p.goto(`${BASE}/n/elegant/clientes`);
+    await p
+      .getByRole('link', { name: /Ver ficha/ })
+      .first()
+      .click();
+    await p
+      .getByLabel('Nota para el equipo', { exact: true })
+      .fill('Prefiere corte con tijera (dato ficticio).');
+    await p.getByRole('button', { name: 'Guardar nota', exact: true }).click();
+    await p.getByText('Nota guardada.', { exact: true }).waitFor();
+  } finally {
+    await c.close();
+  }
+}
+
 async function contexto(tamano) {
   const c = await navegador.newContext({
     viewport: TAMANOS[tamano],
@@ -54,6 +80,7 @@ async function ingresar(p, correo) {
   await p.waitForURL((url) => !url.pathname.startsWith('/ingresar'), { timeout: 20000 });
 }
 
+await prepararContactoNotas();
 for (const tamano of ['escritorio', 'celular']) {
   // 1. Visitante.
   {
@@ -70,6 +97,7 @@ for (const tamano of ['escritorio', 'celular']) {
       await p.goto(`${BASE}${ruta}`);
       await p.waitForTimeout(800);
       await capturar(p, nombre, tamano);
+      if (ruta === '/n/elegant/reservar') await capturar(p, '70-ux3-publica-whatsapp', tamano);
     }
     await c.close();
   }
@@ -117,6 +145,7 @@ for (const tamano of ['escritorio', 'celular']) {
       await p.goto(`${BASE}/n/elegant/mis-citas`);
     }
     await capturar(p, '13-cliente-mis-citas', tamano);
+    await capturar(p, '71-ux3-mis-citas-whatsapp', tamano);
     for (const [ruta, nombre] of [
       ['/negocios', '14-cliente-sus-barberias'],
       ['/perfil', '15-cliente-perfil'],
@@ -153,6 +182,7 @@ for (const tamano of ['escritorio', 'celular']) {
       await p.goto(`${BASE}/n/elegant/${ruta}`);
       await p.waitForTimeout(900);
       await capturar(p, `${20 + i}-dueno-${ruta.replace('/', '-')}`, tamano);
+      if (ruta === 'configuracion') await capturar(p, '72-ux3-configuracion-whatsapp', tamano);
     }
     await p.goto(`${BASE}/n/elegant/clientes`);
     await p.waitForTimeout(900);
@@ -164,6 +194,25 @@ for (const tamano of ['escritorio', 'celular']) {
       .catch(() => {});
     await p.waitForTimeout(900);
     await capturar(p, '40-dueno-cliente-ficha', tamano);
+    await capturar(p, '73-ux3-ficha-nota', tamano);
+    const fichaId = new URL(p.url()).pathname.split('/').at(-1);
+    await p.goto(`${BASE}/n/elegant/agenda`);
+    const hoy = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(new Date());
+    const desde = hoy.slice(0, 4) + '-01-01';
+    const hasta = hoy.slice(0, 4) + '-12-31';
+    const consulta = await c.request.get(
+      `${BASE}/api/n/elegant/reservas?desde=${desde}&hasta=${hasta}&fichaId=${fichaId}&tamano=100`,
+    );
+    if (!consulta.ok()) throw new Error(`Agenda para capturas UX3: ${consulta.status()}`);
+    const cita = (await consulta.json()).contenido[0];
+    if (!cita) throw new Error('La ficha del piloto necesita una cita para la captura UX3.');
+    const fecha = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Lima' }).format(
+      new Date(cita.inicio),
+    );
+    await p.getByLabel('Fecha de Lima', { exact: true }).fill(fecha);
+    await p.getByLabel('Fecha de Lima', { exact: true }).press('Tab');
+    await p.locator(`[data-codigo="${cita.codigo}"]`).filter({ visible: true }).first().click();
+    await capturar(p, '74-ux3-agenda-nota', tamano, false);
     if (tamano === 'celular') {
       await p.goto(`${BASE}/n/elegant/inicio`);
       await p.waitForTimeout(900);

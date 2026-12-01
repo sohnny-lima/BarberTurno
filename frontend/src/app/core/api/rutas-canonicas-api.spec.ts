@@ -52,6 +52,7 @@ describe('CG-5 · los servicios del negocio no usan rutas legadas', () => {
       aceptaPrivacidad: true,
     };
     const config = {
+      whatsappPublico: null,
       nombre: 'Barbería ficticia',
       horizonteDias: 12,
       anticipacionCambioClienteMin: 120,

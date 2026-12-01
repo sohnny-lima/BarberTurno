@@ -37,10 +37,12 @@ import { ReservaEsqueleto } from './reserva-esqueleto';
 import { ReservaSeleccion } from './reserva-seleccion';
 import { ReservaStore } from './reserva.store';
 import { sumarDias } from '../../core/tiempo/semana-lima';
+import { ContactoWhatsApp } from '../../shared/contacto-whatsapp';
 
 @Component({
   selector: 'app-reservar',
   imports: [
+    ContactoWhatsApp,
     NgTemplateOutlet,
     ReactiveFormsModule,
     ReservaAsistente,

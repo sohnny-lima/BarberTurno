@@ -82,6 +82,10 @@
     </dl>
   </section>
 
+  @if (ficha.puedeAnotar !== undefined) {
+    <app-nota-equipo [datos]="ficha" [id]="ficha.id" (guardada)="cliente.set($event)" />
+  }
+
   <section class="cifras-grid" aria-label="Resumen de citas del cliente">
     <div class="tarjeta kpi">
       <span class="etiqueta">Citas</span>

@@ -31,10 +31,12 @@ import { mostrarErrores } from '../../shared/formulario';
 import { ListaAdaptable } from '../../shared/lista-adaptable';
 import { paginadorEspanol } from '../../shared/paginador-es';
 import { ClienteEditarDialogo } from './cliente-editar-dialogo';
+import { NotaEquipo } from '../../shared/nota-equipo';
 
 @Component({
   selector: 'app-cliente-ficha',
   imports: [
+    NotaEquipo,
     RouterLink,
     FechaLimaPipe,
     CabeceraPagina,

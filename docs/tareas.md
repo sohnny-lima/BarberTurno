@@ -1,5 +1,13 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX3 · Encargo 191: **En curso** (30/11/2026), en
+> `tarea/V2-UX3-contacto-notas-ayuda`, base desplegada `3ee94c1`, especificación
+> `5189dd7`. Solo funciones 1 y 2 de `docs/v2/34-v2-ux3-contacto-notas-ayuda.md`:
+> WhatsApp público y nota del cliente para el equipo. Sin ayuda por pantalla,
+> detalles visuales, merge, push, Azure ni capturas. Por la prohibición expresa
+> del encargo no se lee `.local/coordinacion/`; los contratos se documentan en v2,
+> sin modificar arquitectura ni requisitos protegidos.
+
 > V2-UX2 · Encargo 189: **Hecha; revisada por el coordinador con observaciones** (30/11/2026),
 > en `tarea/V2-UX2-pulido`, base `a286571`. Revisadas las 66 capturas y la web
 > comercial; ocho correcciones de presentación: foco Material único de 3 px,

@@ -29,6 +29,34 @@
 
 **Reversión** (solo con la aplicación detenida y antes de volver al jar anterior): `tools/v2/revertir-v123.sql` elimina las columnas y la fila 123 de `flyway_schema_history`. Se prueba en la base de migración local antes del despliegue.
 
+### 3.1 Contratos de las funciones 1 y 2 (encargo 191)
+
+Se conservan los prefijos canónicos `/api/n/{slug}/…` y el ámbito RLS existente;
+las rutas siguientes se expresan sin el prefijo, como en los contratos v2 previos.
+
+| Operación | Solicitud y respuesta | Autorización |
+| --- | --- | --- |
+| `GET /api/configuracion` | `ConfiguracionNegocioDto` añade `whatsappPublico: string \| null` | Propietario |
+| `PUT /api/configuracion` | Conserva los campos existentes y admite `whatsappPublico`, nueve dígitos que comienzan por 9; vacío/blanco se normaliza a nulo. Devuelve la configuración guardada. | Propietario; sesión y CSRF |
+| `GET /api/negocio` | `NegocioPublicoDto` añade `whatsappPublico: string \| null` | Público, exclusivamente negocio ACTIVO; suspendido/inexistente → 404 |
+| `PUT /api/clientes/{id}/nota` | `{texto: string \| null}` de hasta 500 caracteres; devuelve la ficha `ClienteDto` actualizada | Propietario y encargado; `{id}` es ficha local |
+| `PUT /api/reservas/{id}/nota-cliente` | Misma entrada; devuelve la ficha `ClienteDto` actualizada | Propietario, encargado o barbero asignado a esa cita |
+
+En ambas escrituras de nota: sesión y CSRF obligatorios; CLIENTE → 403;
+recurso ajeno/inexistente en el ámbito o cita no asignada al barbero → 404;
+negocio suspendido → 409 `NEGOCIO_SUSPENDIDO`; texto excesivo → 400 `VALIDACION`;
+ficha anonimizada → 409 `CONFLICTO`. Texto nulo o blanco retira la nota.
+
+La ficha de gestión y `ReservaDto.cliente` añaden `notaEquipo` (texto opcional),
+`notaActualizadaEn` (instante ISO-8601 opcional de la última edición o retirada)
+y `puedeAnotar` (booleano del servidor). Las tres propiedades se omiten con
+`NON_NULL` cuando el actor no está autorizado; también en el alta propia de ficha.
+El editor se presenta cuando llega `puedeAnotar`, sin inferir permisos de roles en
+el frontend. La suspensión conserva la lectura y el aviso de solo lectura existente.
+Se incluye únicamente la fecha de edición; no se expone el nombre del autor.
+La exportación/restauración descubre las columnas y la nueva FK a usuario de forma
+genérica, sin cambiar su contrato. No se registra el contenido de la nota.
+
 ## 4. Pruebas exigidas
 
 - **Backend (IT con PostgreSQL):** propietario guarda y borra el WhatsApp; formato inválido → 400; encargado y barbero → 403; el público lo recibe solo si el negocio está ACTIVO. Nota: propietario y encargado leen/escriben; barbero asignado lee (en `ReservaDto`) y escribe; barbero no asignado → 404; cliente nunca la recibe (ni en `ReservaDto` ni en otras respuestas); cuenta de Kusi sobre una ficha de Elegant → 404 (RLS); negocio suspendido → `NEGOCIO_SUSPENDIDO`; anonimización la borra; 501 caracteres → 400.

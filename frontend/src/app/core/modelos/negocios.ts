@@ -9,6 +9,7 @@ export interface NegocioPropioDto {
   papeles: (RolPersonal | 'CLIENTE')[];
 }
 export interface NegocioPublicoDto {
+  whatsappPublico?: string | null;
   slug: string;
   nombre: string;
   horizonteDias: number;

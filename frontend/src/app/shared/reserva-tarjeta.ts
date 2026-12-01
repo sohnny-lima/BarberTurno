@@ -17,10 +17,18 @@ import { FechaLimaPipe } from '../core/tiempo/fecha-lima-pipe';
 import { fechaPresentacion } from './fecha-presentacion';
 import { EstadoReservaChip } from './estado-reserva-chip';
 import { contenidoIcs, enlaceGoogleCalendar, EventoCita } from './calendario-cita';
+import { ContactoWhatsApp } from './contacto-whatsapp';
 
 @Component({
   selector: 'app-reserva-tarjeta',
-  imports: [CurrencyPipe, FechaLimaPipe, MatButtonModule, RouterLink, EstadoReservaChip],
+  imports: [
+    CurrencyPipe,
+    FechaLimaPipe,
+    MatButtonModule,
+    RouterLink,
+    EstadoReservaChip,
+    ContactoWhatsApp,
+  ],
   templateUrl: './reserva-tarjeta.html',
   styleUrl: './reserva-tarjeta.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

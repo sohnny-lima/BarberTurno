@@ -55,6 +55,9 @@ export class Configuracion {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(100)],
     }),
+    whatsappPublico: new FormControl<string | null>(null, {
+      validators: [Validators.pattern('^9[0-9]{8}$')],
+    }),
     horizonteDias: numero(1),
     anticipacionCambioClienteMin: numero(0),
     limiteReservasActivas: numero(1),
