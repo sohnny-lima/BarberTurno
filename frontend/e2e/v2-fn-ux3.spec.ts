@@ -24,14 +24,35 @@ async function accesible(page: Page) {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 }
 
+/** La prueba de bandeja convierte multirol en encargado; se descubre un propietario activo real. */
+async function cuentaPropietario(): Promise<string> {
+  const gestor = await sesionApi('multirol@ejemplo.test');
+  try {
+    const respuesta = await gestor.get('/api/n/barberturno/equipo');
+    expect(respuesta.status()).toBe(200);
+    const equipo = (await respuesta.json()) as {
+      rol: string;
+      estado: string;
+      correo: string | null;
+    }[];
+    const propietario = equipo.find(
+      (fila) => fila.rol === 'PROPIETARIO' && fila.estado === 'ACTIVA' && fila.correo,
+    );
+    expect(propietario).toBeTruthy();
+    return propietario!.correo!;
+  } finally {
+    await gestor.dispose();
+  }
+}
+
 for (const escenario of [
-  { rol: 'dueño', cuenta: 'multirol@ejemplo.test', ruta: 'inicio' },
+  { rol: 'dueño', cuenta: null, ruta: 'inicio' },
   { rol: 'cliente', cuenta: 'luis@ejemplo.test', ruta: 'mis-citas' },
 ]) {
   test(`V2-UX3: ayuda del ${escenario.rol} abre en línea y Escape devuelve el foco`, async ({
     page,
   }) => {
-    await entrar(page, escenario.cuenta);
+    await entrar(page, escenario.cuenta ?? (await cuentaPropietario()));
     await page.goto('/n/barberturno/' + escenario.ruta);
     const boton = page.getByRole('button', { name: 'Ayuda', exact: true });
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
@@ -52,10 +73,11 @@ for (const escenario of [
 test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero lee y cliente no la recibe', async ({
   page,
 }) => {
-  const propietario = await sesionApi('multirol@ejemplo.test');
-  const configuracion = (await (
-    await propietario.get('/api/n/barberturno/configuracion')
-  ).json()) as ConfiguracionNegocioDto;
+  const cuenta = await cuentaPropietario();
+  const propietario = await sesionApi(cuenta);
+  const respuestaConfiguracion = await propietario.get('/api/n/barberturno/configuracion');
+  expect(respuestaConfiguracion.status()).toBe(200);
+  const configuracion = (await respuestaConfiguracion.json()) as ConfiguracionNegocioDto;
   const agenda = (await (
     await propietario.get(
       '/api/n/barberturno/reservas?desde=2026-09-01&hasta=2026-10-28&tamano=100',
@@ -69,11 +91,11 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
     await propietario.get(`/api/n/barberturno/clientes/${cita.cliente.fichaId}`)
   ).json()) as ClienteDto;
   try {
-    await entrar(page, 'multirol@ejemplo.test');
+    await entrar(page, cuenta);
     await page.goto('/n/barberturno/configuracion');
     await page.getByLabel('WhatsApp público (opcional)', { exact: true }).fill('999111222');
     await page.getByRole('button', { name: 'Guardar configuración', exact: true }).click();
-    await expect(page.getByRole('status')).toContainText('Configuración guardada');
+    await expect(page.locator('main').getByRole('status')).toContainText('Configuración guardada');
     await accesible(page);
 
     await page.context().clearCookies();
@@ -89,7 +111,7 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
     await expect(enlace).toHaveAttribute('rel', 'noopener noreferrer');
     await accesible(page);
 
-    await entrar(page, 'multirol@ejemplo.test');
+    await entrar(page, cuenta);
     await page.goto(`/n/barberturno/clientes/${ficha.id}`);
     const nota = page.getByRole('region', { name: 'Nota para el equipo', exact: true });
     await expect(nota).toContainText(
