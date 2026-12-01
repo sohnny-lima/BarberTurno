@@ -118,7 +118,7 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
       `Solo la ve el equipo de ${configuracion.nombre}. Anote preferencias de servicio; no registre datos de salud ni otros datos sensibles.`,
     );
     await nota
-      .getByLabel('Nota para el equipo', { exact: true })
+      .getByRole('textbox', { name: 'Nota para el equipo', exact: true })
       .fill('Prefiere corte con tijera (prueba ficticia UX3)');
     await nota.getByRole('button', { name: 'Guardar nota', exact: true }).click();
     await expect(nota.locator('textarea')).toHaveValue(
@@ -137,9 +137,9 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
     await page.getByLabel('Fecha de Lima', { exact: true }).press('Tab');
     await page.locator(`[data-codigo="${cita.codigo}"]`).filter({ visible: true }).first().click();
     const detalle = page.locator('[data-detalle-cita]');
-    await expect(detalle.getByLabel('Nota para el equipo', { exact: true })).toHaveValue(
-      'Prefiere corte con tijera (prueba ficticia UX3)',
-    );
+    await expect(
+      detalle.getByRole('textbox', { name: 'Nota para el equipo', exact: true }),
+    ).toHaveValue('Prefiere corte con tijera (prueba ficticia UX3)');
     await accesible(page);
 
     await entrar(page, 'luis@ejemplo.test');

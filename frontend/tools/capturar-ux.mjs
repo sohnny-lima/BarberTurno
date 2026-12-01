@@ -34,7 +34,7 @@ async function prepararContactoNotas() {
       .first()
       .click();
     await p
-      .getByLabel('Nota para el equipo', { exact: true })
+      .getByRole('textbox', { name: 'Nota para el equipo', exact: true })
       .fill('Prefiere corte con tijera (dato ficticio).');
     await p.getByRole('button', { name: 'Guardar nota', exact: true }).click();
     await p.getByText('Nota guardada.', { exact: true }).waitFor();
