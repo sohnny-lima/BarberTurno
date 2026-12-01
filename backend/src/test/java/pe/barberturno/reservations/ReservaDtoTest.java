@@ -107,6 +107,17 @@ class ReservaDtoTest {
         assertThat(dto.permisos().cancelar()).isFalse();
     }
 
+    @Test void fichaAnonimizada_omiteNotaYPermisoEnReservaDelEquipo() {
+        reserva.getCliente().anotar("Preferencia ficticia", mock(Usuario.class), inicio);
+        assertThat(ReservaDto.desde(reserva, actor(99, Rol.ADMIN, null), inicio, parametros)
+                .cliente().puedeAnotar()).isTrue();
+        org.springframework.test.util.ReflectionTestUtils.setField(reserva.getCliente(), "anonimizadaEn", inicio);
+        var dto = ReservaDto.desde(reserva, actor(99, Rol.ADMIN, null), inicio, parametros).cliente();
+        assertThat(dto.puedeAnotar()).isNull();
+        assertThat(dto.notaEquipo()).isNull();
+        assertThat(dto.notaActualizadaEn()).isNull();
+    }
+
     private UsuarioAutenticado actor(long id, Rol rol, Long perfil) {
         return new UsuarioAutenticado(id, rol, Optional.ofNullable(perfil), false);
     }

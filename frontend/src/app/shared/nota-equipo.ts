@@ -135,9 +135,15 @@ export class NotaEquipo {
   constructor() {
     effect(() => {
       this.id();
+      this.origen();
       this.peticion?.unsubscribe();
-      this.formulario.reset({ texto: this.datos().notaEquipo ?? '' });
       this.error.set('');
+      this.guardado.set(false);
+    });
+    effect(() => {
+      this.id();
+      this.origen();
+      this.formulario.reset({ texto: this.datos().notaEquipo ?? '' });
     });
   }
   cancelar() {

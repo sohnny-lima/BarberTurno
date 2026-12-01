@@ -57,6 +57,8 @@ describe('Editor de preferencias del equipo', () => {
       expect(emitida).toHaveBeenCalledWith(respuesta);
       f.componentRef.setInput('datos', respuesta);
       f.detectChanges();
+      expect(f.componentInstance.guardado()).toBe(true);
+      expect(f.nativeElement.textContent).toContain('Nota guardada.');
       f.componentInstance.formulario.controls.texto.setValue('Borrador');
       f.componentInstance.cancelar();
       expect(f.componentInstance.formulario.controls.texto.value).toBe('Sin productos');
@@ -93,5 +95,37 @@ describe('Editor de preferencias del equipo', () => {
     f.detectChanges();
     expect(r.cancelled).toBe(true);
     expect(f.componentInstance.formulario.controls.texto.value).toBe('Otra');
+  });
+  it('guardar en la cita A y seleccionar la B retira el mensaje de éxito', () => {
+    const f = crear('reserva');
+    f.componentInstance.guardar();
+    http.expectOne('/api/n/prueba/reservas/7/nota-cliente').flush({ id: 7 });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Nota guardada.');
+    f.componentRef.setInput('id', 8);
+    f.componentRef.setInput('datos', { notaEquipo: 'Otra', puedeAnotar: true });
+    f.detectChanges();
+    expect(f.nativeElement.textContent).not.toContain('Nota guardada.');
+  });
+  it('cambiar solo los datos del mismo recurso no cancela la petición', () => {
+    const f = crear();
+    f.componentInstance.guardar();
+    const r = http.expectOne('/api/n/prueba/clientes/7/nota');
+    f.componentRef.setInput('datos', { notaEquipo: 'Sincronizada', puedeAnotar: true });
+    f.detectChanges();
+    expect(r.cancelled).toBe(false);
+    expect(f.componentInstance.formulario.controls.texto.value).toBe('Sincronizada');
+    r.flush({ id: 7 });
+  });
+  it('cambiar el origen con el mismo id cancela y limpia el estado', () => {
+    const f = crear();
+    f.componentInstance.guardar();
+    const r = http.expectOne('/api/n/prueba/clientes/7/nota');
+    f.componentInstance.error.set('Error anterior');
+    f.componentRef.setInput('origen', 'reserva');
+    f.detectChanges();
+    expect(r.cancelled).toBe(true);
+    expect(f.componentInstance.error()).toBe('');
+    expect(f.componentInstance.guardado()).toBe(false);
   });
 });

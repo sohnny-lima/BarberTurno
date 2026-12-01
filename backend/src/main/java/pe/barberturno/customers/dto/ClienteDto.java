@@ -30,12 +30,13 @@ public record ClienteDto(long id, String nombre, String telefono, boolean activo
     }
 
     /**
-     * Expone preferencias únicamente cuando el servicio ha comprobado el permiso del equipo.
+     * Expone preferencias de fichas identificables únicamente con el permiso del equipo.
      * @param cliente ficha visible bajo RLS
      * @param equipo autorización explícita para leer y editar la nota
      * @return datos locales con nota solo para el equipo autorizado
      */
     public static ClienteDto desde(Cliente cliente, boolean equipo) {
+        equipo = equipo && !cliente.isAnonimizada();
         return new ClienteDto(cliente.getId(), cliente.getNombre(), cliente.getTelefono(), cliente.isActivo(),
                 equipo ? cliente.getNotaEquipo() : null, equipo ? cliente.getNotaActualizadaEn() : null,
                 equipo ? Boolean.TRUE : null);

@@ -30,7 +30,9 @@ class ClienteNotaTest {
     }
     @Test void anonimizadaNoAdmiteAnotarNiBorrar() {
         var ficha = new Cliente(autor, ahora);
+        assertThat(ficha.isAnonimizada()).isFalse();
         ReflectionTestUtils.setField(ficha, "anonimizadaEn", ahora);
+        assertThat(ficha.isAnonimizada()).isTrue();
         assertThatThrownBy(() -> ficha.anotar("Preferencia", autor, ahora)).isInstanceOf(NegocioException.class);
         assertThatThrownBy(() -> ficha.anotar(null, autor, ahora)).isInstanceOf(NegocioException.class);
     }
@@ -38,5 +40,16 @@ class ClienteNotaTest {
         var ficha = new Cliente(autor, ahora);
         assertThatThrownBy(() -> ficha.anotar("Texto", null, ahora)).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> ficha.anotar("Texto", autor, null)).isInstanceOf(NullPointerException.class);
+    }
+    @Test void dtoAnonimizadoOmiteNotaYPermisoAunqueElActorSeaDelEquipo() {
+        var ficha = new Cliente(autor, ahora);
+        ReflectionTestUtils.setField(ficha, "id", 77L);
+        ficha.anotar("Preferencia ficticia", autor, ahora);
+        assertThat(pe.barberturno.customers.dto.ClienteDto.desde(ficha, true).puedeAnotar()).isTrue();
+        ReflectionTestUtils.setField(ficha, "anonimizadaEn", ahora);
+        var dto = pe.barberturno.customers.dto.ClienteDto.desde(ficha, true);
+        assertThat(dto.puedeAnotar()).isNull();
+        assertThat(dto.notaEquipo()).isNull();
+        assertThat(dto.notaActualizadaEn()).isNull();
     }
 }

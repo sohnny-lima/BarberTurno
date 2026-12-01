@@ -72,6 +72,7 @@ public record ReservaDto(long id, String codigo, ClienteDto cliente, RecursoDto 
     /**
      * Mapea dentro de la transacción y combina identidad con las políticas puras.
      * El permiso administrativo indica capacidad; la acción posterior exigirá un motivo real.
+     * Las fichas anonimizadas omiten la nota y la capacidad de editarla.
      * @param reserva entidad con relaciones accesibles
      * @param actor identidad revalidada que recibe el DTO
      * @param ahora instante de evaluación del Clock
@@ -82,7 +83,7 @@ public record ReservaDto(long id, String codigo, ClienteDto cliente, RecursoDto 
             ParametrosReserva parametros) {
         boolean propietario = actor.rol() == Rol.CLIENTE && reserva.getCliente().getUsuario() != null && actor.id() == reserva.getCliente().getUsuario().getId();
         boolean asignado = actor.barberoId().filter(reserva.getBarbero().getId()::equals).isPresent();
-        boolean equipo = PermisosNotaCliente.sobreReserva(actor, reserva);
+        boolean equipo = !reserva.getCliente().isAnonimizada() && PermisosNotaCliente.sobreReserva(actor, reserva);
         var permisos = PermisosReserva.calcular(reserva, actor.rol(), propietario, asignado, ahora, parametros);
         return new ReservaDto(reserva.getId(), "BT-" + reserva.getId(),
                 new ClienteDto(reserva.getCliente().getUsuario() == null ? null : reserva.getCliente().getUsuario().getId(),

@@ -98,6 +98,12 @@ public class Cliente {
     }
 
     /**
+     * Identifica una ficha cuyos datos personales fueron retirados de forma irreversible.
+     * @return si la ficha fue anonimizada y no admite edición ni editor de notas
+     */
+    public boolean isAnonimizada() { return anonimizadaEn != null; }
+
+    /**
      * Sustituye las preferencias locales del equipo; el texto en blanco retira la nota.
      * @param texto preferencias de hasta quinientos caracteres, o nulo para borrar
      * @param autor cuenta del integrante autorizado por el servicio

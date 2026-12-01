@@ -161,6 +161,9 @@ class ContactoNotasIT extends PlataformaPruebaBase {
         assertThat(r.statusCode()).as(r.body()).isEqualTo(204);
         var fila = en("a", () -> jdbc.queryForMap("select nota_equipo,nota_actualizada_en,nota_actualizada_por from cliente where id=?", sinCuenta));
         assertThat(fila.values()).containsOnlyNulls();
+        var anonimizada = http(titular, "GET", "/api/n/a/clientes/" + sinCuenta, null, null);
+        assertThat(anonimizada.statusCode()).isEqualTo(200);
+        assertThat(anonimizada.body()).doesNotContain("puedeAnotar", "notaEquipo", "notaActualizadaEn");
         guardar(titular, rutaFicha(sinCuenta), "No recuperable", 409);
     }
 }

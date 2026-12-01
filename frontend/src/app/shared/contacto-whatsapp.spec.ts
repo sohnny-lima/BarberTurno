@@ -26,6 +26,12 @@ describe('Contacto público por WhatsApp', () => {
   it.each([null, undefined, ''])('no produce enlace sin número (%s)', (numero) => {
     expect(enlaceWhatsApp(numero, 'Elegant')).toBeNull();
   });
+  it.each(['899111222', '99911122', '9991112222', '+51999111222', '999abc222', ' 999111222'])(
+    'rechaza el número inválido %s',
+    (numero) => {
+      expect(enlaceWhatsApp(numero, 'Elegant')).toBeNull();
+    },
+  );
   it('no deja botón sin contacto y presenta un enlace seguro cuando el servidor lo informa', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -43,6 +49,8 @@ describe('Contacto público por WhatsApp', () => {
     f.detectChanges();
     const enlace = f.nativeElement.querySelector('a') as HTMLAnchorElement;
     expect(enlace.textContent).toContain('Escribir por WhatsApp');
+    expect(enlace.querySelector('.sr-only')?.textContent).toBe('(se abre en otra pestaña)');
+    expect(enlace.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(enlace.target).toBe('_blank');
     expect(enlace.rel).toBe('noopener noreferrer');
     expect(enlace.href).toBe(enlaceWhatsApp('999111222', 'Elegant'));

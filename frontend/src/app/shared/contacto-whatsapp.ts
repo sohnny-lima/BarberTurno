@@ -9,7 +9,7 @@ export function enlaceWhatsApp(
   barberia: string,
   cita?: Pick<ReservaDto, 'codigo' | 'inicio'> | null,
 ): string | null {
-  if (!numero) return null;
+  if (!numero || !/^9[0-9]{8}$/.test(numero)) return null;
   let texto = `Hola, ${barberia}. `;
   if (cita) {
     const instante = new Date(cita.inicio);
@@ -47,9 +47,18 @@ export function enlaceWhatsApp(
         <path d="M8 7.5c-.8 2.7 2.8 6.3 5.5 7l1.5-2-2-1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1-2Z" />
       </svg>
       Escribir por WhatsApp
+      <span class="sr-only">(se abre en otra pestaña)</span>
     </a>
   }`,
-  styles: ':host { display: contents; }',
+  styles: `
+    :host {
+      display: contents;
+    }
+    svg {
+      width: var(--icono-tamano);
+      height: var(--icono-tamano);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContactoWhatsApp {
