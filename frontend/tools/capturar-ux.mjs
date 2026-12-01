@@ -131,6 +131,16 @@ for (const tamano of ['escritorio', 'celular']) {
       .click()
       .catch(() => {});
     await p.waitForTimeout(1200);
+    // Si hoy ya no quedan horas (capturas nocturnas), avanza al siguiente día con horas libres.
+    for (let i = 1; i < 7; i++) {
+      if (await p.locator('.rejilla-horas button:not([disabled])').count()) break;
+      await p
+        .locator('.dias button.dia')
+        .nth(i)
+        .click()
+        .catch(() => {});
+      await p.waitForTimeout(800);
+    }
     await capturar(p, '11-cliente-reserva-horas', tamano);
     await p
       .locator('.rejilla-horas button:not([disabled])')

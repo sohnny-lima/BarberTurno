@@ -600,3 +600,9 @@ app-shell .barra-inferior {
     padding-bottom: var(--espacio-navegacion-inferior);
   }
 }
+// Botones de texto con icono SVG en línea (Ayuda, Escribir por WhatsApp): icono centrado y separado del texto.
+.mdc-button__label:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
