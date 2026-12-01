@@ -1,5 +1,9 @@
 <section class="pagina-cuenta">
-  <app-cabecera-pagina titulo="Mi cuenta" subtitulo="Actualice su nombre y teléfono." />
+  <app-cabecera-pagina
+    ayuda="perfil"
+    titulo="Mi cuenta"
+    subtitulo="Actualice su nombre y teléfono."
+  />
   @if (!disponible() && !cargando()) {
     <app-estado-contenido
       tipo="error"

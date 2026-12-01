@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,7 +36,14 @@ export interface AccesoRapido {
  */
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, MatButtonModule, FechaLimaPipe, EstadoReservaChip, EstadoContenido],
+  imports: [
+    CabeceraPagina,
+    RouterLink,
+    MatButtonModule,
+    FechaLimaPipe,
+    EstadoReservaChip,
+    EstadoContenido,
+  ],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import {
   ChangeDetectionStrategy,
@@ -88,6 +89,7 @@ const fechaValida: ValidatorFn = (control) => {
 @Component({
   selector: 'app-agenda',
   imports: [
+    CabeceraPagina,
     NotaEquipo,
     ReactiveFormsModule,
     MatButtonModule,

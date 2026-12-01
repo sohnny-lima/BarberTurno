@@ -23,14 +23,29 @@
 
   <main id="contenido" tabindex="-1">
     <section class="presentacion tarjeta" aria-labelledby="titulo-presentacion">
-      <p class="etiqueta">{{ marca().eslogan }}</p>
+      <p class="etiqueta">Su barbería, en orden.</p>
       <h1 id="titulo-presentacion" class="titulo-display">{{ marca().titular }}</h1>
-      <p class="resumen-presentacion">{{ marca().texto }}</p>
+      <p class="resumen-presentacion">
+        Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.
+      </p>
       <div class="acciones-presentacion">
         @if (registroAbierto()) {
           <a mat-flat-button routerLink="/registro-negocio">Empezar prueba gratis</a>
         } @else if (registroCerrado()) {
-          <p class="aviso aviso-info" role="status">El alta de nuevas barberías abrirá pronto</p>
+          <p class="aviso aviso-info" role="status">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v6M12 7h.01" />
+            </svg>
+            El alta de nuevas barberías abrirá pronto
+          </p>
         }
         <a mat-stroked-button href="#precios">Ver planes y precios</a>
       </div>

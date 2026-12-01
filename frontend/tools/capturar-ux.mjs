@@ -80,6 +80,14 @@ async function ingresar(p, correo) {
   await p.waitForURL((url) => !url.pathname.startsWith('/ingresar'), { timeout: 20000 });
 }
 
+async function capturarAyuda(p, nombre, tamano) {
+  const boton = p.getByRole('button', { name: 'Ayuda', exact: true });
+  await boton.click();
+  await p.getByRole('region', { name: 'Cómo usar esta pantalla', exact: true }).waitFor();
+  await capturar(p, nombre, tamano);
+  await boton.press('Escape');
+}
+
 await prepararContactoNotas();
 for (const tamano of ['escritorio', 'celular']) {
   // 1. Visitante.
@@ -90,6 +98,7 @@ for (const tamano of ['escritorio', 'celular']) {
       ['/', '01-visitante-inicio'],
       ['/ingresar', '02-visitante-ingresar'],
       ['/registro', '03-visitante-registro'],
+      ['/para-barberias', '80-ux3-para-barberias'],
       ['/n/elegant/reservar', '04-visitante-reservar-elegant'],
       ['/n/kusi/reservar', '05-visitante-reservar-kusi'],
       ['/n/no-existe/reservar', '06-visitante-barberia-inexistente'],
@@ -114,6 +123,7 @@ for (const tamano of ['escritorio', 'celular']) {
       .check({ force: true })
       .catch(() => {});
     await capturar(p, '10-cliente-reserva-servicio', tamano);
+    await capturarAyuda(p, '78-ux3-ayuda-reservar', tamano);
     await p
       .getByRole('button', { name: 'Elegir fecha y hora' })
       .filter({ visible: true })
@@ -146,6 +156,7 @@ for (const tamano of ['escritorio', 'celular']) {
     }
     await capturar(p, '13-cliente-mis-citas', tamano);
     await capturar(p, '71-ux3-mis-citas-whatsapp', tamano);
+    await capturarAyuda(p, '79-ux3-ayuda-mis-citas', tamano);
     for (const [ruta, nombre] of [
       ['/negocios', '14-cliente-sus-barberias'],
       ['/perfil', '15-cliente-perfil'],
@@ -183,6 +194,9 @@ for (const tamano of ['escritorio', 'celular']) {
       await p.waitForTimeout(900);
       await capturar(p, `${20 + i}-dueno-${ruta.replace('/', '-')}`, tamano);
       if (ruta === 'configuracion') await capturar(p, '72-ux3-configuracion-whatsapp', tamano);
+      if (['inicio', 'agenda', 'clientes', 'configuracion'].includes(ruta)) {
+        await capturarAyuda(p, '76-ux3-ayuda-' + ruta, tamano);
+      }
     }
     await p.goto(`${BASE}/n/elegant/clientes`);
     await p.waitForTimeout(900);

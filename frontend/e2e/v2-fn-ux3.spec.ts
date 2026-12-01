@@ -24,6 +24,31 @@ async function accesible(page: Page) {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 }
 
+for (const escenario of [
+  { rol: 'dueño', cuenta: 'multirol@ejemplo.test', ruta: 'inicio' },
+  { rol: 'cliente', cuenta: 'luis@ejemplo.test', ruta: 'mis-citas' },
+]) {
+  test(`V2-UX3: ayuda del ${escenario.rol} abre en línea y Escape devuelve el foco`, async ({
+    page,
+  }) => {
+    await entrar(page, escenario.cuenta);
+    await page.goto('/n/barberturno/' + escenario.ruta);
+    const boton = page.getByRole('button', { name: 'Ayuda', exact: true });
+    await expect(boton).toHaveAttribute('aria-expanded', 'false');
+    await boton.click();
+    const panel = page.getByRole('region', { name: 'Cómo usar esta pantalla', exact: true });
+    await expect(panel).toBeVisible();
+    await expect(boton).toHaveAttribute('aria-controls', (await panel.getAttribute('id'))!);
+    expect((await boton.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await accesible(page);
+    await panel.getByRole('link').focus();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(boton).toHaveAttribute('aria-expanded', 'false');
+    await expect(boton).toBeFocused();
+  });
+}
+
 test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero lee y cliente no la recibe', async ({
   page,
 }) => {
@@ -53,7 +78,10 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
 
     await page.context().clearCookies();
     await page.goto('/n/barberturno/reservar');
-    const enlace = page.getByRole('link', { name: 'Escribir por WhatsApp', exact: true });
+    const enlace = page.getByRole('link', {
+      name: 'Escribir por WhatsApp (se abre en otra pestaña)',
+      exact: true,
+    });
     await expect(enlace).toHaveAttribute(
       'href',
       'https://wa.me/51999111222?text=' + encodeURIComponent(`Hola, ${configuracion.nombre}. `),
@@ -102,7 +130,9 @@ test('V2-UX3: propietario configura contacto y nota; visitante contacta, barbero
     await expect(page.locator('app-nota-equipo')).toHaveCount(0);
     await expect(page.getByText('Prefiere corte con tijera (prueba ficticia UX3)')).toHaveCount(0);
     await expect(
-      page.getByRole('link', { name: 'Escribir por WhatsApp', exact: true }).first(),
+      page
+        .getByRole('link', { name: 'Escribir por WhatsApp (se abre en otra pestaña)', exact: true })
+        .first(),
     ).toHaveAttribute('href', /^https:\/\/wa.me\/51999111222\?text=/);
   } finally {
     await put(propietario, '/api/n/barberturno/configuracion', configuracion);

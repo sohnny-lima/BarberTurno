@@ -34,6 +34,16 @@ module.exports = defineConfig([
     },
   },
   {
+    // V2-DA-169 fija el nombre compartido bt-ayuda; el resto mantiene el prefijo app.
+    files: ['src/app/shared/ayuda.ts'],
+    rules: {
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'bt', style: 'kebab-case' },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {},

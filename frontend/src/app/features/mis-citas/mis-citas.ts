@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { RouterLink } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -34,6 +35,7 @@ export const rangoFechas: ValidatorFn = (grupo) => {
 @Component({
   selector: 'app-mis-citas',
   imports: [
+    CabeceraPagina,
     RouterLink,
     ReactiveFormsModule,
     MatButtonModule,

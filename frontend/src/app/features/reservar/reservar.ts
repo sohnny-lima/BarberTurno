@@ -1,3 +1,4 @@
+import { CabeceraPagina } from '../../shared/cabecera-pagina';
 import { NgTemplateOutlet } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import {
@@ -42,6 +43,7 @@ import { ContactoWhatsApp } from '../../shared/contacto-whatsapp';
 @Component({
   selector: 'app-reservar',
   imports: [
+    CabeceraPagina,
     ContactoWhatsApp,
     NgTemplateOutlet,
     ReactiveFormsModule,

@@ -62,12 +62,12 @@
       letter-spacing: var(--tracking-titulo);
     }
   }
-
-  .acciones-principales {
-    display: flex;
-    align-items: center;
-    gap: var(--espacio-3);
-  }
+}
+.acciones-principales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
 }
 
 .boton-accion {

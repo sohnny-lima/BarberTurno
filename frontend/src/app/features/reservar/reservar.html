@@ -8,26 +8,19 @@
       }
     </header>
   }
-  <h1
-    [class.inicio-publico]="!store.asistida() && !store.reserva() && store.paso() === 0"
-    [class.oculto]="movil() && store.sesion.autenticado()"
-  >
-    {{ titulo() }}
-  </h1>
-  <p class="subtitulo">
-    {{ subtitulo() }}
-    @if (!sinOferta()) {
-      Todas las horas corresponden a Lima.
-    }
-  </p>
+  <app-cabecera-pagina
+    [ayuda]="store.reserva() ? 'reprogramar' : 'reservar'"
+    [titulo]="titulo()"
+    [tituloSecundario]="!store.asistida() && !store.reserva() && store.paso() === 0"
+    [ocultarEnMovil]="movil() && store.sesion.autenticado()"
+    [subtitulo]="
+      !store.asistida() && !store.reserva() && store.paso() === 0
+        ? ''
+        : subtitulo() + (sinOferta() ? '' : ' Todas las horas corresponden a Lima.')
+    "
+  />
   @if (store.mensaje() && store.paso() !== 1) {
     <ng-container [ngTemplateOutlet]="alerta" />
-  }
-  @if (store.resultado(); as cita) {
-    <section class="aviso aviso-exito" role="status" aria-label="Reserva registrada">
-      <p>Reserva {{ cita.codigo }} registrada.</p>
-      <app-contacto-whatsapp [cita]="cita" />
-    </section>
   }
   @if (store.cargando()) {
     <app-reserva-esqueleto texto="Cargando servicios y profesionales…" />

@@ -4,13 +4,20 @@
 }
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--espacio-4);
+}
+header > div:first-child {
+  flex: 1;
+  min-width: 0;
 }
 h1 {
   font: var(--fuente-titulo);
   margin: 0;
+}
+h1.titulo-secundario {
+  font: var(--fuente-seccion);
 }
 p {
   color: var(--color-texto-2);
@@ -23,7 +30,10 @@ p {
 @media (max-width: 767.98px) {
   header {
     align-items: stretch;
-    flex-direction: column;
+  }
+  header > div:first-child,
+  .accion {
+    flex-basis: 100%;
   }
   .accion {
     display: grid;

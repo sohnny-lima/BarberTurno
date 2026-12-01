@@ -26,10 +26,7 @@
       </section>
     }
 
-    <header class="cabecera-inicio">
-      <div class="titular">
-        <h1>{{ fraseTitulo() }}</h1>
-      </div>
+    <app-cabecera-pagina ayuda="inicio" [titulo]="fraseTitulo()">
       <div class="acciones-principales">
         <a mat-button class="boton-accion boton-primario" [routerLink]="negocio.ruta('reservar')">
           Nueva cita
@@ -38,7 +35,7 @@
           Ver agenda
         </a>
       </div>
-    </header>
+    </app-cabecera-pagina>
 
     <div class="cuadricula-kpis">
       @for (kpi of kpis(); track kpi.titulo) {

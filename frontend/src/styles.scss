@@ -356,9 +356,16 @@ svg:not(.trazo-propio) [stroke]:not([stroke='none']) {
   border-color: var(--color-exito-borde);
 }
 .aviso-info {
-  color: var(--color-info-texto);
-  background: var(--color-info-fondo);
-  border-color: var(--color-info-borde);
+  color: var(--color-tinta);
+  background: var(--color-superficie-2);
+  border-color: var(--color-linea-fuerte);
+}
+.aviso-info svg {
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: var(--icono-tamano);
+  height: var(--icono-tamano);
+  margin-inline-end: var(--espacio-2);
 }
 .ayuda {
   font: var(--fuente-pequeno);
