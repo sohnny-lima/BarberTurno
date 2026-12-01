@@ -76,7 +76,11 @@ describe('Ayuda breve en línea', () => {
     const boton = f.nativeElement.querySelector('button') as HTMLButtonElement;
     boton.click();
     f.detectChanges();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const externo = document.createElement('button');
+    document.body.append(externo);
+    externo.focus();
+    externo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe(externo);
     const atendido = new KeyboardEvent('keydown', {
       key: 'Escape',
       bubbles: true,
@@ -86,6 +90,8 @@ describe('Ayuda breve en línea', () => {
     boton.dispatchEvent(atendido);
     f.detectChanges();
     expect(f.componentInstance.abierta()).toBe(true);
+    expect(document.activeElement).toBe(externo);
+    externo.remove();
   });
   it('sin ficha en esta barbería no enlaza a Mis citas; la plataforma ve la ayuda de Reservar', () => {
     const sesion = TestBed.inject(SesionService);
@@ -103,6 +109,7 @@ describe('Ayuda breve en línea', () => {
       .flush({ ...usuarioNegocio(null), rolPlataforma: 'ADMIN_PLATAFORMA' });
     f.detectChanges();
     expect(f.componentInstance.rol()).toBe('CLIENTE');
+    expect(f.componentInstance.enlace()).toBeNull();
     expect(f.nativeElement.querySelector('button')).not.toBeNull();
     f.componentRef.setInput('pantalla', 'plataforma');
     f.detectChanges();

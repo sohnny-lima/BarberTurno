@@ -131,9 +131,10 @@ for (const tamano of ['escritorio', 'celular']) {
       .click()
       .catch(() => {});
     await p.waitForTimeout(1200);
-    // Si hoy ya no quedan horas (capturas nocturnas), avanza al siguiente día con horas libres.
+    // Si hoy no quedan horas suficientes (capturas de tarde o de noche), avanza al siguiente día.
     for (let i = 1; i < 7; i++) {
-      if (await p.locator('.rejilla-horas button:not([disabled])').count()) break;
+      const minimo = tamano === 'celular' ? 9 : 3; // la hora elegida abajo es nth(8) o nth(2)
+      if ((await p.locator('.rejilla-horas button:not([disabled])').count()) >= minimo) break;
       await p
         .locator('.dias button.dia')
         .nth(i)
