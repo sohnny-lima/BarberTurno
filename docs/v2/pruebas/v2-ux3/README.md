@@ -82,7 +82,21 @@ El script de capturas ahora avanza de día si hoy no quedan horas, espera la tar
 
 Si hiciera falta restaurar la base entera, `base-completa-antes-ux3.dump` es de las 01:05 del 01/12/2026.
 
-Observaciones pendientes, sin desplegar:
+Las dos observaciones que quedaban (meta descripción y constante de marca en tuteo; eslogan distinto en `/para-barberias`) se cerraron y publicaron el mismo día: ver §7.
 
-- La meta descripción de `index.html` y la constante de marca siguen tuteando.
-- `/para-barberias` muestra ahora «Su barbería, en orden.» en el antetítulo, mientras el pie de página y la app conservan el eslogan elegido, «Tu barbería, en orden.». Decisión de marca del responsable.
+## 7. Cierre de textos y metadatos (01/12/2026)
+
+Decisión del responsable: **«Tu barbería, en orden.» en todas partes** (V2-DA-171).
+
+| Dato | Valor |
+| --- | --- |
+| Cambios | El antetítulo de `/para-barberias` sale de `MARCA.eslogan` («Tu barbería, en orden.»). `MARCA.texto` y `og:description` pasan a «Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.». `tools/comprobar-marca.mjs` (lint) exige que `og:description` sea idéntico a `MARCA.texto` y rechaza los textos retirados en la marca y la web comercial. |
+| Implementación | Codex, encargos 193 (`dcd07bf`, `44a27fc`) y 194 (`50dab60`, correcciones de la revisión). Merge `a3258fc` en `main`. Evidencia: [`../../../pruebas/v2-ux3-193.md`](../../../pruebas/v2-ux3-193.md). |
+| Revisión | Gemini g179 (diff): sin defectos; 3 riesgos bajos en las pruebas nuevas (rutas desde `cwd()`, tipos de Node en todas las specs, guarda de «usted» que quitaba el eslogan sin acotarlo), validados y corregidos por Codex en el 194. Copilot c015 (22 capturas y los tres archivos): aprobado. |
+| Pruebas | Unitarias 896/896, lint (con la guarda nueva, que falla ante el texto antiguo) y formato; _build_ sin avisos; E2E completo **136/136** (23,9 min) con el jar desplegado; 90 capturas locales, 0 desbordes y 0 infracciones axe. |
+| Respaldo | `.local/respaldo-ux3b-20261201/` (fuera de Git): Flyway 123, 0 barberías, 1 cuenta; volcados completo, de esquema y de datos; ajustes; `ngsw.json`; `app-antes.jar` = jar de UX3 (`52f31e34…`). |
+| Despliegue | Preparación con la aplicación en marcha en `/home/site/ux3b` (jar `ca6544d9…`, 144 863 440 B, verificado) y ensayo de reversión. Ventana: parada 06:00:28, `cp` y hash correctos, arranque 06:00:47, **UP 06:04:22**. Sin migraciones: Flyway sigue en 123. |
+| Verificación | `verificar-barberia.ps1`: **todas las comprobaciones críticas pasan**, incluidas «versión UX3 servida» y las dos nuevas (metadatos en «usted» y eslogan único). 0 barberías. Regla temporal del cortafuegos retirada. |
+| Capturas de producción | [`produccion-cierre/`](produccion-cierre/) |
+
+**Reversión:** `.local/respaldo-ux3b-20261201/revertir.ps1 -Modo aplicar` detiene la aplicación, copia el `app-antes.jar` verificado en el servidor, comprueba su SHA-256 y arranca. No hay base que revertir.
