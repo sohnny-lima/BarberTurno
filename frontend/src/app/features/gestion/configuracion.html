@@ -30,7 +30,6 @@
           enterkeyhint="next"
         /><mat-error>{{ errorCampo(formulario.controls.nombre) }}</mat-error></mat-form-field
       >
-      <p class="ayuda">Dirección web: /n/{{ negocio.slug() }}</p>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>WhatsApp público (opcional)</mat-label>
         <input
@@ -50,6 +49,7 @@
             'Ingrese nueve dígitos que empiecen por 9.'
         }}</mat-error>
       </mat-form-field>
+      <p class="ayuda">Dirección web: /n/{{ negocio.slug() }}</p>
       <p class="ayuda">Zona horaria: América/Lima</p>
       <p class="ayuda">Los cambia la plataforma.</p></app-seccion-formulario
     ><app-seccion-formulario titulo="Reservas"
