@@ -8,6 +8,9 @@ describe('MARCA y MarcaProvisional', () => {
     expect(MARCA.nombreCorto).toBe('BarberIA');
     expect(MARCA.provisional).toBe(false);
     expect(MARCA.eslogan).toBe('Tu barbería, en orden.');
+    expect(MARCA.texto).toBe(
+      'Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.',
+    );
     expect(MARCA.titular).toBe('Más citas. Menos desorden.');
     expect(MARCA.descripcion.length).toBeGreaterThan(10);
     expect(MARCA.correoContacto).toBeNull();

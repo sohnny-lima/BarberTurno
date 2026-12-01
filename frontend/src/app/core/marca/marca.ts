@@ -11,7 +11,7 @@ export const MARCA = {
   eslogan: 'Tu barbería, en orden.',
   descripcion: 'Plataforma de reservas y gestión para barberías',
   titular: 'Más citas. Menos desorden.',
-  texto: 'Organiza tu agenda, administra tu equipo y permite que tus clientes reserven online.',
+  texto: 'Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.',
   correoContacto: null as string | null,
   whatsappContacto: null as string | null,
 } as const;

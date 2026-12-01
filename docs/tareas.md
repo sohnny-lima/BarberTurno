@@ -1,5 +1,44 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX3 · Encargo 193: **Hecha** (01/12/2026), en
+> `tarea/V2-UX3-textos-metadatos`, desde `412eeda`.
+> Eslogan fijo «Tu barbería, en orden.» desde `MARCA.eslogan` también en la web
+> comercial; `MARCA.texto` y `og:description` en usted e idénticos (V2-DA-171).
+> Guardas de texto exacto, plantillas comerciales sin variantes retiradas y
+> comparación del metadato leído de `index.html` con la configuración de marca.
+> Frontend con Node 24.21.0: lint y formato correctos; **898/898 unitarias en
+> 89 archivos**; build **521,36 kB**, sin avisos. E2E dirigido
+> `v2-saas-comercial` + `v2-fn-ux3`: **20/20**, 4,4 min, Chromium y Firefox,
+> escritorio y móvil. No se ejecutó la batería completa ni `verify` backend.
+> Implementación: `dcd07bf1d0df5599290be736d7c5880a03565878`.
+> Cierre documental: `44a27fc37990f0f031f0144ff447734ae694a08f`
+> (`docs(v2): registrar el cierre de textos y metadatos [V2-UX3]`).
+> **Merge: ninguno**, por instrucción expresa.
+> Evidencia: [v2-ux3-193.md](pruebas/v2-ux3-193.md).
+>
+> **Correcciones g179 (encargo 194): Hecha** (01/12/2026). Guardas de archivos
+> en `comprobar-marca.mjs`, con rutas desde `import.meta.url`; spec sin Node.
+> La guarda de usted evalúa un clon sin `.presentacion .etiqueta`, cuyo texto
+> se exige exacto. Node 24.21.0: lint y formato código 0; **8/8 pruebas en
+> 2 archivos**, 6,73 s. Copias temporales: **10 rechazos esperados con código 1**
+> y código 0 antes y después de deshacer las mutaciones, desde otro cwd.
+> Commit único por asunto
+> `test(marca): trasladar guardas de archivos al lint y acotar el eslogan [V2-UX3]`
+> (hash propio en el informe final). Sin deuda ni hallazgos de diseño nuevos;
+> solo pruebas y documentación del 193, sin producción, merge ni push.
+>
+> Notas de cierre: manifiesto sin tuteo ni eslogan distinto; no había más
+> variantes en la aplicación (Shell ya usa la marca). El resto de metadatos,
+> textos y estilos no cambia. La referencia de tipos Node fue la solución
+> inicial a dos fallos de compilación; g179 la retira y traslada las guardas
+> al lint sin perder controles. Escalada automática por permisos de fnm y del índice Git;
+> sin cambios de ACL ni configuración. Sin bloqueos, deuda nueva ni hallazgos
+> de diseño. Sin Java ni Javadoc añadido; README sin cambios de arranque/pruebas.
+> Solo frontend y documentación autorizada; protegidos, APF2, `main` y la etiqueta
+> T-03-registro intactos; sin push, Azure, secretos expuestos, lecturas de
+> coordinación, ediciones propias de `.local/`, datos reales, servicios nuevos,
+> agentes ni worktrees. Sin procesos propios ni escucha 8081 al terminar.
+
 > V2-UX3 · Encargo 192: **Hecha** (Codex sin cuota al redactar el cierre; documentos completados por el coordinador) (30/11/2026), en
 > `tarea/V2-UX3-contacto-notas-ayuda`, continuación de `473523d` y `1fbffc7`.
 > Ayuda en 24 pantallas y 31 variantes, con catálogo por rol, panel en línea,
