@@ -1,12 +1,30 @@
 # BarberTurno — Plan de tareas de implementación
 
-> V2-UX3 · Encargo 193: **En curso** (01/12/2026), en
+> V2-UX3 · Encargo 193: **Hecha** (01/12/2026), en
 > `tarea/V2-UX3-textos-metadatos`, desde `412eeda`.
-> Cierre de textos: eslogan único desde `MARCA.eslogan`, descripción de marca
-> y Open Graph en usted; guardas unitarias y comprobación de variantes.
-> Pruebas previstas: lint, formato, unitarias completas, build y E2E dirigido
-> `v2-saas-comercial` + `v2-fn-ux3`. Sin backend, merge, push ni Azure.
-> Commits y nota de cierre pendientes de completar tras la verificación.
+> Eslogan fijo «Tu barbería, en orden.» desde `MARCA.eslogan` también en la web
+> comercial; `MARCA.texto` y `og:description` en usted e idénticos (V2-DA-171).
+> Guardas de texto exacto, plantillas comerciales sin variantes retiradas y
+> comparación del metadato leído de `index.html` con la configuración de marca.
+> Frontend con Node 24.21.0: lint y formato correctos; **898/898 unitarias en
+> 89 archivos**; build **521,36 kB**, sin avisos. E2E dirigido
+> `v2-saas-comercial` + `v2-fn-ux3`: **20/20**, 4,4 min, Chromium y Firefox,
+> escritorio y móvil. No se ejecutó la batería completa ni `verify` backend.
+> Implementación: `dcd07bf1d0df5599290be736d7c5880a03565878`.
+> Cierre documental: `docs(v2): registrar el cierre de textos y metadatos [V2-UX3]`
+> (hash propio en el informe final). **Merge: ninguno**, por instrucción expresa.
+> Evidencia: [v2-ux3-193.md](pruebas/v2-ux3-193.md).
+> Notas de cierre: manifiesto sin tuteo ni eslogan distinto; no había más
+> variantes en la aplicación (Shell ya usa la marca). El resto de metadatos,
+> textos y estilos no cambia. Referencia de tipos Node y codificación UTF-8
+> explícitas en la guarda; dos fallos iniciales de compilación corregidos sin
+> debilitar controles. Escalada automática por permisos de fnm y del índice Git;
+> sin cambios de ACL ni configuración. Sin bloqueos, deuda nueva ni hallazgos
+> de diseño. Sin Java ni Javadoc añadido; README sin cambios de arranque/pruebas.
+> Solo frontend y documentación autorizada; protegidos, APF2, `main` y la etiqueta
+> T-03-registro intactos; sin push, Azure, secretos expuestos, lecturas de
+> coordinación, ediciones propias de `.local/`, datos reales, servicios nuevos,
+> agentes ni worktrees. Sin procesos propios ni escucha 8081 al terminar.
 
 > V2-UX3 · Encargo 192: **Hecha** (Codex sin cuota al redactar el cierre; documentos completados por el coordinador) (30/11/2026), en
 > `tarea/V2-UX3-contacto-notas-ayuda`, continuación de `473523d` y `1fbffc7`.
