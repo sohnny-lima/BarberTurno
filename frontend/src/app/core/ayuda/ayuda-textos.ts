@@ -249,7 +249,15 @@ export const AYUDA_TEXTOS = {
       'Active, desactive o restablezca una contraseña con las acciones de cada persona.',
     ],
   }),
-  invitacion: { ...comunes(invitacion), VISITANTE: invitacion },
+  invitacion: {
+    ...comunes(invitacion),
+    VISITANTE: {
+      puntos: [
+        'Revise la barbería y el rol de la invitación.',
+        'Use Ingresar si ya tiene cuenta o Crear cuenta para completar su incorporación.',
+      ],
+    },
+  },
   password: comunes({
     puntos: [
       'Escriba su contraseña actual y la nueva clave.',

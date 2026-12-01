@@ -26,4 +26,9 @@ describe('Catálogo de ayuda por pantalla y rol', () => {
     expect(textoAyuda('agenda', 'BARBERO')?.enlace).toBeUndefined();
     expect(textoAyuda('suscripcion', 'ENCARGADO')?.puntos.join(' ')).not.toContain('No renovar');
   });
+  it('al visitante de una invitación le indica Ingresar o Crear cuenta, no Aceptar', () => {
+    const visitante = textoAyuda('invitacion', 'VISITANTE')!.puntos.join(' ');
+    expect(visitante).toContain('Crear cuenta');
+    expect(visitante).not.toContain('Aceptar invitación');
+  });
 });

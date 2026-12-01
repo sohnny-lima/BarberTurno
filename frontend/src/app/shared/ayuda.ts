@@ -54,7 +54,7 @@ let secuencia = 0;
           <li>{{ punto }}</li>
         }
       </ul>
-      @if (contenido.enlace; as enlace) {
+      @if (enlace(); as enlace) {
         <a
           [routerLink]="enlace.negocio ? negocio.ruta(enlace.ruta) : enlace.ruta"
           [queryParams]="
@@ -66,7 +66,7 @@ let secuencia = 0;
     </section>
   }`,
   styleUrl: './ayuda.scss',
-  host: { '(keydown.escape)': 'cerrar($event)', '(document:keydown.escape)': 'cerrar($event)' },
+  host: { '(keydown.escape)': 'cerrar($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Ayuda {
@@ -77,20 +77,27 @@ export class Ayuda {
   readonly panelId = `bt-ayuda-${++secuencia}`;
   readonly abierta = signal(false);
   readonly rol = computed<RolAyuda>(() => {
-    if (
-      this.pantalla() === 'plataforma' &&
-      this.sesion.usuario()?.rolPlataforma === 'ADMIN_PLATAFORMA'
-    )
-      return 'ADMIN_PLATAFORMA';
+    const plataforma = this.sesion.usuario()?.rolPlataforma === 'ADMIN_PLATAFORMA';
+    if (plataforma && this.pantalla() === 'plataforma') return 'ADMIN_PLATAFORMA';
     const usuario = this.negocio.usuario();
     if (usuario?.rol === 'CLIENTE') return 'CLIENTE';
     if (usuario?.rolNegocio) return usuario.rolNegocio;
     if (usuario?.rol === 'BARBERO') return 'BARBERO';
     if (usuario?.rol === 'ADMIN') return 'VISITANTE';
-    if (this.sesion.usuario()?.rolPlataforma === 'ADMIN_PLATAFORMA') return 'ADMIN_PLATAFORMA';
+    // Sin variante propia (p. ej., Reservar), la administración de la plataforma ve la de cuenta con sesión.
+    if (plataforma && textoAyuda(this.pantalla(), 'ADMIN_PLATAFORMA')) return 'ADMIN_PLATAFORMA';
     return this.sesion.usuario() ? 'CLIENTE' : 'VISITANTE';
   });
   readonly texto = computed(() => textoAyuda(this.pantalla(), this.rol()));
+  /**
+   * Enlace interno del texto. Los enlaces dentro de la barbería solo se ofrecen si la persona tiene
+   * ahí el papel de ese texto: una cuenta con sesión sin ficha en esta barbería no tiene Mis citas.
+   */
+  readonly enlace = computed(() => {
+    const enlace = this.texto()?.enlace;
+    if (!enlace?.negocio || this.rol() !== 'CLIENTE') return enlace ?? null;
+    return this.negocio.usuario()?.rol === 'CLIENTE' ? enlace : null;
+  });
   constructor() {
     effect(() => {
       this.pantalla();
@@ -99,8 +106,9 @@ export class Ayuda {
       this.abierta.set(false);
     });
   }
+  /** Escape solo actúa con el foco en el botón o en el panel: no compite con diálogos, menús ni el detalle de la agenda. */
   cerrar(evento: Event) {
-    if (!this.abierta()) return;
+    if (!this.abierta() || evento.defaultPrevented) return;
     evento.stopPropagation();
     this.abierta.set(false);
     this.boton()?.nativeElement.focus();

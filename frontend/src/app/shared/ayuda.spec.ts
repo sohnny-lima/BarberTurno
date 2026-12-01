@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { prepararNegocio } from '../core/negocio/negocio-prueba';
+import { prepararNegocio, usuarioNegocio } from '../core/negocio/negocio-prueba';
+import { SesionService } from '../core/auth/sesion-service';
 import { NegocioActual } from '../core/negocio/negocio-actual';
 import { PantallaAyuda } from '../core/ayuda/ayuda-textos';
 import { Ayuda } from './ayuda';
@@ -70,14 +71,42 @@ describe('Ayuda breve en línea', () => {
       '/n/prueba/reservar?papel=cliente',
     );
   });
-  it('Escape fuera del panel también lo cierra sin atrapar el foco', () => {
+  it('Escape ya atendido por otra capa, o fuera de la ayuda, no la cierra ni mueve el foco', () => {
     const f = crear();
-    f.nativeElement.querySelector('button').click();
+    const boton = f.nativeElement.querySelector('button') as HTMLButtonElement;
+    boton.click();
     f.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const atendido = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    atendido.preventDefault();
+    boton.dispatchEvent(atendido);
     f.detectChanges();
-    expect(f.componentInstance.abierta()).toBe(false);
-    expect(document.activeElement).toBe(f.nativeElement.querySelector('button'));
+    expect(f.componentInstance.abierta()).toBe(true);
+  });
+  it('sin ficha en esta barbería no enlaza a Mis citas; la plataforma ve la ayuda de Reservar', () => {
+    const sesion = TestBed.inject(SesionService);
+    const http = TestBed.inject(HttpTestingController);
+    sesion.cargar().subscribe();
+    http.expectOne('/api/auth/sesion').flush(usuarioNegocio('CLIENTE'));
+    prepararNegocio(null);
+    const f = crear('reservar');
+    expect(f.componentInstance.rol()).toBe('CLIENTE');
+    expect(f.nativeElement.querySelector('button')).not.toBeNull();
+    expect(f.componentInstance.enlace()).toBeNull();
+    sesion.cargar().subscribe();
+    http
+      .expectOne('/api/auth/sesion')
+      .flush({ ...usuarioNegocio(null), rolPlataforma: 'ADMIN_PLATAFORMA' });
+    f.detectChanges();
+    expect(f.componentInstance.rol()).toBe('CLIENTE');
+    expect(f.nativeElement.querySelector('button')).not.toBeNull();
+    f.componentRef.setInput('pantalla', 'plataforma');
+    f.detectChanges();
+    expect(f.componentInstance.rol()).toBe('ADMIN_PLATAFORMA');
   });
   it('no ofrece ayuda de otra función y cierra al cambiar pantalla o rol', () => {
     const f = crear();

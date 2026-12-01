@@ -85,6 +85,8 @@ describe('Inicio del panel de administración', () => {
     // Título de frase
     expect(nativo.querySelector('h1')?.textContent).toContain('2 citas hoy, 1 por confirmar');
     expect(TestBed.inject(TituloPagina).texto()).toBe('Inicio');
+    // La frase del día sigue visible en celular: la cabecera no la reduce al título de la barra.
+    expect(nativo.querySelector('.titulo-movil')).toBeNull();
 
     // Cuatro tarjetas de cifras
     const tarjetasKpi = nativo.querySelectorAll('.tarjeta-kpi');

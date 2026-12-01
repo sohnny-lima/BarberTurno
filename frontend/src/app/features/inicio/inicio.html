@@ -26,7 +26,12 @@
       </section>
     }
 
-    <app-cabecera-pagina ayuda="inicio" tituloBarra="Inicio" [titulo]="fraseTitulo()">
+    <app-cabecera-pagina
+      ayuda="inicio"
+      tituloBarra="Inicio"
+      [titulo]="fraseTitulo()"
+      [ocultarEnMovil]="false"
+    >
       <div class="acciones-principales">
         <a mat-button class="boton-accion boton-primario" [routerLink]="negocio.ruta('reservar')">
           Nueva cita
