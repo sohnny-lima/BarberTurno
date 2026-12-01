@@ -14,6 +14,7 @@ import { fechaCivil } from '../../core/tiempo/fecha-datepicker';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
 import { Reservar } from './reservar';
 import { TituloPagina } from '../../shared/titulo-pagina';
+import { RESERVA_PRUEBA } from '../../shared/reserva-prueba';
 
 describe('Vista de reserva guiada', () => {
   let http: HttpTestingController;
@@ -549,6 +550,8 @@ describe('Vista de reserva guiada', () => {
   });
   it('no presenta una confirmación intermedia inalcanzable con contacto de la cita', () => {
     const f = preparar();
+    f.componentInstance.store.resultado.set(RESERVA_PRUEBA);
+    f.detectChanges();
     expect(f.nativeElement.querySelector('[aria-label="Reserva registrada"]')).toBeNull();
     expect(f.nativeElement.querySelector('app-cabecera-pagina bt-ayuda')).not.toBeNull();
   });
