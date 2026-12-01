@@ -59,6 +59,30 @@ Resultado: **90 capturas, 0 con desborde horizontal y 0 infracciones axe**, a 14
 
 El script de capturas ahora avanza de día si hoy no quedan horas, espera la tarjeta de la cita antes de la 71 y a que la ficha se abra antes de la 73. Así se repite igual a cualquier hora.
 
-## 6. Publicación
+## 6. Publicación (01/12/2026)
 
-PUBLICACION
+| Dato | Valor |
+| --- | --- |
+| Commit desplegado | merge `056f456` en `main`; CI de GitHub en verde (backend y frontend) |
+| Artefacto | jar de `7342bba` (mismo código de producción que `056f456`), SHA-256 `52f31e34e7d58a93…`, 144 863 432 B: el mismo que pasó el E2E 136/136 |
+| Respaldo previo | `.local/respaldo-ux3-20261130/` (fuera de Git): Flyway 122, **0 barberías y 1 cuenta**, volcados completo, de esquema y de datos, ajustes, `ngsw.json` y `app-antes.jar` (= `8cd4478`, SHA-256 `195580cd…`) |
+| Preparación (aplicación en marcha) | Jar subido en 6 partes de 25 MB a `/home/site/ux3`, unido y comprobado con SHA-256. El jar anterior se copió allí y también se verificó. Ensayo de reversión sin cambios. |
+| Ventana | parada 01:16:20, copia con `cp` y hash del destino correcto, arranque 01:16:39, **UP 01:20:04** (hora de Lima). Flyway 122 → **123**. |
+| Prueba de humo | Dos barberías temporales `humo-*` por la API real: alta, catálogo, reserva y aislamiento (403/404). UX3: WhatsApp solo en su barbería, número inválido 400, nota visible en la cita, el cliente no la recibe y no puede escribirla (403), y la nota de A es inaccesible desde B (404/403/404). |
+| Limpieza | Con la aplicación detenida (01:24:03–01:27:55) se retiraron las dos barberías de humo (ensayo con ROLLBACK y después COMMIT). Estado final: **0 barberías, 1 cuenta (administrador), Flyway 123**. Regla temporal del cortafuegos retirada. |
+| Verificación (`verificar-barberia.ps1`) | Pasan salud, HTTPS, páginas, PWA (manifiesto 1796076275214 → 1796101875654), `assetlinks`, textos de marca, UX y UX2, registro cerrado (catálogo y API 409), Google y correo no ofrecidos, 401/403/404, ingreso del administrador y 0 barberías. **Falla una comprobación estática más estricta que el requisito:** «Organiza tu agenda» sigue en el bundle. Está en la constante `texto` de `core/marca/marca.ts`, que ya no se usa en pantalla, y en la meta descripción de `index.html`, que se ve en la vista previa al compartir un enlace. Lo visible de `/para-barberias` ya está en «usted» (ver capturas). Queda como observación para el siguiente bloque. |
+| Capturas de producción | [`produccion/`](produccion/): `/para-barberias` en «usted» con el aviso de alta cerrada en Zinc, y la plataforma con la ayuda abierta (celular y escritorio) |
+
+**Reversión** (`.local/respaldo-ux3-20261130/revertir.ps1 -Modo aplicar`):
+
+1. Detener la aplicación.
+2. Ejecutar `tools/v2/revertir-v123.sql` con el rol de migraciones. Quita las columnas nuevas y la fila 123 de Flyway; solo se pierden el WhatsApp público y las notas escritas después del despliegue.
+3. Copiar con `cp` el `app-antes.jar` que ya está verificado en el servidor y comprobar su SHA-256.
+4. Arrancar y esperar la salud.
+
+Si hiciera falta restaurar la base entera, `base-completa-antes-ux3.dump` es de las 01:05 del 01/12/2026.
+
+Observaciones pendientes, sin desplegar:
+
+- La meta descripción de `index.html` y la constante de marca siguen tuteando.
+- `/para-barberias` muestra ahora «Su barbería, en orden.» en el antetítulo, mientras el pie de página y la app conservan el eslogan elegido, «Tu barbería, en orden.». Decisión de marca del responsable.
