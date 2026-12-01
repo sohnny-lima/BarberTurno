@@ -25,7 +25,10 @@ async function prepararContactoNotas() {
   try {
     await ingresar(p, 'propietario.elegant@ejemplo.test');
     await p.goto(`${BASE}/n/elegant/configuracion`);
-    await p.getByLabel('WhatsApp público (opcional)', { exact: true }).fill('999111222');
+    // Primera carga tras arrancar el servidor en frío: margen mayor que el predeterminado.
+    const campo = p.getByLabel('WhatsApp público (opcional)', { exact: true });
+    await campo.waitFor({ timeout: 30000 });
+    await campo.fill('999111222');
     await p.getByRole('button', { name: 'Guardar configuración', exact: true }).click();
     await p.getByText('Configuración guardada.', { exact: false }).waitFor();
     await p.goto(`${BASE}/n/elegant/clientes`);
@@ -165,6 +168,12 @@ for (const tamano of ['escritorio', 'celular']) {
     } else {
       await p.goto(`${BASE}/n/elegant/mis-citas`);
     }
+    // Espera la tarjeta de la cita (con su botón de contacto), no el esqueleto de carga.
+    await p
+      .getByRole('link', { name: /Escribir por WhatsApp/ })
+      .filter({ visible: true })
+      .first()
+      .waitFor({ timeout: 20000 });
     await capturar(p, '13-cliente-mis-citas', tamano);
     await capturar(p, '71-ux3-mis-citas-whatsapp', tamano);
     await capturarAyuda(p, '79-ux3-ayuda-mis-citas', tamano);
@@ -210,13 +219,13 @@ for (const tamano of ['escritorio', 'celular']) {
       }
     }
     await p.goto(`${BASE}/n/elegant/clientes`);
-    await p.waitForTimeout(900);
-    await p
+    const verFicha = p
       .getByRole('link', { name: /Ver ficha/ })
       .filter({ visible: true })
-      .first()
-      .click()
-      .catch(() => {});
+      .first();
+    await verFicha.waitFor({ timeout: 15000 });
+    await verFicha.click();
+    await p.waitForURL(/\/clientes\/\d+$/, { timeout: 15000 });
     await p.waitForTimeout(900);
     await capturar(p, '40-dueno-cliente-ficha', tamano);
     await capturar(p, '73-ux3-ficha-nota', tamano);
