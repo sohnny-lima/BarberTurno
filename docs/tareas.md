@@ -1,5 +1,13 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-UX3 · Encargo 193: **En curso** (01/12/2026), en
+> `tarea/V2-UX3-textos-metadatos`, desde `412eeda`.
+> Cierre de textos: eslogan único desde `MARCA.eslogan`, descripción de marca
+> y Open Graph en usted; guardas unitarias y comprobación de variantes.
+> Pruebas previstas: lint, formato, unitarias completas, build y E2E dirigido
+> `v2-saas-comercial` + `v2-fn-ux3`. Sin backend, merge, push ni Azure.
+> Commits y nota de cierre pendientes de completar tras la verificación.
+
 > V2-UX3 · Encargo 192: **Hecha** (Codex sin cuota al redactar el cierre; documentos completados por el coordinador) (30/11/2026), en
 > `tarea/V2-UX3-contacto-notas-ayuda`, continuación de `473523d` y `1fbffc7`.
 > Ayuda en 24 pantallas y 31 variantes, con catálogo por rol, panel en línea,
