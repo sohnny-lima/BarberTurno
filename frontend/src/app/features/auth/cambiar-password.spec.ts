@@ -16,9 +16,7 @@ describe('Formulario de cambio de contraseña', () => {
     const fixture = TestBed.createComponent(CambiarPassword);
     fixture.detectChanges();
     const ayuda = fixture.nativeElement.querySelector('.ayuda') as HTMLElement;
-    expect(ayuda.textContent?.trim()).toBe(
-      'De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.',
-    );
+    expect(ayuda.textContent?.trim()).toBe('De 8 a 72 caracteres, con letra y dígito.');
   });
   it.each([false, true])(
     'mantiene aviso y título móvil según cambio obligatorio = %s',

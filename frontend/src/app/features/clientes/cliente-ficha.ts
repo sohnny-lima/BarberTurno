@@ -73,6 +73,8 @@ export class ClienteFicha {
 
   readonly desde = fechaHoyLima(-365);
   readonly hasta = fechaHoyLima(0);
+  /** Periodo del historial en dd/MM/aaaa para el usuario; la API sigue recibiendo yyyy-MM-dd (V2-CIERRE). */
+  readonly periodo = `${this.fechaVisible(this.desde)} a ${this.fechaVisible(this.hasta)}`;
   readonly filas = signal<ReservaDto[]>([]);
   readonly cargandoHistorial = signal(false);
   readonly historialCargado = signal(false);
@@ -235,5 +237,10 @@ export class ClienteFicha {
 
   formatearTelefono(numero: string) {
     return /^\d{9}$/.test(numero) ? numero.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : numero;
+  }
+
+  private fechaVisible(iso: string) {
+    const [anio, mes, dia] = iso.split('-');
+    return `${dia}/${mes}/${anio}`;
   }
 }

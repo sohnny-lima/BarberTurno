@@ -33,7 +33,10 @@
       @if (cargandoLista()) {
         <app-estado-contenido tipo="carga" texto="Cargando conversaciones…" />
       } @else if (!conversaciones().length) {
-        <app-estado-contenido tipo="vacio" texto="No hay conversaciones derivadas" />
+        <app-estado-contenido
+          tipo="vacio"
+          texto="No hay conversaciones derivadas. La atención por WhatsApp se activa por separado para cada barbería."
+        />
       } @else {
         <ul class="lista-items" role="list">
           @for (c of conversaciones(); track c.id) {

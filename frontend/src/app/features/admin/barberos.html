@@ -100,8 +100,8 @@
           fila.activo ? 'Activo' : 'Inactivo'
         }}</span>
       </div>
-      <p class="datos">{{ fila.correo || '—' }}</p>
-      <p class="datos cifra">{{ fila.telefono || '—' }}</p>
+      <p class="datos">Correo: {{ fila.correo || '—' }}</p>
+      <p class="datos cifra">Teléfono: {{ fila.telefono || '—' }}</p>
       <div class="acciones-fila">
         <ng-container
           [ngTemplateOutlet]="accionesFila"

@@ -32,7 +32,7 @@
     <button mat-flat-button type="button" [disabled]="!slugEntrada()" (click)="abrirBarberia()">
       Abrir barbería
     </button>
-    <a mat-button routerLink="/ingresar">Ya tengo una cuenta</a>
+    <a mat-button class="enlace-centrado" routerLink="/ingresar">Ya tengo una cuenta</a>
     <p>¿Tiene una invitación? Abra el enlace que le enviaron.</p>
   } @else {
     <section class="contexto-reserva" aria-label="Contexto de la reserva">
@@ -93,9 +93,7 @@
           />
           <mat-error>{{ errorCampo(formulario.controls.password) }}</mat-error>
         </mat-form-field>
-        <p class="ayuda" id="ayuda-password">
-          De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.
-        </p>
+        <p class="ayuda" id="ayuda-password">De 8 a 72 caracteres, con letra y dígito.</p>
         <mat-form-field appearance="outline">
           <mat-label>Confirmar contraseña</mat-label>
           <input

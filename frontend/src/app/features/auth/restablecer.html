@@ -63,9 +63,7 @@
         @if (formulario.hasError('confirmacion') && formulario.controls.confirmacion.touched) {
           <p class="error-campo" role="alert">Las contraseñas no coinciden.</p>
         }
-        <p class="ayuda" id="ayuda-password">
-          De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.
-        </p>
+        <p class="ayuda" id="ayuda-password">De 8 a 72 caracteres, con letra y dígito.</p>
         @if (mensaje()) {
           <app-estado-contenido tipo="error" [texto]="mensaje()" />
         }

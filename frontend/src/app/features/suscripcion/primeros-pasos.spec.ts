@@ -68,6 +68,19 @@ describe('PrimerosPasos', () => {
     expect(fixture.componentInstance.serviciosListos()).toBe(false);
     expect(fixture.componentInstance.barberosListos()).toBe(false);
     expect(fixture.componentInstance.horariosListos()).toBe(false);
-    expect(fixture.componentInstance.enlaceListo()).toBe(true);
+    // V2-CIERRE: sin servicios, barberos ni horarios la página pública aún no recibe reservas.
+    expect(fixture.componentInstance.enlaceListo()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Disponible cuando tenga servicios, barberos y horarios.',
+    );
+    const pasos = [...fixture.nativeElement.querySelectorAll('ol h3')].map((h: Element) =>
+      h.textContent?.trim(),
+    );
+    expect(pasos).toEqual([
+      'Configure sus servicios',
+      'Agregue barberos',
+      'Defina los horarios',
+      'Comparta su página de reservas',
+    ]);
   });
 });

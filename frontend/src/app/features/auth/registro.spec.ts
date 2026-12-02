@@ -66,9 +66,7 @@ describe('Formulario de registro', () => {
   });
   it('muestra la ayuda de contraseña conforme a RN-25', () => {
     const ayuda = fixture.nativeElement.querySelector('.ayuda') as HTMLElement;
-    expect(ayuda.textContent?.trim()).toBe(
-      'De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.',
-    );
+    expect(ayuda.textContent?.trim()).toBe('De 8 a 72 caracteres, con letra y dígito.');
   });
   it('mantiene un único título visible en móvil, la ayuda asociada y el enlace normal de privacidad', () => {
     expect(fixture.nativeElement.querySelectorAll('h1')).toHaveLength(1);

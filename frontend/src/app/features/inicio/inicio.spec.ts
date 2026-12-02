@@ -237,15 +237,19 @@ describe('Inicio del panel de administración', () => {
     expect(tarjetaEmpezar?.querySelector('h2')?.textContent).toBe('Para empezar');
 
     const enlaces = tarjetaEmpezar?.querySelectorAll('a');
-    expect(enlaces).toHaveLength(3);
+    // V2-CIERRE: los horarios exigen un barbero activo, así que los barberos van antes.
+    expect(enlaces).toHaveLength(4);
     expect(enlaces?.[0].textContent).toContain('1. Crear servicios');
     expect(enlaces?.[0].getAttribute('href')).toBe('/n/prueba/admin/servicios');
 
-    expect(enlaces?.[1].textContent).toContain('2. Definir horarios');
-    expect(enlaces?.[1].getAttribute('href')).toBe('/n/prueba/admin/horarios');
+    expect(enlaces?.[1].textContent).toContain('2. Agregar barberos');
+    expect(enlaces?.[1].getAttribute('href')).toBe('/n/prueba/admin/barberos');
 
-    expect(enlaces?.[2].textContent).toContain('3. Compartir su página');
-    expect(enlaces?.[2].getAttribute('href')).toBe('/n/prueba/reservar');
+    expect(enlaces?.[2].textContent).toContain('3. Definir horarios');
+    expect(enlaces?.[2].getAttribute('href')).toBe('/n/prueba/admin/horarios');
+
+    expect(enlaces?.[3].textContent).toContain('4. Compartir su página');
+    expect(enlaces?.[3].getAttribute('href')).toBe('/n/prueba/reservar');
   });
 
   it('no bloquea la pantalla si la consulta de servicios falla', () => {

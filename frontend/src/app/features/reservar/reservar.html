@@ -302,6 +302,13 @@
                         <dt>Precio</dt>
                         <dd class="cifra">S/ {{ servicio.precio.toFixed(2) }}</dd>
                       </div>
+                      <!-- V2-CIERRE: en el celular el profesional queda a la vista antes de confirmar. -->
+                      @if (store.barberoId(); as barberoId) {
+                        <div>
+                          <dt>Profesional</dt>
+                          <dd>{{ nombreBarbero(barberoId) }}</dd>
+                        </div>
+                      }
                     </dl>
                   </div>
                 </div>
@@ -318,8 +325,6 @@
                       }
                     </mat-select>
                   </mat-form-field>
-                } @else {
-                  <p>Profesional: {{ store.profesional()?.nombre }}</p>
                 }
               }
             }
