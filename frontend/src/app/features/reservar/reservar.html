@@ -286,6 +286,10 @@
                     <strong>{{ fechaLegible(store.fecha()) }}</strong>
                     <div class="tique-hora">{{ franja.inicio | fechaLima: 'hora' }}</div>
                     <span>Hasta las {{ franja.fin | fechaLima: 'hora' }}, hora de Lima</span>
+                    <!-- V2-CIERRE (g180/g184): en el celular el profesional queda a la vista antes de confirmar. -->
+                    @if (store.barberoId(); as barberoId) {
+                      <span class="tique-profesional">Con {{ nombreBarbero(barberoId) }}</span>
+                    }
                   </div>
                   <div class="tique-cuerpo">
                     <h2>{{ servicio.nombre }}</h2>
@@ -302,13 +306,6 @@
                         <dt>Precio</dt>
                         <dd class="cifra">S/ {{ servicio.precio.toFixed(2) }}</dd>
                       </div>
-                      <!-- V2-CIERRE: en el celular el profesional queda a la vista antes de confirmar. -->
-                      @if (store.barberoId(); as barberoId) {
-                        <div>
-                          <dt>Profesional</dt>
-                          <dd>{{ nombreBarbero(barberoId) }}</dd>
-                        </div>
-                      }
                     </dl>
                   </div>
                 </div>
