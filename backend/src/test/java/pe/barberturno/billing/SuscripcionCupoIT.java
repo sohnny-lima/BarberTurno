@@ -85,6 +85,60 @@ class SuscripcionCupoIT extends SuscripcionPruebaBase {
                 .isEqualTo("PRO");
     }
 
+    /** Gemini g181: un id de la ruta inexistente o fuera de int4 responde 404, nunca 500. */
+    @ParameterizedTest
+    @CsvSource({"PLAN,999999", "PAGO,999999", "PRUEBA,999999",
+            "PLAN,3000000000", "PAGO,3000000000", "PRUEBA,3000000000"})
+    void negocioInexistenteOFueraDeRango_responde404SinCambios(String operacion, long id) throws Exception {
+        prepararActivos(0);
+        long auditorias = jdbc.queryForObject("select count(*) from auditoria_plataforma", Long.class);
+        negocio = id;
+        var respuesta = operar(operacion);
+        assertThat(respuesta.statusCode()).isEqualTo(404);
+        assertThat(mapper.readTree(respuesta.body()).get("codigo").asString()).isEqualTo("NO_ENCONTRADO");
+        assertThat(jdbc.queryForObject("select count(*) from auditoria_plataforma", Long.class)).isEqualTo(auditorias);
+        assertThat(jdbc.queryForObject("select count(*) from pago_suscripcion", Long.class)).isZero();
+    }
+
+    /** Gemini g181: los inactivos y los barberos de otro negocio no cuentan para el cupo del plan nuevo. */
+    @ParameterizedTest
+    @ValueSource(strings = {"PLAN", "PAGO", "PRUEBA"})
+    void inactivosYOtroNegocio_noCuentanParaElCupo(String operacion) throws Exception {
+        long principal = negocio;
+        long otro = new TransactionTemplate(gestor).execute(tx -> {
+            long id = jdbc.queryForObject("""
+                    insert into negocio(slug,nombre,limite_barberos_activos,creado_en,actualizado_en)
+                    values ('cupo-otro','Otro negocio ficticio',10,?,?) returning id
+                    """, Long.class, java.sql.Timestamp.from(reloj.instant()), java.sql.Timestamp.from(reloj.instant()));
+            suscripciones.crearPiloto(id, reloj.instant());
+            return id;
+        });
+        negocio = otro;
+        for (int i = 0; i < 6; i++) {
+            var usuario = cuenta("otro-" + i, Rol.BARBERO);
+            miembro(usuario, otro, RolNegocio.BARBERO);
+            enNegocio(() -> barberos.saveAndFlush(new Barbero(usuario, "Cortes", reloj.instant())));
+        }
+        negocio = principal;
+        prepararActivos(5);
+        for (int i = 0; i < 2; i++) {
+            var usuario = cuenta("inactivo-" + i, Rol.BARBERO);
+            miembro(usuario, principal, RolNegocio.BARBERO);
+            enNegocio(() -> {
+                var barbero = new Barbero(usuario, "Cortes", reloj.instant());
+                barbero.desactivar(reloj.instant());
+                return barberos.saveAndFlush(barbero);
+            });
+        }
+        var respuesta = operar(operacion);
+        assertThat(respuesta.statusCode()).isEqualTo(operacion.equals("PAGO") ? 201 : 200);
+        assertThat(jdbc.queryForObject("select plan from suscripcion where negocio_id=?", String.class, principal))
+                .isEqualTo("PLUS");
+        assertThat(jdbc.queryForObject("select plan from suscripcion where negocio_id=?", String.class, otro))
+                .isEqualTo("PRO");
+        assertThat(activos()).isEqualTo(5);
+    }
+
     @RepeatedTest(10)
     void altaConcurrenteConReduccion_soloUnaProspera_yElPlanFinalRespetaCupo() throws Exception {
         prepararActivos(5);

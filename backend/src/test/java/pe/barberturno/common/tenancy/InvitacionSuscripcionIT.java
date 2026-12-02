@@ -47,9 +47,14 @@ class InvitacionSuscripcionIT extends PlataformaPruebaBase {
         var membresiasAntes = jdbc.queryForList("select * from membresia order by id");
         var invitacionAntes = jdbc.queryForMap("select * from invitacion where correo='nuevo@ejemplo.test'");
 
-        var respuesta = http(titular, "POST", enlace + "/registro", RegistroInvitadoIT.DATOS, token(titular));
+        // Gemini g181: el registro con invitación lo hace un visitante sin sesión, como en RegistroInvitadoIT.
+        var visitante = anonima();
+        assertThat(http(visitante, "GET", "/api/auth/sesion", null, null).statusCode()).isEqualTo(401);
+        var respuesta = http(visitante, "POST", enlace + "/registro", RegistroInvitadoIT.DATOS, token(visitante));
         if (estado.startsWith("VENCIDA")) {
             assertThat(respuesta.statusCode()).isEqualTo(409);
+            assertThat(visitante.cookies().getCookieStore().getCookies())
+                    .noneMatch(c -> c.getName().equals("BT_SESION"));
             assertThat(mapper.readTree(respuesta.body()).get("codigo").asString()).isEqualTo("SUSCRIPCION_VENCIDA");
             assertThat(jdbc.queryForList("select * from usuario order by id")).isEqualTo(cuentasAntes);
             assertThat(jdbc.queryForList("select * from membresia order by id")).isEqualTo(membresiasAntes);

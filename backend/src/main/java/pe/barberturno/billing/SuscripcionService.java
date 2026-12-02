@@ -116,7 +116,7 @@ public class SuscripcionService {
      * @throws NegocioException con 403 sin permiso, 404 si no existe, o 409 si ya no es PILOTO o
      * la cuenta propietaria ya consumió una prueba; 422 si los activos exceden el cupo efectivo PLUS
      */
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    @Transactional(propagation = Propagation.NEVER)
     public SuscripcionDto iniciarPrueba(long negocioId, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
         return enNegocio(negocioId, () -> iniciarPruebaEnNegocio(negocioId, actor));
@@ -166,7 +166,7 @@ public class SuscripcionService {
      * @throws NegocioException con 403 sin permiso, 404 si falta negocio/suscripción o 422
      * si los activos exceden el mínimo entre cupo del negocio y nuevo plan; no conserva cambios parciales
      */
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    @Transactional(propagation = Propagation.NEVER)
     public SuscripcionDto cambiarPlan(long negocioId, Plan plan, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
         Objects.requireNonNull(plan);
@@ -195,7 +195,7 @@ public class SuscripcionService {
      * @throws NegocioException con 403 sin permiso, 404 si falta el negocio/suscripción o 409 si el plan no se
      * puede cobrar según la matriz comercial; 422 si los activos exceden el cupo efectivo; revierte todo el pago
      */
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    @Transactional(propagation = Propagation.NEVER)
     public SuscripcionDto registrarPago(long negocioId, RegistrarPagoDto datos, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
         if (!datos.plan().vendible()) {
@@ -342,6 +342,10 @@ public class SuscripcionService {
 
     private SuscripcionDto enNegocio(long negocioId, Supplier<SuscripcionDto> accion) {
         // La autorización global precede a este ámbito, como en la exportación de plataforma.
+        // El id llega de la ruta: fuera del rango de negocio.id (int4 positivo, V100) es un negocio
+        // inexistente y responde 404 antes de fijar RLS o tomar cerrojos (Gemini g181).
+        // NEVER en los métodos públicos hace fallar en seguida a un llamador con transacción abierta.
+        if (negocioId < 1 || negocioId > Integer.MAX_VALUE) throw noEncontrado();
         return ejecutor.ejecutar(negocioId, () -> transaccion.execute(tx -> accion.get()));
     }
 
