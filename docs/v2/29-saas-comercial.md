@@ -252,16 +252,16 @@ Culqi: blog de KOM (2025) y tarifario oficial en PDF (<https://www.culqi.com/sta
 | **S3** | Piloto Elegant/Kusi (§10): aprovisionamiento con perfil `piloto` y pruebas de aislamiento | Gemini | Codex | Crítica (aislamiento) |
 | **S5** | «Su plan» y banda de aviso, Primeros pasos, panel de suscripciones en la plataforma | Copilot | Gemini | Normal |
 
-### 12.1 Estado (29/11/2026, noche)
-Todos los bloques hechos e integrados en `tarea/V2-SAAS-plataforma` (sin push ni merge a `main`). Copilot agotó su cuota mensual a mitad de S1: Claude completó S1 y corrigió S5; las revisiones que tocaban a Copilot pasaron a Codex. `verify` 4286/0, E2E 124/124, frontend 831/831. Evidencias: [`pruebas/v2-saas/`](pruebas/v2-saas/README.md).
+### 12.1 Estado (01/12/2026)
+El bloque SaaS, incluidos SAAS-P3 (exportación/restauración por negocio) y SAAS-P9 (limitador de registro), está integrado en `main` y publicado en Azure. Producción ejecuta `a3258fc`, con Flyway 123, registro de dueños cerrado y 0 barberías. SAAS-P9 está implementado; para abrir el registro público solo queda la decisión D-SAAS-6. El cierre de la primera versión sigue en curso en `tarea/V2-CIERRE-correcciones`; (hash de publicación del cierre: pendiente). Se conservan como antecedente el reparto y los resultados de la ejecución original: `verify` 4286/0, E2E 124/124 y frontend 831/831. La fase 2 y sus pruebas están documentadas en [`30-saas-fase2-limitador-respaldo.md`](30-saas-fase2-limitador-respaldo.md) y [`pruebas/v2-saas/`](pruebas/v2-saas/README.md).
 
 ## 13. Pendientes del responsable
 - **D-SAAS-1** ~~Nombre definitivo~~ **BarberIA (30/11/2026, V2-DA-164)**; queda la búsqueda y el registro en INDECOPI.
 - **D-SAAS-2** Dominio y alojamiento de la web comercial; canales de contacto (correo y WhatsApp de la plataforma).
 - **D-SAAS-3** Cuenta de cobro (Yape/Plin/transferencia), comprobantes SUNAT de la plataforma, IGV incluido o no.
 - **D-SAAS-4** Términos de servicio y política de privacidad definitivos (el borrador de `/terminos` no es asesoría legal).
-- **D-SAAS-5** Retención de datos tras el vencimiento y exportación al cancelar.
-- **D-SAAS-6** Apertura del registro público en producción (`barberturno.saas.registro-abierto`).
+- **D-SAAS-5** Retención de datos tras el vencimiento; la exportación/restauración por negocio (SAAS-P3) ya está implementada.
+- **D-SAAS-6** Única decisión pendiente para abrir el registro público en producción (`barberturno.saas.registro-abierto`); el limitador SAAS-P9 ya está implementado. El registro permanece cerrado hasta que se tome esta decisión.
 - **D-SAAS-7** Datos reales de Elegant y Kusi (dirección, horarios, servicios, precios, equipo) para sustituir los ficticios, con su consentimiento.
 - **D-5** Sesión de prueba del panel de TotalBarber para observarlo en pasivo.
 - Ya abiertos: D-FN-1 (directorio), D-FN-2 (correo), Google real, APK en teléfono.

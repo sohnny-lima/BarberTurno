@@ -527,9 +527,8 @@ describe('Shell adaptable', () => {
         'Avisos sin leer: 5',
       );
       const cabecera = fixture.nativeElement.querySelector('header.cabecera') as HTMLElement;
-      expect(cabecera.classList.contains('cabecera-flujo')).toBe(
-        !esMovil && (rol === 'ADMIN' || suspendida),
-      );
+      // V2-CIERRE: en escritorio la campana va siempre en su propia fila, para no tapar «Ayuda».
+      expect(cabecera.classList.contains('cabecera-flujo')).toBe(!esMovil);
     },
   );
   it.each(['CLIENTE', 'BARBERO', 'ADMIN'] as Rol[])(

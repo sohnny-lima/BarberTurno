@@ -286,6 +286,10 @@
                     <strong>{{ fechaLegible(store.fecha()) }}</strong>
                     <div class="tique-hora">{{ franja.inicio | fechaLima: 'hora' }}</div>
                     <span>Hasta las {{ franja.fin | fechaLima: 'hora' }}, hora de Lima</span>
+                    <!-- V2-CIERRE (g180/g184): en el celular el profesional queda a la vista antes de confirmar. -->
+                    @if (store.barberoId(); as barberoId) {
+                      <span class="tique-profesional">Con {{ nombreBarbero(barberoId) }}</span>
+                    }
                   </div>
                   <div class="tique-cuerpo">
                     <h2>{{ servicio.nombre }}</h2>
@@ -318,8 +322,6 @@
                       }
                     </mat-select>
                   </mat-form-field>
-                } @else {
-                  <p>Profesional: {{ store.profesional()?.nombre }}</p>
                 }
               }
             }

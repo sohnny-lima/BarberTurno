@@ -81,12 +81,15 @@ export class PrimerosPasos {
                 map((semanas) => semanas.some((semana) => semana.length > 0)),
               )
             : of(false);
+          const tieneServicios = servicios.some((servicio) => servicio.activo);
           return horarios.pipe(
             map((hayHorarios) => ({
-              tieneServicios: servicios.some((servicio) => servicio.activo),
+              tieneServicios,
               tieneBarberos: activos.length > 0,
               hayHorarios,
-              enlaceConfirmado: !!publico.slug,
+              // V2-CIERRE: el enlace solo sirve cuando la página pública ya puede recibir reservas.
+              enlaceConfirmado:
+                !!publico.slug && tieneServicios && activos.length > 0 && hayHorarios,
               suscripcion,
             })),
           );

@@ -236,7 +236,10 @@
               <span class="avatar">{{ iniciales(barbero.nombre) }}</span>
               <span
                 ><strong>{{ barbero.nombre }}</strong
-                ><small>{{ citasBarbero(barbero.id).length }} citas</small></span
+                ><small
+                  >{{ citasBarbero(barbero.id).length }}
+                  {{ citasBarbero(barbero.id).length === 1 ? 'cita' : 'citas' }}</small
+                ></span
               >
             </div>
           }

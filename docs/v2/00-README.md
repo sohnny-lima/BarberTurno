@@ -1,10 +1,9 @@
-# BarberTurno v2 · Especificación y plan técnico
+# BarberIA · Documentación de la versión multibarbería publicada
 
-> **Estado: propuesta para aprobación del responsable** · 21/10/2026 · Rama `tarea/V2-00-especificacion` (worktree `D:\Proyectos\BarberTurno-v2`), creada desde `main` = `efd52aa`.
-> Esta etapa **solo** analiza y especifica: no se ha modificado el producto, no se ha ejecutado ninguna migración y Azure sigue con `d2f3107`.
+> **Estado actual (01/12/2026):** la V2 multibarbería está integrada en `main` y publicada en Azure. Producción ejecuta `a3258fc`, con Flyway 123, registro de dueños cerrado y 0 barberías. Las fechas, ramas y estados de propuesta que aparecen en los documentos siguientes describen su contexto histórico y no el estado actual de publicación. El cierre de la primera versión se sigue en [35 · Cierre de la primera versión publicada](35-cierre-primera-version.md).
 
-## 1. Qué es v2
-Una plataforma para varias barberías independientes, con datos separados por negocio, roles de plataforma y de negocio, y reservas por la web o por WhatsApp con conversación natural, todo sobre las mismas reglas de disponibilidad e integridad de v1. Resumen de la visión y del MVP en `01-vision-alcance.md`.
+## 1. Qué es la V2 publicada
+BarberIA es una plataforma para varias barberías independientes, con datos separados por negocio y roles de plataforma y de negocio. La versión publicada ofrece reservas y gestión web bajo las mismas reglas de disponibilidad e integridad de v1. WhatsApp está disponible solo en Sandbox; la IA, el correo SMTP y Google no están configurados para producción. El registro público de dueños permanece cerrado. La visión y el alcance originales se conservan en [01 · Visión y alcance](01-vision-alcance.md).
 
 ## 2. Documentos
 | # | Documento | Contenido |
@@ -28,9 +27,16 @@ Una plataforma para varias barberías independientes, con datos separados por ne
 | 27 | [V2-UI · Sistema de diseño A y rediseño completo](27-sistema-diseno.md) | Fuente única de tokens, patrones de componentes, Agenda visual, comprobación de estilos y evidencias en `pruebas/v2-ui-rediseno/` |
 | 28 | [V2-FN · Inicio público, Citas, Clientes y recuperación de acceso](28-funciones-inicio-citas-clientes-recuperacion.md) | Contratos, permisos, pruebas y dependencias externas (correo, directorio); evidencias en `pruebas/v2-fn/` |
 | 29 | [V2-SAAS · Plataforma comercial](29-saas-comercial.md) | Investigación de la referencia, arquitectura multitenant, planes y suscripciones, alta del dueño, web de ventas, marca y piloto Elegant/Kusi |
+| 30 | [V2-SAAS · Fase 2: limitador y respaldo](30-saas-fase2-limitador-respaldo.md) | Limitador de intentos de registro y exportación/restauración aislada de un negocio |
+| 31 | [V2-SAAS · Propuestas de nombre para la plataforma](31-propuestas-marca.md) | Alternativas de marca y decisión de nombre BarberIA |
+| 32 | [V2-SAAS · Observación de la referencia y lista para publicar](32-observacion-referencia-y-publicacion.md) | Observación de referencia y preparación para la publicación |
+| 33 | [V2-UX · Mejoras de interfaz guiadas por el paquete de referencia](33-mejoras-ux-referencia.md) | Propuestas de experiencia de usuario y alcance de los bloques UX |
+| 34 | [V2-UX3 · Contacto por WhatsApp, notas del cliente y ayuda por pantalla](34-v2-ux3-contacto-notas-ayuda.md) | Contrato y decisiones de UX3 |
+| 35 | [Cierre de la primera versión publicada de BarberIA](35-cierre-primera-version.md) | Correcciones, validación y cierre de la versión publicada |
 | — | [Incidencias de v1](incidencias-v1.md) | Defectos de `main`/Azure detectados al trabajar en v2, registrados aparte y sin corregir desde v2 (INC-V1-01) |
 
-## 3. Reglas de trabajo en v2
+## 3. Reglas históricas de trabajo en la rama v2
+Las siguientes reglas describen el flujo de desarrollo anterior a la consolidación de la V2 en `main`; se conservan como registro, no como estado actual de ramas o publicación.
 - **Precedencia** (como v1): requisitos (`02`) > arquitectura (`04`, `05`, `07`) > backlog (`10`) > código. Lo que v2 no redefine se hereda de `docs/requisitos.md` y `docs/arquitectura.md`.
 - **Ramas:** integración en `v2`; tareas en `tarea/V2-NN-…` desde `v2`; `main` es v1 académica en freeze y sus correcciones se integran hacia `v2` con `git merge main` (V2-DA-01).
 - **Migraciones** de v2 en el rango `V100+` (`08-pruebas-migracion-reversion.md` §6.1).

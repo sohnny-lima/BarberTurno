@@ -246,7 +246,7 @@ export class ParaBarberias implements OnInit {
   /** Filas de la tabla comparativa de planes según la matriz honesta (§3). */
   readonly filasComparativa: readonly FilaComparativaPlan[] = [
     {
-      funcion: 'Página pública de reservas propia (/n/{slug}) y reserva guiada',
+      funcion: 'Página pública de reservas propia (/n/su-barberia) y reserva guiada',
       tipo: 'incluido',
     },
     {

@@ -40,8 +40,9 @@ th {
 tbody tr {
   min-height: calc(var(--alto-control) + var(--espacio-3));
 }
+/* Solo el texto de las tarjetas: la celda <td class="precio"> debe seguir siendo de tabla (V2-CIERRE). */
 .hora,
-.precio {
+span.precio {
   display: block;
 }
 .precio {

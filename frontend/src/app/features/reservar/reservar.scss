@@ -210,6 +210,11 @@ h3 {
 .resumen .tique-hora {
   color: var(--color-tinta);
 }
+.tique-profesional {
+  display: block;
+  margin-top: var(--espacio-1);
+  font: var(--fuente-boton);
+}
 .tique-cuerpo {
   position: relative;
   border-top: 0;
@@ -238,7 +243,8 @@ h3 {
 }
 .datos-turno {
   display: flex;
-  gap: var(--espacio-5);
+  flex-wrap: wrap;
+  gap: var(--espacio-3) var(--espacio-5);
   margin-bottom: 0;
 }
 .datos-turno dt {

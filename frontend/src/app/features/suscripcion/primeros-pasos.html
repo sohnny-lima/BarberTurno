@@ -43,25 +43,6 @@
         </div>
         <a mat-button [routerLink]="ruta('admin/servicios')">Administrar servicios</a>
       </li>
-      <li [class.completado]="horariosListos()">
-        <span
-          class="marca"
-          [attr.aria-label]="'Horarios: ' + (horariosListos() ? 'hecho' : 'pendiente')"
-        >
-          {{ horariosListos() ? 'Hecho' : 'Pendiente' }}
-        </span>
-        <div>
-          <h3>Defina los horarios</h3>
-          <p>
-            {{
-              horariosListos()
-                ? 'Hay horarios semanales configurados.'
-                : 'Configure una jornada semanal para un barbero activo.'
-            }}
-          </p>
-        </div>
-        <a mat-button [routerLink]="ruta('admin/horarios')">Administrar horarios</a>
-      </li>
       <li [class.completado]="barberosListos()">
         <span
           class="marca"
@@ -81,6 +62,25 @@
         </div>
         <a mat-button [routerLink]="ruta('admin/barberos')">Administrar barberos</a>
       </li>
+      <li [class.completado]="horariosListos()">
+        <span
+          class="marca"
+          [attr.aria-label]="'Horarios: ' + (horariosListos() ? 'hecho' : 'pendiente')"
+        >
+          {{ horariosListos() ? 'Hecho' : 'Pendiente' }}
+        </span>
+        <div>
+          <h3>Defina los horarios</h3>
+          <p>
+            {{
+              horariosListos()
+                ? 'Hay horarios semanales configurados.'
+                : 'Configure una jornada semanal para un barbero activo.'
+            }}
+          </p>
+        </div>
+        <a mat-button [routerLink]="ruta('admin/horarios')">Administrar horarios</a>
+      </li>
       <li [class.completado]="enlaceListo()">
         <span
           class="marca"
@@ -90,7 +90,13 @@
         </span>
         <div>
           <h3>Comparta su página de reservas</h3>
-          <p>Sus clientes pueden reservar desde este enlace público.</p>
+          <p>
+            {{
+              enlaceListo()
+                ? 'Sus clientes pueden reservar desde este enlace público.'
+                : 'Disponible cuando tenga servicios, barberos y horarios.'
+            }}
+          </p>
           @if (enlaceListo()) {
             <a [href]="enlacePublico">{{ enlacePublico }}</a>
           }

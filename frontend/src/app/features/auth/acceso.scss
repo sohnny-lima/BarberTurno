@@ -61,3 +61,12 @@
   text-decoration: underline;
   text-underline-offset: var(--espacio-1);
 }
+/* V2-CIERRE: la ayuda de dos líneas no debe tocar el botón y el enlace va centrado como en Ingresar. */
+:host ::ng-deep mat-form-field:has(mat-hint.ayuda-barberia) {
+  margin-bottom: var(--espacio-4);
+}
+.enlace-centrado {
+  display: flex;
+  width: 100%;
+  margin-top: var(--espacio-2);
+}

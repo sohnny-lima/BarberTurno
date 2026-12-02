@@ -43,6 +43,9 @@ test('cliente de la barbería principal se da de alta expresamente en Sur y rese
   await expect(page.locator('mat-step-header')).toHaveCount(3);
   await elegirPrimeraFranja(page);
   await expect(page.locator('.resumen')).toBeVisible();
+  // V2-CIERRE (U-5): el profesional asignado se ve en la banda del resumen, sin desplazarse en el celular.
+  await expect(page.locator('.resumen .tique-profesional')).toBeInViewport();
+  await expect(page.locator('.resumen .tique-profesional')).toHaveText(/^Con .+/);
   const servicio = (await page.locator('.resumen .tique-cuerpo h2').textContent())?.trim();
   const hora = (await page.locator('.resumen .tique-hora').textContent())?.trim();
   await page.getByRole('button', { name: 'Confirmar reserva', exact: true }).click();

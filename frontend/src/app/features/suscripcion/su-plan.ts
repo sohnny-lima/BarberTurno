@@ -69,7 +69,7 @@ export class SuPlan {
         REPORTES: 'Reportes',
         EXPORTAR_EXCEL: 'Exportación a Excel',
         EQUIPO: 'Equipo e invitaciones',
-        WHATSAPP: 'WhatsApp',
+        WHATSAPP: 'WhatsApp (se activa por separado)',
       }[funcion] ?? funcion
     );
   }

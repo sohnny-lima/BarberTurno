@@ -94,7 +94,7 @@
             autocomplete="off"
             enterkeyhint="done"
           />
-          <mat-hint>De 8 a 72 caracteres, máximo 72 bytes, con letra y dígito.</mat-hint>
+          <mat-hint>De 8 a 72 caracteres, con letra y dígito.</mat-hint>
           <mat-error>{{ errorCampo(formulario.controls.passwordTemporal) }}</mat-error>
         </mat-form-field>
         <button mat-stroked-button type="button" [disabled]="guardando()" (click)="generar()">

@@ -64,7 +64,13 @@
     bottom: var(--espacio-navegacion-inferior, 0px);
     left: var(--borde-izq);
     width: auto;
-    height: calc(100dvh - var(--espacio-8) - var(--espacio-navegacion-inferior, 0px));
+    /* Debajo de la cabecera del celular (V2-CIERRE): no tapa la campana ni la cuenta. */
+    height: calc(
+      100dvh - var(--alto-accion) - var(--borde-sup) - var(--espacio-2) - var(
+          --espacio-navegacion-inferior,
+          0px
+        )
+    );
     max-height: none;
     padding-bottom: calc(var(--espacio-5) + var(--borde-inf));
     border-bottom: 0;
