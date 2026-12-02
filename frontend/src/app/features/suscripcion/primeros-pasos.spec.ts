@@ -51,6 +51,29 @@ describe('PrimerosPasos', () => {
     expect(fixture.nativeElement.textContent).toContain('Administrar horarios');
   });
 
+  it.each([
+    { caso: 'sin servicios activos', servicioActivo: false, barberoActivo: true, jornadas: 1 },
+    { caso: 'sin barberos activos', servicioActivo: true, barberoActivo: false, jornadas: 1 },
+    { caso: 'sin horarios', servicioActivo: true, barberoActivo: true, jornadas: 0 },
+  ])('no da por listo el enlace  (V2-CIERRE)', ({ servicioActivo, barberoActivo, jornadas }) => {
+    const fixture = TestBed.createComponent(PrimerosPasos);
+    http
+      .expectOne('/api/n/prueba/servicios?incluirInactivos=false')
+      .flush([{ id: 1, nombre: 'Corte ficticio', activo: servicioActivo }]);
+    http
+      .expectOne('/api/n/prueba/barberos?incluirInactivos=true')
+      .flush([{ id: 17, nombre: 'Barbero ficticio', activo: barberoActivo }]);
+    http.expectOne('/api/n/prueba/negocio').flush({ slug: 'prueba', nombre: 'Barbería ficticia' });
+    http.expectOne('/api/n/prueba/suscripcion').flush({ estado: 'PILOTO' });
+    if (barberoActivo) {
+      http
+        .expectOne('/api/n/prueba/barberos/17/jornadas')
+        .flush(jornadas ? [{ diaSemana: 1, horaInicio: '09:00', horaFin: '18:00' }] : []);
+    }
+    fixture.detectChanges();
+    expect(fixture.componentInstance.enlaceListo()).toBe(false);
+  });
+
   it('conserva pasos pendientes cuando las respuestas confirman listas vacías', () => {
     const fixture = TestBed.createComponent(PrimerosPasos);
     http.expectOne('/api/n/prueba/servicios?incluirInactivos=false').flush([]);
