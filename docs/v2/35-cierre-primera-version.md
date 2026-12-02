@@ -83,8 +83,17 @@ Gemini revisó 123 capturas frescas (91 de recorridos y 32 de la parte comercial
 
 Jar definitivo: SHA-256 `e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9a0c2b4ab0` (código de `4eb58ea`). **Sin migraciones nuevas.**
 
-## 5. Publicación
-(se completa al publicar: respaldo, ventana, verificación y hash)
+## 5. Publicación (02/12/2026)
+| Paso | Resultado |
+|---|---|
+| Integración | Merge `c936eb7` en `main` (código idéntico a `4eb58ea`, el del jar), push y CI verde (frontend y backend) |
+| Respaldo previo | Esquema, datos por negocio, base completa y datos completos de `barberturno_v2_demo`; ajustes de App Service; jar en servicio `app-antes.jar` = `CA6544D9…` (`a3258fc`). Antes del corte: Flyway 123, 0 barberías, 1 cuenta. Guardado fuera de Git (`.local/respaldo-cierre-20261201`) |
+| Fase 1, con la app en marcha | Jar nuevo subido por partes a `/home/site/cierre` y verificado (`E106EFFB…`); jar anterior copiado y verificado; ensayo de reversión correcto |
+| Fase 2, ventana | Parada 02:00:41 → copia con SHA-256 correcto 02:00:57 → arranque 02:01:00 → `UP` 02:04:42 (unos 4 min de corte). Sin migraciones |
+| Verificación | 27 comprobaciones críticas correctas (salud, HTTPS, páginas, PWA con manifiesto nuevo, `assetlinks`, textos, registro de dueños cerrado, Google y correo no ofrecidos, 401/403/404, ingreso del administrador, 0 barberías). En el bundle servido están los textos del cierre (U-4, U-6, U-7) y el resumen con el profesional (U-5) |
+| Cierre | Regla temporal del cortafuegos retirada. Sin prueba de humo con barberías temporales: la sustituye la prueba de aceptación del responsable (§6) |
+
+**En producción:** `c936eb7`, jar SHA-256 `e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9a0c2b4ab0`, Flyway 123, 0 barberías. **Reversión:** `revertir.ps1 -Modo aplicar` copia de vuelta el jar de `a3258fc`; no hay base que revertir.
 
 ## 6. Recorrido de aceptación del responsable
 Se hace **en producción** con una barbería temporal, que se retira después: 0 barberías al terminar. Así se comprueba el sistema real (HTTPS, PWA, base y configuración de Azure) sin datos de personas ajenas. Se necesitan tres correos propios: el del propietario, el de un barbero y el de un cliente. Sirven alias, por ejemplo `nombre+dueno@…`. Entre papel y papel, use una ventana privada o cierre la sesión. Dirección: `https://barberturno-web-202610-bvbacecef3hpcga6.westus-01.azurewebsites.net`.
@@ -135,8 +144,16 @@ Esta versión no muestra la dirección física ni el logotipo de la barbería; s
 
 ## 9. Documentación y mapas
 - Este documento y las evidencias: `docs/v2/35-cierre-primera-version.md`, `docs/pruebas/v2-cierre-196.md` y `docs/v2/pruebas/v2-cierre/`.
-- Obsidian: `D:\Obsidian\Proyectos\BarberTurno\Notas\`. Las ocho notas del cierre, con el prefijo «BarberIA - », son Inicio, Arquitectura, Módulos, Flujos, Permisos, Despliegue, Pruebas y Pendientes. Las carpetas `Resumen\` y `_grafo\` se generan con Graphify.
-- Graphify: `D:\Proyectos\BarberTurno\graphify-out\`. Se consulta desde la raíz con `mapa "pregunta"`, `mapa -Explicar Clase` o `mapa -Camino A B`.
+- Obsidian, sincronizado con `c936eb7`: `D:\Obsidian\Proyectos\BarberTurno\Notas\`. Las ocho notas del cierre, con el prefijo «BarberIA - », son Inicio, Arquitectura, Módulos, Flujos, Permisos, Despliegue, Pruebas y Pendientes. Se empieza por `BarberIA - Inicio`. Cada nota distingue lo implementado y publicado, lo implementado pero no activo en producción y lo propuesto. Las notas manuales no tienen enlaces rotos. Las carpetas `Resumen\` y `_grafo\` se generan con Graphify. En `_grafo\` quedan 351 enlaces rotos: el exportador de Graphify junta en un solo archivo, en Windows, los nodos que solo se distinguen por mayúsculas.
+- Graphify, regenerado desde cero sobre `c936eb7` (14 237 nodos exportados y 610 comunidades): `D:\Proyectos\BarberTurno\graphify-out\` (`GRAPH_REPORT.md`, `graph.json` y `graph.html`). Se consulta desde la raíz con `mapa "pregunta"`, `mapa -Explicar Clase` o `mapa -Camino A B`.
 
 ## 10. Qué hizo cada agente
-(se completa al cerrar)
+| Agente | Implementó | Revisó |
+|---|---|---|
+| **Codex** | C-1 y C-2 (`b1dbcf3`, `ca3b394`) con 34 pruebas nuevas y focales 250/250; se quedó sin cuota antes del `verify` | Auditoría 195 de permisos, aislamiento e integridad: 2 fallos medios |
+| **Gemini** | Notas de Obsidian Flujos, Permisos y Pruebas (g182, g183) | Recorridos visuales g180a/b/c (123 capturas, 53 hallazgos), diff de C-1/C-2 (g181), correcciones de interfaz (g184, g185), notas de Copilot (`_revision-g182`) |
+| **Copilot** | Notas de Obsidian Inicio, Arquitectura, Módulos, Despliegue y Pendientes (c017, c020); documentación del repositorio (c021) | Código y documentación (c016), C-1/C-2 (c018), interfaz (c019), C-3 (c022), U-5 (c023), notas de Gemini (`_revision-c020`) |
+| **OpenCode** (incorporado el 02/12/2026, modelo gratuito) | Actualización de las notas de Obsidian al estado publicado (o001) | — |
+| **Claude** | Decisiones V2-DA-172/173, C-3, U-1…U-7, documento 35, `verify`/E2E/capturas, integración, respaldo, despliegue, verificación, Graphify y copia a Obsidian. También hizo la comprobación técnica de las notas que iba a hacer Codex | Validación de cada hallazgo antes de corregirlo; revisión de la documentación de Copilot |
+
+Nadie aprobó su propio trabajo. Lo que escribió Codex lo revisaron Copilot y Gemini; lo que escribió Claude, Copilot (código) y Gemini (capturas); las notas de Gemini, Copilot; y las de Copilot, Gemini.
