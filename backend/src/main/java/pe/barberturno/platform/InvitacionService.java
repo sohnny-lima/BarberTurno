@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pe.barberturno.auth.PoliticaPassword;
+import pe.barberturno.billing.SuscripcionService;
 import pe.barberturno.common.error.*;
 import pe.barberturno.common.security.UsuarioAutenticado;
 import pe.barberturno.common.tenancy.ProveedorNegocioActual;
@@ -31,6 +32,7 @@ public class InvitacionService {
     private final EntityManager entidades;
     private final Clock clock;
     private final PasswordEncoder passwords;
+    private final SuscripcionService suscripciones;
     private final SecureRandom aleatorio = new SecureRandom();
 
     /**
@@ -42,13 +44,15 @@ public class InvitacionService {
      * @param entidades lectura y bloqueo del estado administrativo
      * @param clock fuente única de instantes
      * @param passwords codificador BCrypt compartido con el registro de clientes
+     * @param suscripciones cálculo compartido de vigencia con el Clock del servidor
      */
     public InvitacionService(InvitacionRepository invitaciones, MembresiaRepository membresias,
             UsuarioRepository usuarios, ProveedorNegocioActual negocio, EntityManager entidades, Clock clock,
-            PasswordEncoder passwords) {
+            PasswordEncoder passwords, SuscripcionService suscripciones) {
         this.invitaciones = invitaciones; this.membresias = membresias; this.usuarios = usuarios;
         this.negocio = negocio; this.entidades = entidades; this.clock = clock;
         this.passwords = passwords;
+        this.suscripciones = suscripciones;
     }
 
     /**
@@ -148,7 +152,8 @@ public class InvitacionService {
      * @param token secreto presentado, del que solo se consulta SHA-256
      * @param actor identidad autenticada cuyo correo se contrasta en persistencia
      * @throws NegocioException con 404 si el token es desconocido o mal formado, 403 si el correo
-     * corresponde a otra cuenta y 409 si no está vigente, ya pertenece o el negocio está suspendido
+     * corresponde a otra cuenta y 409 si no está vigente, ya pertenece, el negocio está suspendido
+     * o su suscripción está vencida; no se modifica la invitación ni la membresía
      */
     @Transactional
     public void aceptar(String token, UsuarioAutenticado actor) {
@@ -166,6 +171,7 @@ public class InvitacionService {
                     "Esta invitación es para otra cuenta. Ingrese con el correo invitado.");
         }
         estadoNegocio(invitacion.negocioId(), true);
+        exigirSuscripcionOperativa(invitacion.negocioId());
         var anterior = membresias.findByNegocioIdAndUsuarioId(invitacion.negocioId(), actor.id());
         if (anterior.filter(Membresia::isActiva).isPresent()) {
             throw new NegocioException(ErrorCodigo.YA_ES_MIEMBRO, "La cuenta ya pertenece al negocio.");
@@ -182,7 +188,8 @@ public class InvitacionService {
      * @param token capacidad que determina correo, negocio y rol de la membresía
      * @param datos identidad, teléfono, contraseña y consentimiento validados por MVC
      * @return cuenta nueva cuya sesión se emite después del commit
-     * @throws NegocioException si el token no existe, no está vigente, el negocio está suspendido,
+     * @throws NegocioException si el token no existe, no está vigente, el negocio está suspendido
+     * o su suscripción está vencida,
      * el correo ya existe o la contraseña incumple RN-25; ningún cambio parcial se conserva
      */
     @Transactional
@@ -194,6 +201,7 @@ public class InvitacionService {
         }
         membresias.bloquearPropietarios(invitacion.negocioId());
         estadoNegocio(invitacion.negocioId(), true);
+        exigirSuscripcionOperativa(invitacion.negocioId());
         if (!new PoliticaPassword().validar(datos.password()).isEmpty()) {
             throw new NegocioException(ErrorCodigo.VALIDACION,
                     "La contraseña debe tener de 8 a 72 caracteres, máximo 72 bytes UTF-8, una letra y un dígito.");
@@ -207,6 +215,13 @@ public class InvitacionService {
         // Reutiliza el consumo íntegro: mismo bloqueo, revalidación y reglas que la aceptación autenticada.
         aceptar(token, new UsuarioAutenticado(usuario.getId(), null, Optional.empty(), false));
         return usuario;
+    }
+
+    private void exigirSuscripcionOperativa(long negocioId) {
+        if (!suscripciones.operativa(negocioId)) {
+            throw new NegocioException(ErrorCodigo.SUSCRIPCION_VENCIDA,
+                    "La suscripción del negocio está vencida.");
+        }
     }
 
     private Object[] estadoNegocio(long id, boolean bloquear) {
