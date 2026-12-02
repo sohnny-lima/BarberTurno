@@ -10,14 +10,20 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import pe.barberturno.billing.dto.*;
 import pe.barberturno.common.error.ErrorCodigo;
 import pe.barberturno.common.error.NegocioException;
 import pe.barberturno.common.security.UsuarioAutenticado;
 import pe.barberturno.common.time.TiempoNegocio;
+import pe.barberturno.common.tenancy.EjecutorEnNegocio;
+import pe.barberturno.scheduling.BarberoRepository;
 import pe.barberturno.platform.RolNegocio;
 import pe.barberturno.platform.RolPlataforma;
 import pe.barberturno.users.UsuarioRepository;
@@ -35,6 +41,9 @@ public class SuscripcionService {
     private final int diasPrueba;
     private final int diasGracia;
     private final boolean registroAbierto;
+    private final BarberoRepository barberos;
+    private final EjecutorEnNegocio ejecutor;
+    private final TransactionTemplate transaccion;
 
     /**
      * Recibe persistencia de plataforma, reloj y duraciones comerciales configurables.
@@ -44,17 +53,24 @@ public class SuscripcionService {
      * @param diasPrueba duración exacta de prueba en días de 24 horas
      * @param diasGracia duración de gracia posterior a un periodo pagado
      * @param registroAbierto si se publica el alta pública de dueños en el catálogo de planes
+     * @param barberos cerrojo compartido y conteo de profesionales bajo RLS
+     * @param ejecutor delimita el negocio administrado antes de abrir la transacción
+     * @param gestor gestor que instala el contexto RLS en la transacción comercial
      */
     public SuscripcionService(EntityManager entidades, UsuarioRepository usuarios, Clock clock,
             @Value("${barberturno.saas.dias-prueba:7}") int diasPrueba,
             @Value("${barberturno.saas.dias-gracia:3}") int diasGracia,
-            @Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto) {
+            @Value("${barberturno.saas.registro-abierto:false}") boolean registroAbierto,
+            BarberoRepository barberos, EjecutorEnNegocio ejecutor, PlatformTransactionManager gestor) {
         this.entidades = entidades;
         this.usuarios = usuarios;
         this.clock = clock;
         this.diasPrueba = diasPrueba;
         this.diasGracia = diasGracia;
         this.registroAbierto = registroAbierto;
+        this.barberos = barberos;
+        this.ejecutor = ejecutor;
+        this.transaccion = new TransactionTemplate(gestor);
     }
 
     /**
@@ -93,15 +109,21 @@ public class SuscripcionService {
     /**
      * Inicia una única prueba PLUS de siete días en un negocio piloto y registra auditoría.
      * La cuenta propietaria se usa para aplicar la regla de una prueba por identidad.
+     * Delimita RLS y toma cupo 141414 antes de suscripción y cuenta; valida el cupo PLUS antes de escribir.
      * @param negocioId negocio piloto de plataforma
      * @param actor administrador global que solicita la operación
      * @return estado de la prueba recién iniciada
      * @throws NegocioException con 403 sin permiso, 404 si no existe, o 409 si ya no es PILOTO o
-     * la cuenta propietaria ya consumió una prueba
+     * la cuenta propietaria ya consumió una prueba; 422 si los activos exceden el cupo efectivo PLUS
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SuscripcionDto iniciarPrueba(long negocioId, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
+        return enNegocio(negocioId, () -> iniciarPruebaEnNegocio(negocioId, actor));
+    }
+
+    private SuscripcionDto iniciarPruebaEnNegocio(long negocioId, UsuarioAutenticado actor) {
+        barberos.bloquearLimiteActivos(negocioId);
         var actual = bloquear(negocioId);
         if (actual.modalidad != Modalidad.PILOTO) {
             throw new NegocioException(ErrorCodigo.CONFLICTO, "La prueba solo puede iniciarse desde un negocio piloto.");
@@ -121,6 +143,7 @@ public class SuscripcionService {
                 where prueba_por=:usuario
                 """, Long.class).setParameter("usuario", propietario).getResultList().isEmpty();
         if (usada) throw pruebaYaUsada();
+        exigirCupo(negocioId, Plan.PLUS);
         Instant ahora = clock.instant();
         Instant fin = ahora.plus(Duration.ofDays(diasPrueba));
         entidades.createNativeQuery("""
@@ -135,17 +158,25 @@ public class SuscripcionService {
 
     /**
      * Cambia el plan guardado sin iniciar un cobro y audita la operación.
+     * Serializa el conteo bajo RLS con altas/reactivaciones: cupo 141414 antes de suscripción.
      * @param negocioId negocio administrado
      * @param plan nuevo plan
      * @param actor administrador global revalidado
      * @return estado comercial actualizado
-     * @throws NegocioException con 403 sin permiso o 404 si falta negocio/suscripción
+     * @throws NegocioException con 403 sin permiso, 404 si falta negocio/suscripción o 422
+     * si los activos exceden el mínimo entre cupo del negocio y nuevo plan; no conserva cambios parciales
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SuscripcionDto cambiarPlan(long negocioId, Plan plan, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
         Objects.requireNonNull(plan);
+        return enNegocio(negocioId, () -> cambiarPlanEnNegocio(negocioId, plan, actor));
+    }
+
+    private SuscripcionDto cambiarPlanEnNegocio(long negocioId, Plan plan, UsuarioAutenticado actor) {
+        barberos.bloquearLimiteActivos(negocioId);
         bloquear(negocioId);
+        exigirCupo(negocioId, plan);
         Instant ahora = clock.instant();
         entidades.createNativeQuery("update suscripcion set plan=:plan, actualizada_en=:ahora where negocio_id=:negocio")
                 .setParameter("plan", plan.name()).setParameter("ahora", ahora).setParameter("negocio", negocioId)
@@ -156,20 +187,27 @@ public class SuscripcionService {
 
     /**
      * Registra el pago calculado por catálogo y extiende el periodo con meses de calendario del negocio.
+     * Toma cupo 141414 antes de suscripción y comprueba el nuevo límite bajo RLS antes del pago y auditoría.
      * @param negocioId negocio cubierto por el pago
      * @param datos plan, meses y referencia validados por MVC
      * @param actor administrador global que concilió el pago
      * @return estado actualizado y reactivado
      * @throws NegocioException con 403 sin permiso, 404 si falta el negocio/suscripción o 409 si el plan no se
-     * puede cobrar según la matriz comercial
+     * puede cobrar según la matriz comercial; 422 si los activos exceden el cupo efectivo; revierte todo el pago
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public SuscripcionDto registrarPago(long negocioId, RegistrarPagoDto datos, UsuarioAutenticado actor) {
         exigirPlataforma(actor);
         if (!datos.plan().vendible()) {
             throw new NegocioException(ErrorCodigo.CONFLICTO, "El plan Pro aún no está disponible para cobro.");
         }
+        return enNegocio(negocioId, () -> registrarPagoEnNegocio(negocioId, datos, actor));
+    }
+
+    private SuscripcionDto registrarPagoEnNegocio(long negocioId, RegistrarPagoDto datos, UsuarioAutenticado actor) {
+        barberos.bloquearLimiteActivos(negocioId);
         var actual = bloquear(negocioId);
+        exigirCupo(negocioId, datos.plan());
         Instant ahora = clock.instant();
         Instant inicio = actual.periodoFin != null && ahora.isBefore(actual.periodoFin)
                 ? actual.periodoFin : ahora;
@@ -301,6 +339,22 @@ public class SuscripcionService {
      * @return el instante equivalente, o {@code null}
      */
     public Instant instanteDe(Object valor) { return instante(valor); }
+
+    private SuscripcionDto enNegocio(long negocioId, Supplier<SuscripcionDto> accion) {
+        // La autorización global precede a este ámbito, como en la exportación de plataforma.
+        return ejecutor.ejecutar(negocioId, () -> transaccion.execute(tx -> accion.get()));
+    }
+
+    private void exigirCupo(long negocioId, Plan plan) {
+        int limiteNegocio = ((Number) entidades.createNativeQuery(
+                "select limite_barberos_activos from negocio where id=:negocio", Integer.class)
+                .setParameter("negocio", negocioId).getSingleResult()).intValue();
+        int limite = Math.min(limiteNegocio, plan.limiteBarberos());
+        if (barberos.countByActivoTrue(negocioId) > limite) {
+            throw new NegocioException(ErrorCodigo.LIMITE_BARBEROS_ACTIVOS,
+                    "Desactive barberos hasta dejar " + limite + " activos antes de cambiar al plan " + plan + ".");
+        }
+    }
 
     private Registro leer(long negocioId) {
         var filas = entidades.createNativeQuery("""
