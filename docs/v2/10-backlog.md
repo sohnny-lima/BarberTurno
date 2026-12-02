@@ -572,8 +572,8 @@ Contrato aprobado: [Twilio Sandbox](20-v2-twilio-sandbox.md). Rama existente `ta
 sin integración ni push. Las pruebas nuevas CT-1…CT-8 pertenecen a Gemini y la ejecución completa al
 coordinador; el estado de esta subtarea no acredita el recorrido manual ni la conexión real.
 
-## V2-SAAS · Plataforma comercial (29/11/2026)
-Especificación: [29-saas-comercial.md](29-saas-comercial.md). Rama de integración `tarea/V2-SAAS-plataforma` (sin push, sin merge a `main`, sin Azure).
+## V2-SAAS · Plataforma comercial (estado histórico al 29/11/2026)
+Especificación: [29-saas-comercial.md](29-saas-comercial.md). La tabla siguiente conserva el estado de trabajo local registrado ese día; la integración y publicación posteriores se detallan debajo.
 
 | Bloque | Implementa | Revisa | Estado |
 |---|---|---|---|
@@ -583,4 +583,19 @@ Especificación: [29-saas-comercial.md](29-saas-comercial.md). Rama de integraci
 | S3 piloto Elegant y Kusi | Gemini g167/g170 | Codex 176 | Hecha en local |
 | S5 «Su plan», aviso, Primeros pasos, plataforma | Copilot c021 + Claude | Gemini g169, Codex 177 | Hecha en local |
 
-Pendientes posteriores: SAAS-P1 multisede, SAAS-P3 exportación y restauración por negocio, SAAS-P4 WhatsApp ante suscripción vencida, SAAS-P5 Caja, SAAS-P6 Comisiones, SAAS-P7 SUNAT, SAAS-P8 capturas y textos con la marca definitiva.
+Pendientes registrados entonces: SAAS-P1 multisede, SAAS-P3 exportación y restauración por negocio, SAAS-P4 WhatsApp ante suscripción vencida, SAAS-P5 Caja, SAAS-P6 Comisiones, SAAS-P7 SUNAT y SAAS-P8 capturas y textos con la marca definitiva. El estado se actualiza sin modificar ese registro histórico.
+
+## Estado de publicación y cierre (01/12/2026)
+
+| Bloque | Estado |
+|---|---|
+| V2-SAAS | Integrado en `main` y publicado en Azure; la versión en producción antes del cierre ejecuta `a3258fc` (Flyway 123, registro de dueños cerrado y 0 barberías). |
+| SAAS-P3 · Exportación y restauración por negocio | **Implementado.** Exportación y restauración de un negocio con pruebas de aislamiento respecto a los demás; [especificación y decisiones](30-saas-fase2-limitador-respaldo.md) y [evidencia](pruebas/v2-saas/README.md). |
+| SAAS-P9 · Limitador de registro | **Implementado.** Límite por IP, correo, global y cuenta; el registro público sigue cerrado hasta la decisión D-SAAS-6. Detalle y evidencia en [fase 2](30-saas-fase2-limitador-respaldo.md) y [pruebas SaaS](pruebas/v2-saas/README.md). |
+| SAAS-P8 · Capturas y textos de marca | **Cerrado** con V2-UX, V2-UX3 y el cierre de textos; ver los bloques publicados abajo. |
+| V2-UX | **Publicado** en `main`, commit `428cb18`. |
+| V2-UX3 | **Publicado** en `main`, merge `056f456`. Evidencias y estado de publicación en [V2-UX3](pruebas/v2-ux3/README.md). |
+| Cierre de textos y metadatos de UX3 | **Publicado** en `main`, merge `a3258fc`; [evidencia del encargo 193 y sus correcciones](pruebas/v2-ux3/README.md#7-cierre-de-textos-y-metadatos-01122026). |
+| V2-CIERRE | **En curso**, rama `tarea/V2-CIERRE-correcciones`; alcance y correcciones en [35 · Cierre de la primera versión publicada](35-cierre-primera-version.md). (hash de publicación del cierre: pendiente) |
+
+Pendientes de producto registrados para fases posteriores: SAAS-P1 multisede, SAAS-P4 WhatsApp ante suscripción vencida, SAAS-P5 Caja, SAAS-P6 Comisiones y SAAS-P7 SUNAT. La activación del registro público sigue sujeta a D-SAAS-6.

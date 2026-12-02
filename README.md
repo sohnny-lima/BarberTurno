@@ -1,8 +1,8 @@
 # BarberIA
 
-**BarberIA** · Plataforma de reservas y gestión para barberías. *Tu barbería, en orden.* Más citas. Menos desorden: organiza tu agenda, administra tu equipo y permite que tus clientes reserven online.
+**BarberIA** · Plataforma de reservas y gestión para barberías. *Tu barbería, en orden.* Más citas. Menos desorden: organice su agenda, administre su equipo y permita que sus clientes reserven en línea.
 
-> Marca comercial definitiva desde el 30/11/2026. El repositorio, el paquete Java `pe.barberturno`, las bases, los roles y el paquete Android `pe.barberturno.app` conservan su nombre técnico original (BarberTurno) para no romper instalaciones, enlaces ni datos (V2-DA-151). Detalle de la plataforma comercial en [`docs/v2/29-saas-comercial.md`](docs/v2/29-saas-comercial.md).
+> **Estado al 01/12/2026:** la versión multibarbería V2 de BarberIA está integrada en `main` y publicada en Azure; producción ejecuta `a3258fc`, con Flyway 123, registro de dueños cerrado y 0 barberías. WhatsApp está disponible solo en Sandbox; la IA, el correo SMTP y Google no están configurados para producción. El cierre de esta primera versión se documenta en [`docs/v2/35-cierre-primera-version.md`](docs/v2/35-cierre-primera-version.md). La marca comercial definitiva rige desde el 30/11/2026; el repositorio, el paquete Java `pe.barberturno`, las bases, los roles y el paquete Android `pe.barberturno.app` conservan su nombre técnico original (V2-DA-151). Detalle de la plataforma comercial en [`docs/v2/29-saas-comercial.md`](docs/v2/29-saas-comercial.md).
 
 ## Origen académico (BarberTurno v1)
 
@@ -10,9 +10,9 @@ Sistema web de reservas y turnos para una barbería de una sede en Huamanga, Per
 
 El repositorio y las bases locales están preparados (T-01). El backend ya arranca, ejecuta sus pruebas y ofrece health y Swagger en desarrollo (T-02). El frontend permite registrarse, ingresar, cambiar la contraseña, editar el perfil y salir, con Material, navegación por rol y protección XSRF (T-12). El ADMIN también gestiona servicios y barberos, con altas, edición, estados y contraseña temporal (T-17).
 
-## BarberTurno v2 en local
+## Desarrollo local de la versión multibarbería
 
-Este worktree desarrolla V2-07 en `tarea/V2-07-interfaz-multinegocio`, desde `v2` con V2-01…V2-06 integradas. Para esta rama use esta sección; las instrucciones posteriores documentan la versión académica v1. Las operaciones de negocio usan `/api/n/{slug}/…`. Gestión, plataforma y estados multinegocio implementados; alias retirado y verificado, con la verificación visual final en curso ([evidencia](docs/v2/pruebas/v2-07.md)). El arnés E2E usa exclusivamente la base de pruebas de v2. Sin integración ni publicación.
+La V2 multibarbería está publicada desde `main`. Esta sección conserva instrucciones para levantar el sistema localmente; no describe un despliegue pendiente. Las operaciones de negocio usan `/api/n/{slug}/…`. La gestión de plataforma y los estados multinegocio están implementados. El arnés E2E usa exclusivamente la base de pruebas de v2.
 
 El responsable prepara el entorno una sola vez desde la raíz con `tools/preparar-entorno-v2.ps1` (PostgreSQL 18.6, puerto 5433). El script crea exclusivamente las bases `barberturno_v2`, `barberturno_v2_test` y `barberturno_v2_migracion`, propiedad de `barberturno_v2`, y el rol operativo `barberturno_v2_app`, sin privilegios administrativos ni propiedad. No reutilice bases o credenciales de v1. En este equipo ya está preparado.
 
@@ -523,16 +523,7 @@ El workflow [CI](.github/workflows/ci.yml) se ejecuta con cada push a cualquier 
 
 El flujo solo requiere permiso de lectura del repositorio, cancela las ejecuciones anteriores del mismo evento y rama y tiene límites de tiempo por trabajo. Los dos pasos de checkout usan `persist-credentials: false` y no conservan credenciales después de descargar el código. No requiere secretos de GitHub ni el archivo `.local/barberturno.env`: la contraseña del servicio de pruebas es una credencial efímera exclusiva de la CI.
 
-Para activarlo, el responsable debe completar **P-04**: crear el repositorio en GitHub, añadirlo como remoto y realizar el primer push desde la raíz:
-
-```powershell
-git remote add origin <URL-del-repositorio>
-git push -u origin main
-```
-
-Esos pasos corresponden al responsable; esta entrega no configura ni publica el remoto. En GitHub, abra **Actions → CI → ejecución** para ver los trabajos. La sección **Artifacts** de esa ejecución permite descargar `backend-reportes` (JaCoCo y Surefire), que se publica incluso si falla la verificación cuando hay reportes disponibles, con retención de 7 días. Dentro del artefacto, abra `site/jacoco/index.html` para consultar la cobertura.
-
-La ejecución real queda pendiente hasta que exista el remoto (P-04). [Evidencias de T-04](docs/pruebas/t-04.md).
+La CI está activa en GitHub Actions y se ejecuta con cada push y pull request. En **Actions → CI → ejecución** se consultan los trabajos; la ejecución de publicación de V2-UX3 quedó en verde. La sección **Artifacts** permite descargar `backend-reportes` (JaCoCo y Surefire), con retención de 7 días cuando hay reportes disponibles. Dentro del artefacto, abra `site/jacoco/index.html` para consultar la cobertura. [Evidencias de T-04](docs/pruebas/t-04.md) · [Publicación V2-UX3](docs/v2/pruebas/v2-ux3/README.md).
 
 ## Organización y trabajo
 
@@ -545,7 +536,7 @@ La ejecución real queda pendiente hasta que exista el remoto (P-04). [Evidencia
 - [Evidencias](docs/pruebas/): comprobaciones y resultados.
 - `tools/db-local.sql`: preparación idempotente de PostgreSQL local.
 
-T-01 establece el primer commit en `main`. Para las tareas posteriores se usan ramas `tarea/T-XX-descripcion-corta`, commits Conventional Commits en español con `[T-XX]` e integración local mediante `git merge --no-ff`. No se configura ni se publica un remoto en esta etapa.
+El historial de T-01 y las tareas de v1 usa ramas `tarea/T-XX-descripcion-corta` y commits Conventional Commits en español con `[T-XX]`. La V2 multibarbería está consolidada en `main` y publicada; el cierre actual se trabaja en `tarea/V2-CIERRE-correcciones` y se registra en [35 · Cierre de la primera versión publicada](docs/v2/35-cierre-primera-version.md).
 
 Los archivos de trabajo usan UTF-8 y LF; `.cmd`, `.bat` y `.ps1` usan CRLF según `.gitattributes`. `docs/apf2/` está exceptuado de la normalización y del formato automático para preservar el original.
 

@@ -38,7 +38,7 @@ Fuera de este bloque: caja, comisiones y las demás propuestas del documento 33 
 | --- | --- |
 | Backend `verify` completo (473523d/1fbffc7) | **4336/4336**, BUILD SUCCESS, Javadoc sin avisos, JaCoCo correcto |
 | Backend tras las correcciones de 192 (`Cliente`, DTO) | `verify` ampliado **2656/2656**, cobertura por paquete ≥ 88 % |
-| Frontend: unitarias, lint (tokens y marca), formato y _build_ | **896/896**, todo en verde; bundle inicial 521 kB |
+| Frontend: unitarias, lint (tokens y marca), formato y _build_ | **896/896** en la ejecución final del coordinador, todo en verde; bundle inicial 521 kB |
 | E2E (Chromium y Firefox, 1440 y 360 px) | **136/136** (21,6 min) con el jar desplegado. Incluye contacto y nota de extremo a extremo, más la ayuda del dueño y del cliente (apertura, ARIA, 44 px, axe y Escape con foco). |
 | Capturas (`capturar-ux.mjs`, 1440 × 900 y 390 × 844) | ver §5 |
 
@@ -84,6 +84,10 @@ Si hiciera falta restaurar la base entera, `base-completa-antes-ux3.dump` es de 
 
 Las dos observaciones que quedaban (meta descripción y constante de marca en tuteo; eslogan distinto en `/para-barberias`) se cerraron y publicaron el mismo día: ver §7.
 
+### Aclaración de la cifra de pruebas unitarias
+
+El informe del encargo 193 registra **898/898** en la ejecución completa de unitarias realizada durante ese encargo, antes de las correcciones de g179/194. En esas correcciones, dos comprobaciones que leían archivos se trasladaron de Vitest al lint; por eso la ejecución final del coordinador, posterior a ese cambio, registra **896/896** unitarias. Tras g179 también se ejecutó el conjunto focal de las dos specs afectadas: **8/8**. Las cifras corresponden a ejecuciones y alcances distintos; no son resultados contradictorios.
+
 ## 7. Cierre de textos y metadatos (01/12/2026)
 
 Decisión del responsable: **«Tu barbería, en orden.» en todas partes** (V2-DA-171).
@@ -93,7 +97,7 @@ Decisión del responsable: **«Tu barbería, en orden.» en todas partes** (V2-D
 | Cambios | El antetítulo de `/para-barberias` sale de `MARCA.eslogan` («Tu barbería, en orden.»). `MARCA.texto` y `og:description` pasan a «Organice su agenda, administre su equipo y permita que sus clientes reserven en línea.». `tools/comprobar-marca.mjs` (lint) exige que `og:description` sea idéntico a `MARCA.texto` y rechaza los textos retirados en la marca y la web comercial. |
 | Implementación | Codex, encargos 193 (`dcd07bf`, `44a27fc`) y 194 (`50dab60`, correcciones de la revisión). Merge `a3258fc` en `main`. Evidencia: [`../../../pruebas/v2-ux3-193.md`](../../../pruebas/v2-ux3-193.md). |
 | Revisión | Gemini g179 (diff): sin defectos; 3 riesgos bajos en las pruebas nuevas (rutas desde `cwd()`, tipos de Node en todas las specs, guarda de «usted» que quitaba el eslogan sin acotarlo), validados y corregidos por Codex en el 194. Copilot c015 (22 capturas y los tres archivos): aprobado. |
-| Pruebas | Unitarias 896/896, lint (con la guarda nueva, que falla ante el texto antiguo) y formato; _build_ sin avisos; E2E completo **136/136** (23,9 min) con el jar desplegado; 90 capturas locales, 0 desbordes y 0 infracciones axe. |
+| Pruebas | Unitarias **896/896** en la ejecución final del coordinador, lint (con la guarda nueva, que falla ante el texto antiguo) y formato; _build_ sin avisos; E2E completo **136/136** (23,9 min) con el jar desplegado; 90 capturas locales, 0 desbordes y 0 infracciones axe. |
 | Respaldo | `.local/respaldo-ux3b-20261201/` (fuera de Git): Flyway 123, 0 barberías, 1 cuenta; volcados completo, de esquema y de datos; ajustes; `ngsw.json`; `app-antes.jar` = jar de UX3 (`52f31e34…`). |
 | Despliegue | Preparación con la aplicación en marcha en `/home/site/ux3b` (jar `ca6544d9…`, 144 863 440 B, verificado) y ensayo de reversión. Ventana: parada 06:00:28, `cp` y hash correctos, arranque 06:00:47, **UP 06:04:22**. Sin migraciones: Flyway sigue en 123. |
 | Verificación | `verificar-barberia.ps1`: **todas las comprobaciones críticas pasan**, incluidas «versión UX3 servida» y las dos nuevas (metadatos en «usted» y eslogan único). 0 barberías. Regla temporal del cortafuegos retirada. |
