@@ -96,17 +96,17 @@ Jar definitivo: SHA-256 `e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9
 **En producción:** `c936eb7`, jar SHA-256 `e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9a0c2b4ab0`, Flyway 123, 0 barberías. **Reversión:** `revertir.ps1 -Modo aplicar` copia de vuelta el jar de `a3258fc`; no hay base que revertir.
 
 ## 6. Recorrido de aceptación del responsable
-Se hace **en producción** con una barbería temporal, que se retira después: 0 barberías al terminar. Así se comprueba el sistema real (HTTPS, PWA, base y configuración de Azure) sin datos de personas ajenas. Se necesitan tres correos propios: el del propietario, el de un barbero y el de un cliente. Sirven alias, por ejemplo `nombre+dueno@…`. Entre papel y papel, use una ventana privada o cierre la sesión. Dirección: `https://barberturno-web-202610-bvbacecef3hpcga6.westus-01.azurewebsites.net`.
+Se hace **en producción** con una barbería temporal, que se retira después: 0 barberías al terminar. Así se comprueba el sistema real (HTTPS, PWA, base y configuración de Azure) sin datos de personas ajenas. Se usan **tres cuentas ficticias**: `dueno.aceptacion@ejemplo.test`, `barbero.aceptacion@ejemplo.test` y `cliente.aceptacion@ejemplo.test`, con contraseñas que usted elija, porque la limpieza final (`tools/v2/limpiar-demo.sql`) se cancela si la barbería tiene cuentas con correos reales; no llega ningún correo porque no hay envío automático. La cuenta de plataforma es la de `BT_ADMIN_CORREO`/`BT_ADMIN_PASSWORD` (Azure Portal → App Service → Variables de entorno); no pegue nunca la contraseña en el chat. Entre papel y papel, use una ventana privada o cierre la sesión. Dirección: `https://barberturno-web-202610-bvbacecef3hpcga6.westus-01.azurewebsites.net`.
 
 | # | Papel y equipo | Paso | Resultado esperado |
 |---|---|---|---|
-| 1 | Plataforma · escritorio | Ingresar con la cuenta de administración de la plataforma → **Plataforma** → **Nueva barbería**: nombre «Prueba de aceptación», dirección web `prueba-aceptacion`, correo del propietario (alias) | Se crea la barbería en estado Activo y se muestra **una vez** el enlace de invitación. No se envía correo, porque no hay SMTP: copie el enlace |
+| 1 | Plataforma · escritorio | Ingresar con la cuenta de administración de la plataforma → **Plataforma** → **Nueva barbería**: nombre «Prueba de aceptación», dirección web `prueba-aceptacion`, correo del propietario `dueno.aceptacion@ejemplo.test` | Se crea la barbería en estado Activo y se muestra **una vez** el enlace de invitación. No se envía correo, porque no hay SMTP: copie el enlace |
 | 2 | Propietario · celular | Abrir el enlace → crear la cuenta (nombre, teléfono, contraseña, aceptar privacidad) | Entra a **Primeros pasos** de la barbería. Orden: servicios → barberos → horarios → compartir. «Comparta su página» figura **Pendiente** («Disponible cuando tenga servicios, barberos y horarios») |
 | 3 | Propietario · celular | **Servicios** → Nuevo servicio (p. ej., «Corte», 30 min, S/ 25) y un segundo servicio | El diálogo guarda; el botón Guardar es visible en el celular |
-| 4 | Propietario · escritorio | **Barberos** → Nuevo barbero con el correo del barbero (alias), teléfono de 9 dígitos, especialidad y contraseña temporal | Aparece activo. En el celular, la tarjeta muestra «Correo:» y «Teléfono:» |
+| 4 | Propietario · escritorio | **Barberos** → Nuevo barbero con el correo del barbero `barbero.aceptacion@ejemplo.test`, teléfono de 9 dígitos, especialidad y contraseña temporal | Aparece activo. En el celular, la tarjeta muestra «Correo:» y «Teléfono:» |
 | 5 | Propietario | **Horarios** → jornada de lunes a sábado para ese barbero | Primeros pasos queda con todo **Hecho** y el enlace público copiable |
 | 6 | Propietario | **Configuración** → (opcional) WhatsApp público de 9 dígitos que empiece por 9 → Guardar | «Configuración guardada.» |
-| 7 | Cliente · celular | Abrir `/n/prueba-aceptacion` → **Crear cuenta** → reservar: servicio → profesional «Sin preferencia» («Vea las horas de todos») → día y hora → **Confirmar** | En Confirmar, el resumen muestra fecha, hora, servicio, duración, precio y **profesional** antes del botón. La cita queda en **Mis citas** |
+| 7 | Cliente · celular | Abrir `/n/prueba-aceptacion` → **Crear cuenta** con `cliente.aceptacion@ejemplo.test` → reservar: servicio → profesional «Sin preferencia» («Vea las horas de todos») → día y hora → **Confirmar** | En Confirmar, el resumen muestra fecha, hora, servicio, duración, precio y **profesional** antes del botón. La cita queda en **Mis citas** |
 | 8 | Cliente · celular | En Mis citas: **Añadir a su calendario**, **Reprogramar** a otra hora y después **Cancelar** (con más anticipación que la configurada) | Cada acción se confirma; la cita cancelada pasa al historial |
 | 9 | Cliente · escritorio | Reservar otra cita y quedarse en el paso 2 | La campana de avisos está **en su propia fila**: no tapa el botón **Ayuda** |
 | 10 | Barbero · escritorio y celular | Ingresar con el correo del barbero y la contraseña temporal → cambiarla | Solo ve **su agenda**; la campana no tapa Ayuda. No hay tarjeta de WhatsApp (apagado en producción) |
@@ -117,6 +117,10 @@ Se hace **en producción** con una barbería temporal, que se retira después: 0
 | 15 | Cierre | Avisar a Claude | Retira la barbería temporal y sus cuentas en una ventana breve (unos 4 min, con respaldo), y deja producción con 0 barberías |
 
 Si algo no coincide, anote el número de paso, el equipo (celular o escritorio) y una captura.
+
+Versión para seguir desde el celular, con casillas, notas por paso y botón para copiar el resultado: página privada https://claude.ai/artifact/6xSc2twsYYutsi75NjjMEv (puede compartirla si lo desea).
+
+Retirada (la hace Claude cuando usted avise): respaldo nuevo de la base → aplicación detenida → `limpiar-aceptacion.ps1 -Modo ensayo` (termina en `ROLLBACK`) → `-Modo aplicar` → comprobación de que no quedan ni `prueba-aceptacion` ni las tres cuentas → arranque y verificación (0 barberías). Si algo falla, no se arranca hasta revisarlo y se puede restaurar el respaldo.
 
 ## 7. Datos para activar Elegant y Kusi en producción
 La activación usa el mismo camino que los pasos 1 a 6 del recorrido. Las crea la plataforma, nacen en modalidad **Piloto**, plan Pro, sin vencimiento ni cobro (V2-DA-144/153), y cada propietario recibe su enlace por un canal que usted elija, porque no hay correo automático. **No se cargan los datos ficticios del piloto local.** Por cada barbería hacen falta:
@@ -137,14 +141,32 @@ La activación usa el mismo camino que los pasos 1 a 6 del recorrido. Las crea l
 
 Esta versión no muestra la dirección física ni el logotipo de la barbería; si los envían, se guardan para una versión posterior. El registro de clientes queda abierto en la página de cada barbería; el alta pública de dueños sigue cerrada (D-SAAS-6).
 
+La página privada del §6 incluye la plantilla única de Elegant y Kusi (pestaña «Piloto»): se rellena en el navegador y el botón «Copiar plantilla» genera el texto para pegar en el chat; nada se envía ni se guarda fuera del navegador.
+
+### Precauciones para la carga (auditoría 198 de Codex)
+- Cree cada barbería desde **Plataforma**: nace en modalidad Piloto, plan Pro y sin vencimiento. No inicie una prueba desde la suscripción.
+- El límite inicial es de 10 barberos activos aunque el plan permita 15: si hacen falta más, el propietario sube el límite en Configuración.
+- Duraciones de 10 a 180 minutos en múltiplos de 10; las jornadas de un mismo día no pueden solaparse y se interpretan en hora de Lima.
+- Teléfonos de 9 dígitos, sin `+51` ni espacios; el WhatsApp público además debe empezar por 9.
+- Nombres de barberos y de servicios sin dobles espacios ni espacios al inicio o al final (las tildes, la ñ y los apóstrofos sí se admiten).
+- El enlace de invitación del propietario caduca a los 7 días y se muestra una sola vez: si caduca o se pierde, renuévelo desde Plataforma.
+- Si el propietario ya tiene cuenta en BarberIA (por ejemplo, como cliente de otra barbería), debe ingresar con ella y aceptar la invitación; «Crear cuenta» le diría que el correo ya existe.
+- Si un barbero ya tiene cuenta en BarberIA, hoy no se puede vincular desde el diálogo sin su identificador interno: avise a Claude para hacerlo con asistencia técnica (pendiente técnico del §8).
+- Cargue servicios, barberos y horarios antes de compartir el enlace público.
+
 ## 8. Pendientes del responsable
 - Hacer el recorrido de §6 y avisar para retirar la barbería temporal.
 - Enviar los datos y las autorizaciones de §7, y decidir quién entrega los enlaces de invitación a los propietarios.
 - Ya registrados: D-SAAS-2 (dominio y canales de contacto: la web muestra «Pronto publicaremos nuestros canales»), D-SAAS-3 (cobro y comprobantes: el texto «Cómo pagar» es provisional), D-SAAS-4 (términos y privacidad definitivos: hoy un borrador marcado como tal), D-SAAS-5 (retención), D-SAAS-6 (apertura del registro de dueños), SMTP, Google OAuth, WhatsApp en producción, INDECOPI, libro de reclamaciones virtual, copia externa de la clave de distribución Android y APK probada en un teléfono.
 
+### Pendientes técnicos (sin módulos nuevos)
+- Vincular como barbero una cuenta ya existente exige hoy su identificador interno (`usuarioId`): falta la selección de miembros en el diálogo y el texto dice «administrador» (auditoría 198, hallazgo 5).
+- `tools/v2/limpiar-demo.sql` (herramienta general) sigue tomando como candidatas todas las cuentas `@ejemplo.test` salvo el administrador y conserva cuentas con fichas de recuperación, identidades externas o auditoría global (auditoría 198, hallazgos 1 y 2). Para la aceptación, el envoltorio `limpiar-aceptacion.ps1` (corregido el 02/12/2026 y revisado por Copilot) solo continúa si las cuentas ficticias distintas del administrador son las tres de la aceptación y no hay otros administradores de plataforma, aborta si `psql` falla (hallazgo 3) y, al aplicar, comprueba que ya no existen el negocio ni las tres cuentas.
+- Exportación de Graphify: el exportador escribe enlaces con otra capitalización; queda resuelto por el normalizador local, pero conviene avisarlo aguas arriba si se actualiza Graphify.
+
 ## 9. Documentación y mapas
 - Este documento y las evidencias: `docs/v2/35-cierre-primera-version.md`, `docs/pruebas/v2-cierre-196.md` y `docs/v2/pruebas/v2-cierre/`.
-- Obsidian, sincronizado con `c936eb7`: `D:\Obsidian\Proyectos\BarberTurno\Notas\`. Las ocho notas del cierre, con el prefijo «BarberIA - », son Inicio, Arquitectura, Módulos, Flujos, Permisos, Despliegue, Pruebas y Pendientes. Se empieza por `BarberIA - Inicio`. Cada nota distingue lo implementado y publicado, lo implementado pero no activo en producción y lo propuesto. Las notas manuales no tienen enlaces rotos. Las carpetas `Resumen\` y `_grafo\` se generan con Graphify. En `_grafo\` quedan 351 enlaces rotos: el exportador de Graphify junta en un solo archivo, en Windows, los nodos que solo se distinguen por mayúsculas.
+- Obsidian, sincronizado con `c936eb7`: `D:\Obsidian\Proyectos\BarberTurno\Notas\`. Las ocho notas del cierre, con el prefijo «BarberIA - », son Inicio, Arquitectura, Módulos, Flujos, Permisos, Despliegue, Pruebas y Pendientes. Se empieza por `BarberIA - Inicio`. Cada nota distingue lo implementado y publicado, lo implementado pero no activo en producción y lo propuesto. Las notas manuales no tienen enlaces rotos. Las carpetas `Resumen\` y `_grafo\` se generan con Graphify. Los 351 enlaces de `_grafo\` apuntaban a archivos existentes con otra capitalización (el exportador de Graphify deduplica los nombres sin distinguir mayúsculas pero escribía el enlace con la capitalización del nodo). Solución reproducible (02/12/2026, encargo 197 de Codex, revisado por Copilot): `D:\Herramientas\graphify\normalizar-enlaces.ps1` se ejecuta dentro de `actualizar-mapa.ps1` tras `graphify export obsidian` y antes de copiar a la bóveda, reescribe los enlaces con la capitalización exacta y aborta si alguno es ambiguo o no tiene destino; `comprobar-enlaces.ps1` lo verifica y `-ForzarExportacion` repite la exportación sin reconstruir el grafo. Resultado: 418 enlaces corregidos en la regeneración, **0 enlaces rotos** en `Notas`, `Resumen` y `_grafo`, idempotente.
 - Graphify, regenerado desde cero sobre `c936eb7` (14 237 nodos exportados y 610 comunidades): `D:\Proyectos\BarberTurno\graphify-out\` (`GRAPH_REPORT.md`, `graph.json` y `graph.html`). Se consulta desde la raíz con `mapa "pregunta"`, `mapa -Explicar Clase` o `mapa -Camino A B`.
 
 ## 10. Qué hizo cada agente
