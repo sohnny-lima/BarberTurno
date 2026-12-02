@@ -1,5 +1,14 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-CIERRE · Encargo 196: **Hecha** (01/12/2026), en
+> `tarea/V2-CIERRE-correcciones`. C-1 (`ca3b394`) y C-2 (`b1dbcf3`) de
+> `docs/v2/35-cierre-primera-version.md` (V2-DA-172/173): invitaciones con
+> suscripción vencida y cupo al cambiar plan, iniciar prueba o registrar pago.
+> Focales 250/250 (Codex). Codex se quedó sin cuota antes del verify; el
+> coordinador lo completó: 4372/4372, BUILD SUCCESS. Revisión: Copilot c018
+> aprobado; Gemini g181 con 1 medio y 2 bajos (C-3), corregidos por el
+> coordinador. Evidencia: [v2-cierre-196.md](pruebas/v2-cierre-196.md).
+
 > V2-UX3 · Encargo 193: **Hecha** (01/12/2026), en
 > `tarea/V2-UX3-textos-metadatos`, desde `412eeda`.
 > Eslogan fijo «Tu barbería, en orden.» desde `MARCA.eslogan` también en la web
