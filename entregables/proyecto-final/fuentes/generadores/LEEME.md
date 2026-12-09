@@ -1,7 +1,7 @@
 # Generadores del informe final corregido
 
 Versión del 09/12/2026; sustituye a la del 08/12. Esta es la tubería real
-199b/199c del DOCX/PDF corregido, continuada desde los archivos entregados.
+199b/199c del DOCX/PDF corregido y ampliado en la continuación 199d, continuada desde los archivos entregados.
 Conserva la Parte I histórica; el Anexo A contiene la matriz y sus páginas reales.
 
 ## Entorno y entradas
@@ -19,7 +19,7 @@ Trabaje sobre una copia completa del repositorio. Su raíz se localiza por
 
 - `entregables/apf3/fuentes/generadores/` y sus evidencias originales, solo lectura.
 - `entregables/apf2-final/APF2_BarberTurno_Informe_Final.pdf`, solo lectura.
-- `docs/v2/pruebas/v2-proy/capturas/` y su `LEEME.md`: las 16 pantallas completas.
+- `docs/v2/pruebas/v2-proy/capturas/` y su `LEEME.md`: las 17 pantallas completas.
 - Los documentos versionados de cierre y operación de `docs/v2/`.
 
 Las cuatro imágenes pequeñas de `capturas/` y las figuras de `diagramas/`
@@ -44,7 +44,7 @@ dependencias ni una copia del generador histórico APF3.
 5. `python comprobar-199c.py --registrar-rangos`: extrae todas las páginas y calcula
    inicio/fin de los cinco subtítulos, incluidas las figuras, en `rangos-199c.json`.
 6. Repetir los pasos 3 y 4 para insertar esos rangos en el Anexo A.
-7. `node pdf-control-199c.cjs <PDF absoluto> <local/paginas-199c absoluto> 1.6`:
+7. `node pdf-control-199c.cjs <PDF absoluto> <local/paginas-199d absoluto> 1.6`:
    extrae texto de todas las páginas y las renderiza a PNG. Admite un quinto argumento,
    por ejemplo `1-4,90-123`, para limitar los PNG; siempre extrae todo el texto.
    Usa solo un servidor efímero en 127.0.0.1 y lo cierra junto con Chromium en finally.
@@ -69,7 +69,7 @@ las páginas comprobadas tras la exportación. Estos JSON no sustituyen el PDF.
 ## Límites
 
 No hay acceso a Azure, bases ni credenciales en esta regeneración. Las comprobaciones
-del 08/12 fueron realizadas para las capturas y se distinguen de los registros históricos
+del 08 y 09/12 fueron realizadas para las capturas y se distinguen de los registros históricos
 del 02/12. No hubo redespliegue ni modificación de datos de producción.
 `medicion-java.txt` conserva la medición original del 08/12 sobre 6337dce; no se repite.
 El código fuente ZIP y los ZIP personales del responsable se preservan sin cambios.

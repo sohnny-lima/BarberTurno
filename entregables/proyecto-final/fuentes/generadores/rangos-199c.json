@@ -1,5 +1,5 @@
 {
-  "paginas": 122,
+  "paginas": 124,
   "rangos": [
     {
       "subtitulo": "Pruebas de software y seguridad",
@@ -14,17 +14,17 @@
     {
       "subtitulo": "Monitoreo del proyecto",
       "inicio": 103,
-      "fin": 107
+      "fin": 109
     },
     {
       "subtitulo": "Mantenimiento del proyecto",
-      "inicio": 108,
-      "fin": 113
+      "inicio": 110,
+      "fin": 115
     },
     {
       "subtitulo": "Construcción del proyecto final",
-      "inicio": 114,
-      "fin": 118
+      "inicio": 116,
+      "fin": 120
     }
   ]
 }

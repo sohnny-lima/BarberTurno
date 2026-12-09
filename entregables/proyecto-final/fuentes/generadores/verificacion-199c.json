@@ -1,10 +1,10 @@
 {
   "fecha": "09/12/2026",
-  "correctos": 34,
-  "total": 34,
-  "paginas": 122,
+  "correctos": 44,
+  "total": 44,
+  "paginas": 124,
   "capituloFinal": 89,
-  "anexoA": 121,
+  "anexoA": 123,
   "rangos": [
     {
       "subtitulo": "Pruebas de software y seguridad",
@@ -19,17 +19,17 @@
     {
       "subtitulo": "Monitoreo del proyecto",
       "inicio": 103,
-      "fin": 107
+      "fin": 109
     },
     {
       "subtitulo": "Mantenimiento del proyecto",
-      "inicio": 108,
-      "fin": 113
+      "inicio": 110,
+      "fin": 115
     },
     {
       "subtitulo": "Construcción del proyecto final",
-      "inicio": 114,
-      "fin": 118
+      "inicio": 116,
+      "fin": 120
     }
   ],
   "capturas": [
@@ -87,63 +87,70 @@
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Registros estructurados de producción en JSON (Elastic Common Schema) obtenidos con az webapp log tail, con niveles INFO y WARN, logger, hilo y mensaje.",
       "hora": "08/12/2026 21:31",
-      "pagina": 105
+      "pagina": 106
     },
     {
       "archivo": "07-monitoreo-metricas.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Comprobación de salud (/actuator/health) y métricas clave de 30 días de Azure Monitor evaluadas contra umbrales (avisos WARN/ERROR). La evaluación ERROR corresponde a la peor hora, en días de publicación, explicada en el documento 36.",
       "hora": "08/12/2026 20:57",
-      "pagina": 106
+      "pagina": 107
     },
     {
       "archivo": "navegador-panel.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Panel de monitoreo generado por panel-monitoreo.ps1: salud actual, tareas programadas y gráficos diarios de peticiones, errores 5xx, tiempo de respuesta, memoria, CPU y conexiones de PostgreSQL con umbrales.",
       "hora": "08/12/2026 21:25",
-      "pagina": 107
+      "pagina": 108
+    },
+    {
+      "archivo": "11-monitoreo-disponibilidad.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Conciliación mensual de disponibilidad (RNF-02) con disponibilidad-mensual.ps1 -Mes 2026-11 sobre HealthCheckStatus de Azure Monitor cada 5 min: 99,965 % fuera de mantenimiento y 99,786 % en el peor caso (evaluación INFO), ventanas de mantenimiento versionadas y tarea mensual.",
+      "hora": "09/12/2026 04:03",
+      "pagina": 109
     },
     {
       "archivo": "08-mantenimiento-tareas.png",
       "seccion": "Mantenimiento del proyecto",
-      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación.",
-      "hora": "08/12/2026 20:57",
-      "pagina": 111
+      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00, disponibilidad mensual día 1 07:30 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación. Sustituye a la del 08/12 (20:57), que no incluía la tarea mensual.",
+      "hora": "09/12/2026 04:03",
+      "pagina": 113
     },
     {
       "archivo": "09-mantenimiento-respaldos.png",
       "seccion": "Mantenimiento del proyecto",
-      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados con verificación de restauración (29 tablas y 47 filas coinciden); registro de eventos de respaldo y verificación en vivo.",
-      "hora": "08/12/2026 21:31",
-      "pagina": 112
+      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados; la verificación en vivo restaura el último respaldo en una base nueva del PostgreSQL local y compara 29 tablas y 47 filas (restauración completa correcta, base temporal eliminada). Sustituye a la del 08/12 (21:31), que solo verificaba a nivel SQL.",
+      "hora": "09/12/2026 04:03",
+      "pagina": 114
     },
     {
       "archivo": "explorador-respaldo.png",
       "seccion": "Mantenimiento del proyecto",
       "descripcion": "Carpeta del último respaldo lógico en el Explorador: esquema, datos de plataforma, manifiesto con SHA-256, recuentos y verificación.",
       "hora": "08/12/2026 21:26",
-      "pagina": 113
+      "pagina": 115
     },
     {
       "archivo": "10-construccion.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Historial de Git en main (Conventional Commits, merges --no-ff) y composición del código con node tools/medir-java.mjs (Java 56,87 % con pruebas; 40,79 % de producto).",
       "hora": "08/12/2026 21:31",
-      "pagina": 116
+      "pagina": 118
     },
     {
       "archivo": "navegador-commits.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Repositorio público en GitHub: commits de main con el trabajo final integrado.",
       "hora": "08/12/2026 21:39",
-      "pagina": 117
+      "pagina": 119
     },
     {
       "archivo": "navegador-actions.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Integración continua en GitHub Actions: 72 ejecuciones del flujo CI; la del merge final b819e54 termina correcta en 11 min 32 s (compilación y pruebas de backend y frontend).",
       "hora": "08/12/2026 21:42",
-      "pagina": 118
+      "pagina": 120
     }
   ],
   "checks": [
@@ -181,6 +188,38 @@
     },
     {
       "control": "Evaluación oral fuera del informe",
+      "correcto": true
+    },
+    {
+      "control": "Sin RNF-02 pendiente en contenido vigente",
+      "correcto": true
+    },
+    {
+      "control": "Sin restauración completa omitida en contenido vigente",
+      "correcto": true
+    },
+    {
+      "control": "17 figuras declaradas",
+      "correcto": true
+    },
+    {
+      "control": "Cifras de disponibilidad y método declarado",
+      "correcto": true
+    },
+    {
+      "control": "Restauración completa local acreditada",
+      "correcto": true
+    },
+    {
+      "control": "Diciembre y tarea mensual",
+      "correcto": true
+    },
+    {
+      "control": "Guarda de producción y revisión independiente",
+      "correcto": true
+    },
+    {
+      "control": "Retirada de 44 reglas pendiente",
       "correcto": true
     },
     {
@@ -224,6 +263,10 @@
       "correcto": true
     },
     {
+      "control": "Captura completa horizontal 11-monitoreo-disponibilidad.png",
+      "correcto": true
+    },
+    {
       "control": "Captura completa horizontal 08-mantenimiento-tareas.png",
       "correcto": true
     },
@@ -248,11 +291,15 @@
       "correcto": true
     },
     {
-      "control": "16 PNG completos incrustados con bytes originales",
+      "control": "Pies actualizados de 08, 09 y 11 a 04:03",
       "correcto": true
     },
     {
-      "control": "16 dibujos sin recorte ni deformación",
+      "control": "17 PNG completos incrustados con bytes originales",
+      "correcto": true
+    },
+    {
+      "control": "17 dibujos sin recorte ni deformación",
       "correcto": true
     },
     {
@@ -511,27 +558,27 @@
     },
     {
       "titulo": "Mantenimiento del proyecto",
-      "pagina": 108
+      "pagina": 110
     },
     {
       "titulo": "Construcción del proyecto final",
-      "pagina": 114
+      "pagina": 116
     },
     {
       "titulo": "Limitaciones y pendientes",
-      "pagina": 119
-    },
-    {
-      "titulo": "Conclusiones",
-      "pagina": 120
-    },
-    {
-      "titulo": "Anexo A · Matriz de la rúbrica",
       "pagina": 121
     },
     {
-      "titulo": "Fuentes y trazabilidad documental",
+      "titulo": "Conclusiones",
       "pagina": 122
+    },
+    {
+      "titulo": "Anexo A · Matriz de la rúbrica",
+      "pagina": 123
+    },
+    {
+      "titulo": "Fuentes y trazabilidad documental",
+      "pagina": 124
     }
   ],
   "erroresIndice": [],

@@ -7,7 +7,7 @@ const secretos=JSON.parse(fs.readFileSync(path.join(__dirname,'revision-secretos
 const checks=[];
 const ck=(n,ok)=>checks.push({control:n,correcto:!!ok});
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-ck('Controles de texto, índice y 16 figuras aprobados',control.total===control.correctos&&control.total>=30);
+ck('Controles de texto, índice y 17 figuras aprobados',control.total===control.correctos&&control.total>=30);
 ck('Revisión de secretos sin hallazgos',secretos.fallos===0);
 ck('Cinco subtítulos con rangos comprobados',control.rangos.length===5&&control.rangos.every((x,i)=>x.fin>=x.inicio&&(!i||x.inicio===control.rangos[i-1].fin+1)));
 ck('Evidencia operativa FINAL',/^ESTADO:\s*FINAL\b/m.test(fs.readFileSync(path.join(raiz,'docs/v2/pruebas/v2-proy/README.md'),'utf8')));
