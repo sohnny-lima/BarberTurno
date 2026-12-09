@@ -70,3 +70,19 @@ Copias automáticas de Azure: `az postgres flexible-server list` → retención 
 
 ## 6. Tareas `@Scheduled` activas en producción
 Indicadores de App Service: `BARBERTURNO_IA_HABILITADA=false`, `BARBERTURNO_WHATSAPP_PROCESADOR_HABILITADO=false`, `BARBERTURNO_WHATSAPP_SALIDA_HABILITADO=false`. Quedan activas la purga de retención (1 h), el abandono de turnos de IA (30 s), la devolución de conversaciones inactivas (5 min) y el trabajador de turnos de IA (1 s, sin trabajo sin clave). Detalle en doc 36 §5.1.
+
+## 7. Revisión independiente y correcciones (08/12/2026, 20:45–20:55)
+Revisión de solo lectura de Gemini sobre `a002be5`: 8 hallazgos. Validación del coordinador y resultado:
+
+| # | Hallazgo | Validación | Corrección |
+|---|---|---|---|
+| 1 | La retirada de la regla del cortafuegos no comprobaba el código de salida de `az`; un corte abrupto dejaba regla y bloqueo huérfanos | Válido | Retirada con 3 reintentos y comprobación explícita (si no se puede comprobar: `ERROR` y código 1); aviso de regla residual al empezar; bloqueo con PID y retirada de bloqueos huérfanos |
+| 2 | `estado.json` guardaba la fecha en ISO y `ConvertFrom-Json` la convierte a `[DateTime]` según la cultura | Válido | Se guarda en segundos Unix; un estado ilegible se reinicia |
+| 3 | (a) filas RLS con `negocio_id` nulo o políticas compartidas; (b) consistencia entre volcados; (c) una conexión por tabla | (a) No aplica: todas las tablas RLS tienen `negocio_id NOT NULL` y sus políticas de lectura filtran solo por negocio. (b) Válido como limitación. (c) Válido | (b) documentado en doc 36 §5.3 (el PITR da la copia consistente); (c) recuentos con una sola consulta por contexto |
+| 4 | Nombres de base y de tabla interpolados sin validar; carpeta vacía | Válido | Validación por expresión regular y control de carpeta vacía |
+| 5 | Procedimiento de restauración con `--disable-triggers` imposible sin superusuario en Azure | Válido | Procedimiento por secciones (pre-data → datos con `app.negocio_id` → post-data) en doc 36 §6 y en `verificar-respaldo.ps1` |
+| 6 | Series de métricas emparejadas por índice | Válido | Emparejadas por marca de tiempo y protegidas si vienen vacías |
+| 7 | `panel-monitoreo.ps1` frágil con series de un punto | Válido | Arreglos forzados y códigos de salida de `az` comprobados |
+| 8 | Retención antes de verificar; textos del doc 36 | Válido | La retención solo corre tras una verificación correcta (y no sigue enlaces); textos alineados |
+
+Repetición tras las correcciones (20:50–20:55): `vigilar-salud.ps1` UP en 692 ms; `metricas-azure.ps1 -Horas 24` con evaluación `INFO`; `respaldo-produccion.ps1` → copia `20261208-205012` válida (29 tablas, 47 filas) y «Regla temporal «respaldo-programado» retirada (comprobado)»; `verificar-respaldo.ps1` → 29 tablas y 47 filas coinciden; `panel-monitoreo.ps1` generado. Durante la corrección, una edición automática dañó `verificar-respaldo.ps1` y la primera verificación de esa copia falló (la retención no se ejecutó, como debía); el script se reescribió y la verificación posterior fue correcta.

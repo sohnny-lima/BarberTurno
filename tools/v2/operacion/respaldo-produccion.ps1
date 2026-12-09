@@ -1,10 +1,15 @@
 # Respaldo lógico programado de la base de producción (semanal, Programador de tareas), segunda
 # ubicación además de las copias automáticas de Azure (PITR, 7 días). V2-DA-174.
 #
-# Pasos: regla TEMPORAL del cortafuegos para la IP pública actual → recuentos por tabla →
-# pg_dump del esquema, de los datos de plataforma y de los datos de cada barbería (RLS forzada:
-# una copia por negocio con app.negocio_id) → recuentos de nuevo (deben coincidir) → manifiesto con
-# SHA-256 → retención → retirada de la regla (siempre, en finally) → verificación de restauración.
+# Pasos: regla TEMPORAL del cortafuegos para la IP pública actual → recuentos por tabla (una sesión
+# por contexto) → pg_dump del esquema, de los datos de plataforma y de los datos de cada barbería
+# (RLS forzada: una copia por negocio con app.negocio_id) → recuentos de nuevo (deben coincidir) →
+# manifiesto con SHA-256 → retirada comprobada de la regla (en finally, con reintentos) →
+# verificación de restauración → retención (solo si la verificación es correcta).
+#
+# Consistencia: cada pg_dump es una transacción propia; la comparación de recuentos antes/después
+# detecta altas y bajas durante la copia, pero no modificaciones (UPDATE). Por eso se ejecuta de
+# madrugada; la copia consistente a un instante la da el PITR de Azure.
 #
 # La contraseña del rol se lee de un archivo fuera de Git y solo vive en el entorno de este proceso.
 # Uso: pwsh -File tools/v2/operacion/respaldo-produccion.ps1 [-Dir D:\Operaciones\BarberIA]
@@ -30,8 +35,34 @@ $destino = Join-Path $Dir "respaldos\$sello"
 $bloqueo = Join-Path $Dir 'respaldos\.respaldo.lock'
 $reloj = [Diagnostics.Stopwatch]::StartNew()
 
-if (Test-Path $bloqueo) { Write-Registro -Nivel ERROR -Evento 'respaldo.bloqueado' -Mensaje 'Hay otro respaldo en curso o un bloqueo pendiente; revise la carpeta.' -Dir $Dir; exit 1 }
+function Test-ReglaAbierta {
+    # Devuelve $true/$false, o lanza si no se puede consultar (nunca se da por cerrada sin comprobarlo).
+    $r = az postgres flexible-server firewall-rule list -g $g -s $s --query "[?name=='$regla'].name" -o tsv 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar el cortafuegos.' }
+    return [bool]$r
+}
+function Close-Regla {
+    for ($i = 1; $i -le 3; $i++) {
+        az postgres flexible-server firewall-rule delete -g $g -s $s -n $regla --yes -o none 2>$null
+        try { if (-not (Test-ReglaAbierta)) { return $true } } catch { }
+        Start-Sleep -Seconds (10 * $i)
+    }
+    return $false
+}
+
+# Bloqueo con PID y fecha. Un bloqueo huérfano (proceso inexistente o > 2 h) se retira con aviso.
+if (Test-Path $bloqueo) {
+    $info = Get-Content (Join-Path $bloqueo 'pid.txt') -ErrorAction SilentlyContinue
+    $pidPrevio = if ($info) { [int]($info -split ' ')[0] } else { 0 }
+    $vivo = $pidPrevio -and (Get-Process -Id $pidPrevio -ErrorAction SilentlyContinue)
+    if ($vivo -and ((Get-Date) - (Get-Item $bloqueo).CreationTime).TotalHours -lt 2) {
+        Write-Registro -Nivel ERROR -Evento 'respaldo.bloqueado' -Mensaje "Hay otro respaldo en curso (PID $pidPrevio)." -Dir $Dir; exit 1
+    }
+    Write-Registro -Nivel WARN -Evento 'respaldo.bloqueo_huerfano' -Mensaje 'Se retira un bloqueo de una ejecución interrumpida.' -Dir $Dir
+    Remove-Item $bloqueo -Recurse -Force
+}
 New-Item -ItemType Directory -Path $bloqueo | Out-Null
+"$PID $(Get-Date -Format o)" | Set-Content (Join-Path $bloqueo 'pid.txt')
 
 function Invoke-Psql([string]$sql, [string]$opciones = '') {
     $env:PGOPTIONS = $opciones
@@ -40,21 +71,24 @@ function Invoke-Psql([string]$sql, [string]$opciones = '') {
     return @($r | Where-Object { $_ -ne '' })
 }
 function Get-Recuentos([string[]]$tablasRls, [string[]]$tablasPlataforma, [string[]]$negocios) {
+    # Una sola consulta por contexto (plataforma y cada negocio) en lugar de una conexión por tabla.
+    function Consulta([string[]]$tablas) { ($tablas | ForEach-Object { "select '$_', count(*) from public.""$_""" }) -join ' union all ' }
     $filas = [ordered]@{}
-    foreach ($t in $tablasPlataforma) { $filas[$t] = [long]@(Invoke-Psql "select count(*) from public.""$t""")[0] }
-    foreach ($t in $tablasRls) {
-        $total = 0L
-        foreach ($id in $negocios) { $total += [long]@(Invoke-Psql "select count(*) from public.""$t""" "-c app.negocio_id=$id")[0] }
-        $filas[$t] = $total
+    foreach ($fila in (Invoke-Psql (Consulta $tablasPlataforma))) { $t, $n = $fila -split "`t"; $filas[$t] = [long]$n }
+    foreach ($t in $tablasRls) { $filas[$t] = 0L }
+    foreach ($id in $negocios) {
+        foreach ($fila in (Invoke-Psql (Consulta $tablasRls) "-c app.negocio_id=$id")) { $t, $n = $fila -split "`t"; $filas[$t] += [long]$n }
     }
     return $filas
 }
 
-$exito = $false
+$exito = $false; $reglaCreada = $false; $codigo = 1
 try {
     Assert-SesionAzure
+    if (Test-ReglaAbierta) { Write-Registro -Nivel WARN -Evento 'respaldo.cortafuegos' -Mensaje "La regla «$regla» seguía abierta (ejecución anterior interrumpida); se reutiliza y se retirará al terminar." -Dir $Dir }
     $ip = (Invoke-RestMethod -Uri 'https://api.ipify.org' -TimeoutSec 20).Trim()
     if ($ip -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { throw 'No se pudo obtener la IP pública.' }
+    $reglaCreada = $true
     az postgres flexible-server firewall-rule create -g $g -s $s -n $regla --start-ip-address $ip --end-ip-address $ip -o none
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear la regla temporal del cortafuegos.' }
     Write-Registro -Nivel INFO -Evento 'respaldo.cortafuegos' -Mensaje "Regla temporal «$regla» abierta para la IP pública actual." -Dir $Dir
@@ -65,9 +99,12 @@ try {
     $env:PGCONNECT_TIMEOUT = '20'
     $env:PGPASSWORD = (Get-Content -LiteralPath $ArchivoClave -TotalCount 1).Trim()
 
-    $tablasRls = @(Invoke-Psql "select c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and c.relrowsecurity order by 1")
-    $tablasPlataforma = @(Invoke-Psql "select c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and not c.relrowsecurity order by 1")
+    $sqlTablas = "select c.relname from pg_class c where c.relnamespace='public'::regnamespace and c.relkind in ('r','p') and c.relrowsecurity = {0} order by 1"
+    $tablasRls = @(Invoke-Psql ($sqlTablas -f 'true'))
+    $tablasPlataforma = @(Invoke-Psql ($sqlTablas -f 'false'))
+    foreach ($t in $tablasRls + $tablasPlataforma) { if ($t -notmatch '^[a-z0-9_]+$') { throw "Nombre de tabla inesperado: $t" } }
     $negocios = @(Invoke-Psql 'select id from negocio order by id')
+    foreach ($id in $negocios) { if ($id -notmatch '^\d+$') { throw 'Identificador de negocio inesperado.' } }
     $flyway = @(Invoke-Psql 'select max(version::int) from flyway_schema_history where version is not null and success')[0]
 
     $antes = Get-Recuentos $tablasRls $tablasPlataforma $negocios
@@ -95,7 +132,7 @@ try {
     }
     $manifiesto = [ordered]@{
         fecha_lima = Get-HoraLima; base = $Config.Base; servidor = $s; flyway = [int]$flyway
-        negocios = $negocios.Count; tablas = $antes.Count; filas = ($antes.Values | Measure-Object -Sum).Sum
+        negocios = $negocios.Count; tablas = $antes.Count; filas = [long]($antes.Values | Measure-Object -Sum).Sum
         tablas_rls = $tablasRls.Count; archivos = $archivos; segundos = [math]::Round($reloj.Elapsed.TotalSeconds, 1)
     }
     $manifiesto | ConvertTo-Json -Depth 4 | Set-Content "$destino\manifiesto.json" -Encoding utf8
@@ -103,28 +140,29 @@ try {
     Write-Registro -Nivel INFO -Evento 'respaldo.ok' -Mensaje ("Respaldo $sello válido: {0} tablas, {1} filas, {2} negocios, Flyway {3}, {4} s." -f $manifiesto.tablas, $manifiesto.filas, $manifiesto.negocios, $flyway, $manifiesto.segundos) -Datos @{ carpeta = $sello } -Dir $Dir
 } catch {
     Write-Registro -Nivel ERROR -Evento 'respaldo.fallo' -Mensaje $_.Exception.Message -Dir $Dir
-    if (Test-Path $destino) { Rename-Item $destino "$destino-FALLIDO" -ErrorAction SilentlyContinue }
+    if (Test-Path $destino) { Rename-Item $destino "$sello-FALLIDO" -ErrorAction SilentlyContinue }
 } finally {
     Remove-Item Env:PGPASSWORD, Env:PGOPTIONS -ErrorAction SilentlyContinue
-    az postgres flexible-server firewall-rule delete -g $g -s $s -n $regla --yes -o none 2>$null
-    $queda = az postgres flexible-server firewall-rule list -g $g -s $s --query "[?name=='$regla'].name" -o tsv 2>$null
-    if ($queda) {
-        Write-Registro -Nivel ERROR -Evento 'respaldo.cortafuegos' -Mensaje "¡La regla temporal «$regla» sigue abierta! Retírela a mano." -Dir $Dir
-    } else {
-        Write-Registro -Nivel INFO -Evento 'respaldo.cortafuegos' -Mensaje "Regla temporal «$regla» retirada." -Dir $Dir
+    if ($reglaCreada) {
+        if (Close-Regla) {
+            Write-Registro -Nivel INFO -Evento 'respaldo.cortafuegos' -Mensaje "Regla temporal «$regla» retirada (comprobado)." -Dir $Dir
+        } else {
+            $exito = $false
+            Write-Registro -Nivel ERROR -Evento 'respaldo.cortafuegos' -Mensaje "No se pudo comprobar la retirada de la regla «$regla»: retírela a mano." -Dir $Dir
+        }
     }
-    Remove-Item $bloqueo -Force -ErrorAction SilentlyContinue
+    Remove-Item $bloqueo -Recurse -Force -ErrorAction SilentlyContinue
 }
 if (-not $exito) { exit 1 }
 
-# Retención: solo carpetas con el patrón de sello, más antiguas que N semanas.
-$limite = (Get-Date).AddDays(-7 * $RetencionSemanas)
-Get-ChildItem (Join-Path $Dir 'respaldos') -Directory |
-    Where-Object { $_.Name -match '^\d{8}-\d{6}(-FALLIDO)?$' -and $_.LastWriteTime -lt $limite } |
-    ForEach-Object { Remove-Item $_.FullName -Recurse -Force; Write-Registro -Nivel INFO -Evento 'retencion' -Mensaje "Respaldo antiguo eliminado: $($_.Name)" -Dir $Dir }
-
 if (-not $SinVerificar) {
     & (Join-Path $PSScriptRoot 'verificar-respaldo.ps1') -Dir $Dir -Carpeta $destino
-    exit $LASTEXITCODE
+    if ($LASTEXITCODE -ne 0) { Write-Registro -Nivel WARN -Evento 'retencion' -Mensaje 'Retención omitida: la verificación no fue correcta.' -Dir $Dir; exit 1 }
 }
+
+# Retención (solo tras una copia verificada): carpetas con el patrón de sello, más antiguas que N semanas.
+$limite = (Get-Date).AddDays(-7 * $RetencionSemanas)
+Get-ChildItem (Join-Path $Dir 'respaldos') -Directory |
+    Where-Object { $_.Name -match '^\d{8}-\d{6}(-FALLIDO)?$' -and -not $_.LinkType -and $_.LastWriteTime -lt $limite } |
+    ForEach-Object { Remove-Item $_.FullName -Recurse -Force; Write-Registro -Nivel INFO -Evento 'retencion' -Mensaje "Respaldo antiguo eliminado: $($_.Name)" -Dir $Dir }
 exit 0

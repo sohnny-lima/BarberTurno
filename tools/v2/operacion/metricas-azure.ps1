@@ -52,12 +52,16 @@ try {
 $peticiones = (Get-Serie $app 'Requests' 'total' | Measure-Object -Sum).Sum
 $e5xx = (Get-Serie $app 'Http5xx' 'total' | Measure-Object -Sum).Sum
 $e4xx = (Get-Serie $app 'Http4xx' 'total' | Measure-Object -Sum).Sum
-# Tiempo medio ponderado por peticiones de cada hora (HttpResponseTime.Average es por hora).
-$tReq = @($app.value | Where-Object { $_.name.value -eq 'Requests' })[0].timeseries[0].data
-$tRes = @($app.value | Where-Object { $_.name.value -eq 'HttpResponseTime' })[0].timeseries[0].data
+# Tiempo medio ponderado por las peticiones de cada hora, emparejando las series por marca de tiempo.
+function Get-Puntos($json, [string]$nombre) {
+    $m = @($json.value | Where-Object { $_.name.value -eq $nombre })
+    if (-not $m -or -not $m[0].timeseries) { return @() }
+    return @($m[0].timeseries[0].data)
+}
+$porHora = @{}; foreach ($p in (Get-Puntos $app 'HttpResponseTime')) { $porHora[[string]$p.timeStamp] = $p.average }
 $suma = 0.0; $n = 0.0; $peorHora = 0.0
-for ($i = 0; $i -lt $tReq.Count; $i++) {
-    $c = [double]($tReq[$i].total ?? 0); $a = $tRes[$i].average
+foreach ($p in (Get-Puntos $app 'Requests')) {
+    $c = [double]($p.total ?? 0); $a = $porHora[[string]$p.timeStamp]
     if ($c -gt 0 -and $null -ne $a) { $suma += $a * $c; $n += $c; if ($a -gt $peorHora) { $peorHora = $a } }
 }
 $resultado = [ordered]@{

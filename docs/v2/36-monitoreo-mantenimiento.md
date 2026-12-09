@@ -39,7 +39,7 @@ Alineadas con el sistema: una SPA + API en un plan B1 (1 núcleo, 1,75 GB) y Pos
 | Métrica | Fuente | Aviso (`WARN`) | Crítico (`ERROR`) | Referencia 30 días |
 |---|---|---|---|---|
 | Disponibilidad de `/actuator/health` | UptimeRobot, `vigilar-salud.ps1` | 1 comprobación sin UP | 2 seguidas (caída confirmada) | — |
-| Latencia de `/actuator/health` | `vigilar-salud.ps1` | > 3 000 ms | Sin respuesta en 20 s | ~0,8 s |
+| Latencia de `/actuator/health` | `vigilar-salud.ps1` | > 3 000 ms, o una comprobación sin respuesta en 20 s (3 intentos) | Segunda comprobación seguida sin UP | ~0,8 s |
 | Tasa de 5xx | Azure Monitor `Http5xx/Requests` | ≥ 1 % | ≥ 5 % | 0,45 % (106 de 23 794) |
 | Tiempo medio de respuesta ponderado | `HttpResponseTime` | ≥ 1,5 s | ≥ 3 s | 1,54 s (por los días de despliegue) |
 | Peor hora (media horaria) | `HttpResponseTime` | ≥ 5 s | ≥ 15 s | 210 s (arranque en un despliegue) |
@@ -81,10 +81,10 @@ Ajustes: `StartWhenAvailable` (si el equipo estaba apagado, se ejecuta al volver
 | Copia | Cómo | Frecuencia y retención | Verificación |
 |---|---|---|---|
 | **Automática de Azure** (principal) | PostgreSQL Flexible, copias completas + WAL con restauración a un instante (PITR) | Continua, 7 días (ampliable a 35 sin coste) | Restauración PITR a un servidor nuevo: procedimiento en `p-03` §12.6 (no ensayado en Azure; crea un recurso) |
-| **Lógica programada** (segunda ubicación) | `respaldo-produccion.ps1`: regla temporal del cortafuegos para la IP actual → recuentos → `pg_dump -Fc` del esquema, de los datos de plataforma y de cada barbería (RLS forzada: `app.negocio_id`) → recuentos otra vez (deben coincidir) → manifiesto con SHA-256 → retirada de la regla (siempre) | Semanal (domingo 03:00) y bajo demanda; retención 8 semanas | `verificar-respaldo.ps1` al terminar: SHA-256, restauración a SQL con recuento exacto por tabla y, si hay credencial administrativa local, restauración completa en una base temporal |
+| **Lógica programada** (segunda ubicación) | `respaldo-produccion.ps1`: regla temporal del cortafuegos para la IP actual → recuentos → `pg_dump -Fc` del esquema, de los datos de plataforma y de cada barbería (RLS forzada: `app.negocio_id`) → recuentos otra vez (deben coincidir) → manifiesto con SHA-256 → retirada comprobada de la regla (en `finally`, con reintentos; si no se puede comprobar, `ERROR`) | Semanal (domingo 03:00) y bajo demanda; retención 8 semanas | `verificar-respaldo.ps1` al terminar: SHA-256, restauración a SQL con recuento exacto por tabla y, si hay credencial administrativa local, restauración completa en una base temporal |
 | Exportación por barbería | Función de plataforma SAAS-P3 (JSON por negocio, restauración aislada) | Bajo demanda | Pruebas `docs/v2/pruebas/v2-saas` |
 
-Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP pública del equipo y dura lo que el volcado (~3 min); conexión TLS `verify-full` con la raíz de Azure; contraseña del rol leída de `.local/` (fuera de Git) solo en el entorno del proceso; bloqueo contra ejecuciones simultáneas; un fallo renombra la carpeta a `-FALLIDO` y no ejecuta la retención.
+Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP pública del equipo y dura lo que el volcado (~3 min); si el proceso se corta de golpe (apagado, límite del Programador), la regla queda abierta hasta la siguiente ejecución, que la detecta y avisa con `WARN`, y el bloqueo huérfano se retira con aviso (PID inexistente o más de 2 h); conexión TLS `verify-full` con la raíz de Azure; contraseña del rol leída de `.local/` (fuera de Git) solo en el entorno del proceso; bloqueo contra ejecuciones simultáneas; un fallo renombra la carpeta a `-FALLIDO` y la retención solo se ejecuta tras una verificación correcta. Consistencia: cada `pg_dump` es una transacción; la comparación de recuentos detecta altas y bajas durante la copia, no modificaciones, por eso se ejecuta de madrugada (la copia consistente a un instante la da el PITR). Todas las tablas con RLS tienen `negocio_id NOT NULL` y sus políticas de lectura filtran solo por negocio, por lo que la suma de las copias por negocio cubre todas sus filas.
 
 ### 5.4 Scripts de mantenimiento
 | Script | Función |
@@ -95,6 +95,7 @@ Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP públi
 | `tools/v2/operacion/respaldo-produccion.ps1` | Copia lógica de producción, retención de 8 semanas |
 | `tools/v2/operacion/verificar-respaldo.ps1` | Verificación de restauración (SQL y base temporal) |
 | `tools/v2/operacion/instalar-tareas.ps1` | Instala, muestra o retira las tareas programadas |
+| `tools/v2/operacion/panel-monitoreo.ps1` | Panel HTML local: salud, métricas diarias de 30 días, tareas, respaldos y eventos |
 | `tools/respaldo.sh`, `tools/restaurar.sh`, `tools/verificar-respaldo.sh` | Respaldo y restauración de la V1 (T-36; 33/33 pruebas) para un servidor Linux con cron (`docs/pruebas/recuperacion.md`) |
 | `tools/v2/limpiar-demo.sql`, `tools/v2/revertir-v123.sql` | Limpieza de datos de demostración y reversión de la migración V123 |
 
@@ -102,7 +103,7 @@ Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP públi
 1. **Revisión diaria (5 min):** `instalar-tareas.ps1 -Mostrar` (resultado 0 en las tres tareas); últimas líneas `WARN`/`ERROR` del registro: `Get-Content D:\Operaciones\BarberIA\registros\operacion-AAAA-MM.jsonl | ConvertFrom-Json | ? 'log.level' -ne 'INFO'`; correo de UptimeRobot.
 2. **Ante una caída confirmada:** comprobar `/actuator/health` y el estado del recurso (`az webapp show … --query state`); revisar los registros (`az webapp log tail -g rg-barberturno-prod -n barberturno-web-202610`); reiniciar la app (`az webapp restart`) si el arranque quedó colgado; si sigue fallando tras un despliegue, aplicar la reversión del despliegue (`docs/v2/35` §5). Anotar inicio, fin y causa.
 3. **Ante un umbral crítico de métricas:** identificar la hora en `metricas/metricas-*.json` y en Azure Monitor; si coincide con un despliegue, registrarlo como mantenimiento; si no, revisar los registros de esa hora.
-4. **Restauración:** (a) error lógico reciente → PITR a un servidor nuevo (`p-03` §12.6), comparar recuentos y cambiar `BT_DB_URL`; (b) pérdida del servidor o de la región → crear base vacía con las extensiones (`btree_gist`), `pg_restore` del `esquema.dump`, de `plataforma.dump` y de cada `negocio-N.dump` (`--data-only --disable-triggers`), y comparar con `recuentos.tsv`.
+4. **Restauración:** (a) error lógico reciente → PITR a un servidor nuevo (`p-03` §12.6), comparar recuentos y cambiar `BT_DB_URL`; (b) pérdida del servidor o de la región → crear una base vacía con `azure.extensions = BTREE_GIST` y, con el rol propietario (sin superusuario): `pg_restore --section=pre-data --no-owner --no-privileges esquema.dump` (tablas); `pg_restore --data-only plataforma.dump`; para cada negocio, `PGOPTIONS="-c app.negocio_id=N" pg_restore --data-only negocio-N.dump` (la política RLS admite las filas de ese negocio); y `pg_restore --section=post-data --no-owner --no-privileges esquema.dump` (índices, restricciones y claves foráneas, que se validan al crearse). Comparar con `recuentos.tsv`. `verificar-respaldo.ps1` sigue este mismo orden en local.
 5. **Mensual:** calcular la disponibilidad del mes (§1), revisar `metricas/resumen.csv`, confirmar que hay 4 copias semanales verificadas y ensayar una restauración completa.
 6. **Despliegue:** respaldo previo, ventana anunciada, verificación posterior y vuelta atrás (procedimiento de `docs/v2/35` y `docs/despliegue.md`).
 
@@ -111,6 +112,7 @@ Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP públi
 - La restauración completa en base local requiere la credencial administrativa del PostgreSQL local (`.local/pgpass.conf`); el 08/12/2026 no era válida y la verificación quedó en el nivel de SQL (recuento exacto por tabla).
 - La restauración PITR en Azure no se ha ensayado (crea un servidor temporal).
 - RNF-02 (99 % mensual) sigue **en observación**; no se declara cumplido sin un mes completo de datos.
+- **Observación de seguridad pendiente del responsable (08/12/2026):** el cortafuegos de PostgreSQL conserva una regla permanente `ClientIPAddress_2026-10-19_0-1-6` para la IP pública del equipo del responsable, creada desde el portal en octubre. El respaldo ya no la necesita (usa la regla temporal `respaldo-programado`). Se recomienda retirarla (`az postgres flexible-server firewall-rule delete -g rg-barberturno-prod -s pg-barberturno-202610 -n ClientIPAddress_2026-10-19_0-1-6`) y abrir reglas temporales solo cuando haga falta un acceso manual.
 
 ## 8. Decisiones
 - **V2-DA-174 (08/12/2026):** operación programada sin coste con scripts PowerShell versionados (`tools/v2/operacion/`) y el Programador de tareas de Windows: salud cada 15 min, métricas diarias de Azure Monitor con umbrales y respaldo lógico semanal verificado, como segunda ubicación de las copias automáticas de Azure. Motivo: el criterio de mantenimiento exige automatización y copias programadas verificables, y el alojamiento (App Service B1) no ofrece cron propio para `pg_dump`. Alternativas descartadas: Application Insights/Log Analytics (coste por ingesta) y una VM o contenedor con cron (coste y mantenimiento).

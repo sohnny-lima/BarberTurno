@@ -2,8 +2,9 @@
 #  (1) siempre: restauración a SQL con pg_restore (decodifica el esquema y cuenta las filas de cada
 #      tabla frente a recuentos.tsv), sin necesidad de base de datos;
 #  (2) si hay credencial administrativa local (PGPASSFILE): restauración completa en una base NUEVA del
-#      PostgreSQL 18 local (puerto 5433), comparación tabla por tabla y eliminación de la base temporal
-#      (si falla, se conserva para diagnóstico).
+#      PostgreSQL 18 local (puerto 5433) en el mismo orden que el procedimiento de producción (pre-data,
+#      datos de plataforma y de cada negocio, post-data), comparación tabla por tabla y eliminación de la
+#      base temporal (si falla, se conserva para diagnóstico).
 # Uso: pwsh -File tools/v2/operacion/verificar-respaldo.ps1 [-Carpeta <respaldo>] [-Dir D:\Operaciones\BarberIA]
 param([string]$Dir, [string]$Carpeta, [int]$Puerto = 5433, [string]$Usuario = 'postgres', [string]$ArchivoPgpass)
 $ErrorActionPreference = 'Stop'
@@ -12,11 +13,13 @@ $Dir = Get-DirOperacion $Dir
 $bin = $Config.BinPg
 if (-not $ArchivoPgpass) { $ArchivoPgpass = Join-Path $Config.Repositorio '.local\pgpass.conf' }
 if (-not $Carpeta) {
-    $Carpeta = (Get-ChildItem (Join-Path $Dir 'respaldos') -Directory | Where-Object Name -match '^\d{8}-\d{6}$' |
-        Sort-Object Name -Descending | Select-Object -First 1).FullName
+    $ultima = Get-ChildItem (Join-Path $Dir 'respaldos') -Directory | Where-Object Name -match '^\d{8}-\d{6}$' |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($ultima) { $Carpeta = $ultima.FullName }
 }
 if (-not $Carpeta -or -not (Test-Path "$Carpeta\manifiesto.json")) { throw 'No hay un respaldo válido que verificar.' }
 $nombre = Split-Path $Carpeta -Leaf
+if ($nombre -notmatch '^\d{8}-\d{6}$') { throw "Carpeta de respaldo con nombre inesperado: $nombre" }
 $base = 'barberia_verificacion_' + ($nombre -replace '-', '_')
 $reloj = [Diagnostics.Stopwatch]::StartNew()
 
@@ -46,7 +49,11 @@ try {
         if ((Get-FileHash "$Carpeta\$($a.archivo)" -Algorithm SHA256).Hash -ne $a.sha256) { throw "SHA-256 distinto en $($a.archivo)." }
     }
     $esperados = [ordered]@{}
-    foreach ($linea in Get-Content "$Carpeta\recuentos.tsv") { $t, $n = $linea -split "`t"; $esperados[$t] = [long]$n }
+    foreach ($linea in Get-Content "$Carpeta\recuentos.tsv") {
+        $t, $n = $linea -split "`t"
+        if ($t -notmatch '^[a-z0-9_]+$' -or $n -notmatch '^\d+$') { throw "Línea inesperada en recuentos.tsv: $linea" }
+        $esperados[$t] = [long]$n
+    }
     $datos = @('plataforma.dump') + @(Get-ChildItem $Carpeta -Filter 'negocio-*.dump' | Sort-Object Name | ForEach-Object Name)
 
     # 2) Restauración a SQL: el esquema se decodifica y se cuentan las filas de cada tabla.
@@ -78,12 +85,18 @@ try {
     } else {
         if (@(Invoke-Local 'postgres' "select count(*) from pg_database where datname='$base'")[0] -ne '0') { throw "La base $base ya existe; no se sobrescribe." }
         Invoke-Local 'postgres' "create database $base" | Out-Null
-        & "$bin\pg_restore.exe" -w -d $base --no-owner --no-privileges --exit-on-error "$Carpeta\esquema.dump"
-        if ($LASTEXITCODE -ne 0) { throw 'La restauración del esquema falló.' }
+        # Orden válido sin superusuario (doc 36 §6): tablas, datos y al final índices, restricciones y
+        # claves foráneas, que se validan al crearse.
+        & "$bin\pg_restore.exe" -w -d $base --section=pre-data --no-owner --no-privileges --exit-on-error "$Carpeta\esquema.dump"
+        if ($LASTEXITCODE -ne 0) { throw 'La restauración del esquema (pre-data) falló.' }
         foreach ($f in $datos) {
-            & "$bin\pg_restore.exe" -w -d $base --data-only --disable-triggers --no-owner --exit-on-error "$Carpeta\$f"
+            $env:PGOPTIONS = if ($f -match '^negocio-(\d+)\.dump$') { "-c app.negocio_id=$($Matches[1])" } else { '' }
+            & "$bin\pg_restore.exe" -w -d $base --data-only --no-owner --exit-on-error "$Carpeta\$f"
             if ($LASTEXITCODE -ne 0) { throw "La restauración de $f falló." }
         }
+        $env:PGOPTIONS = ''
+        & "$bin\pg_restore.exe" -w -d $base --section=post-data --no-owner --no-privileges --exit-on-error "$Carpeta\esquema.dump"
+        if ($LASTEXITCODE -ne 0) { throw 'La restauración del esquema (post-data: índices, restricciones y claves foráneas) falló.' }
         $dif = @($esperados.Keys | Where-Object { [long]@(Invoke-Local $base "select count(*) from public.""$_""")[0] -ne $esperados[$_] })
         if ($dif.Count -gt 0) { throw "Diferencias tras restaurar en base: $($dif -join ', ')" }
         Invoke-Local 'postgres' "drop database $base" | Out-Null

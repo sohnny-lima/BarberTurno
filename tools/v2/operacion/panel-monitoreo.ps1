@@ -17,14 +17,20 @@ $idApp = az webapp show -g $g -n $Config.App --query id -o tsv
 $idPg = az postgres flexible-server show -g $g -n $Config.Servidor --query id -o tsv
 $fin = [DateTimeOffset]::UtcNow; $ini = $fin.AddDays(-$Dias)
 $rango = @('--start-time', $ini.ToString('yyyy-MM-ddTHH:mm:ssZ'), '--end-time', $fin.ToString('yyyy-MM-ddTHH:mm:ssZ'), '--interval', 'P1D')
-$app = az monitor metrics list --resource $idApp --metrics Requests Http5xx HttpResponseTime MemoryWorkingSet @rango --aggregation Total Average Maximum -o json | ConvertFrom-Json
-$pg = az monitor metrics list --resource $idPg --metrics cpu_percent memory_percent storage_percent active_connections @rango --aggregation Average Maximum -o json | ConvertFrom-Json
+$app = az monitor metrics list --resource $idApp --metrics Requests Http5xx HttpResponseTime MemoryWorkingSet @rango --aggregation Total Average Maximum -o json
+if ($LASTEXITCODE -ne 0) { throw 'Azure Monitor no respondió (aplicación).' }
+$app = $app | ConvertFrom-Json
+$pg = az monitor metrics list --resource $idPg --metrics cpu_percent memory_percent storage_percent active_connections @rango --aggregation Average Maximum -o json
+if ($LASTEXITCODE -ne 0) { throw 'Azure Monitor no respondió (PostgreSQL).' }
+$pg = $pg | ConvertFrom-Json
 function Serie($json, $nombre, $agr) {
-    $m = $json.value | Where-Object { $_.name.value -eq $nombre }
-    return @($m.timeseries[0].data | ForEach-Object { [pscustomobject]@{ dia = ([DateTimeOffset]$_.timeStamp).ToString('dd/MM'); v = [double]($_.$agr ?? 0) } })
+    $m = @($json.value | Where-Object { $_.name.value -eq $nombre })
+    if (-not $m -or -not $m[0].timeseries) { return @() }
+    return @($m[0].timeseries[0].data | ForEach-Object { [pscustomobject]@{ dia = ([DateTimeOffset]$_.timeStamp).ToString('dd/MM'); v = [double]($_.$agr ?? 0) } })
 }
 function Grafico([string]$titulo, $serie, [string]$unidad, [double]$umbral = -1, [string]$color = '#15803d') {
-    $w = 560; $h = 170; $max = [math]::Max(1e-9, (($serie.v + @($umbral)) | Measure-Object -Maximum).Maximum)
+    $serie = @($serie)
+    $w = 560; $h = 170; $max = [math]::Max(1e-9, ((@($serie | ForEach-Object v) + @($umbral)) | Measure-Object -Maximum).Maximum)
     $bw = $w / [math]::Max(1, $serie.Count)
     $barras = for ($i = 0; $i -lt $serie.Count; $i++) {
         $bh = [math]::Round(($serie[$i].v / $max) * ($h - 30), 1); $x = [math]::Round($i * $bw + 1, 1)
@@ -33,7 +39,7 @@ function Grafico([string]$titulo, $serie, [string]$unidad, [double]$umbral = -1,
     }
     $linea = if ($umbral -ge 0) { $y = [math]::Round($h - 18 - ($umbral / $max) * ($h - 30), 1); "<line x1='0' x2='$w' y1='$y' y2='$y' stroke='#b91c1c' stroke-dasharray='5 4'/><text x='$($w - 120)' y='$($y - 3)' font-size='10' fill='#b91c1c'>umbral $umbral $unidad</text>" }
     $ultimo = if ($serie.Count) { [math]::Round($serie[-1].v, 2) } else { '—' }
-    $maxTxt = [math]::Round((($serie.v) | Measure-Object -Maximum).Maximum, 2)
+    $maxTxt = if ($serie.Count) { [math]::Round((@($serie | ForEach-Object v) | Measure-Object -Maximum).Maximum, 2) } else { '—' }
     return "<div class='card'><h3>$(Esc $titulo)</h3><p class='dato'>hoy: <b>$ultimo $unidad</b> · máx. $Dias d: $maxTxt $unidad</p><svg viewBox='0 0 $w $h' width='100%'>$($barras -join '')$linea</svg></div>"
 }
 
@@ -53,7 +59,7 @@ $html = @"
 main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 24px}.card{background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 1px 3px #0002}.card h3{margin:0 0 4px;font-size:15px;color:#14532d}.dato{margin:0 0 6px;font-size:12px;color:#444}
 .ancho{grid-column:span 3}.dos{grid-column:span 2}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid #e5e7eb;padding:4px 6px;text-align:left}.ok{color:#15803d;font-weight:700}.mal{color:#b91c1c;font-weight:700}.WARN{color:#b45309;font-weight:600}.ERROR{color:#b91c1c;font-weight:700}.grande{font-size:20px}</style></head><body>
 <header><h1>BarberIA · Panel de monitoreo de producción</h1><p>App Service $($Config.App) · PostgreSQL $($Config.Servidor) · generado $(Get-HoraLima) (Lima) · Azure Monitor, últimos $Dias días · tools/v2/operacion/panel-monitoreo.ps1</p></header><main>
-<div class='card'><h3>Salud actual (/actuator/health)</h3><p class='grande'>$salud_html</p><p class='dato'>$okSalud de $($salud.Count) comprobaciones UP este mes (cada 15 min)</p></div>
+<div class='card'><h3>Salud actual (/actuator/health)</h3><p class='grande'>$salud_html</p><p class='dato'>$okSalud de $($salud.Count) comprobaciones UP en los dos últimos registros mensuales (cada 15 min)</p></div>
 <div class='card dos'><h3>Tareas programadas (\BarberIA\)</h3><table><tr><th>Tarea</th><th>Última ejecución</th><th>Resultado</th><th>Próxima</th></tr>$(($tareas | ForEach-Object { "<tr><td>$($_.n)</td><td>$($_.u)</td><td class='$(if ($_.r -eq 0) {'ok'} else {'mal'})'>$($_.r)</td><td>$($_.p)</td></tr>" }) -join '')</table></div>
 $(Grafico 'Peticiones por día' (Serie $app 'Requests' 'total') 'pet.')
 $(Grafico 'Errores 5xx por día' (Serie $app 'Http5xx' 'total') 'err.' -1 '#b91c1c')

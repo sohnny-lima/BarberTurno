@@ -33,12 +33,14 @@ if (-not (Test-Path $csv)) { 'fecha_utc,fecha_lima,http,estado,ms,intentos' | Se
 
 # Estado entre ejecuciones para confirmar caídas y medir su duración.
 $archivoEstado = Join-Path $Dir 'salud\estado.json'
-$previo = if (Test-Path $archivoEstado) { Get-Content $archivoEstado -Raw | ConvertFrom-Json } else { [pscustomobject]@{ fallos = 0; desde = $null } }
+# «desde» se guarda en segundos Unix: ConvertFrom-Json convertiría una fecha ISO en [DateTime] dependiente de la cultura.
+$previo = [pscustomobject]@{ fallos = 0; desde = $null }
+if (Test-Path $archivoEstado) { try { $previo = Get-Content $archivoEstado -Raw | ConvertFrom-Json; [void][long]$previo.desde } catch { $previo = [pscustomobject]@{ fallos = 0; desde = $null } } }
 $datos = @{ http = $http; estado = $estado; ms = $ms; intentos = $intento }
 
 if ($http -eq 200 -and $estado -eq 'UP') {
     if ($previo.fallos -ge 2 -and $previo.desde) {
-        $min = [int]([DateTimeOffset]::UtcNow - [DateTimeOffset]::Parse($previo.desde)).TotalMinutes
+        $min = [int](([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$previo.desde) / 60)
         Write-Registro -Nivel INFO -Evento 'salud.recuperada' -Mensaje "Producción recuperada tras unos $min min sin servicio." -Datos ($datos + @{ minutos_caida = $min }) -Dir $Dir
     }
     if ($ms -gt $UmbralMs) {
@@ -51,7 +53,7 @@ if ($http -eq 200 -and $estado -eq 'UP') {
 }
 
 $fallos = [int]$previo.fallos + 1
-$desde = if ($previo.desde) { $previo.desde } else { [DateTimeOffset]::UtcNow.ToString('o') }
+$desde = if ($previo.desde) { [long]$previo.desde } else { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 [pscustomobject]@{ fallos = $fallos; desde = $desde } | ConvertTo-Json | Set-Content $archivoEstado -Encoding utf8
 if ($fallos -ge 2) {
     Write-Registro -Nivel ERROR -Evento 'salud.caida' -Mensaje "Caída confirmada ($fallos comprobaciones seguidas sin UP): HTTP $http, estado $estado." -Datos ($datos + @{ fallos = $fallos }) -Dir $Dir
