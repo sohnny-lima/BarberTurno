@@ -22,7 +22,9 @@ registros, salud, metricas y respaldos.
 function Get-DirOperacion {
     param([string]$Dir)
     if (-not $Dir) { $Dir = if ($env:BT_OPERACION_DIR) { $env:BT_OPERACION_DIR } else { 'D:\Operaciones\BarberIA' } }
-    $repo = $script:Config.Repositorio.TrimEnd('\') + '\'
+    # Rutas canónicas: un -Dir relativo o con «..» no debe colarse dentro del repositorio.
+    $Dir = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dir))
+    $repo = [IO.Path]::GetFullPath($script:Config.Repositorio).TrimEnd('\') + '\'
     if (($Dir.TrimEnd('\') + '\').StartsWith($repo, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'La carpeta de operación debe estar fuera del repositorio.'
     }

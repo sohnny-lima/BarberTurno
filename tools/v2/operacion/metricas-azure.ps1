@@ -40,6 +40,15 @@ function Get-Metricas([string]$recurso, [string[]]$metricas, [string]$agregados)
 try {
     Assert-SesionAzure
     $g = $Config.GrupoRecursos
+    # Reconciliación: si un respaldo se cortó de golpe (apagado, límite del Programador) y no hay
+    # ninguno en curso, se retira la regla temporal del cortafuegos que pudo quedar abierta.
+    $bloqueo = Join-Path $Dir 'respaldos\.respaldo.lock'
+    $residual = az postgres flexible-server firewall-rule list -g $g -s $Config.Servidor --query "[?name=='respaldo-programado'].name" -o tsv 2>$null
+    if ($LASTEXITCODE -eq 0 -and $residual -and -not (Test-Path $bloqueo)) {
+        az postgres flexible-server firewall-rule delete -g $g -s $Config.Servidor -n respaldo-programado --yes -o none 2>$null
+        $nivel = if ($LASTEXITCODE -eq 0) { 'WARN' } else { 'ERROR' }
+        Write-Registro -Nivel $nivel -Evento 'respaldo.cortafuegos' -Mensaje "Regla temporal «respaldo-programado» residual encontrada sin respaldo en curso; retirada: $($LASTEXITCODE -eq 0)." -Dir $Dir
+    }
     $idApp = az webapp show -g $g -n $Config.App --query id -o tsv
     $idPg = az postgres flexible-server show -g $g -n $Config.Servidor --query id -o tsv
     $app = Get-Metricas $idApp @('Requests', 'Http5xx', 'Http4xx', 'HttpResponseTime', 'MemoryWorkingSet', 'CpuTime') 'Total Average Maximum'

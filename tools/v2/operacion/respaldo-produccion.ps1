@@ -16,7 +16,7 @@
 #        [-RetencionSemanas 8] [-SinVerificar]
 param(
     [string]$Dir,
-    [int]$RetencionSemanas = 8,
+    [ValidateRange(1, 520)][int]$RetencionSemanas = 8,
     [switch]$SinVerificar,
     [string]$ArchivoClave,
     [string]$Certificado
@@ -155,14 +155,16 @@ try {
 }
 if (-not $exito) { exit 1 }
 
-if (-not $SinVerificar) {
-    & (Join-Path $PSScriptRoot 'verificar-respaldo.ps1') -Dir $Dir -Carpeta $destino
-    if ($LASTEXITCODE -ne 0) { Write-Registro -Nivel WARN -Evento 'retencion' -Mensaje 'Retención omitida: la verificación no fue correcta.' -Dir $Dir; exit 1 }
+if ($SinVerificar) {
+    Write-Registro -Nivel WARN -Evento 'retencion' -Mensaje 'Retención omitida: el respaldo no se verificó (-SinVerificar).' -Dir $Dir
+    exit 0
 }
+& (Join-Path $PSScriptRoot 'verificar-respaldo.ps1') -Dir $Dir -Carpeta $destino
+if ($LASTEXITCODE -ne 0) { Write-Registro -Nivel WARN -Evento 'retencion' -Mensaje 'Retención omitida: la verificación no fue correcta.' -Dir $Dir; exit 1 }
 
 # Retención (solo tras una copia verificada): carpetas con el patrón de sello, más antiguas que N semanas.
 $limite = (Get-Date).AddDays(-7 * $RetencionSemanas)
 Get-ChildItem (Join-Path $Dir 'respaldos') -Directory |
-    Where-Object { $_.Name -match '^\d{8}-\d{6}(-FALLIDO)?$' -and -not $_.LinkType -and $_.LastWriteTime -lt $limite } |
+    Where-Object { $_.Name -match '^\d{8}-\d{6}(-FALLIDO)?$' -and $_.FullName -ne $destino -and -not $_.LinkType -and $_.LastWriteTime -lt $limite } |
     ForEach-Object { Remove-Item $_.FullName -Recurse -Force; Write-Registro -Nivel INFO -Evento 'retencion' -Mensaje "Respaldo antiguo eliminado: $($_.Name)" -Dir $Dir }
 exit 0

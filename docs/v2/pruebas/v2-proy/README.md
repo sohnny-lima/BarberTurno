@@ -86,3 +86,13 @@ Revisión de solo lectura de Gemini sobre `a002be5`: 8 hallazgos. Validación de
 | 8 | Retención antes de verificar; textos del doc 36 | Válido | La retención solo corre tras una verificación correcta (y no sigue enlaces); textos alineados |
 
 Repetición tras las correcciones (20:50–20:55): `vigilar-salud.ps1` UP en 692 ms; `metricas-azure.ps1 -Horas 24` con evaluación `INFO`; `respaldo-produccion.ps1` → copia `20261208-205012` válida (29 tablas, 47 filas) y «Regla temporal «respaldo-programado» retirada (comprobado)»; `verificar-respaldo.ps1` → 29 tablas y 47 filas coinciden; `panel-monitoreo.ps1` generado. Durante la corrección, una edición automática dañó `verificar-respaldo.ps1` y la primera verificación de esa copia falló (la retención no se ejecutó, como debía); el script se reescribió y la verificación posterior fue correcta.
+
+
+Segunda revisión independiente (Copilot, solo lectura, sobre `e5014d1`): confirma corregidos los hallazgos 2 y 4 a 7 de Gemini y aporta 4 nuevos, todos válidos y corregidos:
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| C1 | Si el proceso se corta de golpe, la regla temporal del cortafuegos queda abierta hasta el siguiente respaldo (una semana) | `metricas-azure.ps1` (diario, 07:00) retira la regla `respaldo-programado` residual si no hay ningún respaldo en curso y lo registra con `WARN` |
+| C2 | `-SinVerificar` no omitía la retención y `-RetencionSemanas 0` podía borrar la copia recién creada | Retención validada (1–520 semanas), omitida con `-SinVerificar` y sin tocar nunca la copia recién creada |
+| C3 | La comprobación «fuera del repositorio» comparaba cadenas sin canonicalizar (`-Dir` relativo o con `..`) | Ruta canónica resuelta antes de comparar (probado: `.\x\..\y` dentro del repositorio se rechaza) |
+| C4 | Un `estado.json` incompleto (`{"desde":null}`) fallaba con StrictMode | Se validan ambos campos y el estado se reinicia (probado) |

@@ -35,7 +35,7 @@ if (-not (Test-Path $csv)) { 'fecha_utc,fecha_lima,http,estado,ms,intentos' | Se
 $archivoEstado = Join-Path $Dir 'salud\estado.json'
 # «desde» se guarda en segundos Unix: ConvertFrom-Json convertiría una fecha ISO en [DateTime] dependiente de la cultura.
 $previo = [pscustomobject]@{ fallos = 0; desde = $null }
-if (Test-Path $archivoEstado) { try { $previo = Get-Content $archivoEstado -Raw | ConvertFrom-Json; [void][long]$previo.desde } catch { $previo = [pscustomobject]@{ fallos = 0; desde = $null } } }
+if (Test-Path $archivoEstado) { try { $previo = Get-Content $archivoEstado -Raw | ConvertFrom-Json; [void][int]$previo.fallos; [void][long]$previo.desde; if ($null -eq $previo.fallos) { throw 'estado incompleto' } } catch { $previo = [pscustomobject]@{ fallos = 0; desde = $null } } }
 $datos = @{ http = $http; estado = $estado; ms = $ms; intentos = $intento }
 
 if ($http -eq 200 -and $estado -eq 'UP') {
