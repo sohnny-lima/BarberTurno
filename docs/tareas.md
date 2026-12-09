@@ -1,5 +1,12 @@
 # BarberTurno — Plan de tareas de implementación
 
+> V2-PROY · Encargo 200: **En curso** (09/12/2026), rama
+> `tarea/V2-PROY-disponibilidad` desde `b4f767e`. Conciliación mensual de
+> RNF-02, ventanas versionadas, simulación y consulta de noviembre en Azure
+> Monitor solo lectura. Sin instalar tareas, push ni merge (reservados al
+> coordinador). Plan: `docs/v2/36-monitoreo-mantenimiento.md` §§4, 6 y 7;
+> evidencia: `docs/v2/pruebas/v2-proy/README.md`.
+
 > V2-CIERRE · Encargo 196: **Hecha** (01/12/2026), en
 > `tarea/V2-CIERRE-correcciones`. C-1 (`ca3b394`) y C-2 (`b1dbcf3`) de
 > `docs/v2/35-cierre-primera-version.md` (V2-DA-172/173): invitaciones con
