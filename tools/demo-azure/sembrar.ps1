@@ -19,7 +19,7 @@ if ($Simular) {
     Write-Output 'SIMULAR: esperar Started y health UP con readinessState; detener el hijo; revisar secretos antes de guardar el registro y el marcador.'
     return
 }
-Assert-DemoNoEsProduccion $Az $Base $RolAplicacion
+Assert-DemoNoEsProduccion $Az $Base $RolMigraciones $RolAplicacion
 $Jar = (Resolve-Path -LiteralPath $Jar).Path
 $Secretos = Initialize-DirectorioSecretos $Secretos
 $marcador = Join-Path $Secretos 'siembra-completa.json'

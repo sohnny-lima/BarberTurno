@@ -18,7 +18,7 @@ if ($Simular) {
     Write-Output 'SIMULAR: verificar las dos raíces SHA-256; usar SCRAM; conceder SET temporal; retirarlo en finally y verificar ACL.'
     return
 }
-Assert-DemoNoEsProduccion $Az $Base $RolAplicacion
+Assert-DemoNoEsProduccion $Az $Base $RolMigraciones $RolAplicacion
 $Secretos = Initialize-DirectorioSecretos $Secretos
 [void](Get-RaicesAzureDemo $Secretos -Descargar)
 $entorno = Get-EntornoPgDemo $Secretos $Psql $ClaveAdmin

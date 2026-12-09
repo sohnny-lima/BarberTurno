@@ -20,6 +20,7 @@ if ($Simular) {
     $reglas = @($datos.reglas)
 } else {
     $app = Assert-AppDemo $Az $Suscripcion
+    Assert-DemoNoEsProduccion $Az
     # possibleOutboundIpAddresses (superconjunto): la app puede salir por cualquiera de ellas, no solo por las actuales.
     $ips = @(([string]$app.possibleOutboundIpAddresses).Split(',', [StringSplitOptions]::RemoveEmptyEntries) | ForEach-Object { $_.Trim() })
     $reglas = @((Invoke-AzDemo $Az @('postgres', 'flexible-server', 'firewall-rule', 'list',

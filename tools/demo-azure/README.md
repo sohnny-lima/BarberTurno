@@ -1,6 +1,6 @@
 # Demo v2 en Azure · Encargo 147
 
-> **Aviso (09/12/2026, V2-DA-177):** desde la consolidación V2-CONS (18/11/2026), la app de **producción** `barberturno-web-202610` usa la base `barberturno_v2_demo` y los roles `bt_v2_demo`/`bt_v2_demo_app`. Estos scripts ya no deben ejecutarse sobre esos nombres: la guarda `Assert-DemoNoEsProduccion` aborta `preparar-base`, `sembrar`, `configurar-app` y `retirar` si producción los usa o si no puede comprobarlo. La app `barberturno-v2-demo-202611` sigue detenida.
+> **Aviso (09/12/2026, V2-DA-177):** desde la consolidación V2-CONS (18/11/2026), la app de **producción** `barberturno-web-202610` usa la base `barberturno_v2_demo` y los roles `bt_v2_demo`/`bt_v2_demo_app`. Estos scripts ya no deben ejecutarse sobre esos nombres: la guarda `Assert-DemoNoEsProduccion` aborta `preparar-base`, `sembrar`, `configurar-app`, `cortafuegos` y `retirar` si producción usa esa base o alguno de esos roles o si no puede comprobarlo. La app `barberturno-v2-demo-202611` sigue detenida.
 
 Scripts para que **Claude, con la sesión del responsable**, prepare y retire la demo autorizada. La validación de Codex es local; estos scripts todavía no han sido ejecutados contra Azure. No publican el jar ni crean grupos, planes o aplicaciones. Usan los tres recursos demo ya creados y el PostgreSQL compartido; no cambian su SKU ni configuran servicios adicionales.
 

@@ -11,24 +11,32 @@ function Assert-DestinoDemo {
 
 function Assert-DemoNoEsProduccion {
     # Desde la consolidación V2-CONS (18/11/2026) la app de producción barberturno-web-202610 usa la base
-    # barberturno_v2_demo y los roles bt_v2_demo/bt_v2_demo_app. Preparar, sembrar, configurar o retirar la
-    # demo con esos nombres actuaría sobre PRODUCCIÓN (borrado de la base, datos ficticios, claves de roles).
-    # Se consulta la URL y el usuario de base configurados en producción y se aborta si coinciden; si la
-    # consulta falla o no devuelve datos, también se aborta (falla cerrada). No muestra ningún valor.
-    param([string]$Az, [string]$Base, [string]$RolAplicacion)
-    # Solo se piden los dos ajustes concretos (--query): nunca llegan claves a este proceso.
-    $leer = { param($nombre) @(([string](Invoke-AzDemo $Az @('webapp', 'config', 'appsettings', 'list',
-        '-g', 'rg-barberturno-prod', '-n', 'barberturno-web-202610',
-        '--query', "[?name=='$nombre'].value", '-o', 'tsv'))).Split("`n", [StringSplitOptions]::RemoveEmptyEntries) |
-        ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
-    $url = @(& $leer 'BT_DB_URL')
-    $usuario = @(& $leer 'BT_DB_USER')
-    if ($url.Count -ne 1 -or $usuario.Count -ne 1) {
-        throw 'No se pudo comprobar qué base usa producción; no se ejecuta ninguna acción de la demo.'
+    # barberturno_v2_demo y los roles bt_v2_demo/bt_v2_demo_app. Preparar, sembrar, configurar, abrir el
+    # cortafuegos o retirar la demo con esos nombres actuaría sobre PRODUCCIÓN. Se consultan la URL, el
+    # usuario de la aplicación y el de migraciones de producción y se aborta si alguno coincide con la demo.
+    # Falla cerrada: si az falla, devuelve otra cantidad de valores o la URL no tiene la forma esperada.
+    param([string]$Az, [string]$Base = 'barberturno_v2_demo', [string]$RolMigraciones = 'bt_v2_demo',
+        [string]$RolAplicacion = 'bt_v2_demo_app')
+    $cerrada = 'No se pudo comprobar qué base y roles usa producción; no se ejecuta ninguna acción de la demo.'
+    # Solo se piden ajustes concretos (--query): nunca llegan claves a este proceso.
+    $leer = {
+        param($nombre)
+        try {
+            $texto = [string](Invoke-AzDemo $Az @('webapp', 'config', 'appsettings', 'list',
+                '-g', 'rg-barberturno-prod', '-n', 'barberturno-web-202610',
+                '--query', "[?name=='$nombre'].value", '-o', 'tsv'))
+        } catch { throw $cerrada }
+        $valores = @($texto.Split("`n", [StringSplitOptions]::RemoveEmptyEntries) | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        if ($valores.Count -ne 1) { throw $cerrada }
+        return $valores[0]
     }
-    $baseProduccion = ($url[0] -replace '\?.*$', '') -replace '^.*/', ''
-    if ($baseProduccion -ceq $Base -or $usuario[0] -ceq $RolAplicacion) {
-        throw "Producción (barberturno-web-202610) usa la base y los roles de la demo desde V2-CONS; las herramientas de la demo no se ejecutan sobre ellos (V2-DA-177)."
+    $url = & $leer 'BT_DB_URL'
+    $usuarios = @((& $leer 'BT_DB_USER'), (& $leer 'BT_FLYWAY_USER'))
+    if ($url -notmatch '^jdbc:postgresql://[^/?#]+/([^/?#]+)(\?[^#]*)?$') { throw $cerrada }
+    $baseProduccion = $Matches[1]
+    $rolesDemo = @($RolMigraciones, $RolAplicacion)
+    if ($baseProduccion -ieq $Base -or @($usuarios | Where-Object { $rolesDemo -icontains $_ }).Count -gt 0) {
+        throw "Producción (barberturno-web-202610) usa la base o los roles de la demo desde V2-CONS; las herramientas de la demo no se ejecutan sobre ellos (V2-DA-177)."
     }
 }
 
