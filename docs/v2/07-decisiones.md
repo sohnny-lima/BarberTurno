@@ -618,3 +618,6 @@ Detalle en [`29-saas-comercial.md`](29-saas-comercial.md) §14. Resumen:
 - **150** marca provisional «Turnofino» en una configuración central;
 - **151** cambia el nombre visible, no los identificadores técnicos;
 - **152** piloto solo local con datos ficticios identificados.
+- **172–173** integridad de invitaciones y cupos en el cierre (doc 35);
+- **174** operación programada sin coste: salud cada 15 min, métricas diarias de Azure Monitor y respaldo lógico semanal verificado con el Programador de tareas (doc 36);
+- **175** registro del contenedor de App Service en el sistema de archivos para conservar los registros ECS (doc 36).
