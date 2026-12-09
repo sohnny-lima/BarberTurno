@@ -65,7 +65,11 @@ def main():
     ck('Restauración completa local acreditada',all(norm(t) in norm(capitulo) for t in ['20261208-205012','29 tablas y 47 filas','9,7 s','base temporal eliminada']))
     ck('Diciembre y tarea mensual',all(norm(t) in norm(capitulo) for t in ['01/01/2027','Día 1, 07:30','cuatro tareas']))
     ck('Guarda de producción y revisión independiente',all(norm(t) in norm(capitulo) for t in ['V2-DA-177','49 comprobaciones sin red','cinco hallazgos','falla cerrada']))
-    ck('Retirada de 44 reglas pendiente',all(norm(t) in norm(capitulo) for t in ['57 reglas','44 sobrantes','43 demo-v2-*','pendiente de ejecución por el responsable']))
+    ck('Cortafuegos depurado y salud conservada',all(norm(t) in norm(capitulo) for t in ['09:06','44 de 44','13 app-*','salud siguió en UP','0 sobrantes']))
+    ck('PITR Azure ensayado y evidencia textual',all(norm(t) in norm(capitulo) for t in ['7,3, 7,3 y 8,3 min','123|29|0','≈11 min','12,6 min','temporal borrado','V2-DA-178','siete hallazgos','sin captura nueva']))
+    ck('Clave de btadmin declarada con alcance temporal',all(norm(t) in norm(capitulo) for t in ['clave disponible de btadmin no era la vigente','aleatoria solo en el temporal','pendiente actualizar la clave registrada']))
+    ck('Sin PITR ni cortafuegos pendientes en todo el informe',not re.search(r'PITR[^.\n]{0,100}(no ensayado|pendiente|sin ensayar)|(?:falta|pendiente)[^.\n]{0,35}PITR|cortafuegos[^.\n]{0,100}(pendiente|preparad[ao])',todo,re.I))
+    ck('ZIP documentado en 1c987a0',norm('git archive de main en 1c987a0') in norm(todo))
     caps=[]
     for c in estructura['capturas']:
         pg=next(p['pagina'] for p in paginas if p['pagina']>=final and norm(c['archivo']) in norm(p['texto']))
@@ -108,10 +112,15 @@ def main():
     faltantes=[t for t in original if t.strip() and norm(t) not in norm(nuevo)]
     ck('Cuerpo histórico APF3 íntegro',not faltantes)
     ck('32 facsímiles APF2 conservados',len(estructura['paginasAPF2'])==32 and all(hashfile(LOCAL/'apf2-paginas'/f'p{n:02d}.png') in media for n in estructura['paginasAPF2']))
-    pngs=LOCAL/'paginas-199d'
+    fuentes_consecutivas=any(a.strip().startswith('Fuentes:') and b.strip().startswith('Fuentes:') for a,b in zip(parrafos,parrafos[1:]))
+    ck('Sin líneas Fuentes consecutivas duplicadas',not fuentes_consecutivas)
+    with ZipFile(OUT/'codigo/BarberIA-codigo-fuente.zip') as codigo_zip:
+        ck('ZIP original del commit aprobado',codigo_zip.comment.decode()=='1c987a0ded5c1f300ff7100bbc0251b0cc40a002' and hashfile(OUT/'codigo/BarberIA-codigo-fuente.zip')=='303d88a91571a2f00b019bdc400a4284e4b1dac27e5a581884f0963a772a4f3a')
+    pngs=LOCAL/'paginas-199e'
     ck('PNG de todo el capítulo final y anexos',all((pngs/f'p{n:02d}.png').exists() for n in range(final,len(paginas)+1)))
     ck('PNG de portada e índice',(pngs/'p01.png').exists() and (pngs/'p02.png').exists())
-    baseline=LOCAL/'baseline-199c.json'
+    # La línea base local se toma al comenzar esta continuación; el ZIP ya fue actualizado por el responsable.
+    baseline=LOCAL/'baseline-199e.json'
     if baseline.exists():ck('Código y ZIP personales intactos',all(hashfile(ROOT/f)==v['sha256'] and (ROOT/f).stat().st_size==v['bytes'] for f,v in json.loads(baseline.read_text(encoding='utf-8')).items()))
     resultado={'fecha':'09/12/2026','correctos':sum(c['correcto'] for c in checks),'total':len(checks),'paginas':len(paginas),'capituloFinal':final,'anexoA':anexo,'rangos':rangos,'capturas':caps,'checks':checks,'indice':toc,'erroresIndice':errores_toc,'parrafosAPF3Ausentes':faltantes}
     (LOCAL/'verificacion-199c.json').write_text(json.dumps(resultado,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

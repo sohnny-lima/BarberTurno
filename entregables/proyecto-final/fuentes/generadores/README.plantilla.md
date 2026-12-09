@@ -7,7 +7,7 @@ Se entregan únicamente el informe y el código; la evaluación oral queda a car
 
 - `BarberIA_Informe_Final.pdf`: informe listo para lectura.
 - `BarberIA_Informe_Final.docx`: versión editable del mismo informe.
-- `codigo/BarberIA-codigo-fuente.zip`: código fuente, sin cambios en esta corrección.
+- `codigo/BarberIA-codigo-fuente.zip`: código fuente de `main`, `git archive` de `1c987a0` (09/12/2026); incluye el ensayo PITR revisado por Gemini. ZIP conservado sin regenerar.
 - `SHA256SUMS.txt`, este `README.md` y `fuentes/`: integridad y regeneración.
 
 ## Estructura y evidencia

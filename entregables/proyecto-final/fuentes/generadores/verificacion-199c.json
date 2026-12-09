@@ -1,7 +1,7 @@
 {
   "fecha": "09/12/2026",
-  "correctos": 44,
-  "total": 44,
+  "correctos": 50,
+  "total": 50,
   "paginas": 124,
   "capituloFinal": 89,
   "anexoA": 123,
@@ -219,7 +219,23 @@
       "correcto": true
     },
     {
-      "control": "Retirada de 44 reglas pendiente",
+      "control": "Cortafuegos depurado y salud conservada",
+      "correcto": true
+    },
+    {
+      "control": "PITR Azure ensayado y evidencia textual",
+      "correcto": true
+    },
+    {
+      "control": "Clave de btadmin declarada con alcance temporal",
+      "correcto": true
+    },
+    {
+      "control": "Sin PITR ni cortafuegos pendientes en todo el informe",
+      "correcto": true
+    },
+    {
+      "control": "ZIP documentado en 1c987a0",
       "correcto": true
     },
     {
@@ -316,6 +332,14 @@
     },
     {
       "control": "32 facsímiles APF2 conservados",
+      "correcto": true
+    },
+    {
+      "control": "Sin líneas Fuentes consecutivas duplicadas",
+      "correcto": true
+    },
+    {
+      "control": "ZIP original del commit aprobado",
       "correcto": true
     },
     {

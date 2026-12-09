@@ -1,7 +1,7 @@
 # Generadores del informe final corregido
 
 Versión del 09/12/2026; sustituye a la del 08/12. Esta es la tubería real
-199b/199c del DOCX/PDF corregido y ampliado en la continuación 199d, continuada desde los archivos entregados.
+199b/199c del DOCX/PDF corregido y ampliado en las continuaciones 199d/199e, continuada desde los archivos entregados.
 Conserva la Parte I histórica; el Anexo A contiene la matriz y sus páginas reales.
 
 ## Entorno y entradas
@@ -44,14 +44,14 @@ dependencias ni una copia del generador histórico APF3.
 5. `python comprobar-199c.py --registrar-rangos`: extrae todas las páginas y calcula
    inicio/fin de los cinco subtítulos, incluidas las figuras, en `rangos-199c.json`.
 6. Repetir los pasos 3 y 4 para insertar esos rangos en el Anexo A.
-7. `node pdf-control-199c.cjs <PDF absoluto> <local/paginas-199d absoluto> 1.6`:
+7. `node pdf-control-199c.cjs <PDF absoluto> <local/paginas-199e absoluto> 1.6`:
    extrae texto de todas las páginas y las renderiza a PNG. Admite un quinto argumento,
    por ejemplo `1-4,90-123`, para limitar los PNG; siempre extrae todo el texto.
    Usa solo un servidor efímero en 127.0.0.1 y lo cierra junto con Chromium en finally.
 8. Revisar portada, índice y todo el capítulo final, el Anexo A y la página de fuentes.
    `node contactos.cjs <directorio PNG>` ayuda a revisar las hojas de control.
 9. `python comprobar-199c.py`: comprueba texto, índice completo, rangos, APF3 histórico,
-   facsímiles, bytes originales y proporciones sin recortes de las 16 figuras.
+   facsímiles, bytes originales y proporciones sin recortes de las 17 figuras; cortafuegos depurado, PITR ensayado y ZIP de 1c987a0.
 10. `python sincronizar-fuentes-199c.py`: copia solo fuentes/datos pequeños a la entrega.
     Retira los ocho archivos excluidos por la decisión del responsable y no toca sus ZIP.
 11. `node revisar-secretos.cjs`: revisión heurística del PDF, DOCX/metadatos,
