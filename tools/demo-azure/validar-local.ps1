@@ -90,4 +90,22 @@ $linea = '""' + $cmdLocal + '" /d /c echo "prueba (local)" "@archivo""'
 $salidaCmd = Invoke-ProcesoDemo $env:ComSpec @() -LineaCmd $linea
 Assert-Caso ($salidaCmd.Trim() -ceq '"prueba (local)" "@archivo"') 'cmd conserva comillas, paréntesis y @archivo'
 Assert-Rechazo { Invoke-AzDemo 'Z:\no-existe\az.cmd' @('argumento|inseguro') } 'Rechaza metacaracteres antes de lanzar cmd'
+# Guarda de producción (V2-DA-177) con un Invoke-AzDemo sintético: sin red ni az.cmd real.
+$script:ajustesSinteticos = @{}
+function Invoke-AzDemo { param([string]$Az, [string[]]$Argumentos)
+    $consulta = [string]$Argumentos[[array]::IndexOf($Argumentos, '--query') + 1]
+    foreach ($n in $script:ajustesSinteticos.Keys) { if ($consulta -ceq "[?name=='$n'].value") { return $script:ajustesSinteticos[$n] + "`n" } }
+    return '' }
+function Get-MotivoGuarda {
+    try { Assert-DemoNoEsProduccion 'Z:\no-existe\az.cmd' 'barberturno_v2_demo' 'bt_v2_demo_app'; return 'permitida' }
+    catch { return $_.Exception.Message }
+}
+$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/barberturno_v2_demo?sslmode=verify-full'; BT_DB_USER = 'otro_rol' }
+Assert-Caso ((Get-MotivoGuarda) -match 'V2-DA-177') 'Rechaza la demo si producción usa su base'
+$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/otra_base'; BT_DB_USER = 'bt_v2_demo_app' }
+Assert-Caso ((Get-MotivoGuarda) -match 'V2-DA-177') 'Rechaza la demo si producción usa su rol'
+$script:ajustesSinteticos = @{}
+Assert-Caso ((Get-MotivoGuarda) -match 'No se pudo comprobar') 'Falla cerrada si no se puede leer producción'
+$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/otra_base'; BT_DB_USER = 'otro_rol' }
+Assert-Caso ((Get-MotivoGuarda) -ceq 'permitida') 'Permite la demo cuando producción usa otra base y otro rol'
 Write-Output "Resultado: $script:casos comprobaciones correctas. Sin red, secretos privados ni objetos persistentes."
