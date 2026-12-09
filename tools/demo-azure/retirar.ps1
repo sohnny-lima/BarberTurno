@@ -19,6 +19,7 @@ if ($Simular -or -not $Confirmar) {
     return
 }
 Assert-SuscripcionDemo $Az $Suscripcion
+Assert-DemoNoEsProduccion $Az $Base $RolAplicacion
 # Antes de destruir: rechazar recursos inesperados dentro del grupo.
 $grupoExiste = ((Invoke-AzDemo $Az @('group', 'exists', '-n', 'rg-barberturno-v2-demo', '-o', 'tsv')).Trim() -eq 'true')
 $appExiste = $false

@@ -18,6 +18,7 @@ if ($Simular) {
     return
 }
 [void](Assert-AppDemo $Az $Suscripcion)
+Assert-DemoNoEsProduccion $Az $Base $RolAplicacion
 # Fallar ante residuos incompatibles sin mostrar valores ni tocar ajustes ajenos.
 $existentes = (Invoke-AzDemo $Az @('webapp', 'config', 'appsettings', 'list', '-g', 'rg-barberturno-v2-demo',
     '-n', 'barberturno-v2-demo-202611', '-o', 'json')) | ConvertFrom-Json

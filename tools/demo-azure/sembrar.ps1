@@ -9,7 +9,8 @@ param(
     [string]$Base = 'barberturno_v2_demo', [string]$RolMigraciones = 'bt_v2_demo',
     [string]$RolAplicacion = 'bt_v2_demo_app',
     [string]$Java = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot\bin\java.exe',
-    [ValidateRange(30, 1800)][int]$TiempoEsperaSegundos = 300, [switch]$Simular
+    [ValidateRange(30, 1800)][int]$TiempoEsperaSegundos = 300, [switch]$Simular,
+    [string]$Az = 'D:\Herramientas\azure-cli\bin\az.cmd'
 )
 . "$PSScriptRoot/comun.ps1"
 Assert-DestinoDemo $Base $RolMigraciones $RolAplicacion
@@ -18,6 +19,7 @@ if ($Simular) {
     Write-Output 'SIMULAR: esperar Started y health UP con readinessState; detener el hijo; revisar secretos antes de guardar el registro y el marcador.'
     return
 }
+Assert-DemoNoEsProduccion $Az $Base $RolAplicacion
 $Jar = (Resolve-Path -LiteralPath $Jar).Path
 $Secretos = Initialize-DirectorioSecretos $Secretos
 $marcador = Join-Path $Secretos 'siembra-completa.json'

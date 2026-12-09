@@ -9,6 +9,29 @@ function Assert-DestinoDemo {
         $RolAplicacion -cne 'bt_v2_demo_app') { throw 'Solo se admiten los nombres fijos de la demo v2.' }
 }
 
+function Assert-DemoNoEsProduccion {
+    # Desde la consolidación V2-CONS (18/11/2026) la app de producción barberturno-web-202610 usa la base
+    # barberturno_v2_demo y los roles bt_v2_demo/bt_v2_demo_app. Preparar, sembrar, configurar o retirar la
+    # demo con esos nombres actuaría sobre PRODUCCIÓN (borrado de la base, datos ficticios, claves de roles).
+    # Se consulta la URL y el usuario de base configurados en producción y se aborta si coinciden; si la
+    # consulta falla o no devuelve datos, también se aborta (falla cerrada). No muestra ningún valor.
+    param([string]$Az, [string]$Base, [string]$RolAplicacion)
+    # Solo se piden los dos ajustes concretos (--query): nunca llegan claves a este proceso.
+    $leer = { param($nombre) @(([string](Invoke-AzDemo $Az @('webapp', 'config', 'appsettings', 'list',
+        '-g', 'rg-barberturno-prod', '-n', 'barberturno-web-202610',
+        '--query', "[?name=='$nombre'].value", '-o', 'tsv'))).Split("`n", [StringSplitOptions]::RemoveEmptyEntries) |
+        ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+    $url = @(& $leer 'BT_DB_URL')
+    $usuario = @(& $leer 'BT_DB_USER')
+    if ($url.Count -ne 1 -or $usuario.Count -ne 1) {
+        throw 'No se pudo comprobar qué base usa producción; no se ejecuta ninguna acción de la demo.'
+    }
+    $baseProduccion = ($url[0] -replace '\?.*$', '') -replace '^.*/', ''
+    if ($baseProduccion -ceq $Base -or $usuario[0] -ceq $RolAplicacion) {
+        throw "Producción (barberturno-web-202610) usa la base y los roles de la demo desde V2-CONS; las herramientas de la demo no se ejecutan sobre ellos (V2-DA-177)."
+    }
+}
+
 function Initialize-DirectorioSecretos {
     param([string]$Secretos)
     $ruta = [IO.Path]::GetFullPath($Secretos)

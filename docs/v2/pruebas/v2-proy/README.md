@@ -174,3 +174,13 @@ No se puede recuperar la variable "$script:capturadas" porque no se ha estableci
 Git y la consulta real se repitieron con escalada aprobada; la versión de Azure se obtuvo con `az version -o json`. La primera prueba exploratoria del instalador falló por alcance de la variable del capturador; el arnés versionado usa una variable explícita del proceso y pasó la regresión. Una lectura del JSON exploratorio desde el TEMP del sandbox no encontró el archivo creado en el TEMP del proceso escalado: el informe final se ejecutó en la ruta de operación explícita y se copió al repositorio. Hubo además búsquedas `rg` con rutas inexistentes/comodines de Windows y un parche sin coincidencia de contexto en README; se corrigieron las búsquedas y el contexto, sin cambios parciales en archivos protegidos.
 
 **Cierre:** sin push ni merge; integración e instalación reservadas al coordinador. No se accedió a `.local/coordinacion/` ni se cargaron valores de `.local/`; sin cambios en Azure, backend, frontend, entregables, APF2, requisitos, arquitectura, AGENTS o CLAUDE. Sin nuevos servicios, etiquetas, ACL, remotos, worktrees ni procesos persistentes. Los tres ZIP inicialmente sin seguimiento en `entregables/proyecto-final/` se conservaron intactos. **NO PUDE COMPROBAR:** UptimeRobot, la hora exacta del 11/11, el anuncio previo de ventanas ni una ejecución mensual real del Programador (no instalada por instrucción).
+
+## 9. Restauración completa y seguridad operativa (09/12/2026)
+
+| Comprobación | Resultado |
+|---|---|
+| Restauración completa del respaldo `20261208-205012` en una base nueva del PostgreSQL 18 local (`verificar-respaldo.ps1`, credencial administrativa restablecida) | `restauracion.ok`: 29 tablas y 47 filas coinciden con los recuentos de producción; 9,7 s; base temporal eliminada |
+| Tarea `\BarberIA\Disponibilidad` instalada y lanzada con `Start-ScheduledTask` | Resultado 0; `disponibilidad-2026-11.json` generado; próxima ejecución 01/01/2027 07:30 |
+| Guarda de las herramientas de la demo (V2-DA-177) | `validar-local.ps1` 37/37; comprobación real de solo lectura contra `barberturno-web-202610`: **RECHAZADA** (producción usa la base y los roles de la demo) |
+| Cortafuegos de `pg-barberturno-202610` | 57 reglas: 13 `app-*` necesarias; 44 sobrantes (1 manual de octubre y 43 `demo-v2-*` de la demo detenida). Retirada preparada con respaldo y `-Simular` (44 reglas); **pendiente de ejecución por el responsable** |
+| Ensayo PITR en servidor temporal | Script preparado (`ensayo-pitr.ps1`: restaura, verifica bases/Flyway/tablas y borra); **pendiente de ejecución por el responsable** |
