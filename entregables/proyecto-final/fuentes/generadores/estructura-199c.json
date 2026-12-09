@@ -4,8 +4,8 @@
     "existe": true,
     "final": true,
     "referencia": "6337dce",
-    "fecha": "08/12/2026 20:35 Lima",
-    "nota": "Documento 36 y evidencia V2-PROY FINAL, operación versionada en a002be5 del 08/12. Aplicación c936eb7."
+    "fecha": "09/12/2026 04:03 Lima",
+    "nota": "Documento 36 y evidencia V2-PROY FINAL ampliados el 09/12: disponibilidad, restauración local completa y seguridad operativa. Aplicación c936eb7."
   },
   "criterios": [
     "Pruebas de software y seguridad",
@@ -76,16 +76,22 @@
       "hora": "08/12/2026 21:25"
     },
     {
+      "archivo": "11-monitoreo-disponibilidad.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Conciliación mensual de disponibilidad (RNF-02) con disponibilidad-mensual.ps1 -Mes 2026-11 sobre HealthCheckStatus de Azure Monitor cada 5 min: 99,965 % fuera de mantenimiento y 99,786 % en el peor caso (evaluación INFO), ventanas de mantenimiento versionadas y tarea mensual.",
+      "hora": "09/12/2026 04:03"
+    },
+    {
       "archivo": "08-mantenimiento-tareas.png",
       "seccion": "Mantenimiento del proyecto",
-      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación.",
-      "hora": "08/12/2026 20:57"
+      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00, disponibilidad mensual día 1 07:30 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación. Sustituye a la del 08/12 (20:57), que no incluía la tarea mensual.",
+      "hora": "09/12/2026 04:03"
     },
     {
       "archivo": "09-mantenimiento-respaldos.png",
       "seccion": "Mantenimiento del proyecto",
-      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados con verificación de restauración (29 tablas y 47 filas coinciden); registro de eventos de respaldo y verificación en vivo.",
-      "hora": "08/12/2026 21:31"
+      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados; la verificación en vivo restaura el último respaldo en una base nueva del PostgreSQL local y compara 29 tablas y 47 filas (restauración completa correcta, base temporal eliminada). Sustituye a la del 08/12 (21:31), que solo verificaba a nivel SQL.",
+      "hora": "09/12/2026 04:03"
     },
     {
       "archivo": "explorador-respaldo.png",
@@ -169,5 +175,5 @@
     "Anexo A · Matriz de la rúbrica",
     "Fuentes y trazabilidad documental"
   ],
-  "bytes": 16781339
+  "bytes": 17147530
 }

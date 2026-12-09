@@ -1,6 +1,6 @@
 # BarberIA · Entrega final
 
-Versión corregida del 09/12/2026; sustituye a la del 08/12.
+Versión corregida y ampliada del 09/12/2026; sustituye a la del 08/12.
 Se entregan únicamente el informe y el código; la evaluación oral queda a cargo del docente.
 
 ## Qué subir
@@ -13,11 +13,11 @@ Se entregan únicamente el informe y el código; la evaluación oral queda a car
 ## Estructura y evidencia
 
 `fuentes/generadores/` conserva la tubería real del DOCX/PDF y sus datos de estructura.
-Las 16 capturas completas se insertan en el capítulo final y están en
+Las 17 capturas completas se insertan en el capítulo final y están en
 `docs/v2/pruebas/v2-proy/capturas/` del repositorio, con su `LEEME.md`.
 La matriz de la rúbrica, con páginas comprobadas, está en el Anexo A del informe.
 La aplicación publicada sigue identificada por c936eb7 y Flyway 123;
-las pruebas y comprobaciones del 08/12 se distinguen del cierre histórico del 02/12.
+las pruebas y comprobaciones del 08 y 09/12 se distinguen del cierre histórico del 02/12.
 
 ## Cómo regenerar
 

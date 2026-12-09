@@ -1,11 +1,11 @@
 {
   "fecha": "09/12/2026",
-  "paginas": 122,
+  "paginas": 124,
   "correctos": 12,
   "total": 12,
   "checks": [
     {
-      "control": "Controles de texto, índice y 16 figuras aprobados",
+      "control": "Controles de texto, índice y 17 figuras aprobados",
       "correcto": true
     },
     {
