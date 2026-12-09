@@ -1,0 +1,215 @@
+{
+  "estadoOperacion": {
+    "existe": true,
+    "final": true,
+    "referencia": "6337dce",
+    "fecha": "08/12/2026 20:35 Lima",
+    "nota": "Documento 36 y evidencia V2-PROY FINAL, operación versionada en a002be5 del 08/12. Aplicación c936eb7."
+  },
+  "paginas": [
+    {
+      "paginaPrevista": 3,
+      "titulo": "Resumen y datos clave"
+    },
+    {
+      "paginaPrevista": 4,
+      "titulo": "1 Problema y objetivos"
+    },
+    {
+      "paginaPrevista": 5,
+      "titulo": "2 Versiones y evolución del producto"
+    },
+    {
+      "paginaPrevista": 6,
+      "titulo": "3 Alcance y funcionalidades por papel"
+    },
+    {
+      "paginaPrevista": 7,
+      "titulo": "3 Alcance visual y canales disponibles"
+    },
+    {
+      "paginaPrevista": 8,
+      "titulo": "4 Arquitectura y separación de responsabilidades"
+    },
+    {
+      "paginaPrevista": 9,
+      "titulo": "4 Patrones y principios con ejemplos reales"
+    },
+    {
+      "paginaPrevista": 10,
+      "titulo": "4 Librerías control de versiones y calidad"
+    },
+    {
+      "paginaPrevista": 11,
+      "titulo": "5 Base de datos e integridad"
+    },
+    {
+      "paginaPrevista": 12,
+      "titulo": "5 Aislamiento concurrencia y canales"
+    },
+    {
+      "paginaPrevista": 13,
+      "titulo": "6 Seguridad del producto"
+    },
+    {
+      "paginaPrevista": 14,
+      "titulo": "7 Pruebas de software niveles y resultados"
+    },
+    {
+      "paginaPrevista": 15,
+      "titulo": "7 Defectos descubiertos y alcance de las pruebas"
+    },
+    {
+      "paginaPrevista": 16,
+      "titulo": "8 Pruebas de seguridad reporte de controles"
+    },
+    {
+      "paginaPrevista": 17,
+      "titulo": "8 Observaciones de seguridad levantadas y límites"
+    },
+    {
+      "paginaPrevista": 18,
+      "titulo": "9 Despliegue construcción con Maven"
+    },
+    {
+      "paginaPrevista": 19,
+      "titulo": "9 Publicación respaldo y reversión"
+    },
+    {
+      "paginaPrevista": 20,
+      "titulo": "10 Monitoreo registros y salud"
+    },
+    {
+      "paginaPrevista": 21,
+      "titulo": "10 Métricas clave y plan de monitoreo"
+    },
+    {
+      "paginaPrevista": 22,
+      "titulo": "11 Mantenimiento tareas automatizadas"
+    },
+    {
+      "paginaPrevista": 23,
+      "titulo": "11 Copias recuperación y procedimientos"
+    },
+    {
+      "paginaPrevista": 24,
+      "titulo": "12 Construcción del producto y autoría"
+    },
+    {
+      "paginaPrevista": 25,
+      "titulo": "12 Trazabilidad y participación de Java"
+    },
+    {
+      "paginaPrevista": 26,
+      "titulo": "13 Instalación y uso sin credenciales"
+    },
+    {
+      "paginaPrevista": 27,
+      "titulo": "14 Limitaciones y pendientes declarados"
+    },
+    {
+      "paginaPrevista": 28,
+      "titulo": "15 Conclusiones"
+    }
+  ],
+  "matriz": [
+    [
+      "Pruebas y seguridad (2)",
+      "§§7–8",
+      "Verify 4372, focal 74, unitarias 899, E2E 136, controles negativos y observaciones corregidas.",
+      "CP-11 0/5; sin pentest externo acreditado."
+    ],
+    [
+      "Despliegue (2)",
+      "§9",
+      "Maven -Pcon-frontend, jar único, App Service y base, respaldo, reversión y 27 comprobaciones.",
+      "Estado citado de registros, sin inspección nueva."
+    ],
+    [
+      "Monitoreo (5)",
+      "§10",
+      "ECS real, health, UptimeRobot, Azure Monitor 30 días, umbrales y plan. Salud automática 20:30.",
+      "RNF-02 en observación. Métricas de 30 días incluyen versiones y ventanas de despliegue."
+    ],
+    [
+      "Mantenimiento (5)",
+      "§11",
+      "@Scheduled y tres tareas Windows resultado 0; respaldo programado verificado a SQL.",
+      "No se ensayó restauración completa en base por credencial local inválida ni PITR en Azure."
+    ],
+    [
+      "Construcción (4)",
+      "§§3–5, 12–14",
+      "Alcance, patrones/librerías, Git/CI, trazabilidad, Java medido y autoría declarada.",
+      "Piloto real e integraciones externas no activos."
+    ],
+    [
+      "Sustentación (2)",
+      "Guion y PPTX",
+      "16 diapositivas con notas, 12 min y demo local 3:30; preguntas con código.",
+      "Desempeño oral por validar durante la defensa."
+    ]
+  ],
+  "referencias": [
+    [
+      "E1",
+      "docs/v2/35-cierre-primera-version.md",
+      "Cierre, decisiones 172/173, código c936eb7 y publicación 02/12."
+    ],
+    [
+      "E2",
+      "docs/pruebas/v2-cierre-196.md",
+      "Focal 250 y verify 4372, alcance temporal y commits."
+    ],
+    [
+      "E3",
+      "docs/v2/pruebas/v2-cierre/README.md y capturas/resumen.json",
+      "Unitarias 899, E2E 136 y 91 capturas del jar definitivo."
+    ],
+    [
+      "E4",
+      "docs/v2/pruebas/v2-ux3/README.md",
+      "Funciones V123, aislamiento y prueba de humo publicada."
+    ],
+    [
+      "E5",
+      "docs/v2/pruebas/v2-saas/README.md",
+      "Seguridad de piloto, limitador y restauración por negocio."
+    ],
+    [
+      "E6",
+      "backend/pom.xml y .github/workflows/ci.yml",
+      "Librerías, Maven, cobertura/doclint y configuración CI."
+    ],
+    [
+      "E7",
+      "backend/src/main/resources/db/migration/",
+      "V1 y V100–V123, permisos, claves, RLS y EXCLUDE."
+    ],
+    [
+      "E8",
+      "docs/despliegue.md y docs/p-03-alojamiento.md §12",
+      "Servidor, TLS, health, UptimeRobot, PITR y RNF-02."
+    ],
+    [
+      "E9",
+      "docs/pruebas/recuperacion.md; carga/carga-t-43.json; cp11-sesiones.md",
+      "Ensayos históricos V1 y pendientes humanos."
+    ],
+    [
+      "E10",
+      "docs/v2/21-v2-consolidacion.md y 22-v2-uso-real.md",
+      "Consolidación, preservación V1 y retiro de demostración."
+    ],
+    [
+      "E11",
+      "fuentes/generadores/medicion-java.txt",
+      "Medición nueva 08/12/2026, HEAD 6337dce y Node 24.21.0."
+    ],
+    [
+      "E12",
+      "docs/v2/36-monitoreo-mantenimiento.md y pruebas/v2-proy/README.md",
+      "Plan, ECS, métricas y tareas. ESTADO: FINAL, 08/12 20:35; operación commit a002be5."
+    ]
+  ]
+}
