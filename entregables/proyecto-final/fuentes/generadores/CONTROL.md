@@ -130,3 +130,33 @@ Word, Chromium de control y servidor efímero están cerrados; los procesos
 preexistentes del usuario se preservan. Commit de cierre por el asunto
 `docs(informe): actualizar cortafuegos y ensayo PITR de Azure [V2-PROY]`;
 su hash se entrega en la respuesta final. Merge: ninguno, por instrucción.
+
+## Corrección editorial posterior del bloque de código adjunto
+
+Estado: Hecha, continuación sobre 032f81a en la misma rama autorizada.
+Se elimina la nota interna del bloque «Código adjunto», del README y de
+README.plantilla.md. Se conserva exactamente la identificación del archivo,
+git archive de main en 1c987a0 (09/12/2026) y la revisión de Gemini.
+El ZIP fue regenerado por el responsable en 3ef0a35 a partir de 1c987a0;
+sus bytes no se modifican en esta corrección.
+
+El bloque está en la página 124, bajo «Fuentes y trazabilidad documental»;
+el Anexo A ocupa la 123. Se regenera con la misma tubería y Word, sin alterar
+el diseño ni el contenido restante. Los cinco rangos siguen siendo
+90–96, 97–102, 103–109, 110–115 y 116–120; total 124 páginas.
+
+Verificaciones repetidas: documentos-final.cjs y continuacion-199c.cjs,
+exportación Word con actualización del índice y guardado del DOCX,
+comprobar-199c.py --registrar-rangos, pdf-control-199c.cjs (124 PNG),
+comprobar-199c.py **50/50** y comparación con 032f81a: solo la página 124
+cambia en texto y píxeles; bloque final exacto. Revisión visual de esa página,
+del índice y del Anexo A; 17 figuras con bytes originales y sin deformación.
+revisar-secretos.cjs **0 hallazgos en 38 entradas**; manifiesto regenerado
+para 46 archivos y validar-paquete.cjs **12/12**. Se repiten los controles
+de secretos e integridad tras este cierre. Sin incidencias nuevas; Word y
+Git usan la escalada ya necesaria en este entorno, sin modificar permisos.
+
+Sin cambios fuera de la entrega, en los cuatro ZIP, en Azure ni en el producto;
+sin push, merge o procesos propios restantes. Commit de corrección por asunto
+`docs(informe): retirar la nota interna del ZIP adjunto [V2-PROY]`;
+hash en la respuesta final. Mismos límites y entorno del cierre anterior.
