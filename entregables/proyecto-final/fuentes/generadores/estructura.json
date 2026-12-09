@@ -1,215 +1,173 @@
 {
-  "estadoOperacion": {
+  "fecha": "09/12/2026",
+  "operacion": {
     "existe": true,
     "final": true,
     "referencia": "6337dce",
     "fecha": "08/12/2026 20:35 Lima",
     "nota": "Documento 36 y evidencia V2-PROY FINAL, operación versionada en a002be5 del 08/12. Aplicación c936eb7."
   },
-  "paginas": [
+  "criterios": [
+    "Pruebas de software y seguridad",
+    "Despliegue del proyecto",
+    "Monitoreo del proyecto",
+    "Mantenimiento del proyecto",
+    "Construcción del proyecto final"
+  ],
+  "capturas": [
     {
-      "paginaPrevista": 3,
-      "titulo": "Resumen y datos clave"
+      "archivo": "01-pruebas-frontend.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Suite completa del frontend (Angular 22 + Vitest, Node 24.21.0) ejecutada con npm test -- --watch=false: 89 archivos y 899 pruebas superadas, 0 fallos.",
+      "hora": "08/12/2026 21:33"
     },
     {
-      "paginaPrevista": 4,
-      "titulo": "1 Problema y objetivos"
+      "archivo": "02-pruebas-seguridad-backend.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Pruebas de integración de seguridad del backend contra PostgreSQL 18: autenticación, CSRF, cookie segura, cabeceras, aislamiento entre barberías (RLS), rutas reales y limitador. 105 pruebas, 0 fallos, BUILD SUCCESS.",
+      "hora": "08/12/2026 21:23"
     },
     {
-      "paginaPrevista": 5,
-      "titulo": "2 Versiones y evolución del producto"
+      "archivo": "03-pruebas-seguridad-produccion.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Comprobaciones de seguridad contra producción: redirección a HTTPS, HSTS, Content-Security-Policy, X-Frame-Options, nosniff, salud sin detalles internos, /actuator/env y Swagger no expuestos (401), API privada sin sesión (401), escritura sin token CSRF (403) y barbería inexistente sin filtrar datos (404): 11 de 11 correctas.",
+      "hora": "08/12/2026 20:36"
     },
     {
-      "paginaPrevista": 6,
-      "titulo": "3 Alcance y funcionalidades por papel"
+      "archivo": "04-despliegue-maven.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Empaquetado reproducible con mvnw -Pcon-frontend -DskipTests package (Java 21, Maven 3.9.16, Node 24): la SPA Angular se compila dentro del jar único de Spring Boot. BUILD SUCCESS.",
+      "hora": "08/12/2026 21:30"
     },
     {
-      "paginaPrevista": 7,
-      "titulo": "3 Alcance visual y canales disponibles"
+      "archivo": "05-despliegue-azure.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Servidor de producción en Azure: App Service Linux B1 barberturno-web-202610 (Running, Java 21, solo HTTPS, Always On, comprobación de salud /actuator/health) y PostgreSQL Flexible 18 pg-barberturno-202610 (Standard_B1ms, Ready, copias 7 días); salud UP y HTTP 200; versión publicada c936eb7, Flyway 123.",
+      "hora": "08/12/2026 20:56"
     },
     {
-      "paginaPrevista": 8,
-      "titulo": "4 Arquitectura y separación de responsabilidades"
+      "archivo": "navegador-prod.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Aplicación publicada en Azure (HTTPS) abierta en el navegador: página pública para encontrar la barbería.",
+      "hora": "08/12/2026 21:31"
     },
     {
-      "paginaPrevista": 9,
-      "titulo": "4 Patrones y principios con ejemplos reales"
+      "archivo": "navegador-ingresar.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Pantalla de inicio de sesión de la aplicación publicada.",
+      "hora": "08/12/2026 21:32"
     },
     {
-      "paginaPrevista": 10,
-      "titulo": "4 Librerías control de versiones y calidad"
+      "archivo": "06-monitoreo-logs.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Registros estructurados de producción en JSON (Elastic Common Schema) obtenidos con az webapp log tail, con niveles INFO y WARN, logger, hilo y mensaje.",
+      "hora": "08/12/2026 21:31"
     },
     {
-      "paginaPrevista": 11,
-      "titulo": "5 Base de datos e integridad"
+      "archivo": "07-monitoreo-metricas.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Comprobación de salud (/actuator/health) y métricas clave de 30 días de Azure Monitor evaluadas contra umbrales (avisos WARN/ERROR). La evaluación ERROR corresponde a la peor hora, en días de publicación, explicada en el documento 36.",
+      "hora": "08/12/2026 20:57"
     },
     {
-      "paginaPrevista": 12,
-      "titulo": "5 Aislamiento concurrencia y canales"
+      "archivo": "navegador-panel.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Panel de monitoreo generado por panel-monitoreo.ps1: salud actual, tareas programadas y gráficos diarios de peticiones, errores 5xx, tiempo de respuesta, memoria, CPU y conexiones de PostgreSQL con umbrales.",
+      "hora": "08/12/2026 21:25"
     },
     {
-      "paginaPrevista": 13,
-      "titulo": "6 Seguridad del producto"
+      "archivo": "08-mantenimiento-tareas.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación.",
+      "hora": "08/12/2026 20:57"
     },
     {
-      "paginaPrevista": 14,
-      "titulo": "7 Pruebas de software niveles y resultados"
+      "archivo": "09-mantenimiento-respaldos.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados con verificación de restauración (29 tablas y 47 filas coinciden); registro de eventos de respaldo y verificación en vivo.",
+      "hora": "08/12/2026 21:31"
     },
     {
-      "paginaPrevista": 15,
-      "titulo": "7 Defectos descubiertos y alcance de las pruebas"
+      "archivo": "explorador-respaldo.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Carpeta del último respaldo lógico en el Explorador: esquema, datos de plataforma, manifiesto con SHA-256, recuentos y verificación.",
+      "hora": "08/12/2026 21:26"
     },
     {
-      "paginaPrevista": 16,
-      "titulo": "8 Pruebas de seguridad reporte de controles"
+      "archivo": "10-construccion.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Historial de Git en main (Conventional Commits, merges --no-ff) y composición del código con node tools/medir-java.mjs (Java 56,87 % con pruebas; 40,79 % de producto).",
+      "hora": "08/12/2026 21:31"
     },
     {
-      "paginaPrevista": 17,
-      "titulo": "8 Observaciones de seguridad levantadas y límites"
+      "archivo": "navegador-commits.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Repositorio público en GitHub: commits de main con el trabajo final integrado.",
+      "hora": "08/12/2026 21:39"
     },
     {
-      "paginaPrevista": 18,
-      "titulo": "9 Despliegue construcción con Maven"
-    },
-    {
-      "paginaPrevista": 19,
-      "titulo": "9 Publicación respaldo y reversión"
-    },
-    {
-      "paginaPrevista": 20,
-      "titulo": "10 Monitoreo registros y salud"
-    },
-    {
-      "paginaPrevista": 21,
-      "titulo": "10 Métricas clave y plan de monitoreo"
-    },
-    {
-      "paginaPrevista": 22,
-      "titulo": "11 Mantenimiento tareas automatizadas"
-    },
-    {
-      "paginaPrevista": 23,
-      "titulo": "11 Copias recuperación y procedimientos"
-    },
-    {
-      "paginaPrevista": 24,
-      "titulo": "12 Construcción del producto y autoría"
-    },
-    {
-      "paginaPrevista": 25,
-      "titulo": "12 Trazabilidad y participación de Java"
-    },
-    {
-      "paginaPrevista": 26,
-      "titulo": "13 Instalación y uso sin credenciales"
-    },
-    {
-      "paginaPrevista": 27,
-      "titulo": "14 Limitaciones y pendientes declarados"
-    },
-    {
-      "paginaPrevista": 28,
-      "titulo": "15 Conclusiones"
+      "archivo": "navegador-actions.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Integración continua en GitHub Actions: 72 ejecuciones del flujo CI; la del merge final b819e54 termina correcta en 11 min 32 s (compilación y pruebas de backend y frontend).",
+      "hora": "08/12/2026 21:42"
     }
   ],
-  "matriz": [
-    [
-      "Pruebas y seguridad (2)",
-      "§§7–8",
-      "Verify 4372, focal 74, unitarias 899, E2E 136, controles negativos y observaciones corregidas.",
-      "CP-11 0/5; sin pentest externo acreditado."
-    ],
-    [
-      "Despliegue (2)",
-      "§9",
-      "Maven -Pcon-frontend, jar único, App Service y base, respaldo, reversión y 27 comprobaciones.",
-      "Estado citado de registros, sin inspección nueva."
-    ],
-    [
-      "Monitoreo (5)",
-      "§10",
-      "ECS real, health, UptimeRobot, Azure Monitor 30 días, umbrales y plan. Salud automática 20:30.",
-      "RNF-02 en observación. Métricas de 30 días incluyen versiones y ventanas de despliegue."
-    ],
-    [
-      "Mantenimiento (5)",
-      "§11",
-      "@Scheduled y tres tareas Windows resultado 0; respaldo programado verificado a SQL.",
-      "No se ensayó restauración completa en base por credencial local inválida ni PITR en Azure."
-    ],
-    [
-      "Construcción (4)",
-      "§§3–5, 12–14",
-      "Alcance, patrones/librerías, Git/CI, trazabilidad, Java medido y autoría declarada.",
-      "Piloto real e integraciones externas no activos."
-    ],
-    [
-      "Sustentación (2)",
-      "Guion y PPTX",
-      "16 diapositivas con notas, 12 min y demo local 3:30; preguntas con código.",
-      "Desempeño oral por validar durante la defensa."
-    ]
+  "paginasAPF2": [
+    5,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    31,
+    32,
+    33,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    46,
+    47
   ],
-  "referencias": [
-    [
-      "E1",
-      "docs/v2/35-cierre-primera-version.md",
-      "Cierre, decisiones 172/173, código c936eb7 y publicación 02/12."
-    ],
-    [
-      "E2",
-      "docs/pruebas/v2-cierre-196.md",
-      "Focal 250 y verify 4372, alcance temporal y commits."
-    ],
-    [
-      "E3",
-      "docs/v2/pruebas/v2-cierre/README.md y capturas/resumen.json",
-      "Unitarias 899, E2E 136 y 91 capturas del jar definitivo."
-    ],
-    [
-      "E4",
-      "docs/v2/pruebas/v2-ux3/README.md",
-      "Funciones V123, aislamiento y prueba de humo publicada."
-    ],
-    [
-      "E5",
-      "docs/v2/pruebas/v2-saas/README.md",
-      "Seguridad de piloto, limitador y restauración por negocio."
-    ],
-    [
-      "E6",
-      "backend/pom.xml y .github/workflows/ci.yml",
-      "Librerías, Maven, cobertura/doclint y configuración CI."
-    ],
-    [
-      "E7",
-      "backend/src/main/resources/db/migration/",
-      "V1 y V100–V123, permisos, claves, RLS y EXCLUDE."
-    ],
-    [
-      "E8",
-      "docs/despliegue.md y docs/p-03-alojamiento.md §12",
-      "Servidor, TLS, health, UptimeRobot, PITR y RNF-02."
-    ],
-    [
-      "E9",
-      "docs/pruebas/recuperacion.md; carga/carga-t-43.json; cp11-sesiones.md",
-      "Ensayos históricos V1 y pendientes humanos."
-    ],
-    [
-      "E10",
-      "docs/v2/21-v2-consolidacion.md y 22-v2-uso-real.md",
-      "Consolidación, preservación V1 y retiro de demostración."
-    ],
-    [
-      "E11",
-      "fuentes/generadores/medicion-java.txt",
-      "Medición nueva 08/12/2026, HEAD 6337dce y Node 24.21.0."
-    ],
-    [
-      "E12",
-      "docs/v2/36-monitoreo-mantenimiento.md y pruebas/v2-proy/README.md",
-      "Plan, ECS, métricas y tareas. ESTADO: FINAL, 08/12 20:35; operación commit a002be5."
-    ]
-  ]
+  "titulos": [
+    "Índice",
+    "Presentación y alcance de la entrega",
+    "Parte I · Avances anteriores (APF1–APF3)",
+    "APF2 · Diseños y prototipos conservados",
+    "Parte II · Evolución a BarberIA (V2)",
+    "Roles y alcance multibarbería",
+    "Canales y estado de activación",
+    "Arquitectura de la V2",
+    "Datos y evolución del esquema",
+    "Aislamiento y concurrencia",
+    "Seguridad de la V2",
+    "Avance final del proyecto",
+    "Pruebas de software y seguridad",
+    "Despliegue del proyecto",
+    "Monitoreo del proyecto",
+    "Mantenimiento del proyecto",
+    "Construcción del proyecto final",
+    "Limitaciones y pendientes",
+    "Conclusiones",
+    "Anexo A · Matriz de la rúbrica",
+    "Fuentes y trazabilidad documental"
+  ],
+  "bytes": 16781339
 }

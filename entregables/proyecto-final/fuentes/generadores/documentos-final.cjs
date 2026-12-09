@@ -1,6 +1,4 @@
+// Solo reproduce documentación de esta entrega; no escribe en entregas históricas.
 const {fs,path,raiz}=require('./runtime.cjs');
-const out=path.join(raiz,'entregables/proyecto-final');
-for(const n of ['README.md','Matriz_Rubrica.md','Guion_Sustentacion.md']) fs.copyFileSync(path.join(__dirname,n.replace('.md','.plantilla.md')),path.join(out,n));
-// Referencia histórica calculada sobre originales preservados.
-const historico="# Informe histórico de la V2 del 11 de noviembre de 2026\n\nEstos archivos corresponden al informe de BarberTurno V2 del **11/11/2026**, cuyo jar publicado se construyó desde **115eec7** (código de aplicación equivalente a 2f76afb). Son anteriores a la consolidación, al cambio de marca y al cierre publicado c936eb7 del 02/12/2026. Se conservan **sin modificar** como evidencia histórica y no describen el estado vigente del Proyecto Final.\n\nLa entrega actual está en [proyecto-final](../proyecto-final/README.md), bajo la marca BarberIA.\n\n| Archivo | Tamaño en bytes | SHA-256 |\n|---|---:|---|\n| BarberTurno_Informe_Final_V2.docx | 3578154 | `81f1a3d9ce3751fc88e89a2cc92a64d22c9a6cc09ab162e0fd5eb7a96d21544f` |\n| BarberTurno_Informe_Final_V2.pdf | 2146673 | `46d79a6493e5670e640acd3f918b8481246702763677c48aef038e803b40cb86` |\n\nHuellas calculadas por lectura de los bytes existentes el 08/12/2026. No se han regenerado ni sobrescrito estos dos archivos.\n";
-fs.writeFileSync(path.join(raiz,'entregables/informe-final-v2/LEEME.md'),historico);
+fs.copyFileSync(path.join(__dirname,'README.plantilla.md'),path.join(raiz,'entregables/proyecto-final/README.md'));
+console.log('README de la versión corregida generado.');

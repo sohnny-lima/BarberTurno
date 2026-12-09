@@ -16,7 +16,7 @@ const MONO = 'Consolas';
 // Texto con marcas ligeras: **negrita**, `código`, _cursiva_, [texto](url)
 function runs(texto, base = {}) {
   const out = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+  const re = /(\*\*[^*]+\*\*|`[^`]+`|_[^_]+_|\[[^\]]+\]\([^)]+\))/g;
   let i = 0, m;
   while ((m = re.exec(texto))) {
     if (m.index > i) out.push(new TextRun({ text: texto.slice(i, m.index), ...base }));
@@ -68,7 +68,7 @@ function tabla(cabecera, filas, pesos, opt = {}) {
     width: { size: anchos[i], type: WidthType.DXA },
     borders: bordes,
     shading: esCab ? { type: ShadingType.CLEAR, color: 'auto', fill: 'E3EEE8' } : (sombra ? { type: ShadingType.CLEAR, color: 'auto', fill: sombra } : undefined),
-    margins: { top: 75, bottom: 75, left: 100, right: 100 },
+    margins: { top: opt.margenVertical ?? 75, bottom: opt.margenVertical ?? 75, left: 100, right: 100 },
     verticalAlign: VerticalAlign.CENTER,
     children: String(texto).split('\n').map((linea) => new Paragraph({
       children: runs(linea, { size: tam, bold: esCab || undefined }), spacing: { after: 30, line: 250 }, alignment: AlignmentType.LEFT,

@@ -54,7 +54,7 @@ const paginas=[
  ],[29,24,47]),
  P('Las tres tareas se lanzaron con Start-ScheduledTask; Salud además se ejecutó sola en su horario. instalar-tareas.ps1 usa el usuario actual, sin contraseñas guardadas, StartWhenAvailable, red disponible, límite de tiempo y sin instancias simultáneas. Equivalencias cron: */15 * * * * para Salud, 0 7 * * * para Métricas y 0 3 * * 0 para Respaldo. Cron y Programador Windows no son el mismo programa.'),
  P('Los scripts registran su estado y mantienen salidas fuera de Git. El principal usa LogonType Interactive: se requiere equipo encendido, sesión del usuario iniciada y red. StartWhenAvailable recupera horarios perdidos cuando se cumplen esas condiciones; UptimeRobot y Azure cubren la supervisión externa. Se revisan a diario última salida, fecha y antigüedad del respaldo.'),
- S('Fuentes: doc 36 §5 y evidencia FINAL §§4,6. Código @Scheduled de c936eb7; nuevas tareas y tools/v2/operacion/ del 08/12, commit a002be5. No se ejecutaron esos scripts para elaborar este informe.') ]},
+ S('Fuentes: doc 36 §5 y evidencia FINAL §§4,6. Código @Scheduled de c936eb7; nuevas tareas y tools/v2/operacion/ del 08/12, commit a002be5. Los scripts operativos se ejecutaron el 08/12 para obtener la evidencia de las capturas 08 y 09. Estas comprobaciones no redesplegaron la aplicación ni modificaron datos de producción.') ]},
  {titulo:'11 Copias recuperación y procedimientos',bloques:[
  T(['Protección','Periodicidad y objetivo','Evidencia y límite'],[
  ['PITR Azure (principal)','Continua, 7 días; objetivo RPO ≤24 h.','Retención confirmada; geo-redundancia desactivada. PITR en servidor nuevo sin ensayo.'],

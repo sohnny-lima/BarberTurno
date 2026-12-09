@@ -1,0 +1,539 @@
+{
+  "fecha": "09/12/2026",
+  "correctos": 34,
+  "total": 34,
+  "paginas": 122,
+  "capituloFinal": 89,
+  "anexoA": 121,
+  "rangos": [
+    {
+      "subtitulo": "Pruebas de software y seguridad",
+      "inicio": 90,
+      "fin": 96
+    },
+    {
+      "subtitulo": "Despliegue del proyecto",
+      "inicio": 97,
+      "fin": 102
+    },
+    {
+      "subtitulo": "Monitoreo del proyecto",
+      "inicio": 103,
+      "fin": 107
+    },
+    {
+      "subtitulo": "Mantenimiento del proyecto",
+      "inicio": 108,
+      "fin": 113
+    },
+    {
+      "subtitulo": "Construcción del proyecto final",
+      "inicio": 114,
+      "fin": 118
+    }
+  ],
+  "capturas": [
+    {
+      "archivo": "01-pruebas-frontend.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Suite completa del frontend (Angular 22 + Vitest, Node 24.21.0) ejecutada con npm test -- --watch=false: 89 archivos y 899 pruebas superadas, 0 fallos.",
+      "hora": "08/12/2026 21:33",
+      "pagina": 94
+    },
+    {
+      "archivo": "02-pruebas-seguridad-backend.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Pruebas de integración de seguridad del backend contra PostgreSQL 18: autenticación, CSRF, cookie segura, cabeceras, aislamiento entre barberías (RLS), rutas reales y limitador. 105 pruebas, 0 fallos, BUILD SUCCESS.",
+      "hora": "08/12/2026 21:23",
+      "pagina": 95
+    },
+    {
+      "archivo": "03-pruebas-seguridad-produccion.png",
+      "seccion": "Pruebas de software y seguridad",
+      "descripcion": "Comprobaciones de seguridad contra producción: redirección a HTTPS, HSTS, Content-Security-Policy, X-Frame-Options, nosniff, salud sin detalles internos, /actuator/env y Swagger no expuestos (401), API privada sin sesión (401), escritura sin token CSRF (403) y barbería inexistente sin filtrar datos (404): 11 de 11 correctas.",
+      "hora": "08/12/2026 20:36",
+      "pagina": 96
+    },
+    {
+      "archivo": "04-despliegue-maven.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Empaquetado reproducible con mvnw -Pcon-frontend -DskipTests package (Java 21, Maven 3.9.16, Node 24): la SPA Angular se compila dentro del jar único de Spring Boot. BUILD SUCCESS.",
+      "hora": "08/12/2026 21:30",
+      "pagina": 99
+    },
+    {
+      "archivo": "05-despliegue-azure.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Servidor de producción en Azure: App Service Linux B1 barberturno-web-202610 (Running, Java 21, solo HTTPS, Always On, comprobación de salud /actuator/health) y PostgreSQL Flexible 18 pg-barberturno-202610 (Standard_B1ms, Ready, copias 7 días); salud UP y HTTP 200; versión publicada c936eb7, Flyway 123.",
+      "hora": "08/12/2026 20:56",
+      "pagina": 100
+    },
+    {
+      "archivo": "navegador-prod.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Aplicación publicada en Azure (HTTPS) abierta en el navegador: página pública para encontrar la barbería.",
+      "hora": "08/12/2026 21:31",
+      "pagina": 101
+    },
+    {
+      "archivo": "navegador-ingresar.png",
+      "seccion": "Despliegue del proyecto",
+      "descripcion": "Pantalla de inicio de sesión de la aplicación publicada.",
+      "hora": "08/12/2026 21:32",
+      "pagina": 102
+    },
+    {
+      "archivo": "06-monitoreo-logs.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Registros estructurados de producción en JSON (Elastic Common Schema) obtenidos con az webapp log tail, con niveles INFO y WARN, logger, hilo y mensaje.",
+      "hora": "08/12/2026 21:31",
+      "pagina": 105
+    },
+    {
+      "archivo": "07-monitoreo-metricas.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Comprobación de salud (/actuator/health) y métricas clave de 30 días de Azure Monitor evaluadas contra umbrales (avisos WARN/ERROR). La evaluación ERROR corresponde a la peor hora, en días de publicación, explicada en el documento 36.",
+      "hora": "08/12/2026 20:57",
+      "pagina": 106
+    },
+    {
+      "archivo": "navegador-panel.png",
+      "seccion": "Monitoreo del proyecto",
+      "descripcion": "Panel de monitoreo generado por panel-monitoreo.ps1: salud actual, tareas programadas y gráficos diarios de peticiones, errores 5xx, tiempo de respuesta, memoria, CPU y conexiones de PostgreSQL con umbrales.",
+      "hora": "08/12/2026 21:25",
+      "pagina": 107
+    },
+    {
+      "archivo": "08-mantenimiento-tareas.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación.",
+      "hora": "08/12/2026 20:57",
+      "pagina": 111
+    },
+    {
+      "archivo": "09-mantenimiento-respaldos.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados con verificación de restauración (29 tablas y 47 filas coinciden); registro de eventos de respaldo y verificación en vivo.",
+      "hora": "08/12/2026 21:31",
+      "pagina": 112
+    },
+    {
+      "archivo": "explorador-respaldo.png",
+      "seccion": "Mantenimiento del proyecto",
+      "descripcion": "Carpeta del último respaldo lógico en el Explorador: esquema, datos de plataforma, manifiesto con SHA-256, recuentos y verificación.",
+      "hora": "08/12/2026 21:26",
+      "pagina": 113
+    },
+    {
+      "archivo": "10-construccion.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Historial de Git en main (Conventional Commits, merges --no-ff) y composición del código con node tools/medir-java.mjs (Java 56,87 % con pruebas; 40,79 % de producto).",
+      "hora": "08/12/2026 21:31",
+      "pagina": 116
+    },
+    {
+      "archivo": "navegador-commits.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Repositorio público en GitHub: commits de main con el trabajo final integrado.",
+      "hora": "08/12/2026 21:39",
+      "pagina": 117
+    },
+    {
+      "archivo": "navegador-actions.png",
+      "seccion": "Construcción del proyecto final",
+      "descripcion": "Integración continua en GitHub Actions: 72 ejecuciones del flujo CI; la del merge final b819e54 termina correcta en 11 min 32 s (compilación y pruebas de backend y frontend).",
+      "hora": "08/12/2026 21:42",
+      "pagina": 118
+    }
+  ],
+  "checks": [
+    {
+      "control": "PDF sin páginas vacías",
+      "correcto": true
+    },
+    {
+      "control": "Cinco subtítulos literales en orden",
+      "correcto": true
+    },
+    {
+      "control": "Rangos calculados sobre el PDF final",
+      "correcto": true
+    },
+    {
+      "control": "Ocho frases obsoletas retiradas de todo el PDF",
+      "correcto": true
+    },
+    {
+      "control": "Sin referencias nuevas a archivos o tiempos retirados",
+      "correcto": true
+    },
+    {
+      "control": "Fecha y versión corregidas",
+      "correcto": true
+    },
+    {
+      "control": "Capturas localizadas en el repositorio",
+      "correcto": true
+    },
+    {
+      "control": "Matriz con páginas reales en el Anexo A",
+      "correcto": true
+    },
+    {
+      "control": "Evaluación oral fuera del informe",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 01-pruebas-frontend.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 02-pruebas-seguridad-backend.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 03-pruebas-seguridad-produccion.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 04-despliegue-maven.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 05-despliegue-azure.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal navegador-prod.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal navegador-ingresar.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 06-monitoreo-logs.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 07-monitoreo-metricas.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal navegador-panel.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 08-mantenimiento-tareas.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 09-mantenimiento-respaldos.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal explorador-respaldo.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal 10-construccion.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal navegador-commits.png",
+      "correcto": true
+    },
+    {
+      "control": "Captura completa horizontal navegador-actions.png",
+      "correcto": true
+    },
+    {
+      "control": "16 PNG completos incrustados con bytes originales",
+      "correcto": true
+    },
+    {
+      "control": "16 dibujos sin recorte ni deformación",
+      "correcto": true
+    },
+    {
+      "control": "Índice actualizado: todos los títulos en su página",
+      "correcto": true
+    },
+    {
+      "control": "Índice coincide con los cinco inicios",
+      "correcto": true
+    },
+    {
+      "control": "Cuerpo histórico APF3 íntegro",
+      "correcto": true
+    },
+    {
+      "control": "32 facsímiles APF2 conservados",
+      "correcto": true
+    },
+    {
+      "control": "PNG de todo el capítulo final y anexos",
+      "correcto": true
+    },
+    {
+      "control": "PNG de portada e índice",
+      "correcto": true
+    },
+    {
+      "control": "Código y ZIP personales intactos",
+      "correcto": true
+    }
+  ],
+  "indice": [
+    {
+      "titulo": "Índice",
+      "pagina": 2
+    },
+    {
+      "titulo": "Presentación y alcance de la entrega",
+      "pagina": 4
+    },
+    {
+      "titulo": "Parte I · Avances anteriores (APF1–APF3)",
+      "pagina": 5
+    },
+    {
+      "titulo": "APF3 · Resumen",
+      "pagina": 6
+    },
+    {
+      "titulo": "Cómo leer este informe",
+      "pagina": 6
+    },
+    {
+      "titulo": "APF3 · 1. Continuidad del proyecto: APF1 → APF2 → APF3",
+      "pagina": 7
+    },
+    {
+      "titulo": "1.1 Correspondencia de identificadores",
+      "pagina": 7
+    },
+    {
+      "titulo": "APF3 · 2. Problema, objetivos y alcance comprometido",
+      "pagina": 8
+    },
+    {
+      "titulo": "APF3 · 3. Arquitectura implementada",
+      "pagina": 9
+    },
+    {
+      "titulo": "3.1 Recorrido de una petición",
+      "pagina": 9
+    },
+    {
+      "titulo": "APF3 · 4. Diseño de la solución: MVC, DAO, SOLID y TDD",
+      "pagina": 11
+    },
+    {
+      "titulo": "4.1 MVC en una arquitectura SPA + API",
+      "pagina": 11
+    },
+    {
+      "titulo": "4.2 DAO con Spring Data JPA",
+      "pagina": 11
+    },
+    {
+      "titulo": "4.3 Principios SOLID con clases concretas",
+      "pagina": 12
+    },
+    {
+      "titulo": "4.4 TDD: qué se hizo y qué no",
+      "pagina": 14
+    },
+    {
+      "titulo": "APF3 · 5. Seguridad aplicada",
+      "pagina": 15
+    },
+    {
+      "titulo": "APF3 · 6. Persistencia, integridad y prevención de solapamientos",
+      "pagina": 17
+    },
+    {
+      "titulo": "6.1 Por qué no basta con consultar y luego guardar",
+      "pagina": 17
+    },
+    {
+      "titulo": "APF3 · 7. Recursos Java: Logback, Apache POI, Apache Commons y Google Guava",
+      "pagina": 20
+    },
+    {
+      "titulo": "7.1 Logback",
+      "pagina": 20
+    },
+    {
+      "titulo": "7.2 Apache POI",
+      "pagina": 21
+    },
+    {
+      "titulo": "7.3 Apache Commons (Commons Lang)",
+      "pagina": 22
+    },
+    {
+      "titulo": "7.4 Google Guava",
+      "pagina": 23
+    },
+    {
+      "titulo": "7.5 Resumen de dependencias y seguridad en el tratamiento de la información",
+      "pagina": 24
+    },
+    {
+      "titulo": "APF3 · 8. Interfaces gráficas implementadas",
+      "pagina": 25
+    },
+    {
+      "titulo": "8.1 Cliente",
+      "pagina": 25
+    },
+    {
+      "titulo": "8.2 Barbero",
+      "pagina": 28
+    },
+    {
+      "titulo": "8.3 Administrador",
+      "pagina": 30
+    },
+    {
+      "titulo": "8.4 Estados de error, carga y acceso restringido",
+      "pagina": 35
+    },
+    {
+      "titulo": "APF3 · 9. Matriz requisito → pantalla → implementación → prueba",
+      "pagina": 36
+    },
+    {
+      "titulo": "APF3 · 10. Control de versiones con Git y GitHub",
+      "pagina": 37
+    },
+    {
+      "titulo": "10.1 Evolución por fases",
+      "pagina": 39
+    },
+    {
+      "titulo": "10.2 Qué está publicado y qué no",
+      "pagina": 40
+    },
+    {
+      "titulo": "APF3 · 11. Pruebas y resultados técnicos",
+      "pagina": 41
+    },
+    {
+      "titulo": "11.1 Participación de Java frente al compromiso del APF2",
+      "pagina": 41
+    },
+    {
+      "titulo": "APF3 · 12. Despliegue en Azure y monitorización",
+      "pagina": 42
+    },
+    {
+      "titulo": "APF3 · 13. Estado de aceptación, limitaciones y pendientes",
+      "pagina": 44
+    },
+    {
+      "titulo": "13.1 Limitaciones conocidas",
+      "pagina": 44
+    },
+    {
+      "titulo": "APF3 · 14. Autoría, uso de asistentes de IA y dominio del código",
+      "pagina": 45
+    },
+    {
+      "titulo": "APF3 · 15. Propuesta de sustentación",
+      "pagina": 46
+    },
+    {
+      "titulo": "APF3 · 16. Conclusiones",
+      "pagina": 46
+    },
+    {
+      "titulo": "APF3 · Referencias",
+      "pagina": 47
+    },
+    {
+      "titulo": "APF3 · Anexo A. Resumen de la matriz de la rúbrica",
+      "pagina": 48
+    },
+    {
+      "titulo": "APF3 · Anexo B. Inventario de evidencias y reproducción",
+      "pagina": 48
+    },
+    {
+      "titulo": "APF2 · Diseños y prototipos conservados",
+      "pagina": 49
+    },
+    {
+      "titulo": "Parte II · Evolución a BarberIA (V2)",
+      "pagina": 82
+    },
+    {
+      "titulo": "Roles y alcance multibarbería",
+      "pagina": 83
+    },
+    {
+      "titulo": "Canales y estado de activación",
+      "pagina": 84
+    },
+    {
+      "titulo": "Arquitectura de la V2",
+      "pagina": 85
+    },
+    {
+      "titulo": "Datos y evolución del esquema",
+      "pagina": 86
+    },
+    {
+      "titulo": "Aislamiento y concurrencia",
+      "pagina": 87
+    },
+    {
+      "titulo": "Seguridad de la V2",
+      "pagina": 88
+    },
+    {
+      "titulo": "Avance final del proyecto",
+      "pagina": 89
+    },
+    {
+      "titulo": "Pruebas de software y seguridad",
+      "pagina": 90
+    },
+    {
+      "titulo": "Despliegue del proyecto",
+      "pagina": 97
+    },
+    {
+      "titulo": "Monitoreo del proyecto",
+      "pagina": 103
+    },
+    {
+      "titulo": "Mantenimiento del proyecto",
+      "pagina": 108
+    },
+    {
+      "titulo": "Construcción del proyecto final",
+      "pagina": 114
+    },
+    {
+      "titulo": "Limitaciones y pendientes",
+      "pagina": 119
+    },
+    {
+      "titulo": "Conclusiones",
+      "pagina": 120
+    },
+    {
+      "titulo": "Anexo A · Matriz de la rúbrica",
+      "pagina": 121
+    },
+    {
+      "titulo": "Fuentes y trazabilidad documental",
+      "pagina": 122
+    }
+  ],
+  "erroresIndice": [],
+  "parrafosAPF3Ausentes": []
+}

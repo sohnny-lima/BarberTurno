@@ -15,7 +15,7 @@ pag('Resumen y datos clave',
  ['Árbol de referencia del informe','6337dce, medido el 08/12/2026 en Lima. Java: 40,79 % del producto y 56,87 % con pruebas.'],
  ['Canales externos','WhatsApp automatizado, Google, correo e IA implementados, sin activación en producción.'],
  ],[26,74]),
- S('Fuentes: docs/v2/35-cierre-primera-version.md §§4–5; docs/v2/pruebas/v2-cierre/README.md; medicion-java.txt del paquete. Fecha de corte editorial: 08/12/2026. El estado publicado se toma de esas evidencias, sin conexión nueva a Azure.'));
+ S('Fuentes: docs/v2/35-cierre-primera-version.md §§4–5; docs/v2/pruebas/v2-cierre/README.md; medicion-java.txt del paquete. Versión corregida: 09/12/2026. Las cifras históricas proceden de registros versionados; las comprobaciones del 08/12 se documentan por separado en las capturas.'));
 pag('1 Problema y objetivos',
  P('Una barbería pequeña suele repartir sus citas entre llamadas, mensajes y anotaciones. Esa dispersión dificulta conocer la disponibilidad, facilita superposiciones y obliga al personal a responder consultas repetidas. Tampoco produce por sí sola un historial confiable de cambios ni un resumen de citas atendidas, canceladas o no asistidas. El problema se amplía cuando el mismo sistema atiende a varios negocios: compartir tecnología exige separar sus datos y permisos.'),
  H('Objetivo general'),
@@ -28,7 +28,7 @@ pag('1 Problema y objetivos',
  ['Sostener la operación','Salud sin detalles, logs estructurados, supervisión y respaldo documentados. La evidencia operativa se delimita en §§10–11.'],
  ],[32,68]),
  H('Criterio de evaluación'),
- P('La rúbrica SI53-PROY-2026A asigna 2 puntos a pruebas y seguridad, 2 a despliegue, 5 a monitoreo, 5 a mantenimiento, 4 a construcción del producto y 2 a sustentación. La matriz del anexo relaciona cada criterio con evidencia y brechas. No se anticipa una calificación.'),
+ P('La rúbrica SI53-PROY-2026A asigna 2 puntos a pruebas y seguridad, 2 a despliegue, 5 a monitoreo, 5 a mantenimiento, 4 a construcción del producto y 2 a evaluación oral a cargo del docente, fuera de este informe. La matriz del anexo relaciona cada criterio con evidencia y brechas. No se anticipa una calificación.'),
  S('Fuentes: docs/requisitos.md, RF-01…RF-14 y RNF-01/02/06/09/10; docs/v2/02-requisitos.md; rúbrica facilitada para esta actividad.'));
 pag('2 Versiones y evolución del producto',
  P('Un informe de entrega debe identificar qué se diseñó, qué se entregó y qué sirve la instalación publicada. Los hitos siguientes no son versiones intercambiables: la V1 académica y la plataforma multibarbería tienen alcances distintos.'),
@@ -140,7 +140,7 @@ pag('7 Pruebas de software niveles y resultados',
  ['Cobertura y documentación','JaCoCo y doclint correctos en verify. Umbral configurado ≥70 % en paquetes críticos; no se inventa un porcentaje global final.','backend/pom.xml y evidencia 196'],
  ],[27,43,30]),
  P('Surefire incluye *Test y *IT en este repositorio. Las integraciones usan PostgreSQL real porque RLS y EXCLUDE no se reproducen con H2. Se serializan las suites para evitar agotamiento de conexiones y se cierran contextos propios con DirtiesContext. Las capturas y las configuraciones de diseño se ejecutan aparte del E2E funcional por defecto.'),
- S('Fuentes y commits: cierre técnico 0282419 → b1dbcf3/ca3b394 → bb9e62e → 4eb58ea → merge c936eb7. Las cifras se citan desde registros existentes; aquí no se reejecutó la aplicación.'));
+ S('Fuentes y commits: cierre técnico 0282419 → b1dbcf3/ca3b394 → bb9e62e → 4eb58ea → merge c936eb7. Las cifras del cierre histórico proceden de registros versionados; las ejecuciones del 08/12 se identifican por separado en las capturas 01–03.'));
 pag('7 Defectos descubiertos y alcance de las pruebas',
  T(['Defecto observado','Detección y corrección','Validación'],[
  ['Invitación con suscripción vencida','Revisión técnica y casos en bordes temporales. InvitacionService consulta operativa antes de escribir (ca3b394).','12 casos nuevos; invitación pendiente, sin cuenta o membresía nueva.'],
@@ -203,7 +203,7 @@ pag('9 Publicación respaldo y reversión',
  H('Observaciones levantadas en publicaciones anteriores'),
  P('La publicación UX3 separó preparación y corte y verificó el hash del archivo final, evitando prolongar la parada con la transferencia. V123 se acompañó de un script de reversión específico. Una comprobación estática detectó metadatos y una constante en tuteo aunque la pantalla ya estaba corregida: el cierre de textos a3258fc unificó marca, metadatos y eslogan y repitió la verificación.'),
  P('La V2 se consolidó en main y la base V1 se mantuvo intacta para una reversión histórica. No debe confundirse volver al jar anterior sin migraciones con restaurar toda la base. Ante un despliegue que cambie datos, se prepara un procedimiento específico, se revisa la compatibilidad y se valida el respaldo antes del corte.'),
- P('El estado de producción descrito procede de registros versionados. Para este paquete no se abrió una sesión de Azure, no se ejecutaron consultas a producción ni se capturaron nuevas pantallas del servicio público.'),
+ P('Las cifras históricas del cierre del 02/12 proceden de registros versionados. El 08/12 se consultó Azure y se abrió el servicio público en el navegador para las capturas de esta entrega; se ejecutaron pruebas y scripts operativos documentados en ellas. Estas comprobaciones se realizaron sin redesplegar ni modificar datos de producción.'),
  S('Fuentes: docs/v2/21-v2-consolidacion.md; docs/v2/pruebas/v2-ux3/README.md §§6–7; docs/v2/35-cierre-primera-version.md §5.'));
 // Las páginas 10/11 se insertan al final con el estado disponible del documento 36.
 const indiceOperacion=paginas.length;
@@ -211,14 +211,13 @@ pag('12 Construcción del producto y autoría',
  P('El producto completa el núcleo comprometido de reservas web y gestión multibarbería: catálogo, agenda, disponibilidad, cambios de cita, permisos, reportes, clientes, equipo y control de plataforma. La coherencia se comprueba siguiendo requisitos, servicios y pruebas, además de comparar el comportamiento con las capturas. La publicación no acredita por sí sola aceptación del negocio, usabilidad humana o disponibilidad mensual.'),
  T(['Dimensión de construcción','Evidencia y delimitación'],[
  ['Completa','Alcance web publicado y recorrido de aceptación preparado. Las integraciones externas y el piloto real siguen declarados como pendientes de activación o validación.'],
- ['Coherente','Requisitos y decisiones versionados; migraciones inmutables; permisos Java y RLS. Se usa el doc 35 para el estado reciente cuando los índices antiguos aún citan a3258fc.'],
+ ['Coherente','Requisitos y decisiones versionados; migraciones inmutables; permisos Java y RLS. El doc 35 documenta el cierre publicado c936eb7.'],
  ['Buenas prácticas','Repositorios/servicios/DTO, transacciones, pruebas negativas y de concurrencia, librerías con uso real, Conventional Commits, CI y revisión independiente.'],
  ['Autoría y dominio','El estudiante decide alcance y operación, declara el apoyo de IA y debe explicar y reproducir los recorridos y las decisiones técnicas. Este informe no certifica por sí solo su desempeño oral.'],
  ],[28,72]),
  H('Declaración sobre asistentes de IA'),
  P('El proyecto se desarrolló con apoyo de asistentes de inteligencia artificial para analizar, programar, revisar, probar y documentar, bajo las decisiones del estudiante responsable. No se presenta el código como escrito íntegramente a mano. Las evidencias identifican autor y revisor de cada bloque; las correcciones relevantes recibieron una revisión distinta de quien las implementó. El responsable debe poder seguir la reserva desde el DTO hasta la restricción SQL, interpretar una prueba fallida y ejecutar los procedimientos sin depender de una respuesta generada.'),
- P('El guion adjunto ofrece preguntas con archivos y clases reales para preparar esa defensa. La demostración se hace en local con datos ficticios; la producción puede mostrarse solo en lectura. No se atribuye experiencia con clientes reales porque el piloto aún no ha empezado.'),
- S('Fuentes: docs/v2/35-cierre-primera-version.md §§1, 8 y 10; docs/v2/pruebas/v2-cierre/README.md; Guion_Sustentacion.md de este paquete.'));
+ S('Fuentes: docs/v2/35-cierre-primera-version.md §§1, 8 y 10; docs/v2/pruebas/v2-cierre/README.md.'));
 pag('12 Trazabilidad y participación de Java',
  T(['Necesidad','Código principal','Prueba localizable'],[
  ['RF-07 disponibilidad','scheduling/DisponibilidadService','DisponibilidadIT y pruebas de scheduling'],
@@ -245,7 +244,7 @@ pag('13 Instalación y uso sin credenciales',
  ['Calidad del frontend','npm run lint; npm run format:check; npm test -- --watch=false; npm run build. E2E: npm run e2e, sin otra suite ni servidor contra PostgreSQL.'],
  ['Jar único','Desde backend, con Node y Java correctos: .\\mvnw.cmd clean verify -Pcon-frontend. Ejecutar el jar con el perfil y entorno preparados.'],
  ],[27,73]),
- P('Para demostrar: abrir la barbería local, reservar como cliente, comprobar la misma cita en Agenda como personal y mostrar el reporte. Use correos @ejemplo.test y contraseñas introducidas fuera de pantalla. Cierre la sesión al cambiar de papel. En producción no se crean datos durante la sustentación; se muestra solo la portada o el health público si ya están disponibles.'),
+ P('Para demostrar: abrir la barbería local, reservar como cliente, comprobar la misma cita en Agenda como personal y mostrar el reporte. Use correos @ejemplo.test y contraseñas introducidas fuera de pantalla. Cierre la sesión al cambiar de papel. La comprobación pública se limita a la portada o al health y no crea datos de producción.'),
  S('Fuentes: README.md, sección Desarrollo local de la versión multibarbería; docs/despliegue.md. No se incluyen valores ni archivos de credenciales.'));
 pag('14 Limitaciones y pendientes declarados',
  T(['Pendiente o límite','Estado y siguiente validación'],[
@@ -259,17 +258,14 @@ pag('14 Limitaciones y pendientes declarados',
  ['Operación comercial','Alta pública de dueños cerrada; dominio, canales, cobro/comprobantes, textos legales y retención requieren decisiones del responsable.'],
  ['Vincular cuenta existente','El diálogo de barbero necesita el identificador interno para una cuenta ya creada; selección de miembro pendiente.'],
  ['Cortafuegos manual','Doc 36 §7 deja pendiente retirar una regla permanente de octubre que el respaldo temporal ya no necesita. Decisión del responsable.'],
- ['Herramientas de limpieza','Limpiar-demo tiene limitaciones documentadas. No se usa en la defensa. Cualquier retirada de datos requiere respaldo y autorización.'],
+ ['Herramientas de limpieza','Limpiar-demo tiene limitaciones documentadas. Cualquier retirada de datos requiere respaldo y autorización.'],
  ],[29,71]),
- P('Los índices README raíz y docs/v2/00 aún citan a3258fc al 01/12, mientras que doc 35 registra c936eb7 el 02/12. El informe usa el cierre más reciente y deja el desfase para corregirlo en la documentación mantenida por el proyecto. No modifica requisitos ni contratos para ocultar diferencias.'),
- S('Fuentes: docs/v2/35-cierre-primera-version.md §§7–8; docs/pruebas/cp11-sesiones.md; docs/p-03-alojamiento.md §12.7; README.md y docs/v2/00-README.md.'));
+ S('Fuentes: docs/v2/35-cierre-primera-version.md §§7–8; docs/pruebas/cp11-sesiones.md; docs/p-03-alojamiento.md §12.7.'));
 pag('15 Conclusiones',
  P('BarberIA convirtió el prototipo académico de una barbería en una plataforma web multibarbería publicada. El núcleo de reservas mantiene una disponibilidad única y aplica permisos y reglas en Java. RLS y restricciones de PostgreSQL añaden una defensa independiente a la autorización de la aplicación.'),
  P('La combinación de pruebas unitarias, integración con PostgreSQL, recorridos de navegador y revisión visual permitió detectar defectos que no eran evidentes en el camino correcto: vencimientos, carreras de cupo, referencias fuera de rango y controles superpuestos en móvil. Las correcciones conservan pruebas y commits localizables. Las cifras del cierre corresponden a sus ejecuciones identificadas, con la limitación del verify anterior al último ajuste C-3.'),
  P('La construcción con Maven y el jar único simplifican publicar una versión coherente de interfaz y API. El despliegue por fases, los hashes, el respaldo previo y el procedimiento de reversión reducen el riesgo del corte. La última publicación documentada mantiene Flyway 123 y no requiere revertir la base para volver al jar anterior.'),
  P('La operación exige observar la salud y los recursos, revisar fallos y respaldos y ensayar recuperación. Las secciones 10 y 11 delimitan lo configurado, lo ejecutado y lo pendiente según la evidencia disponible. La mera presencia de un script o de una tarea programada no garantiza continuidad: el operador debe vigilar su última ejecución y la frescura de sus resultados.'),
  P('El siguiente cierre corresponde a validaciones humanas y operativas: cinco sesiones CP-11, aceptación del responsable, piloto con datos autorizados, conciliación mensual de disponibilidad y restauración productiva cuando exista autorización y evidencia. WhatsApp, correo, Google e IA se activarán solo tras sus verificaciones específicas. El producto publicado y estos pendientes se presentan de forma separada para que la evaluación pueda contrastarlos.'),
- H('Preparación para la defensa'),
- P('La presentación dedica tiempo explícito a monitoreo y mantenimiento, los dos criterios de mayor peso. El guion reserva 3 minutos 30 segundos a una demostración local, incluye una alternativa con evidencias si el entorno falla y ofrece preguntas basadas en clases y procedimientos reales. La autoría se sustenta explicando decisiones y mostrando cómo comprobarlas.'),
  S('Síntesis de las evidencias citadas, incluida V2-PROY FINAL del 08/12/2026. La autoevaluación del anexo señala brechas y no promete puntaje.'));
 module.exports={paginas,indiceOperacion,P,H,T,I,F,S};
