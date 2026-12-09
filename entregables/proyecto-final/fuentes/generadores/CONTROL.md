@@ -1,105 +1,162 @@
-# Control de la revisión ampliada del 09/12/2026
+# Control de la actualización de cortafuegos y PITR del 09/12/2026
 
-Estado: Hecha, sin integrar. Continuación 199d desde el DOCX/PDF de 122 páginas
-entregado en 199c. Rama autorizada: `tarea/V2-PROY-informe-09dic`.
-Solo se versiona `entregables/proyecto-final/`; sin push ni merge.
+Estado: Hecha, sin integrar. Continuación 199e desde el DOCX/PDF existente de 124 páginas.
+Rama autorizada: `tarea/V2-PROY-informe-pitr`. Solo se versiona
+`entregables/proyecto-final/`; sin push ni merge.
+
+Fuentes: documento 36 §§5,7,8 (V2-DA-178), evidencia V2-PROY README §9,
+commits 253e005 y 1c987a0. Se conserva la tubería 199b/199c y las 17 figuras.
 
 ## Cambios y resultado
 
-- DOCX regenerado desde las fuentes existentes; PDF de 124 páginas exportado
-  con Microsoft Word, índice actualizado y documento guardado.
-- Noviembre cumple RNF-02 ≥99 % con el método declarado: 99,965 % fuera de
-  mantenimiento (15 / 43 122,5 min) y 99,786 % en el peor caso
-  (92,5 / 43 200 min), mantenimiento 77,5 min. Se declaran PT5M, ausencia
-  como caída, 11/11 estimado, registro del 30/11 y UptimeRobot sin consultar.
-  Diciembre se conciliará el 01/01/2027; tarea mensual instalada, resultado 0.
-- Restauración completa local del respaldo 20261208-205012: 29 tablas,
-  47 filas y 9,7 s; base temporal eliminada. Se actualizan Mantenimiento,
-  Limitaciones, Conclusiones y Anexo A; permanece pendiente PITR en Azure.
-- V2-DA-177: guarda de falla cerrada en cinco scripts, 49 comprobaciones
-  sin red y rechazo real de solo lectura; cinco hallazgos de Gemini corregidos.
-- Cortafuegos actualizado también en Pruebas: 57 reglas, 44 sobrantes
-  (manual de octubre y 43 demo-v2-*); retirada con respaldo preparada,
-  pendiente de ejecución por el responsable.
-- 17 figuras del capítulo final, todas horizontales y al ancho útil;
-  PNG con bytes originales, sin recorte ni deformación. Pies 08/09/11:
-  09/12/2026 04:03, fuente c0ed630; se conserva 6185148 en las anteriores.
-- Página 4: «Versión corregida y ampliada del 09/12/2026; sustituye a la del 08/12».
-- Rangos: Pruebas 90–96; Despliegue 97–102; Monitoreo 103–109;
-  Mantenimiento 110–115; Construcción 116–120. Anexo A en 123; fuentes en 124.
+- DOCX regenerado desde las fuentes existentes; índice actualizado y PDF
+  exportado con Word. Se conservan 124 páginas y la versión de la página 4:
+  «Versión corregida y ampliada del 09/12/2026; sustituye a la del 08/12».
+- Cortafuegos: 44 de 44 reglas retiradas el 09/12 a las 09:06, con respaldo
+  JSON previo; quedan 13 app-*, salud UP y segunda ejecución con 0 sobrantes.
+  Se corrigen Pruebas, Mantenimiento, Limitaciones y Conclusiones.
+- PITR: tres restauraciones Ready en PostgreSQL 18 con base presente,
+  7,3 / 7,3 / 8,3 min; tercera SQL 123|29|0, igual que producción, total
+  12,6 min y temporal borrado. RTO ≈11 min hasta consultar datos, dentro
+  de las 4 h de RNF-09; no incluye promoción ni cambio de URL de la app.
+  La evidencia es textual, sin nuevas figuras ni secciones.
+- La clave disponible de btadmin no era vigente. Se documenta el cambio
+  aleatorio exclusivamente en el temporal y la actualización pendiente
+  de la clave registrada. Script V2-DA-178 revisado por Gemini, siete
+  hallazgos corregidos. Se actualizan Mantenimiento, Limitaciones,
+  Conclusiones y Anexo A.
+- «Fuentes» unificado en la página 112 y en la referencia consecutiva de
+  Monitoreo (página 105), conservando las fuentes de ambas líneas.
+- README, plantilla e informe identifican el ZIP como git archive de
+  1c987a0ded5c1f300ff7100bbc0251b0cc40a002. No se regenera ni modifica.
+  SHA-256: 303d88a91571a2f00b019bdc400a4284e4b1dac27e5a581884f0963a772a4f3a.
 
-## Verificación reproducible
+## Comandos y comprobaciones
 
-Se mantiene la ruta 199b/199c indicada en LEEME; sus nombres no cambian.
-`node documentos-final.cjs`; `node continuacion-199c.cjs`;
-`./exportar-word-199b.ps1 -Docx <absoluto> -Pdf <absoluto>`;
-`python comprobar-199c.py --registrar-rangos`; segunda generación/exportación;
-`node pdf-control-199c.cjs <PDF> <local/paginas-199d> 1.6`;
-`python comprobar-199c.py`; `python sincronizar-fuentes-199c.py`;
-`node revisar-secretos.cjs`; `node manifiesto.cjs`; `node validar-paquete.cjs`.
-Sincronizar los JSON finales, regenerar el manifiesto y volver a validar.
+Entorno: Node 24.21.0 de fnm, Python administrado 3.12.13, pypdf 6.10.0,
+Pillow 12.2.0 y Microsoft Word 16.0.20729.20032. Se usa la tubería y las
+dependencias existentes; sin instalaciones, consultas a Azure ni bases.
 
-- 44/44 controles documentales; índice sin discrepancias, cinco subtítulos
-  en orden, matriz comprobada y ninguna brecha obsoleta en el contenido vigente.
-- 32 facsímiles APF2 y cuerpo histórico APF3 íntegros. Las páginas 5–88
-  conservan su texto; entre las primeras 88 solo cambian portada, índice y página 4.
-- 124 PNG de revisión local; inspección del conjunto y de las páginas modificadas
-  a tamaño completo, incluidas las tres capturas nuevas o sustituidas.
-- Revisión heurística de secretos: 0 hallazgos en PDF, OOXML y metadatos,
-  README y fuentes; revisión visual de imágenes, sin OCR ni lectura de secretos.
-- Validación del paquete: 12/12; manifiesto comprobado contra los bytes finales.
-- ZIP del código: 3 557 288 bytes, SHA-256
-  f9ee97ec75f9d0cd641f9ac5c2c7423e6313580cd0af084a8c5952ea4f9b8053.
-  Los tres ZIP personales sin seguimiento también mantienen tamaño y SHA-256.
-- Sintaxis Node/Python, UTF-8 sin BOM, LF y CRLF de PowerShell y diff --check.
-- No se ejecutan pruebas del producto: solo cambian informe y generadores.
-  Java/Javadoc añadido: ninguno. No cambia el arranque de la aplicación.
+1. `node documentos-final.cjs`; `node continuacion-199c.cjs`: código 0,
+   17 capturas y 32 facsímiles APF2. Fuentes locales de la misma tubería.
+2. `./exportar-word-199b.ps1 -Docx <absoluto> -Pdf <absoluto>`: código 0,
+   índice actualizado, documento guardado y PDF exportado; Word cerrado.
+3. `python comprobar-199c.py --registrar-rangos`: 124 páginas; los rangos
+   calculados coinciden con los insertados, sin requerir otra exportación.
+4. `node pdf-control-199c.cjs <PDF> <paginas-199e> 1.6`: código 0,
+   124 páginas extraídas y 124 PNG. Revisión visual de las 16 hojas de
+   control y de las nueve páginas modificadas a tamaño completo.
+5. `python comprobar-199c.py`: **50/50**, cero errores de índice;
+   cuerpo APF3 íntegro, 32 facsímiles intactos, 17 PNG idénticos en bytes
+   a docs/v2/pruebas/v2-proy/capturas/, sin recorte ni deformación.
+   Sin PITR o cortafuegos declarados pendientes, sin fuentes duplicadas.
+6. Comparación con la entrega anterior: 115 páginas idénticas en píxeles;
+   cambios solo en 93, 105, 110, 111, 112, 121, 122, 123 y 124.
+   Las páginas históricas 5–88 no cambian. Los cuatro ZIP conservan
+   bytes y SHA-256. El script dentro del ZIP coincide con git show de
+   1c987a0 tras normalizar CRLF/LF conforme a .gitattributes.
+7. `python sincronizar-fuentes-199c.py`; `node revisar-secretos.cjs`:
+   **0 hallazgos en 38 entradas** (PDF completo, OOXML/metadatos DOCX,
+   README y fuentes). Revisión visual complementaria, sin OCR ni
+   acceso a valores de credenciales privadas.
+8. `node manifiesto.cjs`: SHA256SUMS regenerado para **46 archivos**.
+   `node validar-paquete.cjs`: **12/12**, código 0. Tras copiar el control
+   final, se repiten secretos, manifiesto e integridad con los bytes finales.
+9. Control final: sintaxis de fuentes, UTF-8 sin BOM, LF general/CRLF
+   PowerShell, alcance exclusivo de la entrega y `git diff --check`.
 
-Entorno: Node 24.21.0 (fnm, ejecutable de instalación explícito tras verificarlo),
-Python administrado 3.12.13, pypdf 6.10.0, Pillow 12.2.0,
-Word 16.0.20729.20032; dependencias existentes, sin instalaciones nuevas.
+Rangos verificados contra índice y Anexo A:
 
-## Incidencias resueltas
+| Subtítulo | Páginas |
+|---|---|
+| Pruebas de software y seguridad | 90–96 |
+| Despliegue del proyecto | 97–102 |
+| Monitoreo del proyecto | 103–109 |
+| Mantenimiento del proyecto | 110–115 |
+| Construcción del proyecto final | 116–120 |
+
+Anexo A: 123; fuentes y referencia del ZIP: 124.
+
+## Incidencias y resolución
+
+Salidas de fallo resumidas, sin secretos:
 
 ```text
-Word COM: 80070005 Acceso denegado (E_ACCESSDENIED).
+AssertionError: comparación binaria del script ZIP con git show.
 fnm: Can't create the symlink for multishells; Acceso denegado (os error 5).
-Playwright: Executable doesn't exist at D:\Caches\ms-playwright\...
-PDF.js: net::ERR_NETWORK_ACCESS_DENIED at http://127.0.0.1:.../
-Primer control: 43/44; FALLO: PNG de todo el capítulo final y anexos.
-Salida exploratoria Python: UnicodeEncodeError al imprimir una flecha con cp1252.
-CIM: El cliente no tenía acceso disponible a un recurso CIM.
-Git: fatal: Unable to create '.git/index.lock': Permission denied.
+Word COM: 80070005 Acceso denegado (E_ACCESSDENIED).
+browserType.launch: Executable doesn't exist at D:\Caches\ms-playwright\...
+FileNotFoundError: LibreOffice soffice.exe was not found on PATH
+Git: fatal: Unable to create '.git/index.lock': Permission denied
 ```
 
-Word y fnm se repitieron con escalación autorizada. Git necesitó también
-escalación para escribir el índice y crear el commit; no se cambiaron ACL,
-propietarios ni configuración. Primera generación con el runtime administrado
-24.14.0; regeneración final con el Node 24.21.0 exigido.
-Chromium usa PLAYWRIGHT_BROWSERS_PATH por proceso (frontend/tmp/navegadores).
-La renderización local necesitó escalación; no consulta servicios externos.
-El control de PNG pasó tras renderizar y apuntar a paginas-199d. La salida
-exploratoria se repitió escapando Unicode; ningún archivo perdió su codificación.
-Se agrupa la tabla de disponibilidad en una página y se eliminan las marcas
-Markdown de los pies. No se alteran estilos ni contenido histórico.
+La comparación del ZIP se corrigió normalizando únicamente los finales de
+línea: 110 CRLF en el archivo ZIP y LF en el objeto Git; contenido idéntico.
+No se modificó el ZIP. fnm y Word se repitieron mediante escalada aprobada,
+sin cambiar ACL, propietarios ni configuración. Se fijó la caché existente
+PLAYWRIGHT_BROWSERS_PATH por proceso a frontend/tmp/navegadores.
+render_docx.py se intentó y diagnosticó: falta LibreOffice. La exportación
+requerida se hizo con Word y su PDF se renderizó íntegro mediante PDF.js;
+no se instaló software ni se sustituyó el motor de exportación solicitado.
+El índice Git también necesita escalada por sus permisos; no se cambian ACL,
+propietarios ni configuración para preparar o crear el commit autorizado.
 
-## Límites y hallazgos para el arquitecto
+## Decisiones menores, deuda y límites
 
-Doc 36 §§3/5.2 y V2-DA-176 aún describen la tarea mensual como prevista o sin
-instalar; README de evidencia §9 y las capturas del 09/12 acreditan su instalación
-y resultado 0. El informe recoge el estado posterior sin editar esas fuentes.
-No se necesitan cambios de API, DDL, reglas ni tecnología.
+Se mantienen nombres de la tubería y rangos porque siguen coincidiendo con
+el PDF final; no se inicia desde cero ni se cambia el diseño. Se refuerzan
+los controles existentes para estados obsoletos, btadmin, fuentes duplicadas
+y commit/hash del ZIP. Sin Java ni Javadoc nuevo; no se ejecutan suites del
+producto para una corrección exclusivamente documental.
 
-NO PUDE COMPROBAR: contraste UptimeRobot, hora exacta del 11/11 y anuncio previo
-de las ventanas; ensayo PITR en Azure y retirada de las 44 reglas, pendientes
-del responsable. Tampoco se acredita RTO Azure con el tiempo local de 9,7 s.
+Hallazgo operativo conservado: falta actualizar la clave registrada de
+btadmin. No se accede a ella ni se cambia en esta continuación. Hallazgo
+heredado para el arquitecto: doc 36 §5.2 aún describe la tarea mensual como
+sin registrar, mientras su §8 y el README §9 acreditan su instalación.
+El informe conserva el estado posterior; las fuentes protegidas no se editan.
 
-Se respeta la excepción específica de esta continuación: no se cambia docs/tareas.md
-ni se crea una rama o merge; el estado y la evidencia quedan en este control.
-Sin acceso a coordinación ni credenciales; sin cambios en archivos protegidos,
-Azure, bases, aplicación, ZIP, ACL, configuración, remotos, etiquetas o worktrees.
-Los procesos propios de Word/Chromium y el servidor efímero se cierran al terminar.
-La consulta CIM escalada confirma que no quedan procesos propios; se preserva
-WINWORD.EXE PID 33228, abierto el 08/12/2026 a las 21:58 antes de esta revisión.
-Commit de cierre: `docs(informe): incorporar las mejoras operativas del 09 de diciembre [V2-PROY]`;
-su hash se entrega en la respuesta final. Merge: no realizado por instrucción.
+NO PUDE COMPROBAR: estado actual directo de Azure, la vigencia de la clave
+registrada de btadmin y el contraste externo con UptimeRobot; se utiliza
+la evidencia versionada del responsable. El render auxiliar de LibreOffice
+no pudo ejecutarse; la exportación Word y los 124 PNG sí se comprobaron.
+
+La instrucción específica limita los commits a entregables/proyecto-final/:
+estado y evidencia quedan aquí, sin editar docs/tareas.md ni docs/pruebas/.
+Sin push, merge, remotos, etiquetas, publicación, servicios nuevos o pagos.
+Sin lectura de coordinación, secretos expuestos, datos reales de prueba,
+cambios en Azure, bases, aplicación, históricos, archivos protegidos, ZIP,
+ACL o configuración. No se crean worktrees ni servidores persistentes.
+Word, Chromium de control y servidor efímero están cerrados; los procesos
+preexistentes del usuario se preservan. Commit de cierre por el asunto
+`docs(informe): actualizar cortafuegos y ensayo PITR de Azure [V2-PROY]`;
+su hash se entrega en la respuesta final. Merge: ninguno, por instrucción.
+
+## Corrección editorial posterior del bloque de código adjunto
+
+Estado: Hecha, continuación sobre 032f81a en la misma rama autorizada.
+Se elimina la nota interna del bloque «Código adjunto», del README y de
+README.plantilla.md. Se conserva exactamente la identificación del archivo,
+git archive de main en 1c987a0 (09/12/2026) y la revisión de Gemini.
+El ZIP fue regenerado por el responsable en 3ef0a35 a partir de 1c987a0;
+sus bytes no se modifican en esta corrección.
+
+El bloque está en la página 124, bajo «Fuentes y trazabilidad documental»;
+el Anexo A ocupa la 123. Se regenera con la misma tubería y Word, sin alterar
+el diseño ni el contenido restante. Los cinco rangos siguen siendo
+90–96, 97–102, 103–109, 110–115 y 116–120; total 124 páginas.
+
+Verificaciones repetidas: documentos-final.cjs y continuacion-199c.cjs,
+exportación Word con actualización del índice y guardado del DOCX,
+comprobar-199c.py --registrar-rangos, pdf-control-199c.cjs (124 PNG),
+comprobar-199c.py **50/50** y comparación con 032f81a: solo la página 124
+cambia en texto y píxeles; bloque final exacto. Revisión visual de esa página,
+del índice y del Anexo A; 17 figuras con bytes originales y sin deformación.
+revisar-secretos.cjs **0 hallazgos en 38 entradas**; manifiesto regenerado
+para 46 archivos y validar-paquete.cjs **12/12**. Se repiten los controles
+de secretos e integridad tras este cierre. Sin incidencias nuevas; Word y
+Git usan la escalada ya necesaria en este entorno, sin modificar permisos.
+
+Sin cambios fuera de la entrega, en los cuatro ZIP, en Azure ni en el producto;
+sin push, merge o procesos propios restantes. Commit de corrección por asunto
+`docs(informe): retirar la nota interna del ZIP adjunto [V2-PROY]`;
+hash en la respuesta final. Mismos límites y entorno del cierre anterior.
