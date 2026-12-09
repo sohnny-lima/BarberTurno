@@ -1,6 +1,6 @@
 # BarberIA · Documentación de la versión multibarbería publicada
 
-> **Estado actual (01/12/2026):** la V2 multibarbería está integrada en `main` y publicada en Azure. Producción ejecuta `a3258fc`, con Flyway 123, registro de dueños cerrado y 0 barberías. Las fechas, ramas y estados de propuesta que aparecen en los documentos siguientes describen su contexto histórico y no el estado actual de publicación. El cierre de la primera versión se sigue en [35 · Cierre de la primera versión publicada](35-cierre-primera-version.md).
+> **Estado actual (08/12/2026):** la V2 multibarbería está integrada en `main` y publicada en Azure. Producción ejecuta `c936eb7` (desde el 02/12/2026), con Flyway 123, registro de dueños cerrado y 0 barberías. Las fechas, ramas y estados de propuesta que aparecen en los documentos siguientes describen su contexto histórico y no el estado actual de publicación. El cierre de la primera versión se sigue en [35 · Cierre de la primera versión publicada](35-cierre-primera-version.md).
 
 ## 1. Qué es la V2 publicada
 BarberIA es una plataforma para varias barberías independientes, con datos separados por negocio y roles de plataforma y de negocio. La versión publicada ofrece reservas y gestión web bajo las mismas reglas de disponibilidad e integridad de v1. WhatsApp está disponible solo en Sandbox; la IA, el correo SMTP y Google no están configurados para producción. El registro público de dueños permanece cerrado. La visión y el alcance originales se conservan en [01 · Visión y alcance](01-vision-alcance.md).
