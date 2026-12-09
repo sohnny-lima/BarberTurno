@@ -80,7 +80,7 @@ Instalación: `pwsh -File tools/v2/operacion/instalar-tareas.ps1` (carpeta `\Bar
 ```
 Ajustes: `StartWhenAvailable` (si el equipo estaba apagado, se ejecuta al volver), sin instancias simultáneas, límite de tiempo, solo con red; se ejecutan sin ventana (`conhost --headless`). Datos y registros fuera del repositorio en `D:\Operaciones\BarberIA\` (`BT_OPERACION_DIR` o `-Dir` para cambiarlo).
 
-`Disponibilidad` usa un disparador mensual nativo (XML del Programador, todos los meses, día 1, 07:30 hora del equipo en Lima), sesión interactiva, permisos limitados y límite de 10 min. **09/12/2026:** definición preparada y validada sin registrarla; su instalación queda al coordinador. No se modificaron las tres tareas ya instaladas. Si el equipo permanece apagado durante varios meses, recuperar cada mes omitido con `-Mes yyyy-MM` antes de los 93 días de retención de Azure Monitor.
+`Disponibilidad` usa un disparador mensual nativo (XML del Programador, todos los meses, día 1, 07:30 hora del equipo en Lima), sesión interactiva, permisos limitados y límite de 10 min. **09/12/2026:** instalada con `instalar-tareas.ps1` y ejecutada con `Start-ScheduledTask`, resultado 0 (evidencias §9); próxima ejecución 01/01/2027 07:30. Las tres tareas anteriores no se modificaron. Si el equipo permanece apagado durante varios meses, recuperar cada mes omitido con `-Mes yyyy-MM` antes de los 93 días de retención de Azure Monitor.
 
 ### 5.3 Copias de seguridad
 | Copia | Cómo | Frecuencia y retención | Verificación |
