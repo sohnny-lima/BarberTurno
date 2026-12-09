@@ -25,7 +25,7 @@ foreach ($archivo in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1') {
 foreach ($nombre in @('preparar-base', 'sembrar', 'configurar-app', 'cortafuegos', 'retirar')) {
     $parametros = @{ Simular = $true }
     if ($nombre -in @('preparar-base', 'retirar')) { $parametros.Psql = 'Z:\no-existe\psql.exe' }
-    if ($nombre -in @('configurar-app', 'cortafuegos', 'retirar')) { $parametros.Az = 'Z:\no-existe\az.cmd' }
+    $parametros.Az = 'Z:\no-existe\az.cmd'
     if ($nombre -eq 'sembrar') { $parametros.Java = 'Z:\no-existe\java.exe'; $parametros.Jar = 'Z:\no-existe\app.jar' }
     if ($nombre -ne 'cortafuegos') { $parametros.Secretos = 'Z:\no-existe\secretos' }
     $salida = & (Join-Path $PSScriptRoot "$nombre.ps1") @parametros
@@ -92,20 +92,39 @@ Assert-Caso ($salidaCmd.Trim() -ceq '"prueba (local)" "@archivo"') 'cmd conserva
 Assert-Rechazo { Invoke-AzDemo 'Z:\no-existe\az.cmd' @('argumento|inseguro') } 'Rechaza metacaracteres antes de lanzar cmd'
 # Guarda de producción (V2-DA-177) con un Invoke-AzDemo sintético: sin red ni az.cmd real.
 $script:ajustesSinteticos = @{}
+$script:argumentosAz = @()
+$script:azFalla = $false
 function Invoke-AzDemo { param([string]$Az, [string[]]$Argumentos)
+    $script:argumentosAz = $Argumentos
+    if ($script:azFalla) { throw 'az sintético falló' }
     $consulta = [string]$Argumentos[[array]::IndexOf($Argumentos, '--query') + 1]
     foreach ($n in $script:ajustesSinteticos.Keys) { if ($consulta -ceq "[?name=='$n'].value") { return $script:ajustesSinteticos[$n] + "`n" } }
     return '' }
-function Get-MotivoGuarda {
-    try { Assert-DemoNoEsProduccion 'Z:\no-existe\az.cmd' 'barberturno_v2_demo' 'bt_v2_demo_app'; return 'permitida' }
+function Get-MotivoGuarda([hashtable]$Ajustes) {
+    $script:ajustesSinteticos = $Ajustes
+    try { Assert-DemoNoEsProduccion 'Z:\no-existe\az.cmd'; return 'permitida' }
     catch { return $_.Exception.Message }
 }
-$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/barberturno_v2_demo?sslmode=verify-full'; BT_DB_USER = 'otro_rol' }
-Assert-Caso ((Get-MotivoGuarda) -match 'V2-DA-177') 'Rechaza la demo si producción usa su base'
-$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/otra_base'; BT_DB_USER = 'bt_v2_demo_app' }
-Assert-Caso ((Get-MotivoGuarda) -match 'V2-DA-177') 'Rechaza la demo si producción usa su rol'
-$script:ajustesSinteticos = @{}
-Assert-Caso ((Get-MotivoGuarda) -match 'No se pudo comprobar') 'Falla cerrada si no se puede leer producción'
-$script:ajustesSinteticos = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/otra_base'; BT_DB_USER = 'otro_rol' }
-Assert-Caso ((Get-MotivoGuarda) -ceq 'permitida') 'Permite la demo cuando producción usa otra base y otro rol'
+$ajena = @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/otra_base?sslmode=verify-full'; BT_DB_USER = 'otro_app'; BT_FLYWAY_USER = 'otro_mig' }
+function Get-Ajustes([hashtable]$Cambios) { $h = $ajena.Clone(); foreach ($k in $Cambios.Keys) { $h[$k] = $Cambios[$k] }; return $h }
+Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/barberturno_v2_demo?sslmode=verify-full' })) -match 'V2-DA-177') 'Rechaza la demo si producción usa su base'
+Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_DB_URL = 'jdbc:postgresql://srv.example.test:5432/BARBERTURNO_V2_DEMO' })) -match 'V2-DA-177') 'Rechaza la base de la demo sin parámetros y en mayúsculas'
+Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_DB_USER = 'bt_v2_demo_app' })) -match 'V2-DA-177') 'Rechaza si producción usa el rol de aplicación de la demo'
+Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_FLYWAY_USER = 'bt_v2_demo' })) -match 'V2-DA-177') 'Rechaza si producción usa el rol de migraciones de la demo'
+Assert-Caso ((Get-MotivoGuarda @{}) -match 'No se pudo comprobar') 'Falla cerrada si no se puede leer producción'
+Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_FLYWAY_USER = "otro_mig`nduplicado" })) -match 'No se pudo comprobar') 'Falla cerrada ante varios valores'
+foreach ($mala in @('None', 'jdbc:postgresql://srv.example.test:5432/barberturno_v2_demo/', 'jdbc:postgresql://srv.example.test', 'postgresql://srv/otra_base')) {
+    Assert-Caso ((Get-MotivoGuarda (Get-Ajustes @{ BT_DB_URL = $mala })) -match 'No se pudo comprobar') "Falla cerrada ante URL inesperada: $mala"
+}
+$script:azFalla = $true
+Assert-Caso ((Get-MotivoGuarda $ajena) -match 'No se pudo comprobar') 'Falla cerrada si az falla'
+$script:azFalla = $false
+Assert-Caso ((Get-MotivoGuarda $ajena) -ceq 'permitida') 'Permite la demo cuando producción usa otra base y otros roles'
+Assert-Caso (($script:argumentosAz -join ' ') -ceq "webapp config appsettings list -g rg-barberturno-prod -n barberturno-web-202610 --query [?name=='BT_FLYWAY_USER'].value -o tsv") 'Consulta solo ajustes concretos de la app de producción'
+Assert-Caso (-not ("[?name=='BT_DB_URL'].value" -match '["%!^&|<>\r\n]')) 'La consulta pasa el filtro de metacaracteres de cmd'
+# Ejecución real con az inexistente: la guarda aborta antes de leer secretos, el jar o psql.
+Remove-Item Function:\Invoke-AzDemo
+. "$PSScriptRoot/comun.ps1"
+Assert-Rechazo { & "$PSScriptRoot/preparar-base.ps1" -Az 'Z:\no-existe\az.cmd' -Psql 'Z:\no-existe\psql.exe' -Secretos 'Z:\no-existe\secretos' } 'preparar-base real aborta en la guarda sin az'
+Assert-Rechazo { & "$PSScriptRoot/sembrar.ps1" -Az 'Z:\no-existe\az.cmd' -Jar 'Z:\no-existe\app.jar' -Java 'Z:\no-existe\java.exe' -Secretos 'Z:\no-existe\secretos' } 'sembrar real aborta en la guarda sin az'
 Write-Output "Resultado: $script:casos comprobaciones correctas. Sin red, secretos privados ni objetos persistentes."

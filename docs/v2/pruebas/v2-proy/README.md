@@ -181,6 +181,6 @@ Git y la consulta real se repitieron con escalada aprobada; la versión de Azure
 |---|---|
 | Restauración completa del respaldo `20261208-205012` en una base nueva del PostgreSQL 18 local (`verificar-respaldo.ps1`, credencial administrativa restablecida) | `restauracion.ok`: 29 tablas y 47 filas coinciden con los recuentos de producción; 9,7 s; base temporal eliminada |
 | Tarea `\BarberIA\Disponibilidad` instalada y lanzada con `Start-ScheduledTask` | Resultado 0; `disponibilidad-2026-11.json` generado; próxima ejecución 01/01/2027 07:30 |
-| Guarda de las herramientas de la demo (V2-DA-177) | `validar-local.ps1` 37/37; comprobación real de solo lectura contra `barberturno-web-202610`: **RECHAZADA** (producción usa la base y los roles de la demo) |
+| Guarda de las herramientas de la demo (V2-DA-177) | `validar-local.ps1` 49/49 (tras la revisión g185 de Gemini: 5 hallazgos corregidos); comprobación real de solo lectura contra `barberturno-web-202610`: **RECHAZADA** (producción usa la base y los roles de la demo) |
 | Cortafuegos de `pg-barberturno-202610` | 57 reglas: 13 `app-*` necesarias; 44 sobrantes (1 manual de octubre y 43 `demo-v2-*` de la demo detenida). Retirada preparada con respaldo y `-Simular` (44 reglas); **pendiente de ejecución por el responsable** |
 | Ensayo PITR en servidor temporal | Script preparado (`ensayo-pitr.ps1`: restaura, verifica bases/Flyway/tablas y borra); **pendiente de ejecución por el responsable** |
