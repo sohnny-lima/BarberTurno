@@ -1,0 +1,229 @@
+{
+  "mes": "2026-11",
+  "inicio_lima": "2026-11-01T00:00:00.0000000-05:00",
+  "fin_lima_exclusivo": "2026-12-01T00:00:00.0000000-05:00",
+  "intervalo": "PT5M",
+  "clasificacion": {
+    "correcto": 8627,
+    "sin_muestra": 10,
+    "degradado_o_caido": 3
+  },
+  "intervalos_esperados": 8640,
+  "puntos_recibidos_en_mes": 8640,
+  "totales": {
+    "minutos_mes": 43200.0,
+    "mantenimiento_min": 77.466667,
+    "denominador_rnf02_min": 43122.533333,
+    "caida_metrica_min": 65.0,
+    "caida_registrada_min": 42.466667,
+    "caida_registrada_adicional_min": 27.466667,
+    "caida_peor_caso_min": 92.466667,
+    "caida_fuera_mantenimiento_min": 15.0,
+    "disponibilidad_peor_caso_pct": 99.78595679,
+    "disponibilidad_rnf02_pct": 99.965215402
+  },
+  "evaluacion": "INFO",
+  "codigo_salida": 0,
+  "ventanas": [
+    {
+      "inicio": "2026-11-11T14:35:00-05:00",
+      "fin": "2026-11-11T15:10:00-05:00",
+      "motivo": "Publicación V2: ventana estimada desde la métrica (7 intervalos PT5M sin muestra); no se encontró la hora exacta en docs/v2 ni sus evidencias.",
+      "fuente": "docs/v2/pruebas/v2-proy/README.md §2 y §8; Azure Monitor HealthCheckStatus consultado el 09/12/2026"
+    },
+    {
+      "inicio": "2026-11-18T02:23:00-05:00",
+      "fin": "2026-11-18T02:52:00-05:00",
+      "motivo": "Consolidación V2: incidencia durante la publicación; límites aproximados documentados (29 min).",
+      "fuente": "docs/v2/21-v2-consolidacion.md §8.4"
+    },
+    {
+      "inicio": "2026-11-18T02:23:00-05:00",
+      "fin": "2026-11-18T02:52:00-05:00",
+      "tipo": "caida-registrada",
+      "motivo": "Caída de consolidación registrada (aproximadamente 29 min); HealthCheckStatus solo capta 15 min. Se completa sin duplicar el solapamiento.",
+      "fuente": "docs/v2/21-v2-consolidacion.md §8.4"
+    },
+    {
+      "inicio": "2026-11-30T17:46:47-05:00",
+      "fin": "2026-11-30T18:00:15-05:00",
+      "motivo": "Publicación UX2: ventana sin servicio por subida parcial del jar y recuperación (13 min 28 s).",
+      "fuente": "docs/v2/pruebas/v2-ux2/README.md §4"
+    },
+    {
+      "inicio": "2026-11-30T17:46:47-05:00",
+      "fin": "2026-11-30T18:00:15-05:00",
+      "tipo": "caida-registrada",
+      "motivo": "Caída UX2 registrada durante la publicación; la métrica de plataforma no la recoge.",
+      "fuente": "docs/v2/pruebas/v2-ux2/README.md §4"
+    }
+  ],
+  "intervalos_no_correctos": [
+    {
+      "inicio": "2026-11-11T14:35:00.0000000-05:00",
+      "fin": "2026-11-11T14:40:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T14:40:00.0000000-05:00",
+      "fin": "2026-11-11T14:45:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T14:45:00.0000000-05:00",
+      "fin": "2026-11-11T14:50:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T14:50:00.0000000-05:00",
+      "fin": "2026-11-11T14:55:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T14:55:00.0000000-05:00",
+      "fin": "2026-11-11T15:00:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T15:00:00.0000000-05:00",
+      "fin": "2026-11-11T15:05:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-11T15:05:00.0000000-05:00",
+      "fin": "2026-11-11T15:10:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-12T08:45:00.0000000-05:00",
+      "fin": "2026-11-12T08:50:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 0.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 5.0
+    },
+    {
+      "inicio": "2026-11-12T09:10:00.0000000-05:00",
+      "fin": "2026-11-12T09:15:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 0.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 5.0
+    },
+    {
+      "inicio": "2026-11-12T09:15:00.0000000-05:00",
+      "fin": "2026-11-12T09:20:00.0000000-05:00",
+      "estado": "sin_muestra",
+      "media": null,
+      "muestras": null,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 0.0,
+      "caida_registrada_min": 0.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 5.0
+    },
+    {
+      "inicio": "2026-11-18T02:35:00.0000000-05:00",
+      "fin": "2026-11-18T02:40:00.0000000-05:00",
+      "estado": "degradado_o_caido",
+      "media": 0.0,
+      "muestras": 4.0,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 5.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-18T02:40:00.0000000-05:00",
+      "fin": "2026-11-18T02:45:00.0000000-05:00",
+      "estado": "degradado_o_caido",
+      "media": 0.0,
+      "muestras": 5.0,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 5.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    },
+    {
+      "inicio": "2026-11-18T02:45:00.0000000-05:00",
+      "fin": "2026-11-18T02:50:00.0000000-05:00",
+      "estado": "degradado_o_caido",
+      "media": 0.0,
+      "muestras": 5.0,
+      "caida_metrica_min": 5.0,
+      "mantenimiento_min": 5.0,
+      "caida_registrada_min": 5.0,
+      "caida_total_min": 5.0,
+      "caida_fuera_mantenimiento_min": 0.0
+    }
+  ],
+  "criterios": [
+    "Sin muestra (punto ausente, Average nulo o Count ausente/cero) = 5 min de caída.",
+    "Media <100: (100-media)/100 * 5 min; prorrateo uniforme dentro del intervalo.",
+    "Ventanas y caídas registradas recortadas al mes y unidas sin duplicar minutos.",
+    "Nivel y código según RNF-02 sin redondear; peor caso sin excluir mantenimiento.",
+    "Métrica de plataforma, no medición externa; UptimeRobot no consultado."
+  ],
+  "origen": "Azure Monitor / barberturno-web-202610 / HealthCheckStatus / Average Count",
+  "ventanas_sha256": "B34D34657ADCAD8E4ACB63A1539D3DF41723B1D4E4898D4FCE95DC193E279AC6",
+  "generado_utc": "2026-12-09T08:36:34.8337080+00:00"
+}

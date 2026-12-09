@@ -1,6 +1,6 @@
 # 36 · Plan de monitoreo y mantenimiento de BarberIA (Proyecto Final)
 
-**Fecha:** 08/12/2026 · **Estado:** vigente · **Decisiones:** V2-DA-174, V2-DA-175 · **Evidencia:** [`pruebas/v2-proy/README.md`](pruebas/v2-proy/README.md)
+**Fecha:** 09/12/2026 · **Estado:** vigente · **Decisiones:** V2-DA-174…176 · **Evidencia:** [`pruebas/v2-proy/README.md`](pruebas/v2-proy/README.md)
 
 Este documento es el **plan de monitoreo y mantenimiento** de la versión publicada (`c936eb7`, Azure App Service `barberturno-web-202610` + PostgreSQL Flexible `pg-barberturno-202610`, base `barberturno_v2_demo`). Reúne en un solo lugar lo que antes estaba repartido entre `docs/despliegue.md`, `docs/p-03-alojamiento.md` §12 y `docs/pruebas/recuperacion.md`, y añade la operación programada de `tools/v2/operacion/`.
 
@@ -9,7 +9,7 @@ Principio: **sin coste adicional**. Se usan las métricas de plataforma de Azure
 ## 1. Objetivos y responsables
 | Objetivo | Indicador | Meta | Responsable |
 |---|---|---|---|
-| Disponibilidad (RNF-02) | % de comprobaciones UP en el mes (UptimeRobot y `vigilar-salud.ps1`) | ≥ 99 % mensual | Responsable del proyecto |
+| Disponibilidad (RNF-02) | Conciliación mensual de `HealthCheckStatus` y caídas registradas, excluido mantenimiento (§6); contraste externo con UptimeRobot y `vigilar-salud.ps1` | ≥ 99 % mensual | Responsable del proyecto |
 | Rendimiento | Tiempo medio de respuesta ponderado (24 h) | < 1,5 s | Responsable |
 | Errores | Tasa de respuestas 5xx (24 h) | < 1 % | Responsable |
 | Capacidad de la base | CPU, memoria, almacenamiento y conexiones de PostgreSQL | Por debajo de los umbrales de §4 | Responsable |
@@ -31,6 +31,7 @@ Principio: **sin coste adicional**. Se usan las métricas de plataforma de Azure
 | Azure Monitor (métricas de plataforma) | App: peticiones, 4xx, 5xx, tiempo de respuesta, CPU, memoria. PostgreSQL: CPU, memoria, almacenamiento, conexiones | 1 min (retención 93 días) | Evaluación diaria de `metricas-azure.ps1` | 0 |
 | `vigilar-salud.ps1` (tarea `\BarberIA\Salud`) | Salud y latencia desde el equipo del responsable; confirma caídas (2 seguidas) y mide su duración | 15 min | `ERROR` en el registro y código de salida 1 en el Programador de tareas | 0 |
 | `metricas-azure.ps1` (tarea `\BarberIA\Metricas`) | Métricas clave de las últimas 24 h y umbrales de §4; histórico en `metricas/resumen.csv` | Diaria, 07:00 | `WARN`/`ERROR` en el registro; código 2 si hay un umbral crítico | 0 |
+| `disponibilidad-mensual.ps1` (tarea prevista `\BarberIA\Disponibilidad`) | Concilia el mes civil anterior en Lima con `HealthCheckStatus` (PT5M, Average y Count), mantenimiento y caídas documentadas; JSON en `disponibilidad/` | Día 1, 07:30 | Evento ECS `disponibilidad.mensual`: INFO/0 ≥ 99 %, WARN/1 < 99 %, ERROR/2 < 98 % de RNF-02 | 0 |
 | Alertas del registro de actividad de Azure | Cambios en recursos y *Service Health* | Por evento | Correo | 0 |
 
 ## 4. Métricas clave y umbrales
@@ -39,6 +40,7 @@ Alineadas con el sistema: una SPA + API en un plan B1 (1 núcleo, 1,75 GB) y Pos
 | Métrica | Fuente | Aviso (`WARN`) | Crítico (`ERROR`) | Referencia 30 días |
 |---|---|---|---|---|
 | Disponibilidad de `/actuator/health` | UptimeRobot, `vigilar-salud.ps1` | 1 comprobación sin UP | 2 seguidas (caída confirmada) | — |
+| Disponibilidad mensual RNF-02 | `disponibilidad-mensual.ps1` (métrica de plataforma + registros; §6) | < 99 % | < 98 % | Noviembre: 99,965215402 %; peor caso 99,785956790 % (mes civil completo, no la referencia móvil de 30 días) |
 | Latencia de `/actuator/health` | `vigilar-salud.ps1` | > 3 000 ms, o una comprobación sin respuesta en 20 s (3 intentos) | Segunda comprobación seguida sin UP | ~0,8 s |
 | Tasa de 5xx | Azure Monitor `Http5xx/Requests` | ≥ 1 % | ≥ 5 % | 0,45 % (106 de 23 794) |
 | Tiempo medio de respuesta ponderado | `HttpResponseTime` | ≥ 1,5 s | ≥ 3 s | 1,54 s (por los días de despliegue) |
@@ -73,9 +75,12 @@ Instalación: `pwsh -File tools/v2/operacion/instalar-tareas.ps1` (carpeta `\Bar
 ```cron
 */15 * * * *  pwsh -File tools/v2/operacion/vigilar-salud.ps1        # Salud
 0 7 * * *     pwsh -File tools/v2/operacion/metricas-azure.ps1       # Metricas
+30 7 1 * *    pwsh -File tools/v2/operacion/disponibilidad-mensual.ps1 # Disponibilidad (mes anterior)
 0 3 * * 0     pwsh -File tools/v2/operacion/respaldo-produccion.ps1  # Respaldo (+ verificación + retención)
 ```
 Ajustes: `StartWhenAvailable` (si el equipo estaba apagado, se ejecuta al volver), sin instancias simultáneas, límite de tiempo, solo con red; se ejecutan sin ventana (`conhost --headless`). Datos y registros fuera del repositorio en `D:\Operaciones\BarberIA\` (`BT_OPERACION_DIR` o `-Dir` para cambiarlo).
+
+`Disponibilidad` usa un disparador mensual nativo (XML del Programador, todos los meses, día 1, 07:30 hora del equipo en Lima), sesión interactiva, permisos limitados y límite de 10 min. **09/12/2026:** definición preparada y validada sin registrarla; su instalación queda al coordinador. No se modificaron las tres tareas ya instaladas. Si el equipo permanece apagado durante varios meses, recuperar cada mes omitido con `-Mes yyyy-MM` antes de los 93 días de retención de Azure Monitor.
 
 ### 5.3 Copias de seguridad
 | Copia | Cómo | Frecuencia y retención | Verificación |
@@ -92,6 +97,8 @@ Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP públi
 | `tools/v2/operacion/comun.ps1` | Configuración, registro JSON con niveles, retención de archivos |
 | `tools/v2/operacion/vigilar-salud.ps1` | Salud y latencia; confirmación de caídas y duración |
 | `tools/v2/operacion/metricas-azure.ps1` | Métricas clave y umbrales; retención de 180/365 días de métricas y registros |
+| `tools/v2/operacion/disponibilidad-mensual.ps1` | Conciliación mensual RNF-02, informe JSON y evento ECS; `-Simular` verifica clasificación y fórmulas sin red |
+| `tools/v2/operacion/probar-disponibilidad.ps1` | Regresión sin red: calendarios, simulaciones, fallos de CLI y definición mensual (registro de tareas sustituido) |
 | `tools/v2/operacion/respaldo-produccion.ps1` | Copia lógica de producción, retención de 8 semanas |
 | `tools/v2/operacion/verificar-respaldo.ps1` | Verificación de restauración (SQL y base temporal) |
 | `tools/v2/operacion/instalar-tareas.ps1` | Instala, muestra o retira las tareas programadas |
@@ -100,20 +107,30 @@ Seguridad de la copia lógica: la regla del cortafuegos admite solo la IP públi
 | `tools/v2/limpiar-demo.sql`, `tools/v2/revertir-v123.sql` | Limpieza de datos de demostración y reversión de la migración V123 |
 
 ## 6. Procedimientos
-1. **Revisión diaria (5 min):** `instalar-tareas.ps1 -Mostrar` (resultado 0 en las tres tareas); últimas líneas `WARN`/`ERROR` del registro: `Get-Content D:\Operaciones\BarberIA\registros\operacion-AAAA-MM.jsonl | ConvertFrom-Json | ? 'log.level' -ne 'INFO'`; correo de UptimeRobot.
+1. **Revisión diaria (5 min):** `instalar-tareas.ps1 -Mostrar` (resultado 0 en las tareas instaladas); últimas líneas `WARN`/`ERROR` del registro: `Get-Content D:\Operaciones\BarberIA\registros\operacion-AAAA-MM.jsonl | ConvertFrom-Json | ? 'log.level' -ne 'INFO'`; correo de UptimeRobot.
 2. **Ante una caída confirmada:** comprobar `/actuator/health` y el estado del recurso (`az webapp show … --query state`); revisar los registros (`az webapp log tail -g rg-barberturno-prod -n barberturno-web-202610`); reiniciar la app (`az webapp restart`) si el arranque quedó colgado; si sigue fallando tras un despliegue, aplicar la reversión del despliegue (`docs/v2/35` §5). Anotar inicio, fin y causa.
 3. **Ante un umbral crítico de métricas:** identificar la hora en `metricas/metricas-*.json` y en Azure Monitor; si coincide con un despliegue, registrarlo como mantenimiento; si no, revisar los registros de esa hora.
 4. **Restauración:** (a) error lógico reciente → PITR a un servidor nuevo (`p-03` §12.6), comparar recuentos y cambiar `BT_DB_URL`; (b) pérdida del servidor o de la región → crear una base vacía con `azure.extensions = BTREE_GIST` y, con el rol propietario (sin superusuario): `pg_restore --section=pre-data --no-owner --no-privileges esquema.dump` (tablas); `pg_restore --data-only plataforma.dump`; para cada negocio, `PGOPTIONS="-c app.negocio_id=N" pg_restore --data-only negocio-N.dump` (la política RLS admite las filas de ese negocio); y `pg_restore --section=post-data --no-owner --no-privileges esquema.dump` (índices, restricciones y claves foráneas, que se validan al crearse). Comparar con `recuentos.tsv`. `verificar-respaldo.ps1` sigue este mismo orden en local.
-5. **Mensual:** calcular la disponibilidad del mes (§1), revisar `metricas/resumen.csv`, confirmar que hay 4 copias semanales verificadas y ensayar una restauración completa.
+5. **Mensual:** conciliar RNF-02 con `pwsh -File tools/v2/operacion/disponibilidad-mensual.ps1` (por defecto mes anterior en Lima; `-Mes 2026-11` para repetir noviembre; `-Dir` cambia el destino). Revisar `disponibilidad/disponibilidad-yyyy-MM.json` y el evento ECS `disponibilidad.mensual`; revisar además `metricas/resumen.csv`, confirmar que hay 4 copias semanales verificadas y ensayar una restauración completa.
 6. **Despliegue:** respaldo previo, ventana anunciada, verificación posterior y vuelta atrás (procedimiento de `docs/v2/35` y `docs/despliegue.md`).
+
+**Conciliación mensual (V2-DA-176):** se consulta `az monitor metrics list` para `barberturno-web-202610`, métrica `HealthCheckStatus`, `--interval PT5M --aggregation Average Count`, desde el día 1 a las 00:00 Lima hasta el día 1 siguiente (extremo final excluido; noviembre = 01/11 05:00 UTC a 01/12 05:00 UTC). PT1M no es compatible con esta métrica. Se recorre toda la cuadrícula esperada: media 100 con muestras = correcto; media < 100 = degradado o caído, con `(100 − media)/100 × 5` minutos de caída; punto ausente, media nula o Count ausente/cero = sin muestra y 5 min completos de caída.
+
+El registro versionado [`operacion/ventanas-mantenimiento.json`](operacion/ventanas-mantenimiento.json) contiene `inicio`, `fin` (ISO-8601 con desfase), `motivo` y `fuente`; sin `tipo` es mantenimiento; `tipo: "caida-registrada"` añade caídas documentadas no captadas o captadas solo parcialmente. Una caída en una publicación requiere ambas entradas: la entrada de caída no excluye mantenimiento por sí misma. Se recortan al mes y se unen los solapamientos de cada tipo. Dentro de una caída registrada se cuenta caída completa; fuera de ella se usa la proporción de la métrica, uniforme dentro de cada intervalo. Así no se suma dos veces un mismo minuto y se respetan los límites con segundos.
+
+- **Peor caso:** `100 × (1 − caída total / minutos del mes)`, sin descontar mantenimiento. Noviembre: 43 200 min.
+- **RNF-02:** `100 × (1 − caída fuera de mantenimiento / (minutos del mes − mantenimiento))`. El nivel se determina con RNF-02 sin redondear: INFO/0 ≥ 99 %, WARN/1 ≥ 98 % y < 99 %, ERROR/2 < 98 %. Un fallo de consulta, datos inválidos o denominador nulo produce `disponibilidad.fallo` ERROR/2, sin sustituir el informe válido anterior.
+
+Para noviembre: ventana del 11/11 14:35–15:10 **estimada desde la métrica** (35 min); consolidación 18/11 02:23–02:52, límites aproximados documentados (29 min); UX2 30/11 17:46:47–18:00:15 (13 min 28 s). La caída registrada del 18/11 completa los 14 min que Azure no refleja; la del 30/11 añade sus 13 min 28 s. Los tres huecos del 12/11 (08:45, 09:10 y 09:15; 15 min) quedan fuera de mantenimiento, sin atribuirles una causa.
 
 ## 7. Limitaciones declaradas
 - Las tareas del sistema corren en el equipo del responsable: si está apagado, se ejecutan al encenderlo (`StartWhenAvailable`); la vigilancia continua la cubren UptimeRobot y el *Health check* de Azure.
 - La restauración completa en base local requiere la credencial administrativa del PostgreSQL local (`.local/pgpass.conf`); el 08/12/2026 no era válida y la verificación quedó en el nivel de SQL (recuento exacto por tabla).
 - La restauración PITR en Azure no se ha ensayado (crea un servidor temporal).
-- RNF-02 (99 % mensual) sigue **en observación**; no se declara cumplido sin un mes completo de datos.
+- **RNF-02, noviembre de 2026:** 99,965215402 % según esta conciliación (15 min de caída fuera de mantenimiento / 43 122,533333 min computables; mantenimiento 77,466667 min). **Peor caso: 99,785956790 %**, con 92,466667 min de caída / 43 200 min. Supera el 99 % bajo el método declarado; no acredita por sí solo disponibilidad externa continua. Límites: métrica de plataforma cada 5 min; sin muestra = caída; ventana del 11/11 estimada desde la métrica; 18/11 aproximado y completado con el registro; caída del 30/11 tomada del registro porque Azure no la recoge; **UptimeRobot no consultado**. Detalle reproducible en [`pruebas/v2-proy/disponibilidad-2026-11.json`](pruebas/v2-proy/disponibilidad-2026-11.json).
 - **Observación de seguridad pendiente del responsable (08/12/2026):** el cortafuegos de PostgreSQL conserva una regla permanente `ClientIPAddress_2026-10-19_0-1-6` para la IP pública del equipo del responsable, creada desde el portal en octubre. El respaldo ya no la necesita (usa la regla temporal `respaldo-programado`). Se recomienda retirarla (`az postgres flexible-server firewall-rule delete -g rg-barberturno-prod -s pg-barberturno-202610 -n ClientIPAddress_2026-10-19_0-1-6`) y abrir reglas temporales solo cuando haga falta un acceso manual.
 
 ## 8. Decisiones
 - **V2-DA-174 (08/12/2026):** operación programada sin coste con scripts PowerShell versionados (`tools/v2/operacion/`) y el Programador de tareas de Windows: salud cada 15 min, métricas diarias de Azure Monitor con umbrales y respaldo lógico semanal verificado, como segunda ubicación de las copias automáticas de Azure. Motivo: el criterio de mantenimiento exige automatización y copias programadas verificables, y el alojamiento (App Service B1) no ofrece cron propio para `pg_dump`. Alternativas descartadas: Application Insights/Log Analytics (coste por ingesta) y una VM o contenedor con cron (coste y mantenimiento).
 - **V2-DA-175 (08/12/2026):** activar el registro del contenedor en el sistema de archivos de App Service para conservar los registros ECS de la aplicación (sin coste, límite 100 MB). Motivo: sin él, la salida de la aplicación no se podía consultar después de producirse.
+- **V2-DA-176 (09/12/2026, encargo 200):** automatizar la conciliación mensual RNF-02 con `disponibilidad-mensual.ps1`, Azure Monitor `HealthCheckStatus` PT5M (Average/Count) y ventanas versionadas con fuente. Sin muestra cuenta como caída completa; las caídas registradas completan las omisiones de la plataforma; se unen solapamientos y se conservan dos cifras (peor caso y RNF-02 sin mantenimiento). Noviembre incluye el 11/11 estimado desde el hueco de la métrica, el 18/11 documentado y el 30/11 registrado; las exclusiones son retrospectivas, no prueban aviso previo. Tarea mensual día 1 a las 07:30 con las mismas condiciones que las existentes, preparada sin instalar. JSON y ECS fuera del repositorio, copia saneada de noviembre en las evidencias; `-Simular` y regresión sin red. Sin cambios en Azure ni coste adicional. El contraste con el monitor externo queda pendiente; esta decisión no cambia requisitos, API, DDL ni permisos.

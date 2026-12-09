@@ -1,6 +1,6 @@
 # V2-PROY · Evidencia de monitoreo y mantenimiento (Proyecto Final)
 
-ESTADO: FINAL (08/12/2026, 20:35 Lima). Capturas de pantalla completa en `capturas/` (se añaden en la misma rama).
+ESTADO: FINAL (08/12/2026, 20:35 Lima); ampliado con la conciliación mensual el 09/12/2026 (encargo 200, V2-DA-176). Capturas de pantalla completa en `capturas/`.
 
 Plan y procedimientos: [`../../36-monitoreo-mantenimiento.md`](../../36-monitoreo-mantenimiento.md). Scripts: `tools/v2/operacion/`. Producción: `c936eb7` (Flyway 123, 0 barberías). Las horas son de Lima (UTC−5); los registros JSON usan UTC.
 
@@ -96,3 +96,81 @@ Segunda revisión independiente (Copilot, solo lectura, sobre `e5014d1`): confir
 | C2 | `-SinVerificar` no omitía la retención y `-RetencionSemanas 0` podía borrar la copia recién creada | Retención validada (1–520 semanas), omitida con `-SinVerificar` y sin tocar nunca la copia recién creada |
 | C3 | La comprobación «fuera del repositorio» comparaba cadenas sin canonicalizar (`-Dir` relativo o con `..`) | Ruta canónica resuelta antes de comparar (probado: `.\x\..\y` dentro del repositorio se rechaza) |
 | C4 | Un `estado.json` incompleto (`{"desde":null}`) fallaba con StrictMode | Se validan ambos campos y el estado se reinicia (probado) |
+
+## 8. Disponibilidad de noviembre
+
+**09/12/2026, 03:36:34 Lima (08:36:34 UTC).** Consulta real de solo lectura con la sesión existente de Azure CLI; no se modificó Azure. Informe completo: [`disponibilidad-2026-11.json`](disponibilidad-2026-11.json). Plan y decisión: doc 36 §§3–8, **V2-DA-176**. Rama `tarea/V2-PROY-disponibilidad`, desde `b4f767e8ebc5a88f080abc06e745aac70316a12a`.
+
+```powershell
+pwsh -NoProfile -File tools/v2/operacion/disponibilidad-mensual.ps1 -Mes 2026-11 -Dir D:\Operaciones\BarberIA
+# INFO disponibilidad.mensual: 2026-11: peor caso 99.78595679 %, RNF-02 99.965215402 %
+# codigo_script=0
+```
+
+El script comprueba los códigos de salida de `az account show`, `az webapp show` y `az monitor metrics list`. Consulta ejecutada: `HealthCheckStatus`, `--interval PT5M --aggregation Average Count`, **2026-11-01T05:00:00Z / 2026-12-01T05:00:00Z** (mes civil completo de Lima, extremo final exclusivo). Se recibieron los **8 640 puntos esperados**: **8 627 correctos, 3 con media 0 y 10 sin muestra**. PT1M no es válido para esta métrica y no se usó.
+
+| Concepto | Minutos | Detalle |
+|---|---:|---|
+| Mes | 43 200 | 30 días en Lima |
+| Sin muestra | 50 | 7 intervalos el 11/11 y 3 el 12/11; se cuentan como caída completa |
+| Media 0 | 15 | 18/11, 02:35–02:50 Lima; Count 4, 5 y 5 |
+| Caída de la métrica | 65 | 50 + 15 |
+| Caídas registradas (unión) | 42,466667 | 18/11: 29 min; 30/11: 13 min 28 s |
+| Caída registrada adicional | 27,466667 | Se añaden 14 min del 18/11 y 13 min 28 s del 30/11; sin duplicar los 15 min de Azure |
+| **Caída de peor caso** | **92,466667 (92 min 28 s)** | **99,785956790 %** sobre 43 200 min, sin excluir mantenimiento |
+| Mantenimiento (unión) | 77,466667 (77 min 28 s) | 35 + 29 + 13 min 28 s |
+| Denominador RNF-02 | 43 122,533333 | 43 200 − 77,466667 |
+| **Caída fuera de mantenimiento** | **15** | **RNF-02 = 99,965215402 %**, INFO, código **0** |
+
+Fórmulas: peor caso = `100 × (1 − 92,466666… / 43200)`; RNF-02 = `100 × (1 − 15 / (43200 − 77,466666…))`. Se calcula sin redondeos intermedios; los minutos del JSON se redondean a seis decimales y los porcentajes a nueve. El umbral se compara antes de redondear.
+
+Ventanas en [`../../operacion/ventanas-mantenimiento.json`](../../operacion/ventanas-mantenimiento.json), SHA-256 `B34D34657ADCAD8E4ACB63A1539D3DF41723B1D4E4898D4FCE95DC193E279AC6`:
+
+- **11/11 14:35–15:10 Lima (35 min): estimada desde la métrica.** Se buscó la hora en `docs/v2/`, sus evidencias y la plantilla del informe V2. Solo se encontró la referencia a la publicación (doc 36 §4, esta evidencia §2 y doc 21 §8.4), sin hora exacta. Se usa el tramo de siete intervalos sin muestra como autoriza el encargo.
+- **18/11 02:23–02:52 Lima (≈29 min):** [`../../21-v2-consolidacion.md`](../../21-v2-consolidacion.md) §8.4. También se registra la caída: la plataforma solo refleja 15 min. Es una precisión conservadora del encargo; no se añaden dos veces sus minutos.
+- **30/11 17:46:47–18:00:15 Lima (13 min 28 s):** [`../v2-ux2/README.md`](../v2-ux2/README.md) §4. Mantenimiento de publicación y caída registrada por separado; Azure la presenta como correcta.
+- **12/11 08:45–08:50 y 09:10–09:20 Lima:** sin muestra, sin fuente de mantenimiento ni causa demostrada; los 15 min permanecen como caída fuera de mantenimiento.
+
+**Límites:** medición de plataforma cada 5 min, prorrateo uniforme dentro de un intervalo, sin muestra = caída, ventana del 11/11 estimada, límites del 18/11 aproximados y caída del 30/11 tomada del registro; **UptimeRobot no consultado**. Las exclusiones reconstruyen publicaciones documentadas, no prueban que se anunciara la ventana. El resultado supera 99 % con el método declarado, pero no sustituye una comprobación externa continua. Retención de métricas de Azure: 93 días; conservar el informe mensual.
+
+### Verificación del encargo 200
+
+Implementación: `729c2a87c2faee080a6998f5faafef71b6f7b7e2` (scripts, ventanas y estado inicial). Commits de evidencia y cierre en el registro del encargo 200 de `docs/tareas.md`; sin merge por instrucción.
+
+Entorno comprobado: PowerShell **7.6.11**, Azure CLI **2.92.0**, Git **2.45.1.windows.1**. Sin cambios en Java; Javadoc añadido: ninguno. No se ejecutan Maven, frontend ni PostgreSQL: el alcance solo afecta operación y documentación.
+
+| Comando o comprobación | Resultado |
+|---|---|
+| Parser PowerShell (`Parser.ParseFile`) de los tres scripts afectados | 0 errores |
+| `pwsh -NoProfile -File tools/v2/operacion/probar-disponibilidad.ps1` | **92 comprobaciones correctas, código 0**, sin red ni tareas instaladas/modificadas |
+| `-Simular` (incluido en la regresión) | **26 comprobaciones por mes**, en noviembre 2026, febrero bisiesto 2028 y diciembre 2026; 30, 29 y 31 días |
+| Casos del núcleo | Correcto/50 %/0 %, Average nulo, Count cero/ausente, punto ausente, serie vacía, UTC equivalente y fin exclusivo; uniones, solapes y recortes; fórmulas y seis límites de nivel/salida; rechazo de fechas sin desfase, medias inválidas, duplicados, marcas fuera de PT5M, ventanas inválidas y denominador nulo |
+| Fallos de CLI y parámetros (simulados, esperados) | Mes inválido o futuro, fallo de `az monitor` y sesión inválida → ERROR/2; el fallo de consulta no guarda un informe de éxito |
+| Definición de tarea mensual | XML aceptado por `Schedule.Service.NewTask(0).XmlText`; disparador tipo 4, día 1, todos los meses (4095), 07:30, sesión interactiva limitada, red, batería, `IgnoreNew`, `StartWhenAvailable`, 10 min y acción sin `-Mes` fijo. Todos los cmdlets del Programador sustituidos: **sin instalación real** |
+| Consulta real `-Mes 2026-11` | **INFO/0**, cifras anteriores; JSON en `D:\Operaciones\BarberIA\disponibilidad\disponibilidad-2026-11.json`; evento ECS en el registro mensual externo; copia del JSON en esta carpeta |
+| `git diff --check` y codificación | Sin errores; UTF-8 sin BOM, LF en documentación/JSON y CRLF en `.ps1` |
+
+La regresión imprime cuatro errores esperados para comprobar las salidas de fallo:
+
+```text
+ERROR disponibilidad.fallo: Excepción al llamar a "ParseExact" con "3" argumentos: "The DateTime represented by the string '2026-13-01T00:00:00-05:00' is not supported in calendar 'System.Globalization.GregorianCalendar'."
+ERROR disponibilidad.fallo: Solo se concilian meses completos ya terminados en Lima.
+ERROR disponibilidad.fallo: Azure Monitor no respondió a la consulta HealthCheckStatus (PT5M).
+ERROR disponibilidad.fallo: La CLI de Azure no tiene sesión (ejecute «az login»).
+92 comprobaciones correctas; ninguna consulta de red ni tarea instalada/modificada.
+```
+
+Los eventos `tareas.instalada` de esa regresión están en su carpeta temporal de pruebas: son llamadas al registro desde el instalador con `Register-ScheduledTask` sustituido, no instalaciones reales.
+
+Incidencias de herramientas previas al resultado final (resueltas, sin cambios de permisos ni configuración):
+
+```text
+fatal: Unable to create 'D:/Proyectos/BarberTurno/.git/index.lock': Permission denied
+ERROR: [Errno 13] Permission denied: [ruta de registro .azure/commands omitida]
+ERROR: argument --query: invalid jmespath_type value: 'azure-cli'
+No se puede recuperar la variable "$script:capturadas" porque no se ha establecido.
+```
+
+Git y la consulta real se repitieron con escalada aprobada; la versión de Azure se obtuvo con `az version -o json`. La primera prueba exploratoria del instalador falló por alcance de la variable del capturador; el arnés versionado usa una variable explícita del proceso y pasó la regresión. Una lectura del JSON exploratorio desde el TEMP del sandbox no encontró el archivo creado en el TEMP del proceso escalado: el informe final se ejecutó en la ruta de operación explícita y se copió al repositorio. Hubo además búsquedas `rg` con rutas inexistentes/comodines de Windows y un parche sin coincidencia de contexto en README; se corrigieron las búsquedas y el contexto, sin cambios parciales en archivos protegidos.
+
+**Cierre:** sin push ni merge; integración e instalación reservadas al coordinador. No se accedió a `.local/coordinacion/` ni se cargaron valores de `.local/`; sin cambios en Azure, backend, frontend, entregables, APF2, requisitos, arquitectura, AGENTS o CLAUDE. Sin nuevos servicios, etiquetas, ACL, remotos, worktrees ni procesos persistentes. Los tres ZIP inicialmente sin seguimiento en `entregables/proyecto-final/` se conservaron intactos. **NO PUDE COMPROBAR:** UptimeRobot, la hora exacta del 11/11, el anuncio previo de ventanas ni una ejecución mensual real del Programador (no instalada por instrucción).

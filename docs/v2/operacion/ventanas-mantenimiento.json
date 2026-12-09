@@ -1,0 +1,34 @@
+[
+  {
+    "inicio": "2026-11-11T14:35:00-05:00",
+    "fin": "2026-11-11T15:10:00-05:00",
+    "motivo": "Publicación V2: ventana estimada desde la métrica (7 intervalos PT5M sin muestra); no se encontró la hora exacta en docs/v2 ni sus evidencias.",
+    "fuente": "docs/v2/pruebas/v2-proy/README.md §2 y §8; Azure Monitor HealthCheckStatus consultado el 09/12/2026"
+  },
+  {
+    "inicio": "2026-11-18T02:23:00-05:00",
+    "fin": "2026-11-18T02:52:00-05:00",
+    "motivo": "Consolidación V2: incidencia durante la publicación; límites aproximados documentados (29 min).",
+    "fuente": "docs/v2/21-v2-consolidacion.md §8.4"
+  },
+  {
+    "inicio": "2026-11-18T02:23:00-05:00",
+    "fin": "2026-11-18T02:52:00-05:00",
+    "tipo": "caida-registrada",
+    "motivo": "Caída de consolidación registrada (aproximadamente 29 min); HealthCheckStatus solo capta 15 min. Se completa sin duplicar el solapamiento.",
+    "fuente": "docs/v2/21-v2-consolidacion.md §8.4"
+  },
+  {
+    "inicio": "2026-11-30T17:46:47-05:00",
+    "fin": "2026-11-30T18:00:15-05:00",
+    "motivo": "Publicación UX2: ventana sin servicio por subida parcial del jar y recuperación (13 min 28 s).",
+    "fuente": "docs/v2/pruebas/v2-ux2/README.md §4"
+  },
+  {
+    "inicio": "2026-11-30T17:46:47-05:00",
+    "fin": "2026-11-30T18:00:15-05:00",
+    "tipo": "caida-registrada",
+    "motivo": "Caída UX2 registrada durante la publicación; la métrica de plataforma no la recoge.",
+    "fuente": "docs/v2/pruebas/v2-ux2/README.md §4"
+  }
+]
