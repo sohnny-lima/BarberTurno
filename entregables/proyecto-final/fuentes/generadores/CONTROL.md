@@ -1,35 +1,52 @@
-# Control de entrega del Proyecto Final
+# Control de la versión corregida del informe final
 
-08/12/2026 · Referencia de medición 6337dce; código publicado c936eb7; operación incorporada desde a002be5 (commit del coordinador). Sin commits ni merge propios.
+09/12/2026. Se continúa el DOCX/PDF de 199b; no se rehace el informe desde cero.
+Sin commits, ramas ni cambios fuera de las dos carpetas autorizadas.
 
-## Comprobaciones ejecutadas
+## Resultado
 
-- Node 24.21.0 con fnm: `node tools/medir-java.mjs`. Java producto 19 182 / 47 028 = 40,79 %. Con pruebas 65 122 / 114 515 = 56,87 %. Salida íntegra en medicion-java.txt.
-- Generación DOCX con docx 9.15.3; actualización de índice/guardado/exportación mediante Microsoft Word. PDF final de 30 páginas, sin páginas vacías.
-- `node pdf-control.cjs`: texto y PNG de las 30 páginas en el directorio local de control. Revisión visual de índice, numeración, figuras, tablas y páginas modificadas, con iteraciones para ampliar los diagramas.
-- `node presentacion.cjs` + `generar-pptx.ps1`: 16 diapositivas, 16 notas, 720 segundos. PowerPoint abrió y exportó las 16 a PNG. Cero desbordes de altura. Revisión visual de todas las diapositivas; demo 210 segundos.
-- `node validar-paquete.cjs`: 12/12 controles correctos, incluidas páginas citadas, originales históricos y capturas idénticas a la evidencia versionada.
-- `node revisar-secretos.cjs`: cero hallazgos heurísticos en PDF, DOCX, PPTX, notas, metadatos y Markdown. No se leyeron ni compararon secretos privados. La revisión de imágenes es visual, no OCR.
-- `node --check` en los 13 scripts JS/CJS finales: correcto. Textos UTF-8 sin BOM, LF general y CRLF de PowerShell, sin espacios finales.
-- `git diff --check`: sin salida. No se ejecutó verify ni las suites frontend/E2E: las cifras del informe son las evidencias históricas identificadas por commit, no pruebas reejecutadas para esta entrega.
-- Consulta CIM final de solo lectura (con escalación aprobada): sin procesos propios de generación ni Word/PowerPoint abiertos. Los servidores efímeros de PDF.js y los navegadores se cierran en finally.
+- PDF de 122 páginas; índice completo actualizado y guardado con Word.
+- 34/34 controles documentales: texto, páginas, índice, fechas, matriz y figuras.
+- Capítulo final: 89; Anexo A: 121; rangos: 90–96, 97–102, 103–107, 108–113 y 114–118.
+- 16 PNG de evidencia con bytes originales, proporción 16:9 y sin recortes.
+- 32 facsímiles APF2 y cuerpo APF3 histórico conservados íntegros.
+- 122 PNG de control en la carpeta local paginas-199c; revisión visual de portada,
+  índice, históricos, capítulo final y anexos. Las hojas de contacto son solo control.
+- Código ZIP y tres ZIP personales del responsable con tamaño y SHA-256 intactos.
+- README de menos de 40 líneas y fuentes reales de 199b/199c, sin intermediarios grandes.
 
-## Incidencias de herramientas resueltas
+## Comandos de verificación
 
-- fnm: `Can't create the symlink for multishells … Acceso denegado. (os error 5)`. Escalación automática aprobada; Node 24.21.0 verificado. Sin cambiar ACL, propietario ni configuración.
-- Word/PowerPoint COM: `80070005 … E_ACCESSDENIED`. Escalación automática aprobada. Office cerró tras exportar.
-- PDF.js/Chromium: `net::ERR_NETWORK_ACCESS_DENIED` a 127.0.0.1. Escalación aprobada exclusivamente para render local; el servidor se retiró al finalizar.
-- Poppler del Git del equipo: `Reasignación no válida del archivo DLL del sistema`. Se usó PDF.js para extraer y renderizar el PDF.
-- Generador inicial de Markdown: `SyntaxError: missing ) after argument list` por backticks de plantilla; se corrigió y las plantillas finales se conservan como Markdown literal.
-- Acceso inicial a metadatos COM: `Object reference not set to an instance of an object`. Se retiró la llamada opcional antes de guardar. No afecta notas ni contenido editable.
-- Detector inicial: `Cannot find module 'jszip'`. Se adaptó a fflate 0.8.3 ya disponible; no se descargaron ni instalaron dependencias.
-- Consulta de procesos: `El cliente no tenía acceso disponible a un recurso CIM`. Consulta de solo lectura repetida con escalación aprobada, sin procesos propios.
-- Búsquedas con comodines no expandidos y un parche con contexto distinto se corrigieron antes de escribir. No afectaron archivos protegidos ni pruebas del producto.
+`node continuacion-199c.cjs`; `exportar-word-199b.ps1`; `python comprobar-199c.py --registrar-rangos`;
+segunda generación/exportación para insertar rangos; `node pdf-control-199c.cjs`;
+`python comprobar-199c.py`; `node revisar-secretos.cjs`; `node validar-paquete.cjs`.
+Los JSON de control registran los resultados finales. `manifiesto.cjs` regenera SHA256SUMS.
+Se comprueban también sintaxis Node/Python, UTF-8 sin BOM y finales de línea, y `git diff --check`.
 
-## Límites y hallazgos
+Entorno: Node 24.21.0; Python 3.12.13; pypdf 6.10.0; Pillow 12.2.0;
+docx 9.15.3; PDF.js 4.10.38; Playwright 1.63.0; Word 16.0.20729.20032.
 
-Se escribió únicamente en .local/informe-final-proy/, entregables/proyecto-final/ y el LEEME histórico autorizado. No se modificaron los originales V2 ni APF2, código, tareas, requisitos, arquitectura, AGENTS o CLAUDE. No se accedió a coordinación, secretos, Azure o bases; sin push, publicación, servicios contratados, tags, nuevos worktrees ni procesos de aplicación. Los cambios de operación y documentación del coordinador son ajenos a esta generación.
+## Incidencias y resolución
 
-Secciones 10/11: ESTADO FINAL de la evidencia del 08/12 20:35. Se distingue restauración a SQL de restauración completa en base (omitida por credencial inválida) y PITR Azure (sin ensayo). RNF-02 y CP-11 siguen pendientes; piloto e integraciones sin uso real. El script de tareas requiere sesión iniciada (`LogonType Interactive`), además de equipo/red. Doc 36 registra una regla manual permanente del cortafuegos pendiente de retirada por el responsable.
+- Word COM: `80070005 E_ACCESSDENIED`; escalación autorizada para el documento local.
+- Word al sobrescribir el PDF: «No podemos guardar el archivo porque es de solo lectura».
+  Se exporta a nombre temporal nuevo y se copia al destino; no se cambian permisos ni ACL.
+- Render local: `ERR_NETWORK_ACCESS_DENIED` en 127.0.0.1; escalación autorizada para PDF.js.
+  La caché de Chromium se fija por proceso a frontend/tmp/navegadores, sin configuración global.
+- `render_docx.py`: `FileNotFoundError: LibreOffice soffice.exe was not found on PATH`.
+  Se usa el PDF de Word y PDF.js para el control visual pedido, sin instalar herramientas.
+- El primer comprobador produjo 31/34 y 33/34 por el identificador español TDC del índice,
+  títulos terminados en dígito y la coincidencia de 7:00 con el horario operativo 07:00.
+  Se corrigió el análisis del índice y el límite de palabra; no se cambió ese horario.
+- Un comando auxiliar de PowerShell dio ParserError por comillas; se pasó a archivo Python.
 
-Javadoc: no se añadió ni modificó Java en este encargo.
+## Alcance
+
+No se ejecutan nuevas pruebas del producto en esta corrección, ni se accede a Azure o bases.
+Las pruebas y comprobaciones del 08/12 documentadas en capturas se distinguen del cierre del 02/12.
+La revisión de secretos es heurística; las imágenes se revisan visualmente, sin OCR.
+No se lee coordinación ni credenciales. No hay Java/Javadoc ni cambios de aplicación.
+Los procesos propios de Word y Chromium y el servidor efímero se cierran al terminar.
+La consulta CIM final, repetida con escalación tras denegación del sandbox, no encontró
+procesos propios. Se preservó WINWORD.EXE PID 33228, abierto el 08/12 a las 21:58,
+antes de este encargo; no se cerraron procesos ajenos.
