@@ -1,11 +1,45 @@
 # BarberTurno — Plan de tareas de implementación
 
-> V2-PROY · Encargo 200: **En curso** (09/12/2026), rama
+> V2-PROY · Encargo 200: **Hecha, sin integrar** (09/12/2026), rama
 > `tarea/V2-PROY-disponibilidad` desde `b4f767e`. Conciliación mensual de
 > RNF-02, ventanas versionadas, simulación y consulta de noviembre en Azure
 > Monitor solo lectura. Sin instalar tareas, push ni merge (reservados al
 > coordinador). Plan: `docs/v2/36-monitoreo-mantenimiento.md` §§4, 6 y 7;
 > evidencia: `docs/v2/pruebas/v2-proy/README.md`.
+>
+> **Notas de cierre:** `disponibilidad-mensual.ps1` consulta el mes civil de
+> Lima en PT5M/Average/Count, completa ausencias y concilia ventanas y caídas
+> registradas sin duplicar minutos; genera JSON, ECS y salida 0/1/2 según
+> RNF-02. Instalador: XML mensual día 1 a las 07:30, mismas condiciones que
+> las otras tareas, validado sin registro real. Prueba sin red versionada:
+> **92 comprobaciones correctas** (26 por mes en tres calendarios más
+> controles de calendario, parámetros, CLI, XML y ECS); parser, fórmulas,
+> hash de ventanas y `git diff --check` correctos. Consulta real: 8 640
+> puntos, 8 627 correctos, 10 sin muestra y 3 con media 0. Peor caso:
+> **99,785956790 %**, 92,466667 min de caída / 43 200 min. RNF-02:
+> **99,965215402 %**, 15 min fuera de mantenimiento / 43 122,533333 min;
+> mantenimiento 77,466667 min; **INFO/0**. Javadoc: ninguno (sin Java).
+>
+> **Decisiones menores y límites:** 11/11 estimado 14:35–15:10 desde la
+> métrica; 18/11 aproximado 02:23–02:52, añadido también como caída
+> registrada para completar 14 min omitidos por Azure; 30/11 registrado
+> 17:46:47–18:00:15. Los 15 min sin muestra del 12/11 siguen fuera de
+> mantenimiento. Ventanas retrospectivas, sin prueba de aviso previo;
+> UptimeRobot no consultado. No cambia el diseño de aplicación; V2-DA-176
+> documenta el método autorizado. Deuda operativa: contraste externo e
+> instalación/ejecución de la nueva tarea por el coordinador. Sin cambios
+> en Azure, backend, frontend, entregables, APF2, requisitos, arquitectura,
+> AGENTS ni CLAUDE; sin acceso a coordinación ni valores locales, sin
+> secretos, servicios nuevos, etiquetas, ACL, remotos o worktrees nuevos.
+> Las ejecuciones propias terminaron; no quedan procesos propios.
+>
+> **Commits:** implementación
+> `729c2a87c2faee080a6998f5faafef71b6f7b7e2`; evidencia, plan, V2-DA-176
+> y README `ecef6ad5f9d6d0fa775c2f3d9a20e46a51e22c99`. Cierre: commit de
+> asunto `docs: cerrar conciliación mensual y registrar verificación [V2-PROY]`
+> (su hash se entrega en el informe final y se resuelve con
+> `git log -1 --format=%H -- docs/tareas.md`). **Merge: no realizado** por
+> instrucción expresa; integración, instalación y push del coordinador.
 
 > V2-CIERRE · Encargo 196: **Hecha** (01/12/2026), en
 > `tarea/V2-CIERRE-correcciones`. C-1 (`ca3b394`) y C-2 (`b1dbcf3`) de
