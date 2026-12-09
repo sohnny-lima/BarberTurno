@@ -1,0 +1,71 @@
+{
+  "correctos": 12,
+  "total": 12,
+  "checks": [
+    {
+      "control": "PDF 30 páginas",
+      "correcto": true
+    },
+    {
+      "control": "Sin páginas vacías",
+      "correcto": true
+    },
+    {
+      "control": "Títulos en páginas citadas",
+      "correcto": true
+    },
+    {
+      "control": "Índice actualizado a referencias p.30",
+      "correcto": true
+    },
+    {
+      "control": "Operación FINAL",
+      "correcto": true
+    },
+    {
+      "control": "16 diapositivas y 12 minutos",
+      "correcto": true
+    },
+    {
+      "control": "Demo de 3:30",
+      "correcto": true
+    },
+    {
+      "control": "16 notas del orador con explicación",
+      "correcto": true
+    },
+    {
+      "control": "Capturas idénticas a evidencia versionada",
+      "correcto": true
+    },
+    {
+      "control": "Inventario V123 con 28 tablas",
+      "correcto": true
+    },
+    {
+      "control": "Seis entregables principales",
+      "correcto": true
+    },
+    {
+      "control": "Originales históricos intactos",
+      "correcto": true
+    }
+  ],
+  "fuentesOperativas": [
+    {
+      "archivo": "docs/v2/36-monitoreo-mantenimiento.md",
+      "sha256": "2917389f642a8fd688107c16ff3e0facef123a759c80f763d253f84704929a29",
+      "bytes": 15876
+    },
+    {
+      "archivo": "docs/v2/pruebas/v2-proy/README.md",
+      "sha256": "b404a2a0549840f5c2c5da63b7fa324f13574817764f6f139ec693bc5ef594fd",
+      "bytes": 5992
+    },
+    {
+      "archivo": "docs/v2/pruebas/v2-proy/registros-produccion-ecs.jsonl",
+      "sha256": "6f3b64f6fe4ce68713c0d3ee871314e4045e520025534d336609a5c4e122c571",
+      "bytes": 3401
+    }
+  ]
+}

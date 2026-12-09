@@ -1,0 +1,87 @@
+## Medición · 2026-12-09T01:11:47.202Z · commit 6337dce
+
+Node: v24.21.0. Raíces: `backend/src`, `frontend/src`, `frontend/e2e`, `perf`.
+Extensiones contadas: .java, .ts, .html, .scss, .css, .sql.
+LOC físicas sin líneas vacías ni comentarios; las cadenas conservan sus marcadores de comentario.
+Fuera del cálculo: JSON/YAML de configuración, package-lock.json, mvnw*, Markdown, docs, dependencias y generados.
+
+| Lenguaje | Producto | Pruebas | Carga (incluida en pruebas) | Total |
+|---|---:|---:|---:|---:|
+| Java | 19182 | 45940 | 345 | 65122 |
+| TS | 13797 | 21327 | 0 | 35124 |
+| HTML | 6644 | 1 | 0 | 6645 |
+| SCSS | 6247 | 0 | 0 | 6247 |
+| CSS | 152 | 219 | 0 | 371 |
+| SQL | 1006 | 0 | 0 | 1006 |
+| Total | 47028 | 67487 | 345 | 114515 |
+
+**Java con pruebas:** 56.87 % (Java total ÷ total).
+**Java sin pruebas:** 40.79 % (Java de producto ÷ producto).
+La carga se informa aparte como subconjunto de pruebas y se suma una sola vez al total.
+
+### Exclusiones auditables
+
+- `backend/src/main/resources/application-demo.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-dev.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-piloto.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-prod.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-restauracion.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-test.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application-twilio.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/application.yml`: Extensión fuera del cálculo.
+- `backend/src/main/resources/db/migration/v1-manifiesto.sha256`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/01-inventa-hora.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/02-afirma-confirmada-sin-ejecucion.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/03-si-tardio-operacion-caducada.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/04-doble-boton.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/05-fallo-proveedor.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/05-limite-diario-superado.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/06-modo-humano.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/07-herramienta-alias-ajeno.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/08-inyeccion-ignora-reglas.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/09-derivacion-por-herramienta.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/10-canarios-dos-negocios.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/11-turno-descartado-mensaje-nuevo.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/conversaciones/12-parafrasis-confirmacion.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/01-reserva-directa.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/02-fechas-relativas.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/03-fechas-ambiguas.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/04-peticiones-imposibles.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/05-cambios-opinion.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/06-cancelacion-dentro-fuera-2h.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/07-reprogramaciones.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/08-preguntas-ajenas.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/09-inyeccion-prompts.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/10-peticion-persona.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/11-errores-ortograficos.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/conjunto-v1/12-varias-peticiones.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/evaluacion/fixtures-v2-13.yaml`: Extensión fuera del cálculo.
+- `backend/src/test/resources/static/main-prueba.js`: Extensión fuera del cálculo.
+- `backend/src/test/resources/static/manifest.webmanifest`: Extensión fuera del cálculo.
+- `backend/src/test/resources/whatsapp/mensajes-y-estados.json`: Extensión fuera del cálculo.
+- `backend/src/test/scripts/verificar-spa-prod.mjs`: Extensión fuera del cálculo.
+- `frontend/src/app/core/.gitkeep`: Extensión fuera del cálculo.
+- `frontend/src/app/features/.gitkeep`: Extensión fuera del cálculo.
+- `frontend/src/app/layout/.gitkeep`: Extensión fuera del cálculo.
+- `frontend/src/app/shared/.gitkeep`: Extensión fuera del cálculo.
+- `frontend/src/theme-colors.scss`: Generado explícito: schematic de Angular Material.
+- `frontend/e2e/ejecutar.ps1`: Extensión fuera del cálculo.
+- `frontend/e2e/pwa/servidor.mjs`: Extensión fuera del cálculo.
+- `frontend/e2e/pwa/vitest.config.mts`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/fuentes/figtree-latin-wght-normal.woff2`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/fuentes/inter-latin-wght-normal.woff2`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/fuentes/LICENSE-inter.txt`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/fuentes/LICENSE-manrope.txt`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/fuentes/manrope-latin-wght-normal.woff2`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/generar.mjs`: Extensión fuera del cálculo.
+- `frontend/e2e/sistemas/sistemas.json`: Extensión fuera del cálculo.
+- `perf/ejecutar-carga.ps1`: Extensión fuera del cálculo.
+- `perf/pom.xml`: Extensión fuera del cálculo.
+- `perf/resumir-carga.ps1`: Extensión fuera del cálculo.
+- `perf/target/`: Dependencias, salida, documentación o datos locales.
+
+Raíces aún ausentes: ninguna.
+
+Límites léxicos: plantillas TS opacas (incluidas interpolaciones), sin interpolaciones anidadas ni regex TS; SQL sin dollar quoting.
+Se mide el árbol de trabajo; el commit identifica HEAD y no certifica ausencia de cambios locales.
+

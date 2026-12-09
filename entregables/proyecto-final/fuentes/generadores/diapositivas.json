@@ -1,0 +1,251 @@
+{
+  "duracion": 720,
+  "estadoOperacion": {
+    "existe": true,
+    "final": true,
+    "referencia": "6337dce",
+    "fecha": "08/12/2026 20:35 Lima",
+    "nota": "Documento 36 y evidencia V2-PROY FINAL, operación versionada en a002be5 del 08/12. Aplicación c936eb7."
+  },
+  "slides": [
+    {
+      "titulo": "BarberIA",
+      "subtitulo": "Proyecto Final AC-S18-PROY",
+      "tipo": "portada",
+      "seg": 20,
+      "items": [
+        "Sohnny Walter Lima Infanzón",
+        "Integrador I: Sistemas Software · Sección 20058",
+        "Mg. Ing. Juan Barahona Sánchez · UTP",
+        "08/12/2026 · Producción c936eb7"
+      ],
+      "notas": "Tiempo 0–20 s (20 s).\nPresento BarberIA, nombre comercial de BarberTurno. Es una plataforma multibarbería publicada. Distinguiré lo construido de lo activo y de las validaciones pendientes.\nFuente: Datos de la actividad y doc 35.",
+      "n": 1,
+      "inicio": 0,
+      "fin": 20
+    },
+    {
+      "titulo": "Problema y evolución",
+      "seg": 30,
+      "items": [
+        "Citas repartidas entre mensajes y anotaciones",
+        "Disponibilidad única y cambios con trazabilidad",
+        "APF2: diseño y prototipo",
+        "APF3 3bcd5d0: una barbería y Excel",
+        "V2: negocios aislados y cierre c936eb7"
+      ],
+      "notas": "Tiempo 20–50 s (30 s).\nEl problema inicial es la incertidumbre sobre quién ocupa cada horario. La evolución mantuvo Java como autoridad de negocio. El APF3 entregado y la V2 publicada son hitos distintos. El informe V2 del 11 de noviembre se conserva como histórico.\nFuente: Informe §§1–2 · docs/v2/35-cierre-primera-version.md",
+      "fuente": "Informe §§1–2 · docs/v2/35-cierre-primera-version.md",
+      "n": 2,
+      "inicio": 20,
+      "fin": 50
+    },
+    {
+      "titulo": "Alcance real del producto",
+      "seg": 30,
+      "items": [
+        "Cliente: reservar y gestionar sus propias citas",
+        "Personal: agenda, catálogo, clientes y reportes",
+        "Propietario: equipo, configuración y plan",
+        "Plataforma: alta, suscripción y auditoría",
+        "0 barberías reales · piloto pendiente"
+      ],
+      "notas": "Tiempo 50–80 s (30 s).\nUna cuenta puede participar en varios negocios con papeles diferentes. El servidor revalida el papel local. El alta pública de dueños permanece cerrada. WhatsApp automatizado, Google, correo e IA están implementados, pero no activos en producción. El enlace público de WhatsApp es manual.\nFuente: Informe §3 · doc 35 §§6–8",
+      "fuente": "Informe §3 · doc 35 §§6–8",
+      "n": 3,
+      "inicio": 50,
+      "fin": 80
+    },
+    {
+      "titulo": "Arquitectura y buenas prácticas",
+      "tipo": "arquitectura",
+      "seg": 35,
+      "items": [],
+      "notas": "Tiempo 80–115 s (35 s).\nAngular presenta la vista; controladores REST reciben DTO, los servicios aplican reglas y transacciones y los repositorios persisten. Es un monolito modular empaquetado en un jar. ReservaService usa dependencias por constructor. ReporteExcelService tiene una responsabilidad específica y usa realmente POI, Commons Lang, Guava y Logback.\nFuente: Informe §4 · backend/pom.xml · ReservaService / ReporteExcelService",
+      "fuente": "Informe §4 · backend/pom.xml · ReservaService / ReporteExcelService",
+      "n": 4,
+      "inicio": 80,
+      "fin": 115
+    },
+    {
+      "titulo": "Datos y concurrencia",
+      "tipo": "datos",
+      "seg": 35,
+      "items": [],
+      "notas": "Tiempo 115–150 s (35 s).\nLa cuenta es global y las fichas son locales. DialectoNegocio fija el contexto RLS en la transacción. En una reserva se bloquea primero la ficha y luego el barbero, se revalida y se guarda. EXCLUDE impide solapes aunque lleguen confirmaciones simultáneas. La disponibilidad previa es orientativa hasta confirmar. V123 añade contacto público y nota para el equipo.\nFuente: Informe §5 · DialectoNegocio · ReservaService · V100/V102/V123",
+      "fuente": "Informe §5 · DialectoNegocio · ReservaService · V100/V102/V123",
+      "n": 5,
+      "inicio": 115,
+      "fin": 150
+    },
+    {
+      "titulo": "Pruebas de software",
+      "seg": 45,
+      "items": [
+        "4372/4372 backend antes del ajuste C-3",
+        "74/74 focales posteriores a C-3",
+        "899/899 unitarias de frontend",
+        "136/136 E2E del jar definitivo",
+        "91 capturas · 0 desbordes · 0 axe"
+      ],
+      "notas": "Tiempo 150–195 s (45 s).\nLa unidad prueba reglas aisladas, la integración usa PostgreSQL real y E2E recorre navegador y servidor. No empleo H2 para RLS y EXCLUDE. El verify completo precede al último ajuste C-3; hubo 74 focales después. Las 91 capturas son locales del build definitivo, a 1440 y 390 píxeles. CP-11 sigue 0/5. No confundo una comprobación automática de accesibilidad con validación humana.\nFuente: Informe §7 · v2-cierre-196.md · v2-cierre/resumen.json",
+      "fuente": "Informe §7 · v2-cierre-196.md · v2-cierre/resumen.json",
+      "n": 6,
+      "inicio": 150,
+      "fin": 195
+    },
+    {
+      "titulo": "Seguridad y observaciones corregidas",
+      "seg": 50,
+      "items": [
+        "Sesión válida sin CSRF o con CSRF erróneo: 403",
+        "Roles, propiedad y RLS: sin datos de otra barbería",
+        "Cabeceras y rutas reales probadas",
+        "Invitación vencida: 409 antes de escribir",
+        "Reducción de plan: cupo bloqueado y rechazo 422"
+      ],
+      "notas": "Tiempo 195–245 s (50 s).\nAuthCsrfHttpIT y SuscripcionCsrfIT comprueban CSRF. PilotoAislamientoIT prueba ambos negocios y papeles y abre el Excel. La auditoría detectó invitaciones que seguían válidas después del vencimiento de la suscripción: ca3b394 añadió la comprobación. b1dbcf3 protegió el cambio de plan con el cerrojo de cupo. Diez carreras comprueban que no queda un plan con exceso de personal. No afirmo un pentest externo.\nFuente: Informe §8 · V2-DA-172/173 · ca3b394 / b1dbcf3 / bb9e62e",
+      "fuente": "Informe §8 · V2-DA-172/173 · ca3b394 / b1dbcf3 / bb9e62e",
+      "n": 7,
+      "inicio": 195,
+      "fin": 245
+    },
+    {
+      "titulo": "Despliegue con Maven y reversión",
+      "seg": 45,
+      "items": [
+        "Maven Wrapper clean verify -Pcon-frontend",
+        "Un jar: Angular y Spring Boot sobre Java 21",
+        "App Service Linux B1 y PostgreSQL Flexible",
+        "Preparación con respaldo y hashes antes del corte",
+        "02/12: salud UP y 27 comprobaciones críticas"
+      ],
+      "notas": "Tiempo 245–290 s (45 s).\nEl perfil con-frontend construye Angular y lo incorpora al jar. GitHub Actions verifica backend y frontend; el E2E completo y la publicación se documentan aparte. Se sube el jar mientras funciona la app, se comprueba hash y reversión, luego se hace una ventana breve. En el cierre no hubo migraciones; revertir significa copiar el jar anterior a3258fc y arrancar. No es lo mismo que restaurar una base.\nFuente: Informe §9 · backend/pom.xml · ci.yml · doc 35 §5",
+      "fuente": "Informe §9 · backend/pom.xml · ci.yml · doc 35 §5",
+      "n": 8,
+      "inicio": 245,
+      "fin": 290
+    },
+    {
+      "titulo": "Monitoreo de la aplicación",
+      "seg": 55,
+      "items": [
+        "Logs JSON ECS con niveles y eventos técnicos",
+        "Health público sin detalles ni componentes",
+        "UptimeRobot: HTTP cada 5 minutos",
+        "App Service: Always On y health check",
+        "Tarea Salud automática: UP en 813 ms"
+      ],
+      "notas": "Tiempo 290–345 s (55 s).\nEl perfil prod activa ECS. ReporteExcelService registra INFO con duración, filas y bytes y WARN si no concilia. Nunca se registran contraseñas, JWT, cookies o datos personales completos. UptimeRobot está documentado desde octubre; su correo de prueba no acredita recuperación ante una caída. La evidencia FINAL del 8 de diciembre acredita la tarea Salud automática a las 20:30, UP en 813 ms, y la conservación de logs del contenedor.\nFuente: Informe §10 · doc 36 y evidencia FINAL, a002be5",
+      "fuente": "Informe §10 · doc 36 y evidencia FINAL, a002be5",
+      "n": 9,
+      "inicio": 290,
+      "fin": 345
+    },
+    {
+      "titulo": "Métricas y respuesta a incidentes",
+      "seg": 35,
+      "items": [
+        "RNF-02: 99 % mensual, mantenimiento conciliado",
+        "RNF-01: p95 de disponibilidad ≤ 2 segundos",
+        "Revisión de 5xx, latencia y recursos",
+        "Respaldo correcto con antigüedad ≤ 24 horas",
+        "30 días: 0,45 % 5xx y media 1,541 s"
+      ],
+      "notas": "Tiempo 345–380 s (35 s).\nAzure Monitor registró 23 794 peticiones, 106 errores 5xx y 499 errores 4xx entre el 8 de noviembre y el 8 de diciembre. La media ponderada fue 1,541 segundos, aviso frente a 1,5 segundos. La peor media horaria fue 210,35 segundos durante un arranque. Son medias, no p95. El plan fija umbrales por métrica. Ante incidente confirmo health, reviso app/base y logs, registro el intervalo y recupero con el procedimiento autorizado. RNF-02 sigue en observación; no declaro 99 por ciento sin conciliar el periodo.\nFuente: Informe §10 · métricas de 720 h, evidencia FINAL a002be5",
+      "fuente": "Informe §10 · métricas de 720 h, evidencia FINAL a002be5",
+      "n": 10,
+      "inicio": 345,
+      "fin": 380
+    },
+    {
+      "titulo": "Mantenimiento automatizado",
+      "seg": 55,
+      "items": [
+        "@Scheduled para colas, retorno, retención e IA",
+        "Activación condicionada al perfil y configuración",
+        "Cron Linux y Programador Windows: funciones equivalentes",
+        "Revisar ejecución, salida y ausencia de solapamiento",
+        "Tres tareas Windows instaladas y resultado 0"
+      ],
+      "notas": "Tiempo 380–435 s (55 s).\nLos métodos @Scheduled tienen intervalos reales: entrada 1500 ms, salida 2 segundos, retorno 5 minutos, retención 1 hora e IA 1 segundo. Retención, abandono, retorno y trabajador IA están activos, pero sin turnos sin clave. Entrada/salida WhatsApp están desactivadas. La evidencia FINAL documenta tres tareas Windows: salud cada 15 minutos, métricas a las 07:00 y respaldo el domingo a las 03:00. Las tres se lanzaron desde el programador y terminaron con 0; Salud además se ejecutó sola a su hora. Las tareas requieren equipo encendido, sesión iniciada (LogonType Interactive) y red; recuperan horarios perdidos cuando se cumplen esas condiciones.\nFuente: Informe §11 · doc 36 §5 · evidencia FINAL a002be5",
+      "fuente": "Informe §11 · doc 36 §5 · evidencia FINAL a002be5",
+      "n": 11,
+      "inicio": 380,
+      "fin": 435
+    },
+    {
+      "titulo": "Backups y recuperación",
+      "seg": 40,
+      "items": [
+        "Azure PITR configurado con 7 días de retención",
+        "Copia lógica y jar antes de cada publicación",
+        "RPO 24 h y RTO 4 h como objetivos",
+        "Restauración V2 por negocio probada en local",
+        "Copia programada: 29 tablas y 47 filas verificadas a SQL"
+      ],
+      "notas": "Tiempo 435–475 s (40 s).\nRestaurar es la prueba de un respaldo. La V1 comparó nueve tablas y 56 filas y la V2 ensayó restauración aislada de Elegant sin alterar Kusi ni lo global. La copia programada del 8 de diciembre tardó 189,3 segundos y su verificación a SQL 0,3 segundos. La restauración en base se omitió por credencial administrativa inválida. PITR en Azure sigue sin ensayo. La recuperación se ensaya sobre un destino nuevo y solo se promueve con autorización. No ejecutaremos un respaldo o una restauración en la defensa.\nFuente: Informe §11 · evidencia FINAL a002be5 · v2-saas/README §2.4",
+      "fuente": "Informe §11 · evidencia FINAL a002be5 · v2-saas/README §2.4",
+      "n": 12,
+      "inicio": 435,
+      "fin": 475
+    },
+    {
+      "titulo": "Demostración local",
+      "seg": 10,
+      "items": [
+        "Datos ficticios y cuentas abiertas previamente",
+        "Cliente y personal en ventanas separadas",
+        "Reserva, Agenda y reporte en el mismo negocio"
+      ],
+      "notas": "Tiempo 475–485 s (10 s).\nLa demostración dura 3 minutos 30 segundos incluyendo esta transición. Las claves se introdujeron antes y no se muestran. Si el entorno falla, usaré las capturas del build definitivo y declararé que son evidencias locales. La producción se muestra solo en lectura.\nFuente: Guion_Sustentacion.md · no se crean datos de producción",
+      "fuente": "Guion_Sustentacion.md · no se crean datos de producción",
+      "n": 13,
+      "inicio": 475,
+      "fin": 485
+    },
+    {
+      "titulo": "Reserva y gestión de una cita",
+      "tipo": "demo",
+      "seg": 200,
+      "items": [
+        "1 Consultar y reservar",
+        "2 Ver la cita en Agenda",
+        "3 Reporte y ayuda"
+      ],
+      "notas": "Tiempo 485–685 s (200 s).\n0:00–0:45 abrir página local, elegir servicio, profesional y franja. 0:45–1:10 confirmar leyendo precio, hora y profesional y ver Mis citas. 1:10–2:00 pasar a personal y abrir la misma cita en Agenda, explicar permisos y nota privada. 2:00–2:45 consultar reporte y descargar Excel con los filtros. 2:45–3:20 mostrar ayuda y explicar qué controla Java, qué protege RLS y qué sigue pendiente. No crear un conflicto por SQL ni modificar datos fuera de la interfaz. Las imágenes de esta diapositiva son el respaldo si no puede hacerse la demo en vivo.\nFuente: Capturas locales v2-cierre, código 4eb58ea = c936eb7",
+      "fuente": "Capturas locales v2-cierre, código 4eb58ea = c936eb7",
+      "n": 14,
+      "inicio": 485,
+      "fin": 685
+    },
+    {
+      "titulo": "Autoría y límites",
+      "seg": 15,
+      "items": [
+        "Java de producto: 40,79 %; con pruebas: 56,87 %",
+        "Apoyo de asistentes de IA declarado",
+        "CP-11, piloto real y activaciones externas pendientes"
+      ],
+      "notas": "Tiempo 685–700 s (15 s).\nLa medición usa el árbol 6337dce y se ejecutó el 8 de diciembre con Node 24.21.0. No he reducido el denominador para aumentar Java. Declaro el apoyo de asistentes para implementar y revisar; mi defensa consiste en explicar reglas, clases, pruebas y procedimientos. El piloto no se presenta como uso real logrado.\nFuente: Informe §§12–14 · medicion-java.txt",
+      "fuente": "Informe §§12–14 · medicion-java.txt",
+      "n": 15,
+      "inicio": 685,
+      "fin": 700
+    },
+    {
+      "titulo": "Cierre y preguntas",
+      "seg": 20,
+      "items": [
+        "Núcleo web publicado y verificable",
+        "Integridad, seguridad y recuperación trazables",
+        "Siguiente validación: operación y usuarios reales"
+      ],
+      "notas": "Tiempo 700–720 s (20 s).\nLa plataforma publicada resuelve el núcleo de reservas con reglas en Java y aislamiento por negocio. Las evidencias permiten revisar sus límites. Quedan validaciones humanas y operativas concretas. Puedo seguir una reserva desde el controlador hasta EXCLUDE o explicar cómo detectar y recuperar un fallo.\nFuente: Informe §15 · Matriz_Rubrica.md",
+      "fuente": "Informe §15 · Matriz_Rubrica.md",
+      "n": 16,
+      "inicio": 700,
+      "fin": 720
+    }
+  ]
+}
