@@ -1,3 +1,4 @@
+import { TelonService } from '../../shared/telon';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { prepararNegocio } from '../../core/negocio/negocio-prueba';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -554,5 +555,50 @@ describe('Vista de reserva guiada', () => {
     f.detectChanges();
     expect(f.nativeElement.querySelector('[aria-label="Reserva registrada"]')).toBeNull();
     expect(f.nativeElement.querySelector('app-cabecera-pagina bt-ayuda')).not.toBeNull();
+  });
+  it('el escaparate sigue al profesional marcado sin añadir otro control', () => {
+    const f = preparar('');
+    const store = f.componentInstance.store;
+    const raiz = f.nativeElement as HTMLElement;
+    const activa = () => raiz.querySelectorAll('app-reserva-escaparate .capa.activa');
+    store.preferencia.set(3);
+    f.detectChanges();
+    expect(activa()).toHaveLength(1);
+    expect(activa()[0].querySelector('.nombre')?.textContent).toBe('Ficticio');
+    expect(activa()[0].querySelector('.resto')?.textContent).toBe('B');
+    store.preferencia.set(null);
+    f.detectChanges();
+    expect(activa()).toHaveLength(1);
+    expect(activa()[0].textContent).toContain('Todo el equipo');
+    const escaparate = raiz.querySelector('app-reserva-escaparate')!;
+    expect(escaparate.getAttribute('aria-hidden')).toBe('true');
+    expect(escaparate.querySelector('button, input, a, [tabindex]')).toBeNull();
+  });
+  it.each([
+    ['CLIENTE', 1],
+    ['ADMIN', 0],
+  ])('presenta una sola vez al profesional elegido, rol=%s', (rol, veces) => {
+    const telon = vi.spyOn(TestBed.inject(TelonService), 'mostrar');
+    const f = preparar(rol as string);
+    const store = f.componentInstance.store;
+    store.elegirServicio(1);
+    http.expectOne((r) => r.url === '/api/n/prueba/disponibilidad').flush({ franjas: [] });
+    const avanzar = () =>
+      [...f.nativeElement.querySelectorAll('button')].find(
+        (boton: HTMLButtonElement) => boton.textContent?.trim() === 'Elegir fecha y hora',
+      ) as HTMLButtonElement | undefined;
+    for (let vez = 0; vez < 2; vez++) {
+      if (rol === 'ADMIN') store.cliente.set({ id: 9, nombre: 'Cliente ficticio' } as never);
+      store.irPaso(0);
+      store.preferencia.set(2);
+      f.detectChanges();
+      expect(avanzar()).toBeDefined();
+      avanzar()!.click();
+      http.match((r) => r.url === '/api/n/prueba/disponibilidad');
+      f.detectChanges();
+    }
+    expect(store.paso()).toBe(1);
+    expect(telon).toHaveBeenCalledTimes(veces as number);
+    if (veces) expect(telon).toHaveBeenCalledWith('¡Vamos con Ficticio!');
   });
 });

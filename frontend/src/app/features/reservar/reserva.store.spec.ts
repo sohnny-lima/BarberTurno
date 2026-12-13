@@ -1,3 +1,4 @@
+import { TelonService } from '../../shared/telon';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { prepararNegocio } from '../../core/negocio/negocio-prueba';
 import { provideHttpClient } from '@angular/common/http';
@@ -739,5 +740,19 @@ describe('Store de reserva guiada', () => {
     expect(req.request.body.servicioId).toBe(1);
     req.flush(reservaPrueba);
     expect(sessionStorage.getItem('barberturno.reserva')).toBeNull();
+  });
+  it.each([
+    ['CLIENTE', 'CONFIRMADA', '¡Cita reservada!'],
+    ['CLIENTE', 'PENDIENTE', '¡Solicitud enviada!'],
+    ['ADMIN', 'CONFIRMADA', null],
+  ] as const)('tras reservar como %s en estado %s el telón muestra %s', (rol, estado, texto) => {
+    const telon = vi.spyOn(TestBed.inject(TelonService), 'mostrar');
+    seleccion();
+    sesion(rol);
+    if (rol === 'ADMIN') store.cliente.set({ id: 9, nombre: 'Cliente ficticio' } as never);
+    store.confirmar();
+    http.expectOne('/api/n/prueba/reservas').flush({ ...reservaPrueba, estado });
+    if (texto) expect(telon).toHaveBeenCalledExactlyOnceWith(texto, true);
+    else expect(telon).not.toHaveBeenCalled();
   });
 });
