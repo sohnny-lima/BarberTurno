@@ -92,6 +92,7 @@ public class SecurityConfig {
      * Vínculo profesional exige sesión; el servicio impone perfil y membresía activos con 404, y conserva CSRF.
      * Configuración admite ADMIN efectivo y exige propietario vigente también en el servicio.
      * Notas de fichas exigen ADMIN; desde cita admiten BARBERO asignado, comprobado por el servicio.
+     * La foto del profesional es pública como el listado; sus cambios exigen ADMIN con CSRF (V2-DA-179).
      * La proyección pública GET de negocio expone solo los parámetros aprobados en V2-DA-44.
      * Añade filtro de contraseña temporal y errores RFC 9457; borra BT_SESION ante fallos del token (DA-22).
      * Sirve GET/HEAD de la SPA fuera de prefijos técnicos, sin abrir API. Impone CSP sin scripts en línea,
@@ -245,6 +246,9 @@ public class SecurityConfig {
                     permisos.requestMatchers(HttpMethod.PUT, "/api/servicios/{id}").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PATCH, "/api/servicios/{id}/estado").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.GET, "/api/barberos").permitAll();
+                    permisos.requestMatchers(HttpMethod.GET, "/api/barberos/{id}/foto").permitAll();
+                    permisos.requestMatchers(HttpMethod.PUT, "/api/barberos/{id}/foto").hasRole("ADMIN");
+                    permisos.requestMatchers(HttpMethod.DELETE, "/api/barberos/{id}/foto").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.POST, "/api/barberos").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PUT, "/api/barberos/{id}").hasRole("ADMIN");
                     permisos.requestMatchers(HttpMethod.PATCH, "/api/barberos/{id}/estado").hasRole("ADMIN");

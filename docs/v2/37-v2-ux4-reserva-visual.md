@@ -29,12 +29,12 @@
 
 Migración aditiva `V124__foto_barbero.sql`:
 - `barbero.foto_version varchar(16)` anulable, `CHECK (foto_version ~ '^[0-9a-f]{16}$')`.
-- `barbero_foto (negocio_id, barbero_id, contenido bytea, creado_en)`, PK `(negocio_id, barbero_id)`, FK compuesta a `barbero(negocio_id, id)` con `ON DELETE CASCADE`, `CHECK (octet_length(contenido) BETWEEN 1 AND 307200)`, RLS forzada como V118 y permisos mínimos para el rol de la aplicación.
+- `barbero_foto (negocio_id, barbero_id, contenido bytea, actualizado_en)`, PK `(negocio_id, barbero_id)`, FK compuesta a `barbero(negocio_id, id)` con `ON DELETE CASCADE`, `CHECK (octet_length(contenido) BETWEEN 1 AND 307200)`, RLS forzada como V118 y permisos mínimos para el rol de la aplicación.
 
 | Petición | Quién | Respuesta |
 | --- | --- | --- |
 | `GET /api/barberos` | Público | Cada `BarberoDto` añade `foto`: versión de 16 hexadecimales; se omite si no hay |
-| `GET /api/barberos/{id}/foto` | Público | 200 `image/jpeg`; 404 si no existe, no tiene foto, es de otra barbería o está inactivo (salvo ADMIN de esa barbería). `?v=` igual a la versión vigente → `Cache-Control: public, max-age=31536000, immutable`; sin `v` o con otra → `no-cache`. Perfil inactivo → `private, no-store` |
+| `GET /api/barberos/{id}/foto` | Público | 200 `image/jpeg`; 404 si no existe, no tiene foto, es de otra barbería o está inactivo (salvo ADMIN de esa barbería). `?v=` igual a la versión vigente → `Cache-Control: public, max-age=31536000, immutable`; sin `v` o con otra → `no-cache`. Perfil inactivo → `no-store` |
 | `PUT /api/barberos/{id}/foto` | ADMIN + CSRF | Cuerpo `image/jpeg` de hasta 2 MB. 200 con el `BarberoDto` actualizado; 400 `VALIDACION` si no es un JPEG legible o mide menos de 320 × 400 o más de 4096 por lado |
 | `DELETE /api/barberos/{id}/foto` | ADMIN + CSRF | 200 con el `BarberoDto` sin foto; repetirlo no falla |
 

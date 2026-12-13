@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pe.barberturno.auth.PoliticaPassword;
 import pe.barberturno.common.error.*;
@@ -120,7 +121,7 @@ public class BarberoService {
      */
     @Transactional
     public BarberoDto editar(long id, EditarBarberoDto datos) {
-        Barbero barbero = obtenerBloqueado(id);
+        Barbero barbero = bloquearGestionable(id);
         barbero.editarPerfil(datos.nombre(), datos.telefono(), datos.especialidad(), clock.instant());
         return BarberoDto.desde(barberos.saveAndFlush(barbero), true);
     }
@@ -139,7 +140,7 @@ public class BarberoService {
     @Transactional
     public ResultadoEstadoBarberoDto cambiarEstado(long id, boolean activo) {
         barberos.bloquearLimiteActivos(negocio.negocioActual().orElseThrow());
-        Barbero barbero = obtenerBloqueado(id);
+        Barbero barbero = bloquearGestionable(id);
         var membresiaLocal = membresias.findByNegocioIdAndUsuarioId(negocio.negocioActual().orElseThrow(),
                 barbero.getUsuario().getId()).filter(m -> m.getRol() == RolNegocio.BARBERO);
         var ahora = clock.instant();
@@ -159,7 +160,15 @@ public class BarberoService {
                 reservas.contarFuturasVigentes(id, ahora));
     }
 
-    private Barbero obtenerBloqueado(long id) {
+    /**
+     * Bloquea cuenta y perfil, en ese orden, y comprueba que el gestor puede editarlo. Comparte la regla
+     * con la foto del perfil; exige una transacción ya abierta para que los bloqueos tengan efecto.
+     * @param id perfil que se va a modificar
+     * @return perfil bloqueado hasta el final de la transacción
+     * @throws NegocioException si el perfil no existe o está fuera del ámbito (NO_ENCONTRADO)
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Barbero bloquearGestionable(long id) {
         long usuarioId = barberos.buscarUsuarioId(id).orElseThrow(this::noEncontrado);
         var usuario = usuarios.bloquearPorId(usuarioId).orElseThrow(this::noEncontrado);
         var barbero = barberos.bloquearPorIds(List.of(id)).stream().findFirst().orElseThrow(this::noEncontrado);

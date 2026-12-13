@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.*;
 /** V123: reversión real, idempotencia y reaplicación, exclusivamente en v2_migracion. */
 class ContactoNotasMigracionIT extends MigracionPruebaBase {
     @Test void migrarRevertirDosVecesYReaplicar_conservaDatosPreviosYPermisos() throws Exception {
-        var flyway = flyway(null); flyway.clean(); flyway.migrate();
+        var flyway = flyway("123"); flyway.clean(); flyway.migrate();
         try (var con = conexion(false)) {
             contexto(con, 1L); var j = jdbc(con);
             var d = DatosNegocioPrueba.crear(j, "v123");
@@ -28,7 +28,7 @@ class ContactoNotasMigracionIT extends MigracionPruebaBase {
             assertThat(j.queryForObject("select nombre from cliente", String.class)).isEqualTo("Cliente ficticio");
             con.commit();
         }
-        flyway.migrate(); comprobarMigracionCompleta(flyway);
+        flyway.migrate(); assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("123");
         try (var con = conexion(false)) {
             contexto(con, 1L);
             assertThat(jdbc(con).queryForObject("select nota_equipo from cliente", String.class)).isNull();
