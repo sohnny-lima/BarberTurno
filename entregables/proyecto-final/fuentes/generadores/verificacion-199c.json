@@ -1,10 +1,10 @@
 {
-  "fecha": "09/12/2026",
-  "correctos": 50,
-  "total": 50,
-  "paginas": 124,
+  "fecha": "13/12/2026",
+  "correctos": 52,
+  "total": 52,
+  "paginas": 125,
   "capituloFinal": 89,
-  "anexoA": 123,
+  "anexoA": 124,
   "rangos": [
     {
       "subtitulo": "Pruebas de software y seguridad",
@@ -14,22 +14,22 @@
     {
       "subtitulo": "Despliegue del proyecto",
       "inicio": 97,
-      "fin": 102
+      "fin": 103
     },
     {
       "subtitulo": "Monitoreo del proyecto",
-      "inicio": 103,
-      "fin": 109
+      "inicio": 104,
+      "fin": 110
     },
     {
       "subtitulo": "Mantenimiento del proyecto",
-      "inicio": 110,
-      "fin": 115
+      "inicio": 111,
+      "fin": 116
     },
     {
       "subtitulo": "Construcción del proyecto final",
-      "inicio": 116,
-      "fin": 120
+      "inicio": 117,
+      "fin": 121
     }
   ],
   "capturas": [
@@ -59,98 +59,98 @@
       "seccion": "Despliegue del proyecto",
       "descripcion": "Empaquetado reproducible con mvnw -Pcon-frontend -DskipTests package (Java 21, Maven 3.9.16, Node 24): la SPA Angular se compila dentro del jar único de Spring Boot. BUILD SUCCESS.",
       "hora": "08/12/2026 21:30",
-      "pagina": 99
+      "pagina": 100
     },
     {
       "archivo": "05-despliegue-azure.png",
       "seccion": "Despliegue del proyecto",
       "descripcion": "Servidor de producción en Azure: App Service Linux B1 barberturno-web-202610 (Running, Java 21, solo HTTPS, Always On, comprobación de salud /actuator/health) y PostgreSQL Flexible 18 pg-barberturno-202610 (Standard_B1ms, Ready, copias 7 días); salud UP y HTTP 200; versión publicada c936eb7, Flyway 123.",
       "hora": "08/12/2026 20:56",
-      "pagina": 100
+      "pagina": 101
     },
     {
       "archivo": "navegador-prod.png",
       "seccion": "Despliegue del proyecto",
       "descripcion": "Aplicación publicada en Azure (HTTPS) abierta en el navegador: página pública para encontrar la barbería.",
       "hora": "08/12/2026 21:31",
-      "pagina": 101
+      "pagina": 102
     },
     {
       "archivo": "navegador-ingresar.png",
       "seccion": "Despliegue del proyecto",
       "descripcion": "Pantalla de inicio de sesión de la aplicación publicada.",
       "hora": "08/12/2026 21:32",
-      "pagina": 102
+      "pagina": 103
     },
     {
       "archivo": "06-monitoreo-logs.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Registros estructurados de producción en JSON (Elastic Common Schema) obtenidos con az webapp log tail, con niveles INFO y WARN, logger, hilo y mensaje.",
       "hora": "08/12/2026 21:31",
-      "pagina": 106
+      "pagina": 107
     },
     {
       "archivo": "07-monitoreo-metricas.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Comprobación de salud (/actuator/health) y métricas clave de 30 días de Azure Monitor evaluadas contra umbrales (avisos WARN/ERROR). La evaluación ERROR corresponde a la peor hora, en días de publicación, explicada en el documento 36.",
       "hora": "08/12/2026 20:57",
-      "pagina": 107
+      "pagina": 108
     },
     {
       "archivo": "navegador-panel.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Panel de monitoreo generado por panel-monitoreo.ps1: salud actual, tareas programadas y gráficos diarios de peticiones, errores 5xx, tiempo de respuesta, memoria, CPU y conexiones de PostgreSQL con umbrales.",
       "hora": "08/12/2026 21:25",
-      "pagina": 108
+      "pagina": 109
     },
     {
       "archivo": "11-monitoreo-disponibilidad.png",
       "seccion": "Monitoreo del proyecto",
       "descripcion": "Conciliación mensual de disponibilidad (RNF-02) con disponibilidad-mensual.ps1 -Mes 2026-11 sobre HealthCheckStatus de Azure Monitor cada 5 min: 99,965 % fuera de mantenimiento y 99,786 % en el peor caso (evaluación INFO), ventanas de mantenimiento versionadas y tarea mensual.",
       "hora": "09/12/2026 04:03",
-      "pagina": 109
+      "pagina": 110
     },
     {
       "archivo": "08-mantenimiento-tareas.png",
       "seccion": "Mantenimiento del proyecto",
       "descripcion": "Tareas programadas en el Programador de tareas de Windows (equivalente a cron): salud cada 15 min, métricas diarias 07:00, disponibilidad mensual día 1 07:30 y respaldo semanal domingo 03:00, todas con resultado 0; tareas @Scheduled internas de la aplicación. Sustituye a la del 08/12 (20:57), que no incluía la tarea mensual.",
       "hora": "09/12/2026 04:03",
-      "pagina": 113
+      "pagina": 114
     },
     {
       "archivo": "09-mantenimiento-respaldos.png",
       "seccion": "Mantenimiento del proyecto",
       "descripcion": "Copias de seguridad: PITR automático de Azure (7 días) y respaldos lógicos programados; la verificación en vivo restaura el último respaldo en una base nueva del PostgreSQL local y compara 29 tablas y 47 filas (restauración completa correcta, base temporal eliminada). Sustituye a la del 08/12 (21:31), que solo verificaba a nivel SQL.",
       "hora": "09/12/2026 04:03",
-      "pagina": 114
+      "pagina": 115
     },
     {
       "archivo": "explorador-respaldo.png",
       "seccion": "Mantenimiento del proyecto",
       "descripcion": "Carpeta del último respaldo lógico en el Explorador: esquema, datos de plataforma, manifiesto con SHA-256, recuentos y verificación.",
       "hora": "08/12/2026 21:26",
-      "pagina": 115
+      "pagina": 116
     },
     {
       "archivo": "10-construccion.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Historial de Git en main (Conventional Commits, merges --no-ff) y composición del código con node tools/medir-java.mjs (Java 56,87 % con pruebas; 40,79 % de producto).",
       "hora": "08/12/2026 21:31",
-      "pagina": 118
+      "pagina": 119
     },
     {
       "archivo": "navegador-commits.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Repositorio público en GitHub: commits de main con el trabajo final integrado.",
       "hora": "08/12/2026 21:39",
-      "pagina": 119
+      "pagina": 120
     },
     {
       "archivo": "navegador-actions.png",
       "seccion": "Construcción del proyecto final",
       "descripcion": "Integración continua en GitHub Actions: 72 ejecuciones del flujo CI; la del merge final b819e54 termina correcta en 11 min 32 s (compilación y pruebas de backend y frontend).",
       "hora": "08/12/2026 21:42",
-      "pagina": 120
+      "pagina": 121
     }
   ],
   "checks": [
@@ -231,7 +231,15 @@
       "correcto": true
     },
     {
+      "control": "Publicación del 13/12 declarada y sin versión anterior como vigente",
+      "correcto": true
+    },
+    {
       "control": "Sin PITR ni cortafuegos pendientes en todo el informe",
+      "correcto": true
+    },
+    {
+      "control": "Identificadores con guion bajo literales",
       "correcto": true
     },
     {
@@ -578,31 +586,31 @@
     },
     {
       "titulo": "Monitoreo del proyecto",
-      "pagina": 103
+      "pagina": 104
     },
     {
       "titulo": "Mantenimiento del proyecto",
-      "pagina": 110
+      "pagina": 111
     },
     {
       "titulo": "Construcción del proyecto final",
-      "pagina": 116
+      "pagina": 117
     },
     {
       "titulo": "Limitaciones y pendientes",
-      "pagina": 121
-    },
-    {
-      "titulo": "Conclusiones",
       "pagina": 122
     },
     {
-      "titulo": "Anexo A · Matriz de la rúbrica",
+      "titulo": "Conclusiones",
       "pagina": 123
     },
     {
-      "titulo": "Fuentes y trazabilidad documental",
+      "titulo": "Anexo A · Matriz de la rúbrica",
       "pagina": 124
+    },
+    {
+      "titulo": "Fuentes y trazabilidad documental",
+      "pagina": 125
     }
   ],
   "erroresIndice": [],

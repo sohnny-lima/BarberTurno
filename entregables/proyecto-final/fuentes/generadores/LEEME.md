@@ -1,6 +1,6 @@
 # Generadores del informe final corregido
 
-Versión del 09/12/2026; sustituye a la del 08/12. Esta es la tubería real
+Versión del 13/12/2026; sustituye a la del 09/12. Esta es la tubería real
 199b/199c del DOCX/PDF corregido y ampliado en las continuaciones 199d/199e, continuada desde los archivos entregados.
 Conserva la Parte I histórica; el Anexo A contiene la matriz y sus páginas reales.
 
@@ -51,7 +51,7 @@ dependencias ni una copia del generador histórico APF3.
 8. Revisar portada, índice y todo el capítulo final, el Anexo A y la página de fuentes.
    `node contactos.cjs <directorio PNG>` ayuda a revisar las hojas de control.
 9. `python comprobar-199c.py`: comprueba texto, índice completo, rangos, APF3 histórico,
-   facsímiles, bytes originales y proporciones sin recortes de las 17 figuras; cortafuegos depurado, PITR ensayado y ZIP de 1c987a0.
+   facsímiles, bytes originales y proporciones sin recortes de las 17 figuras; cortafuegos depurado, PITR ensayado, publicación del 13/12 y ZIP de 1c987a0.
 10. `python sincronizar-fuentes-199c.py`: copia solo fuentes/datos pequeños a la entrega.
     Retira los ocho archivos excluidos por la decisión del responsable y no toca sus ZIP.
 11. `node revisar-secretos.cjs`: revisión heurística del PDF, DOCX/metadatos,
@@ -70,7 +70,8 @@ las páginas comprobadas tras la exportación. Estos JSON no sustituyen el PDF.
 
 No hay acceso a Azure, bases ni credenciales en esta regeneración. Las comprobaciones
 del 08 y 09/12 fueron realizadas para las capturas y se distinguen de los registros históricos
-del 02/12. No hubo redespliegue ni modificación de datos de producción.
+del 02/12, sin redespliegue ni modificación de datos de producción en esas fechas.
+La publicación del 13/12 (70f8a1b, Flyway 124) se toma de `docs/v2/37-v2-ux4-reserva-visual.md`.
 `medicion-java.txt` conserva la medición original del 08/12 sobre 6337dce; no se repite.
 El código fuente ZIP y los ZIP personales del responsable se preservan sin cambios.
 `manifiesto.cjs` omite esos ZIP personales y solo incluye archivos de esta entrega.
