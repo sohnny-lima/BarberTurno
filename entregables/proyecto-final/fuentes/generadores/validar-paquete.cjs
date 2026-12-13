@@ -1,4 +1,4 @@
-// Valida la entrega del 09/12/2026; las páginas proceden del PDF exportado con Word.
+// Valida la entrega del 13/12/2026; las páginas proceden del PDF exportado con Word.
 const {fs,path,raiz}=require('./runtime.cjs');
 const crypto=require('crypto');
 const out=path.join(raiz,'entregables/proyecto-final');
@@ -22,6 +22,6 @@ ck('Originales históricos V2 intactos',historic.every(([n,h])=>hash(path.join(r
 const lineas=fs.readFileSync(path.join(out,'SHA256SUMS.txt'),'utf8').trim().split('\n').filter(x=>x&&!x.startsWith('#'));
 ck('Manifiesto de integridad coincide con los bytes entregados',lineas.length>20&&lineas.every(l=>{const m=l.match(/^([a-f0-9]{64})  (.+)$/);return m&&fs.existsSync(path.join(out,m[2]))&&hash(path.join(out,m[2]))===m[1];}));
 ck('Manifiesto limitado a esta entrega',lineas.every(l=>!l.includes('../')&&!/  BarberIA_Informe_Final.*\.zip$/.test(l)));
-const r={fecha:'09/12/2026',paginas:control.paginas,correctos:checks.filter(x=>x.correcto).length,total:checks.length,checks};
+const r={fecha:'13/12/2026',paginas:control.paginas,correctos:checks.filter(x=>x.correcto).length,total:checks.length,checks};
 fs.writeFileSync(path.join(__dirname,'verificacion-paquete.json'),JSON.stringify(r,null,2)+'\n');
 console.log(JSON.stringify(r,null,2));if(checks.some(x=>!x.correcto))process.exitCode=1;

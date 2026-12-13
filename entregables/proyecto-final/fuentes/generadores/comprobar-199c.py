@@ -52,7 +52,7 @@ def main():
     prohibidas=['sin nuevas consultas a Azure ni ejecuciones de pruebas del producto','Para este paquete no se abrió una sesión de Azure','No se ejecutaron esos scripts para elaborar este informe','ninguna corresponde a una nueva ejecución realizada para redactar este informe','El guion adjunto','Las páginas exactas se registran en Matriz_Rubrica.md','fuentes/generadores/capturas-completas/','Los índices README raíz y docs/v2/00 aún citan a3258fc']
     ck('Ocho frases obsoletas retiradas de todo el PDF',all(norm(x) not in norm(todo) for x in prohibidas))
     ck('Sin referencias nuevas a archivos o tiempos retirados',not re.search(r'PPTX|diapositivas?|guion|(?<!\d)7:00|siete minutos',capitulo,re.I))
-    ck('Fecha y versión corregidas', '09 de diciembre de 2026' in paginas[0]['texto'] and '09 de diciembre de 2026' in paginas[3]['texto'] and norm('Versión corregida y ampliada del 09/12/2026; sustituye a la del 08/12.') in norm(todo))
+    ck('Fecha y versión corregidas', '13 de diciembre de 2026' in paginas[0]['texto'] and '13 de diciembre de 2026' in paginas[3]['texto'] and norm('Versión actualizada del 13/12/2026; sustituye a la del 09/12.') in norm(todo))
     ck('Capturas localizadas en el repositorio',norm('docs/v2/pruebas/v2-proy/capturas/') in norm(paginas[-1]['texto']) and 'LEEME.md' in paginas[-1]['texto'])
     anexo=localizar('Anexo A · Matriz de la rúbrica',final)
     ck('Matriz con páginas reales en el Anexo A',all(norm(f"{r['inicio']}–{r['fin']}") in norm(paginas[anexo-1]['texto']) for r in rangos))
@@ -67,7 +67,8 @@ def main():
     ck('Guarda de producción y revisión independiente',all(norm(t) in norm(capitulo) for t in ['V2-DA-177','49 comprobaciones sin red','cinco hallazgos','falla cerrada']))
     ck('Cortafuegos depurado y salud conservada',all(norm(t) in norm(capitulo) for t in ['09:06','44 de 44','13 app-*','salud siguió en UP','0 sobrantes']))
     ck('PITR Azure ensayado y evidencia textual',all(norm(t) in norm(capitulo) for t in ['7,3, 7,3 y 8,3 min','123|29|0','≈11 min','12,6 min','temporal borrado','V2-DA-178','siete hallazgos','sin captura nueva']))
-    ck('Clave de btadmin declarada con alcance temporal',all(norm(t) in norm(capitulo) for t in ['clave disponible de btadmin no era la vigente','aleatoria solo en el temporal','pendiente actualizar la clave registrada']))
+    ck('Clave de btadmin declarada con alcance temporal',all(norm(t) in norm(capitulo) for t in ['clave disponible de btadmin no era la vigente','aleatoria solo en el temporal','13/12 el responsable restableció la clave']))
+    ck('Publicación del 13/12 declarada y sin versión anterior como vigente',all(norm(t) in norm(todo) for t in ['Aplicación publicada 70f8a1b · Flyway 124','14:58:30 parada','4434/4434','d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203']) and not any(norm(t) in norm(todo) for t in ['publicada sigue en c936eb7','Azure mantiene c936eb7','conserva c936eb7','falta actualizar la registrada','Falta actualizar clave btadmin']))
     ck('Sin PITR ni cortafuegos pendientes en todo el informe',not re.search(r'PITR[^.\n]{0,100}(no ensayado|pendiente|sin ensayar)|(?:falta|pendiente)[^.\n]{0,35}PITR|cortafuegos[^.\n]{0,100}(pendiente|preparad[ao])',todo,re.I))
     ck('ZIP documentado en 1c987a0',norm('git archive de main en 1c987a0') in norm(todo))
     caps=[]
@@ -116,13 +117,13 @@ def main():
     ck('Sin líneas Fuentes consecutivas duplicadas',not fuentes_consecutivas)
     with ZipFile(OUT/'codigo/BarberIA-codigo-fuente.zip') as codigo_zip:
         ck('ZIP original del commit aprobado',codigo_zip.comment.decode()=='1c987a0ded5c1f300ff7100bbc0251b0cc40a002' and hashfile(OUT/'codigo/BarberIA-codigo-fuente.zip')=='303d88a91571a2f00b019bdc400a4284e4b1dac27e5a581884f0963a772a4f3a')
-    pngs=LOCAL/'paginas-199e'
+    pngs=LOCAL/'paginas-ux4'
     ck('PNG de todo el capítulo final y anexos',all((pngs/f'p{n:02d}.png').exists() for n in range(final,len(paginas)+1)))
     ck('PNG de portada e índice',(pngs/'p01.png').exists() and (pngs/'p02.png').exists())
     # La línea base local se toma al comenzar esta continuación; el ZIP ya fue actualizado por el responsable.
     baseline=LOCAL/'baseline-199e.json'
     if baseline.exists():ck('Código y ZIP personales intactos',all(hashfile(ROOT/f)==v['sha256'] and (ROOT/f).stat().st_size==v['bytes'] for f,v in json.loads(baseline.read_text(encoding='utf-8')).items()))
-    resultado={'fecha':'09/12/2026','correctos':sum(c['correcto'] for c in checks),'total':len(checks),'paginas':len(paginas),'capituloFinal':final,'anexoA':anexo,'rangos':rangos,'capturas':caps,'checks':checks,'indice':toc,'erroresIndice':errores_toc,'parrafosAPF3Ausentes':faltantes}
+    resultado={'fecha':'13/12/2026','correctos':sum(c['correcto'] for c in checks),'total':len(checks),'paginas':len(paginas),'capituloFinal':final,'anexoA':anexo,'rangos':rangos,'capturas':caps,'checks':checks,'indice':toc,'erroresIndice':errores_toc,'parrafosAPF3Ausentes':faltantes}
     (LOCAL/'verificacion-199c.json').write_text(json.dumps(resultado,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (LOCAL/'pdf-indice-199c.json').write_text(json.dumps(paginas,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (LOCAL/'informe-texto.txt').write_text(todo,encoding='utf-8')

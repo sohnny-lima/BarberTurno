@@ -1,3 +1,19 @@
+# Control de la actualización de la versión publicada del 13/12/2026
+
+Motivo: el 13/12 se publicó 70f8a1b (V2-UX4, Flyway 124) y el informe del 09/12 daba c936eb7
+como versión vigente. Autorizado por el responsable. Rama `tarea/V2-UX4-informe`.
+
+- Cambian solo las afirmaciones sobre la versión vigente (portada, presentación, Parte II, despliegue,
+  conclusiones, fuentes y Anexo A) y se añade «Publicación del 13/12/2026» en Despliegue.
+- Las 17 capturas, las métricas, las cifras del 02, 08 y 09/12 y el cuerpo histórico (páginas 5–81)
+  no cambian: siguen siendo evidencia de c936eb7. No hay capturas nuevas de 70f8a1b.
+- Se retira el pendiente de la clave de btadmin, restablecida por el responsable el 13/12 (doc 36).
+- El ZIP de código no cambia (1c987a0); el informe y el README indican que es anterior a esta publicación.
+- Resultado: 125 páginas (antes 124); `comprobar-199c.py` 51/51, índice sin errores, rangos del Anexo A
+  recalculados en `rangos-199c.json`. Fuente de los datos: docs/v2/37-v2-ux4-reserva-visual.md §§7–8.
+
+Lo que sigue es el control de la versión anterior, del 09/12, con sus páginas de entonces.
+
 # Control de la actualización de cortafuegos y PITR del 09/12/2026
 
 Estado: Hecha, sin integrar. Continuación 199e desde el DOCX/PDF existente de 124 páginas.
