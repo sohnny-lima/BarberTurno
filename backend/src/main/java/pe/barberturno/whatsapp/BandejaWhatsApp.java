@@ -222,6 +222,8 @@ public class BandejaWhatsApp {
             for (JsonNode seccion : interactivo.path("action").path("sections")) {
                 for (JsonNode fila : seccion.path("rows")) texto.append(" [").append(fila.path("title").asString()).append(']');
             }
+            String enlace = interactivo.path("action").path("parameters").path("display_text").asString("");
+            if (!enlace.isEmpty()) texto.append(" [").append(enlace).append(']');
             return texto.toString();
         }
         if (contenido.has("plantilla")) {

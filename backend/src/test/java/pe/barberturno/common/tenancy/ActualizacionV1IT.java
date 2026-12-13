@@ -402,7 +402,7 @@ class ActualizacionV1IT extends MigracionPruebaBase {
     private static Map<String, String> huellas(JdbcTemplate jdbc) {
         var resultado = new LinkedHashMap<String, String>();
         for (String tabla : TABLAS) {
-            resultado.put(tabla, jdbc.queryForObject("select count(*)::text || ':' || md5(string_agg((to_jsonb(t) - 'negocio_id' - 'rol_plataforma' - 'nombre_visible' - 'telefono_contacto' - 'canal' - 'actor_cliente_id' - 'conversacion_id')::text, ',' order by id)) from " + tabla + " t", String.class));
+            resultado.put(tabla, jdbc.queryForObject("select count(*)::text || ':' || md5(string_agg((to_jsonb(t) - 'negocio_id' - 'rol_plataforma' - 'nombre_visible' - 'telefono_contacto' - 'canal' - 'actor_cliente_id' - 'conversacion_id' - 'foto_version')::text, ',' order by id)) from " + tabla + " t", String.class));
         }
         return resultado;
     }
@@ -425,6 +425,7 @@ class ActualizacionV1IT extends MigracionPruebaBase {
             "negocio", java.util.Set.of("ia_habilitada", "ia_presupuesto_mensual_usd", "ia_llamadas_dia_conversacion", "ia_entradas_minuto", "ia_aviso_limite_en", "whatsapp_publico"),
             "cliente", java.util.Set.of("wa_id", "anonimizada_en", "nota_equipo", "nota_actualizada_en", "nota_actualizada_por"),
             "notificacion", java.util.Set.of("conversacion_id"),
+            "barbero", java.util.Set.of("foto_version"),
             "conversacion", java.util.Set.of("derivada_en", "motivo_derivacion", "ultima_respuesta_personal_en", "revision", "minuto_entradas", "entradas_minuto"),
             "mensaje_whatsapp", java.util.Set.of("enviado_por"),
             "reserva", java.util.Set.of("canal"),

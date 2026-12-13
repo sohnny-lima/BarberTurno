@@ -9,12 +9,14 @@ import pe.barberturno.scheduling.Barbero;
  * @param nombre nombre visible del profesional en este negocio
  * @param especialidad descripción profesional
  * @param activo habilitación de nuevas reservas
+ * @param foto versión de la foto vigente, pública; nula y omitida si no tiene (V2-DA-181)
  * @param correo correo solo para ADMIN; nulo y omitido para los demás actores
  * @param telefono teléfono solo para ADMIN; nulo y omitido cuando no corresponde
  * @author Sohnny Walter Lima Infanzón
  * @version 1.0
  */
 public record BarberoDto(Long id, String nombre, String especialidad, boolean activo,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String foto,
         @JsonInclude(JsonInclude.Include.NON_NULL) String correo,
         @JsonInclude(JsonInclude.Include.NON_NULL) String telefono) {
     /**
@@ -26,6 +28,6 @@ public record BarberoDto(Long id, String nombre, String especialidad, boolean ac
     public static BarberoDto desde(Barbero barbero, boolean admin) {
         var usuario = barbero.getUsuario();
         return new BarberoDto(barbero.getId(), barbero.getNombreVisible(), barbero.getEspecialidad(),
-                barbero.isActivo(), admin ? usuario.getCorreo() : null, admin ? barbero.getTelefonoContacto() : null);
+                barbero.isActivo(), barbero.getFotoVersion(), admin ? usuario.getCorreo() : null, admin ? barbero.getTelefonoContacto() : null);
     }
 }

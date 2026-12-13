@@ -1,0 +1,75 @@
+// Dos tiempos, los mismos que TelonService: 900 ms al elegir profesional y 1300 ms al reservar.
+.telon {
+  --total: 900ms;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+  background: var(--color-tinta);
+  color: var(--color-sobre-principal);
+  text-align: center;
+  pointer-events: none;
+  animation: telon var(--total) both;
+}
+.telon.largo {
+  --total: 1300ms;
+}
+p {
+  margin: 0;
+  max-width: 14ch;
+  font: var(--fuente-cifra-hero);
+  letter-spacing: var(--tracking-titulo);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: telon-texto var(--duracion-cambio) var(--curva-salida) 90ms both;
+}
+svg {
+  width: var(--espacio-16);
+  height: var(--espacio-16);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+path {
+  stroke-dasharray: 100;
+  animation: telon-visto var(--duracion-cambio) var(--curva-movimiento) 260ms both;
+}
+@keyframes telon {
+  0% {
+    transform: translateY(100%);
+    animation-timing-function: var(--curva-salida);
+  }
+  34% {
+    transform: none;
+  }
+  68% {
+    transform: none;
+    animation-timing-function: var(--curva-movimiento);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+@keyframes telon-texto {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes telon-visto {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telon {
+    display: none;
+  }
+}

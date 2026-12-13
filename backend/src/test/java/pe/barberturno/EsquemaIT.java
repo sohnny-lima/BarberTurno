@@ -54,7 +54,7 @@ class EsquemaIT {
                 WHERE schemaname = 'public' AND tablename <> 'flyway_schema_history'
                 ORDER BY tablename
                 """, String.class)).containsExactly(
-                "auditoria_plataforma", "auditoria_reserva", "barbero", "bloqueo", "canal_whatsapp", "cliente",
+                "auditoria_plataforma", "auditoria_reserva", "barbero", "barbero_foto", "bloqueo", "canal_whatsapp", "cliente",
                 "codigo_vinculo_whatsapp",
                 "conversacion", "evento_whatsapp_entrante", "identidad_externa", "invitacion", "jornada", "llamada_ia", "membresia",
                 "mensaje_whatsapp", "negocio", "notificacion", "operacion_pendiente", "pago_suscripcion", "recuperacion_acceso", "reserva", "servicio", "suscripcion",

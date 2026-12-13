@@ -1,0 +1,110 @@
+:host {
+  position: relative;
+  display: block;
+  height: 300px;
+  margin-bottom: var(--espacio-4);
+  overflow: hidden;
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-tinta);
+  color: var(--color-sobre-principal);
+  user-select: none;
+}
+.capa {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transition: visibility 0s var(--duracion-cambio);
+}
+.capa.activa {
+  visibility: visible;
+  transition-delay: 0s;
+}
+// La foto es la protagonista y el nombre la sigue 40 ms después; al salir, todo a la vez.
+.foto,
+.equipo,
+.texto {
+  opacity: 0;
+  transform: translateX(12px);
+  transition:
+    opacity var(--duracion-corta) var(--curva-salida),
+    transform var(--duracion-cambio) var(--curva-salida);
+}
+.texto {
+  transform: translateX(8px);
+}
+.capa.antes > * {
+  transform: translateX(-12px);
+}
+.capa.activa > * {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duracion-cambio);
+}
+.capa.activa > .texto {
+  transition-delay: 40ms;
+}
+.foto {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  max-width: 78%;
+}
+.foto.con-foto {
+  // También se funde por abajo: el texto queda sobre la tinta aunque la foto sea muy clara.
+  mask-image:
+    linear-gradient(to right, transparent, black 45%),
+    linear-gradient(to top, transparent 20%, black 70%);
+  mask-composite: intersect;
+}
+// Sin foto, las iniciales ocupan su lugar como una marca de agua.
+.foto:not(.con-foto) {
+  color: var(--color-principal-activo);
+  font: var(--fuente-cifra-hero);
+  font-size: calc(var(--texto-cifra-hero) * 3.2);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.texto {
+  position: absolute;
+  inset: auto var(--espacio-5) var(--espacio-5);
+  display: grid;
+  justify-items: start;
+}
+.nombre {
+  max-width: 100%;
+  font: var(--fuente-cifra-hero);
+  letter-spacing: var(--tracking-titulo);
+  overflow-wrap: anywhere;
+}
+.resto {
+  font: var(--fuente-subtitulo);
+}
+.detalle {
+  margin-top: var(--espacio-1);
+  color: var(--color-sobre-principal-2);
+  font: var(--fuente-pequeno);
+}
+.equipo {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: 62%;
+}
+.equipo app-retrato {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-right: 1px solid var(--color-tinta);
+  background: var(--color-principal-hover);
+  color: var(--color-sobre-principal-2);
+  font: var(--fuente-titulo);
+}
+.equipo app-retrato:last-child {
+  border-right: 0;
+}
+@media (max-width: 767.98px) {
+  :host {
+    height: clamp(240px, 38svh, 320px);
+  }
+}

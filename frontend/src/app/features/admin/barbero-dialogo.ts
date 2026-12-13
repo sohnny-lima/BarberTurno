@@ -15,6 +15,7 @@ import { finalize, take } from 'rxjs';
 import { BarberosApi } from '../../core/api/barberos-api';
 import { BarberoDto, CrearBarberoDto } from '../../core/modelos/catalogo';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
+import { BarberoFoto } from './barbero-foto';
 import { PasswordTemporalDialogo } from './password-temporal-dialogo';
 import {
   generarPasswordTemporal,
@@ -25,6 +26,7 @@ import {
 @Component({
   selector: 'app-barbero-dialogo',
   imports: [
+    BarberoFoto,
     ReactiveFormsModule,
     MatButtonModule,
     MatDialogModule,
@@ -42,6 +44,10 @@ export class BarberoDialogo {
   private readonly api = inject(BarberosApi);
   private readonly dialogos = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  /** Perfil con la foto vigente; la foto se guarda al momento, sin esperar a «Guardar». */
+  readonly perfil = signal(this.barbero);
+  readonly fotoCambiada = signal(false);
+  readonly fotoOcupada = signal(false);
   readonly guardando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;
@@ -79,6 +85,11 @@ export class BarberoDialogo {
   constructor() {
     this.ajustarModo();
   }
+  /** Mientras la foto se guarda no se cierra ni se guarda el perfil: la lista quedaría desfasada. */
+  ocuparFoto(ocupada: boolean) {
+    this.fotoOcupada.set(ocupada);
+    this.referencia.disableClose = ocupada;
+  }
   ajustarModo() {
     const vincular = !this.barbero && this.formulario.controls.modo.value === 'vincular';
     const controles = this.formulario.controls;
@@ -99,7 +110,7 @@ export class BarberoDialogo {
     this.formulario.controls.passwordTemporal.setValue(generarPasswordTemporal());
   }
   guardar() {
-    if (this.guardando()) return;
+    if (this.guardando() || this.fotoOcupada()) return;
     this.formulario.markAllAsTouched();
     if (this.formulario.invalid) return;
     const datos = this.formulario.getRawValue();

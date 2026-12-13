@@ -119,6 +119,14 @@ public class TextosConversacion {
     }
 
     /**
+     * Cuerpo del mensaje con el botón que abre la reserva en la web.
+     * @return texto
+     */
+    public String reservarEnLaWeb() {
+        return "También puedes reservar en la web y ver a los profesionales antes de elegir.";
+    }
+
+    /**
      * Cuerpo de la lista de profesionales.
      * @param servicio nombre del servicio elegido
      * @return texto

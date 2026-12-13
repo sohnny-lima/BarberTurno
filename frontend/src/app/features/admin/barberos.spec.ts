@@ -71,4 +71,19 @@ describe('Administración de barberos', () => {
       'Agregue a quienes atienden. Cada barbero necesita un horario para que aparezcan horas libres.',
     );
   });
+  it('recarga la lista si cambió la foto aunque el formulario se cancele', () => {
+    const fixture = TestBed.createComponent(Barberos);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=false').flush([]);
+    dialogos.open.mockReturnValue({
+      afterClosed: () => of(false),
+      componentInstance: { fotoCambiada: () => true },
+    });
+    fixture.componentInstance.editar({
+      id: 2,
+      nombre: 'Ficticio A',
+      especialidad: 'Corte',
+      activo: true,
+    });
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=false').flush([]);
+  });
 });

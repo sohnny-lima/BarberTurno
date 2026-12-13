@@ -26,6 +26,7 @@ import { marcarPresentado } from '../../core/notificaciones/errores-presentados'
 import { UsuarioAdminDto } from '../../core/modelos/usuarios';
 import { FranjaDto, ReservaDto } from '../../core/modelos/reservas';
 import { fechaHoyLima } from '../../core/tiempo/instante-lima';
+import { TelonService } from '../../shared/telon';
 
 const CLAVE = 'barberturno.reserva';
 // Borra borradores inactivos después de 2 horas; es una caducidad técnica del almacenamiento local del navegador.
@@ -46,6 +47,7 @@ interface SeleccionGuardada {
 export class ReservaStore {
   readonly negocio = inject(NegocioActual);
   private readonly origen = this.negocio.ambito()!;
+  private readonly telon = inject(TelonService);
   private readonly serviciosApi = inject(ServiciosApi);
   private readonly barberosApi = inject(BarberosApi);
   private readonly clientesApi = inject(ClientesApi);
@@ -414,6 +416,15 @@ export class ReservaStore {
     this.borrarSeleccion();
     this.necesitaAlta.set(false);
     this.resultado.set(datos);
+    if (this.negocio.rol() === 'CLIENTE')
+      this.telon.mostrar(
+        datos.estado === 'PENDIENTE'
+          ? '¡Solicitud enviada!'
+          : reserva
+            ? '¡Cita reprogramada!'
+            : '¡Cita reservada!',
+        true,
+      );
     void this.router.navigate(
       [this.negocio.ruta(this.negocio.rol() === 'ADMIN' ? 'agenda' : 'mis-citas')],
       {

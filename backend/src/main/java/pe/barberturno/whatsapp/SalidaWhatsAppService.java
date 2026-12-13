@@ -53,7 +53,8 @@ public class SalidaWhatsAppService implements SalidaWhatsApp {
             OptionalLong reservaId) {
         if (interactivo == null || !interactivo.isObject()
                 || !("button".equals(interactivo.path("type").asString())
-                    || "list".equals(interactivo.path("type").asString()))
+                    || "list".equals(interactivo.path("type").asString())
+                    || enlaceValido(interactivo))
                 || !interactivo.path("body").path("text").isString()
                 || interactivo.path("body").path("text").asString().isBlank()
                 || mapper.writeValueAsString(interactivo).getBytes(StandardCharsets.UTF_8).length > 8192) {
@@ -62,6 +63,24 @@ public class SalidaWhatsAppService implements SalidaWhatsApp {
         ObjectNode contenido = mapper.createObjectNode();
         contenido.set("interactivo", interactivo);
         return insertar(conversacionId, reservaId, TipoMensaje.INTERACTIVO, origen, contenido);
+    }
+
+    /** Un botón de enlace solo sale con texto visible y una dirección HTTPS. */
+    private static boolean enlaceValido(JsonNode interactivo) {
+        JsonNode parametros = interactivo.path("action").path("parameters");
+        return "cta_url".equals(interactivo.path("type").asString())
+                && "cta_url".equals(interactivo.path("action").path("name").asString(""))
+                && !parametros.path("display_text").asString("").isBlank()
+                && direccionHttps(parametros.path("url").asString(""));
+    }
+
+    private static boolean direccionHttps(String valor) {
+        try {
+            var uri = new java.net.URI(valor);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && uri.getRawUserInfo() == null;
+        } catch (java.net.URISyntaxException mal) {
+            return false;
+        }
     }
 
     /** {@inheritDoc} */

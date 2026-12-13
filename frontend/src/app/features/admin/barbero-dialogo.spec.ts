@@ -206,4 +206,34 @@ describe('Alta y edición de barberos', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+  it('mientras se guarda la foto no se cierra ni se guarda el perfil, y al revés', () => {
+    const fixture = preparar({
+      id: 17,
+      nombre: 'Barbero ficticio',
+      especialidad: 'Corte',
+      activo: true,
+      foto: '0123456789abcdef',
+    });
+    const boton = (texto: string) =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === texto,
+      )!;
+    boton('Quitar foto').click();
+    fixture.detectChanges();
+    expect(referencia.disableClose).toBe(true);
+    expect(boton('Cancelar').disabled).toBe(true);
+    expect(boton('Guardar barbero').disabled).toBe(true);
+    fixture.componentInstance.guardar();
+    http
+      .expectOne('/api/n/prueba/barberos/17/foto')
+      .flush({ id: 17, nombre: 'Barbero ficticio', especialidad: 'Corte', activo: true });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.fotoCambiada()).toBe(true);
+    expect(referencia.disableClose).toBe(false);
+    expect(boton('Cancelar').disabled).toBe(false);
+    fixture.componentInstance.guardar();
+    fixture.detectChanges();
+    expect(boton('Subir foto').disabled).toBe(true);
+    http.expectOne('/api/n/prueba/barberos/17').flush({ id: 17 });
+  });
 });

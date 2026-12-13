@@ -17,6 +17,8 @@ export interface BarberoDto {
   nombre: string;
   especialidad: string;
   activo: boolean;
+  /** Versión de la foto (16 hexadecimales); ausente si el perfil no tiene. */
+  foto?: string | null;
   correo?: string | null;
   telefono?: string | null;
 }

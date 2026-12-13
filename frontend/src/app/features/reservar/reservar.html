@@ -62,6 +62,7 @@
       <mat-stepper
         linear
         orientation="horizontal"
+        animationDuration="260"
         [labelPosition]="movil() ? 'bottom' : 'end'"
         (selectionChange)="store.irPaso($event.selectedIndex - (store.asistida() ? 1 : 0))"
       >
@@ -282,7 +283,12 @@
             @if (store.servicio(); as servicio) {
               @if (store.franja(); as franja) {
                 <div class="tique resumen" role="group" aria-label="Resumen de la cita">
-                  <div class="tique-banda">
+                  <div class="tique-banda" [class.con-retrato]="!!store.profesional()?.foto">
+                    @if (store.profesional(); as profesional) {
+                      @if (profesional.foto) {
+                        <app-retrato [barbero]="profesional" />
+                      }
+                    }
                     <strong>{{ fechaLegible(store.fecha()) }}</strong>
                     <div class="tique-hora">{{ franja.inicio | fechaLima: 'hora' }}</div>
                     <span>Hasta las {{ franja.fin | fechaLima: 'hora' }}, hora de Lima</span>

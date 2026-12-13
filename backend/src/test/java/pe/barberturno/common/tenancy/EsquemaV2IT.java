@@ -148,12 +148,13 @@ class EsquemaV2IT extends TenancyPruebaBase {
     }
 
     @Test
-    void fkCompuestas_sonLasDiecinueveRelacionesDelPlan() {
+    void fkCompuestas_sonLasVeinteRelacionesDelPlan() {
         assertThat(jdbc.queryForList("""
                 select conname from pg_constraint where contype='f' and array_length(conkey,1)=2 order by conname
                 """, String.class)).containsExactly(
                 "auditoria_actor_cliente_fk",
                 "auditoria_reserva_reserva_fk",
+                "barbero_foto_barbero_fk",
                 "bloqueo_barbero_fk",
                 "codigo_vinculo_whatsapp_barbero_fk",
                 "conversacion_cliente_fk",

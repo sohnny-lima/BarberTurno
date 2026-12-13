@@ -21,6 +21,12 @@ public interface ConsultasConversacion {
     String nombreNegocio();
 
     /**
+     * Dirección pública de la página de reservas del negocio actual (V2-DA-184).
+     * @return enlace HTTPS, o vacío si la instalación no tiene configurado un origen público HTTPS
+     */
+    Optional<String> enlaceReservas();
+
+    /**
      * Servicios activos del negocio, ordenados por nombre.
      * @return servicios activos; vacío si no hay
      */

@@ -48,6 +48,9 @@ public class Barbero {
     @Column(name = "activo", nullable = false)
     private boolean activo;
 
+    @Column(name = "foto_version", length = 16)
+    private String fotoVersion;
+
     @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
 
@@ -110,6 +113,20 @@ public class Barbero {
         this.especialidad = Objects.requireNonNull(especialidad, "especialidad");
         this.actualizadoEn = Objects.requireNonNull(actualizadoEn, "actualizadoEn");
     }
+
+    /**
+     * Anota qué foto está vigente; la imagen se guarda aparte, en la misma transacción (V2-DA-179).
+     * @param fotoVersion versión de 16 hexadecimales, o nula al retirar la foto
+     * @param actualizadoEn instante del cambio aportado por Clock
+     * @throws NullPointerException si falta el instante
+     */
+    public void cambiarFoto(String fotoVersion, Instant actualizadoEn) {
+        this.fotoVersion = fotoVersion;
+        this.actualizadoEn = Objects.requireNonNull(actualizadoEn, "actualizadoEn");
+    }
+
+    /** {@return versión de la foto vigente, o nula si el perfil no tiene} */
+    public String getFotoVersion() { return fotoVersion; }
 
     /**
      * Edita los datos profesionales del negocio sin modificar la identidad global (V2-DA-31).

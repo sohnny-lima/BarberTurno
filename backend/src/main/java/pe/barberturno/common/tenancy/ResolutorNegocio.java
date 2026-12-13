@@ -157,7 +157,8 @@ public class ResolutorNegocio extends OncePerRequestFilter {
     private boolean esPublica(HttpServletRequest peticion) {
         String ruta = peticion.getServletPath();
         return (peticion.getMethod().equals("GET") || peticion.getMethod().equals("HEAD"))
-                && (ruta.equals("/api/negocio") || ruta.equals("/api/servicios") || ruta.equals("/api/barberos") || ruta.equals("/api/disponibilidad"))
+                && (ruta.equals("/api/negocio") || ruta.equals("/api/servicios") || ruta.equals("/api/barberos") || ruta.equals("/api/disponibilidad")
+                        || ruta.matches("/api/barberos/[0-9]+/foto"))
                 || peticion.getMethod().equals("POST") && (ruta.equals("/api/registro")
                 || ruta.equals("/api/clientes/alta")
                 || ruta.equals("/api/registro/google"));

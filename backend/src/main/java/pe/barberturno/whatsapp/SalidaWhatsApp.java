@@ -31,8 +31,8 @@ public interface SalidaWhatsApp {
     /**
      * Encola un mensaje interactivo (botones o lista), que solo se enviará con la ventana abierta.
      * @param conversacionId conversación del negocio actual
-     * @param interactivo objeto {@code interactive} de la Graph API, con {@code type} {@code button} o
-     * {@code list} y {@code body.text}; como máximo 8 KiB serializado
+     * @param interactivo objeto {@code interactive} de la Graph API, con {@code type} {@code button},
+     * {@code list} o {@code cta_url} (botón con enlace HTTPS) y {@code body.text}; como máximo 8 KiB serializado
      * @param origen {@code ASISTENTE}, {@code SISTEMA} o {@code PERSONA}
      * @param reservaId reserva del negocio a la que se refiere, o vacío
      * @return id del mensaje encolado

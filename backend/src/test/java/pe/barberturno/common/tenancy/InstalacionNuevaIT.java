@@ -13,16 +13,16 @@ class InstalacionNuevaIT extends MigracionPruebaBase {
         try (var conexion = conexion(false)) {
             var jdbc = jdbc(conexion);
             assertThat(jdbc.queryForObject("select current_user", String.class)).isEqualTo("barberturno_v2_app");
-            assertThat(jdbc.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'", Integer.class)).isEqualTo(28);
+            assertThat(jdbc.queryForObject("select count(*) from pg_tables where schemaname='public' and tablename<>'flyway_schema_history'", Integer.class)).isEqualTo(29);
             assertThat(jdbc.queryForList("select tablename from pg_tables where schemaname='public' and tablename<>'flyway_schema_history' order by tablename", String.class))
-                    .containsExactly("auditoria_plataforma", "auditoria_reserva", "barbero", "bloqueo", "canal_whatsapp",
+                    .containsExactly("auditoria_plataforma", "auditoria_reserva", "barbero", "barbero_foto", "bloqueo", "canal_whatsapp",
                             "cliente", "codigo_vinculo_whatsapp", "conversacion", "evento_whatsapp_entrante", "identidad_externa", "invitacion", "jornada", "llamada_ia", "membresia",
                             "mensaje_whatsapp", "negocio", "notificacion", "operacion_pendiente", "pago_suscripcion", "recuperacion_acceso", "reserva", "servicio", "suscripcion",
                             "turno_ia", "uso_ia", "usuario", "vinculo_cliente", "vinculo_whatsapp_profesional");
             assertThat(jdbc.queryForObject("select count(*) from membresia", Integer.class)).isZero();
             assertThat(jdbc.queryForObject("select count(*) from negocio where slug='barberturno'", Integer.class)).isEqualTo(1);
-            assertThat(jdbc.queryForObject("select count(*) from pg_class where relnamespace='public'::regnamespace and relrowsecurity and relforcerowsecurity", Integer.class)).isEqualTo(16);
-            assertThat(jdbc.queryForObject("select count(*) from pg_constraint where contype='f' and array_length(conkey,1)=2", Integer.class)).isEqualTo(19);
+            assertThat(jdbc.queryForObject("select count(*) from pg_class where relnamespace='public'::regnamespace and relrowsecurity and relforcerowsecurity", Integer.class)).isEqualTo(17);
+            assertThat(jdbc.queryForObject("select count(*) from pg_constraint where contype='f' and array_length(conkey,1)=2", Integer.class)).isEqualTo(20);
             WhatsAppEsquemaPruebas.comprobar(jdbc);
             WhatsAppSalidaEsquemaPruebas.comprobar(jdbc);
             ConversacionIAEsquemaPruebas.comprobar(jdbc);

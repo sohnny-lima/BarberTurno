@@ -28,7 +28,9 @@ import { FranjaDto } from '../../core/modelos/reservas';
 import { fechaCivil, fechaDatepicker, limitesDatepicker } from '../../core/tiempo/fecha-datepicker';
 import { FechaLimaPipe } from '../../core/tiempo/fecha-lima-pipe';
 import { fechaPresentacion } from '../../shared/fecha-presentacion';
+import { Retrato } from '../../shared/retrato';
 import { SelectorCliente } from '../../shared/selector-cliente';
+import { TelonService } from '../../shared/telon';
 import { TituloPagina } from '../../shared/titulo-pagina';
 import { ReservaAsistente } from './reserva-asistente';
 import { ReservaFoto } from './reserva-foto';
@@ -53,6 +55,7 @@ import { ContactoWhatsApp } from '../../shared/contacto-whatsapp';
     ReservaResumen,
     ReservaEsqueleto,
     ReservaSeleccion,
+    Retrato,
     SelectorCliente,
     MatButtonModule,
     MatDatepickerModule,
@@ -77,6 +80,8 @@ export class Reservar {
   );
   readonly fechaControl = new FormControl<Date | null>(fechaDatepicker(this.store.fecha()));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly telon = inject(TelonService);
+  private presentado: number | null = null;
   readonly movil = toSignal(
     inject(BreakpointObserver)
       .observe('(max-width: 767.98px)')
@@ -225,6 +230,20 @@ export class Reservar {
         );
     });
   }
+  /** Solo en la reserva del cliente y una vez por profesional: volver atrás y seguir no lo repite. */
+  private presentarProfesional() {
+    const id = this.store.preferencia();
+    if (
+      this.store.paso() !== 1 ||
+      id === this.presentado ||
+      this.store.reserva() ||
+      ['ADMIN', 'BARBERO'].includes(this.store.negocio.rol() ?? '')
+    )
+      return;
+    this.presentado = id;
+    const nombre = this.store.barberos().find((b) => b.id === id)?.nombre;
+    if (nombre) this.telon.mostrar(`¡Vamos con ${nombre.trim().split(/\s+/)[0]}!`);
+  }
   nombreBarbero(id: number) {
     return (
       this.store.barberos().find((b) => b.id === id)?.nombre ??
@@ -243,6 +262,7 @@ export class Reservar {
   }
   avanzar() {
     this.store.irPaso(1);
+    this.presentarProfesional();
     if (!this.store.franjas().length && !this.store.consultando()) this.store.cargarFranjas();
   }
 }

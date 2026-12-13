@@ -51,7 +51,9 @@ public class RolNegocioFilter extends OncePerRequestFilter {
             FilterChain chain) throws ServletException, IOException {
         String ruta = request.getRequestURI().substring(request.getContextPath().length());
         boolean publica = "GET".equals(request.getMethod()) && (ruta.equals("/api/servicios")
-                || ruta.equals("/api/barberos") || ruta.equals("/api/negocio") || ruta.equals("/api/disponibilidad") || ruta.equals("/api/sesion"));
+                || ruta.equals("/api/barberos") || ruta.equals("/api/negocio") || ruta.equals("/api/disponibilidad") || ruta.equals("/api/sesion")
+                // Quien tiene cuenta pero aún no es cliente aquí también ve las fotos al elegir profesional.
+                || ruta.matches("/api/barberos/[0-9]+/foto"));
         boolean altaPropia = "POST".equals(request.getMethod()) && (ruta.equals("/api/clientes/alta")
                 || ruta.equals("/api/registro") || ruta.equals("/api/registro-negocio"));
         var autenticacion = SecurityContextHolder.getContext().getAuthentication();

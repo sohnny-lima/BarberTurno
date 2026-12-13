@@ -7,7 +7,7 @@ public final class RutasNegocioPruebas {
     public static java.util.List<String> legadas() {
         return java.util.List.of("/api/negocio", "/api/sesion", "/api/registro", "/api/auth/registro",
                 "/api/servicios", "/api/servicios/1", "/api/barberos", "/api/barberos/1/jornadas",
-                "/api/barberos/1/bloqueos", "/api/bloqueos/lote", "/api/bloqueos/1", "/api/disponibilidad",
+                "/api/barberos/1/bloqueos", "/api/barberos/1/foto", "/api/bloqueos/lote", "/api/bloqueos/1", "/api/disponibilidad",
                 "/api/reservas", "/api/reservas/mias", "/api/reservas/1/cancelacion",
                 "/api/reservas/1/reprogramacion", "/api/reservas/1/transiciones", "/api/reservas/1/auditoria",
                 "/api/notificaciones", "/api/notificaciones/conteo", "/api/notificaciones/lectura",

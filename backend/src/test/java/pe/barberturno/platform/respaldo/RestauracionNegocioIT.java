@@ -752,6 +752,10 @@ class RestauracionNegocioIT {
                 INSERT INTO public.vinculo_whatsapp_profesional (barbero_id, wa_id, creado_en)
                 VALUES (?, ?, ?)
                 """, barberoId, "51999000" + negocioId, ahora);
+
+        j.update("INSERT INTO public.barbero_foto (barbero_id, contenido, actualizado_en) VALUES (?, ?, ?)",
+                barberoId, new byte[] {(byte) 0xFF, (byte) 0xD8, 0, (byte) negocioId}, ahora);
+        j.update("UPDATE public.barbero SET foto_version = '0123456789abcdef' WHERE id = ?", barberoId);
     }
 
     private long contarFilasNegocio(long negocioId, String tabla) throws SQLException {

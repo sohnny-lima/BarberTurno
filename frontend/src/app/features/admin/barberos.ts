@@ -14,6 +14,7 @@ import { EstadoContenido } from '../../shared/estado-contenido';
 import { ListaAdaptable } from '../../shared/lista-adaptable';
 import { ConfirmarEstadoDialogo } from '../../shared/confirmar-estado-dialogo';
 import { mostrarErrores } from '../../shared/formulario';
+import { Retrato } from '../../shared/retrato';
 import { NegocioActual } from '../../core/negocio/negocio-actual';
 import { BarberoDialogo } from './barbero-dialogo';
 
@@ -27,6 +28,7 @@ import { BarberoDialogo } from './barbero-dialogo';
     MatButtonModule,
     MatSlideToggleModule,
     MatTableModule,
+    Retrato,
   ],
   templateUrl: './barberos.html',
   styleUrl: './catalogo-lista.scss',
@@ -45,16 +47,6 @@ export class Barberos {
   constructor() {
     this.cargar();
   }
-  /** Obtiene hasta dos iniciales en mayúsculas para el monograma visual del profesional. */
-  iniciales(nombre: string): string {
-    return nombre
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((parte) => Array.from(parte)[0] ?? '')
-      .join('')
-      .toUpperCase();
-  }
   cargar(inactivos = this.inactivos()) {
     if (this.cargando()) return;
     this.inactivos.set(inactivos);
@@ -72,18 +64,20 @@ export class Barberos {
       });
   }
   editar(barbero: BarberoDto | null = null) {
-    this.dialogos
-      .open(BarberoDialogo, {
-        data: barbero,
-        width: '540px',
-        maxWidth: 'calc(100vw - 32px)',
-        maxHeight: 'calc(100dvh - 32px)',
-        autoFocus: 'first-tabbable',
-      })
+    const referencia = this.dialogos.open(BarberoDialogo, {
+      data: barbero,
+      width: '540px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: 'calc(100dvh - 32px)',
+      autoFocus: 'first-tabbable',
+    });
+    // La foto se guarda sin «Guardar»: la lista se actualiza aunque el diálogo se cancele.
+    const dialogo = referencia.componentInstance;
+    referencia
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((guardado) => {
-        if (guardado) this.cargar();
+        if (guardado || dialogo?.fotoCambiada()) this.cargar();
       });
   }
   cambiarEstado(barbero: BarberoDto) {
