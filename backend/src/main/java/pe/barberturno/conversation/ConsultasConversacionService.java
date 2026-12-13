@@ -3,6 +3,7 @@ package pe.barberturno.conversation;
 import jakarta.persistence.EntityManager;
 import java.time.*;
 import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class ConsultasConversacionService implements ConsultasConversacion {
     private final ReglasNegocioService reglas;
     private final ProveedorNegocioActual negocio;
     private final Clock reloj;
+    private final String origenWeb;
 
     /**
      * Comparte las consultas existentes en la transacción de entrega.
@@ -43,10 +45,12 @@ public class ConsultasConversacionService implements ConsultasConversacion {
      * @param reglas parámetros del negocio
      * @param negocio ámbito fijado por el receptor
      * @param reloj instante de evaluación
+     * @param origenWeb origen público configurado; solo se usa si es HTTPS y nunca procede de una petición
      */
     public ConsultasConversacionService(EntityManager entidades, ServicioRepository servicios,
             BarberoRepository barberos, ReservaRepository reservas, DisponibilidadService disponibilidad,
-            ReglasNegocioService reglas, ProveedorNegocioActual negocio, Clock reloj) {
+            ReglasNegocioService reglas, ProveedorNegocioActual negocio, Clock reloj,
+            @Value("${barberturno.whatsapp.conversacion.url-web:}") String origenWeb) {
         this.entidades = entidades;
         this.servicios = servicios;
         this.barberos = barberos;
@@ -55,12 +59,21 @@ public class ConsultasConversacionService implements ConsultasConversacion {
         this.reglas = reglas;
         this.negocio = negocio;
         this.reloj = reloj;
+        this.origenWeb = origenWeb.strip().replaceAll("/+$", "");
     }
 
     @Override
     public String nombreNegocio() {
         return entidades.createNativeQuery("select nombre from negocio where id=app_negocio_actual()", String.class)
                 .getSingleResult().toString();
+    }
+
+    @Override
+    public Optional<String> enlaceReservas() {
+        if (!origenWeb.startsWith("https://")) return Optional.empty();
+        String slug = entidades.createNativeQuery("select slug from negocio where id=app_negocio_actual()", String.class)
+                .getSingleResult().toString();
+        return Optional.of(origenWeb + "/n/" + slug + "/reservar");
     }
 
     @Override

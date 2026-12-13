@@ -178,6 +178,13 @@ public class ClienteTwilioWhatsApp implements ClienteGraphWhatsApp {
         if (!"interactive".equals(cuerpo.path("type").asString(""))) throw new IllegalArgumentException();
         JsonNode interactivo = cuerpo.path("interactive");
         String tipo = interactivo.path("type").asString("");
+        if ("cta_url".equals(tipo)) {
+            // El Sandbox no admite botones de enlace: se envía el texto con la dirección, sin opciones numeradas.
+            String invitacion = interactivo.path("body").path("text").asString("");
+            String url = interactivo.path("action").path("parameters").path("url").asString("");
+            if (invitacion.isBlank() || url.isBlank()) throw new IllegalArgumentException();
+            return new Mensaje(invitacion + "\n" + url, List.of());
+        }
         List<CorrespondenciaMenusTwilio.Seleccion> opciones = new ArrayList<>();
         StringBuilder texto = new StringBuilder();
         agregarLinea(texto, interactivo.path("header").path("text").asString(""));

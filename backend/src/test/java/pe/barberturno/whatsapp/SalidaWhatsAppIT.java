@@ -318,4 +318,36 @@ class SalidaWhatsAppIT extends WhatsAppSalidaPruebaBase {
                 .isInstanceOf(NegocioException.class)
                 .satisfies(e -> assertThat(((NegocioException) e).codigo()).isEqualTo(ErrorCodigo.VALIDACION));
     }
+
+    private ObjectNode botonEnlace(String nombreAccion, String titulo, String url) {
+        ObjectNode interactivo = mapper.createObjectNode().put("type", "cta_url");
+        interactivo.putObject("body").put("text", "Reserva en la web");
+        interactivo.putObject("action").put("name", nombreAccion).putObject("parameters")
+                .put("display_text", titulo).put("url", url);
+        return interactivo;
+    }
+
+    @Test
+    void encolarInteractivo_botonDeEnlaceHttps_seAcepta() {
+        long conversacionId = crearConversacion(a, WA_CLIENTE);
+        Long id = ejecutor.ejecutar(a, () -> new TransactionTemplate(gestor).execute(status ->
+                salida.encolarInteractivo(conversacionId, botonEnlace("cta_url", "Reservar en la web",
+                        "https://web.ejemplo.test/n/a/reservar"), OrigenMensaje.ASISTENTE, OptionalLong.empty())));
+        assertThat(id).isPositive();
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "cta_url, Reservar, http://web.ejemplo.test/n/a/reservar",
+            "cta_url, Reservar, javascript:alert(1)",
+            "cta_url, '', https://web.ejemplo.test/n/a/reservar",
+            "otra, Reservar, https://web.ejemplo.test/n/a/reservar"})
+    void encolarInteractivo_botonDeEnlaceIncompletoOSinHttps_lanzaValidacion(String accion, String titulo, String url) {
+        long conversacionId = crearConversacion(a, WA_CLIENTE);
+        assertThatThrownBy(() -> ejecutor.ejecutar(a, () -> new TransactionTemplate(gestor).execute(status ->
+                salida.encolarInteractivo(conversacionId, botonEnlace(accion, titulo, url), OrigenMensaje.ASISTENTE,
+                        OptionalLong.empty()))))
+                .isInstanceOf(NegocioException.class)
+                .satisfies(e -> assertThat(((NegocioException) e).codigo()).isEqualTo(ErrorCodigo.VALIDACION));
+    }
 }

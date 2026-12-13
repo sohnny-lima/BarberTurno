@@ -247,7 +247,9 @@ public class OrquestadorConversacion implements ReceptorMensajesWhatsApp {
             switch (codigo) {
                 case Menu(var opcion) -> {
                     switch (opcion) {
-                        case RESERVAR -> servicios(0);
+                        case RESERVAR -> {
+                            if (servicios(0)) ofrecerWeb();
+                        }
                         case MIS_CITAS -> misCitas();
                         case INICIO -> inicio();
                         case PERSONA -> pedirPersona(MotivoDerivacion.PETICION);
@@ -371,11 +373,26 @@ public class OrquestadorConversacion implements ReceptorMensajesWhatsApp {
             menu(textos.bienvenida(consultas.nombreNegocio()));
         }
 
-        private void servicios(int pagina) {
+        /** Muestra los servicios; devuelve falso si no hay ninguno y se volvió al menú. */
+        private boolean servicios(int pagina) {
             vista = new PaginaServicios(pagina);
             var lista = consultas.servicios();
-            if (lista.isEmpty()) menu(textos.sinOpciones());
-            else enviar(menus.servicios(textos.elegirServicio(), lista, pagina), "SERVICIO");
+            if (lista.isEmpty()) {
+                menu(textos.sinOpciones());
+                return false;
+            }
+            enviar(menus.servicios(textos.elegirServicio(), lista, pagina), "SERVICIO");
+            return true;
+        }
+
+        /**
+         * Ofrece el botón que abre la reserva en la web (V2-DA-184), en un mensaje aparte y después de la
+         * lista para que el menú numerado siga vigente. Solo al pulsar [Reservar]: repetir el paso o cambiar
+         * de página no lo vuelve a enviar. Sin origen público HTTPS no se envía nada.
+         */
+        private void ofrecerWeb() {
+            consultas.enlaceReservas().ifPresent(enlace ->
+                    enviar(menus.enlaceWeb(textos.reservarEnLaWeb(), enlace), null));
         }
 
         private void profesionales(long servicioId, int pagina) {

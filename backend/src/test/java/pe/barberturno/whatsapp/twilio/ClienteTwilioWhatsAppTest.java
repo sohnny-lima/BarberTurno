@@ -662,4 +662,21 @@ class ClienteTwilioWhatsAppTest {
 
         buzonConTwiml.cerrar(espera.get());
     }
+
+    @Test
+    void enviar_botonDeEnlace_mandaTextoConLaDireccionYConservaElMenuAnterior() {
+        menus.guardar(PHONE_NUMBER_ID, WA_ID, List.of(
+                new CorrespondenciaMenusTwilio.Seleccion("list_reply", "s:3", "Corte")), "1. Corte");
+        var espera = buzonConTwiml.abrir(PHONE_NUMBER_ID, WA_ID).orElseThrow();
+
+        ResultadoEnvio resultado = clienteTwiml.enviar(PHONE_NUMBER_ID, crearMensajeInteractivo(WA_ID,
+                menusConversacion.enlaceWeb("Reserva en la web.", "https://web.ejemplo.test/n/a/reservar")));
+
+        assertThat(resultado).isInstanceOf(ResultadoEnvio.Aceptado.class);
+        assertThat(buzonConTwiml.tomar(espera).toString())
+                .contains("Reserva en la web.").contains("https://web.ejemplo.test/n/a/reservar")
+                .doesNotContain("Responde con el número");
+        assertThat(menus.consumir(PHONE_NUMBER_ID, WA_ID, "1", "SM_TRAS_ENLACE").orElseThrow().id()).isEqualTo("s:3");
+        buzonConTwiml.cerrar(espera);
+    }
 }

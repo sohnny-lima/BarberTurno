@@ -24,6 +24,7 @@
 - **V2-DA-181 · URL con versión.** `BarberoDto.foto` lleva una versión (hash corto) y la imagen se guarda una hora en la caché del navegador; después se revalida con `ETag` (304 si no cambió). Cambiar la foto cambia la URL. **Motivo:** en el celular no se vuelve a descargar, y si el profesional retira su permiso la foto deja de verse pronto (una caché pública de un año, la primera idea, no se puede retirar; hallazgo de la revisión g192).
 - **V2-DA-182 · Sin foto también se ve bien.** El panel muestra las iniciales en grande sobre el mismo fondo. Ninguna barbería está obligada a subir fotos.
 - **V2-DA-183 · Movimiento con criterio.** Curvas y duraciones en roles de `tailwind.css` (`--curva-*`, `--duracion-*`). Los telones son solo para el cliente y no bloquean: no capturan toques y la acción ya está en marcha debajo. La reserva asistida no los lleva, porque el personal la usa muchas veces al día. Con «reducir movimiento» no hay telones ni desplazamientos.
+- **V2-DA-184 · Botón «Reservar en la web» en WhatsApp (13/12/2026, aprobado por el responsable).** Al pulsar [Reservar] se envía la lista de servicios y, después, un mensaje `cta_url` con un botón que abre `/n/{slug}/reservar`. Va aparte porque Meta no admite mezclar un botón de enlace con botones de respuesta, y va después para que el menú numerado de Twilio siga vigente. No se repite al cambiar de página ni al repetir el paso. El origen sale de `barberturno.whatsapp.conversacion.url-web` (`BT_URL_PUBLICA`), nunca de la petición: si está vacío o no es HTTPS, el botón no se envía. En Twilio Sandbox, que no tiene este botón, sale el texto con la dirección.
 
 ## 3. Foto: modelo y contrato
 
@@ -71,7 +72,7 @@ Lo que BarberIA ya tiene: recepción firmada de mensajes, cola de salida, ventan
 
 | Pieza | Trabajo | Depende de |
 | --- | --- | --- |
-| Botón «Reservar en la web» en el menú inicial | Pequeño: un tipo de mensaje más en `MenusConversacion` y en los dos proveedores | Nada; se puede probar en el simulador |
+| Botón «Reservar en la web» | **Hecho** (V2-DA-184), probado solo con el simulador | Nada |
 | Confirmación automática al reservar en la web | Medio: unir la ficha web con su WhatsApp y pedir consentimiento | Número verificado del cliente |
 | Botón «Confirmo mi asistencia» | Medio: regla nueva sobre el estado de la cita | Decisión de negocio |
 | Usarlo con clientes reales | — | Cuenta de WhatsApp Business del responsable (P2-05), plantillas aprobadas y coste por mensaje |

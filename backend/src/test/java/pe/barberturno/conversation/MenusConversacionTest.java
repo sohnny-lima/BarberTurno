@@ -770,4 +770,16 @@ class MenusConversacionTest {
             }
         }
     }
+
+    @Test
+    void enlaceWeb_unSoloBotonDeEnlaceConElFormatoDeMeta() {
+        ObjectNode esperado = JsonNodeFactory.instance.objectNode();
+        esperado.put("type", "cta_url");
+        esperado.putObject("body").put("text", "Reserva aquí");
+        esperado.putObject("action").put("name", "cta_url").putObject("parameters")
+                .put("display_text", "Reservar en la web")
+                .put("url", "https://web.ejemplo.test/n/norte/reservar");
+
+        assertThat(menus.enlaceWeb("Reserva aquí", "https://web.ejemplo.test/n/norte/reservar")).isEqualTo(esperado);
+    }
 }

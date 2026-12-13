@@ -602,4 +602,54 @@ class OrquestadorConversacionTest {
         verifyNoInteractions(turnos);
         verify(derivacion).derivar(CONVERSACION, MotivoDerivacion.PETICION);
     }
+
+    private ObjectNode prepararReserva(CodigoSeleccion codigo, Optional<String> enlace) {
+        entrada(Optional.of(AHORA.minusSeconds(60)), OptionalLong.empty(), mapper.createObjectNode(), seleccion(codigo));
+        var servicio = new ServicioOpcion(3, "Corte", 30, new BigDecimal("25.00"));
+        when(consultas.servicios()).thenReturn(java.util.List.of(servicio));
+        when(consultas.enlaceReservas()).thenReturn(enlace);
+        when(textos.elegirServicio()).thenReturn("elige");
+        when(textos.reservarEnLaWeb()).thenReturn("web");
+        when(menus.servicios(anyString(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(interactivo);
+        var boton = mapper.createObjectNode().put("type", "cta_url");
+        when(menus.enlaceWeb("web", "https://w.ejemplo.test/n/norte/reservar")).thenReturn(boton);
+        return boton;
+    }
+
+    @Test
+    void reservar_conOrigenWeb_enviaLaListaYDespuesElBotonDeLaWeb() {
+        var boton = prepararReserva(new CodigoSeleccion.Menu(OpcionMenu.RESERVAR),
+                Optional.of("https://w.ejemplo.test/n/norte/reservar"));
+        recibir();
+        var orden = org.mockito.Mockito.inOrder(salida);
+        orden.verify(salida).encolarInteractivo(CONVERSACION, interactivo, OrigenMensaje.ASISTENTE, OptionalLong.empty());
+        orden.verify(salida).encolarInteractivo(CONVERSACION, boton, OrigenMensaje.ASISTENTE, OptionalLong.empty());
+        orden.verifyNoMoreInteractions();
+    }
+
+    @Test
+    void reservar_sinOrigenWeb_soloEnviaLaLista() {
+        prepararReserva(new CodigoSeleccion.Menu(OpcionMenu.RESERVAR), Optional.empty());
+        recibir();
+        verify(salida).encolarInteractivo(CONVERSACION, interactivo, OrigenMensaje.ASISTENTE, OptionalLong.empty());
+        org.mockito.Mockito.verifyNoMoreInteractions(salida);
+    }
+
+    @Test
+    void cambiarDePaginaDeServicios_noRepiteElBotonDeLaWeb() {
+        var boton = prepararReserva(new CodigoSeleccion.PaginaServicios(1),
+                Optional.of("https://w.ejemplo.test/n/norte/reservar"));
+        recibir();
+        verify(salida, never()).encolarInteractivo(CONVERSACION, boton, OrigenMensaje.ASISTENTE, OptionalLong.empty());
+    }
+
+    @Test
+    void reservar_sinServicios_noOfreceLaWeb() {
+        var boton = prepararReserva(new CodigoSeleccion.Menu(OpcionMenu.RESERVAR),
+                Optional.of("https://w.ejemplo.test/n/norte/reservar"));
+        when(consultas.servicios()).thenReturn(java.util.List.of());
+        when(textos.sinOpciones()).thenReturn("sin opciones");
+        recibir();
+        verify(salida, never()).encolarInteractivo(CONVERSACION, boton, OrigenMensaje.ASISTENTE, OptionalLong.empty());
+    }
 }

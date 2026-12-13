@@ -114,6 +114,9 @@ barberturno:
       espera-base: 5s
       espera-maxima: 5m
       reclamo: 60s
+    # V2-DA-184: origen HTTPS del botón «Reservar en la web»; vacío o sin HTTPS, el botón no se envía.
+    conversacion:
+      url-web: ${BT_URL_PUBLICA:}
     # V2-DA-109: sin procesador de entrada no hay WhatsApp al que enviar el código; el panel se oculta (404).
     vinculo-profesional:
       habilitado: ${barberturno.whatsapp.procesador.habilitado:true}

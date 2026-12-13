@@ -55,6 +55,24 @@ public class MenusConversacion {
     }
 
     /**
+     * Invitación a reservar desde la web (V2-DA-184): un mensaje {@code cta_url} con el único botón
+     * [Reservar en la web]. Meta no admite mezclarlo con botones de respuesta, por eso va en un mensaje
+     * propio; abre el enlace y no devuelve ninguna selección.
+     * @param cuerpo texto del mensaje
+     * @param enlace dirección HTTPS de la página de reservas de la barbería
+     * @return objeto interactivo con botón de enlace
+     */
+    public ObjectNode enlaceWeb(String cuerpo, String enlace) {
+        ObjectNode raiz = JsonNodeFactory.instance.objectNode();
+        raiz.put("type", "cta_url");
+        raiz.putObject("body").put("text", recortar(cuerpo, LIMITE_CUERPO));
+        raiz.putObject("action").put("name", "cta_url").putObject("parameters")
+                .put("display_text", recortar("Reservar en la web", LIMITE_TITULO_BOTON))
+                .put("url", enlace);
+        return raiz;
+    }
+
+    /**
      * Consentimiento con [Aceptar] ({@code p:S}) y [No, gracias] ({@code p:N}).
      * @param cuerpo texto de privacidad ya compuesto
      * @return objeto interactivo de botones

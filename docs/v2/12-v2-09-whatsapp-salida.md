@@ -37,7 +37,7 @@
   - campos comunes `messaging_product: "whatsapp"`, `recipient_type: "individual"`, `to`, `type`;
   - texto `{"type":"text","text":{"preview_url":false,"body":…}}`, hasta 4096 caracteres ([mensajes de texto](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages));
   - plantilla `{"type":"template","template":{"name":…,"language":{"code":"es"},"components":[{"type":"body","parameters":[{"type":"text","parameter_name":…,"text":…}]}]}}`, con parámetros con nombre ([plantillas *utility*](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/utility-templates/utility-templates));
-  - interactivo `{"type":"interactive","interactive":{…}}`, con `type` `button` o `list`;
+  - interactivo `{"type":"interactive","interactive":{…}}`, con `type` `button`, `list` o `cta_url` (botón de enlace HTTPS, V2-DA-184);
   - `biz_opaque_callback_data` opcional, hasta 512 caracteres: Meta no lo procesa y lo devuelve en los avisos de estado.
 - **Respuesta correcta:** `{"messaging_product","contacts":[{"input","wa_id"}],"messages":[{"id":"wamid…","message_status"}]}`.
 - **Errores:** `{"error":{"message","type","code","error_data":{"details"},"fbtrace_id"}}`. Meta recomienda decidir por `code`, no por el estado HTTP ([códigos de error](https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes)).
@@ -78,7 +78,7 @@ El DDL de §3 con estos ajustes (V2-DA-57):
 | `tipo` | `contenido` |
 |---|---|
 | `TEXTO` | `{"texto": "…"}` (1–4096 caracteres, no en blanco) |
-| `INTERACTIVO` | `{"interactivo": {…}}`: el objeto `interactive` de Graph, con `type` `button` o `list` y `body.text`; como máximo 8 KiB serializado. Su estructura detallada es de V2-10 |
+| `INTERACTIVO` | `{"interactivo": {…}}`: el objeto `interactive` de Graph, con `type` `button`, `list` o `cta_url` (V2-DA-184) y `body.text`; como máximo 8 KiB serializado. Su estructura detallada es de V2-10 |
 | `PLANTILLA` | `{"plantilla": "bt_…", "idioma": "es", "parametros": {"nombre": "valor", …}, "textoEnVentana": true\|false}` |
 
 ### 3.5 Plantillas *utility* (`PlantillaUtility`, idioma `es`)
