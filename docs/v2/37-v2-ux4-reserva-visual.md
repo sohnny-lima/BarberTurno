@@ -78,10 +78,14 @@ Lo que BarberIA ya tiene: recepción firmada de mensajes, cola de salida, ventan
 
 Mientras tanto sigue disponible «Escribir por WhatsApp» (V2-DA-165), que abre la conversación con el mensaje ya escrito y no tiene coste.
 
-## 7. Verificación
+## 7. Verificación (13/12/2026)
 
 | Comprobación | Resultado |
 | --- | --- |
-| Backend | Pendiente |
-| Frontend | Pendiente |
-| Revisión independiente | Pendiente |
+| Backend (`mvnw verify`) | 4405 pruebas, 0 fallos; cobertura y Javadoc sin avisos. Incluye permisos, CSRF ausente e incorrecto en `PUT` y `DELETE`, aislamiento, barbería suspendida, cambios simultáneos, migración V123→V124 con reversión repetida y exportación/restauración con foto |
+| Interfaz | 917 pruebas unitarias, 0 fallos; lint correcto; paquete inicial de 524,77 kB (aviso en 540) |
+| E2E | Batería completa en Chromium a 1440 px (36/36) y 360 px (36/36). El flujo nuevo pasa también en Firefox a 1440 y 360 px, con axe sin infracciones. En una tanda falló una prueba de Citas al vaciar la base entre proyectos, antes de abrir la página; al repetirla pasó |
+| Revisión independiente (Gemini) | g192, código: 10 hallazgos, todos corregidos. Los más importantes: la foto se veía en una barbería suspendida y la caché pública de un año impedía retirarla. g193 y g194: correcciones confirmadas y 2 defectos visuales en celular, corregidos |
+| Fotos reales y celular físico | **Sin probar.** Las pruebas usan una ilustración; falta verlo con fotos de verdad y en un teléfono |
+
+**Estado:** en la rama `tarea/V2-UX4-reserva-visual`; sin integrar en `main` ni publicar. Para publicar hay que aplicar V124 con el procedimiento de dos fases; la vuelta atrás usa `tools/v2/revertir-v124.sql`, que borra las fotos subidas.
