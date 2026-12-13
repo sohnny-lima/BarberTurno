@@ -38,7 +38,7 @@ public class ProcesadorFoto {
     static final int ALTO = 900;
     private static final int ANCHO_MINIMO = 320;
     private static final int ALTO_MINIMO = 400;
-    private static final int LADO_MAXIMO = 4096;
+    private static final int LADO_MAXIMO = 2400;
     private static final float[] CALIDADES = {0.85f, 0.75f, 0.6f, 0.45f};
 
     /** No guarda estado: cada foto se procesa por separado, también en peticiones simultáneas. */
@@ -55,13 +55,14 @@ public class ProcesadorFoto {
 
     /**
      * Valida el archivo y lo convierte en la foto definitiva, recortada al centro.
-     * Las medidas se comprueban en la cabecera, antes de reservar memoria para los píxeles.
+     * Las medidas se comprueban en la cabecera, antes de reservar memoria para los píxeles, y las fotos
+     * se tratan de una en una: un JPEG progresivo ocupa decenas de MB al abrirse y la operación es rara.
      * @param recibido bytes enviados por el navegador; puede exceder el máximo en un byte para detectarlo
      * @return foto 4:5 de hasta 720 × 900 con su versión
      * @throws NegocioException VALIDACION (400) si pesa demasiado, no es un JPEG íntegro o sus medidas
      * quedan fuera de los límites
      */
-    public FotoProcesada procesar(byte[] recibido) {
+    public synchronized FotoProcesada procesar(byte[] recibido) {
         if (recibido.length > MAXIMO_RECIBIDO) throw invalida("La foto no puede pesar más de 2 MB.");
         byte[] contenido = codificar(recortar(leer(recibido)));
         return new FotoProcesada(contenido, version(contenido));
@@ -77,7 +78,7 @@ public class ProcesadorFoto {
             int ancho = lector.getWidth(0);
             int alto = lector.getHeight(0);
             if (ancho < ANCHO_MINIMO || alto < ALTO_MINIMO || ancho > LADO_MAXIMO || alto > LADO_MAXIMO) {
-                throw invalida("La foto debe medir al menos 320 × 400 píxeles y como máximo 4096 por lado.");
+                throw invalida("La foto debe medir al menos 320 × 400 píxeles y como máximo 2400 por lado.");
             }
             var parametros = lector.getDefaultReadParam();
             int salto = Math.max(1, Math.min(ancho / (2 * ANCHO), alto / (2 * ALTO)));

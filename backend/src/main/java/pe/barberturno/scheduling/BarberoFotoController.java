@@ -42,9 +42,10 @@ public class BarberoFotoController {
     }
 
     /**
-     * GET público. Con la versión vigente en {@code v} la respuesta es inmutable, porque otra foto
-     * tendrá otra dirección (V2-DA-181); en otro caso el navegador debe revalidar. La de un perfil
-     * inactivo, visible solo para ADMIN, no se guarda en ninguna caché.
+     * GET público. Con la versión vigente en {@code v} el navegador la reutiliza una hora; después, o
+     * sin esa versión, la revalida con su ETag (304 si no cambió). El plazo es corto y solo en la caché
+     * del navegador para que una foto retirada deje de verse pronto (V2-DA-181). La de un perfil
+     * inactivo, visible solo para ADMIN, no se guarda.
      * @param id perfil solicitado
      * @param v versión que el cliente conoce por el listado; opcional
      * @param actual identidad revalidada o null sin sesión
@@ -58,7 +59,7 @@ public class BarberoFotoController {
                 .orElseThrow(() -> new NegocioException(ErrorCodigo.NO_ENCONTRADO, "El perfil no tiene foto."));
         CacheControl cache = CacheControl.noCache();
         if (!foto.activo()) cache = CacheControl.noStore();
-        else if (foto.version().equals(v)) cache = CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable();
+        else if (foto.version().equals(v)) cache = CacheControl.maxAge(Duration.ofHours(1)).cachePrivate();
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).cacheControl(cache)
                 .eTag(foto.version()).body(foto.contenido());
     }

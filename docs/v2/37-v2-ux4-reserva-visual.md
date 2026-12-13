@@ -20,8 +20,8 @@
 ## 2. Decisiones
 
 - **V2-DA-179 · Foto del profesional.** Una foto opcional por perfil y barbería, guardada en PostgreSQL (tabla `barbero_foto`), no en un almacenamiento externo. **Motivo:** sin coste ni servicio nuevo, entra en el respaldo existente y hereda RLS. Con ≤ 10 profesionales por barbería y ≤ 300 KB por foto el volumen es irrelevante. Levanta la exclusión «fotos de profesionales» del doc 01 §5.
-- **V2-DA-180 · El servidor rehace la imagen.** Solo se acepta JPEG y el servidor lo decodifica y lo vuelve a codificar. **Motivo:** elimina los metadatos (ubicación incluida), descarta archivos que no son imágenes y limita el tamaño final. Las dimensiones se leen de la cabecera antes de decodificar, para no reservar memoria por una imagen maliciosa.
-- **V2-DA-181 · URL con versión.** `BarberoDto.foto` lleva una versión (hash corto) y la imagen se sirve con caché inmutable. Cambiar la foto cambia la URL. **Motivo:** en el celular la foto se descarga una sola vez.
+- **V2-DA-180 · El servidor rehace la imagen.** Solo se acepta JPEG y el servidor lo decodifica y lo vuelve a codificar. **Motivo:** elimina los metadatos (ubicación incluida), descarta archivos que no son imágenes y limita el tamaño final. Las dimensiones se leen de la cabecera antes de decodificar, y las fotos se tratan de una en una, para acotar la memoria que puede pedir una imagen maliciosa.
+- **V2-DA-181 · URL con versión.** `BarberoDto.foto` lleva una versión (hash corto) y la imagen se guarda una hora en la caché del navegador; después se revalida con `ETag` (304 si no cambió). Cambiar la foto cambia la URL. **Motivo:** en el celular no se vuelve a descargar, y si el profesional retira su permiso la foto deja de verse pronto (una caché pública de un año, la primera idea, no se puede retirar; hallazgo de la revisión g192).
 - **V2-DA-182 · Sin foto también se ve bien.** El panel muestra las iniciales en grande sobre el mismo fondo. Ninguna barbería está obligada a subir fotos.
 - **V2-DA-183 · Movimiento con criterio.** Curvas y duraciones en roles de `tailwind.css` (`--curva-*`, `--duracion-*`). Los telones son solo para el cliente y no bloquean: no capturan toques y la acción ya está en marcha debajo. La reserva asistida no los lleva, porque el personal la usa muchas veces al día. Con «reducir movimiento» no hay telones ni desplazamientos.
 
@@ -34,8 +34,8 @@ Migración aditiva `V124__foto_barbero.sql`:
 | Petición | Quién | Respuesta |
 | --- | --- | --- |
 | `GET /api/barberos` | Público | Cada `BarberoDto` añade `foto`: versión de 16 hexadecimales; se omite si no hay |
-| `GET /api/barberos/{id}/foto` | Público | 200 `image/jpeg`; 404 si no existe, no tiene foto, es de otra barbería o está inactivo (salvo ADMIN de esa barbería). `?v=` igual a la versión vigente → `Cache-Control: public, max-age=31536000, immutable`; sin `v` o con otra → `no-cache`. Perfil inactivo → `no-store` |
-| `PUT /api/barberos/{id}/foto` | ADMIN + CSRF | Cuerpo `image/jpeg` de hasta 2 MB. 200 con el `BarberoDto` actualizado; 400 `VALIDACION` si no es un JPEG legible o mide menos de 320 × 400 o más de 4096 por lado |
+| `GET /api/barberos/{id}/foto` | Público | 200 `image/jpeg`; 404 si no existe, no tiene foto, es de otra barbería, la barbería está suspendida o el perfil está inactivo (salvo ADMIN de esa barbería). `?v=` igual a la versión vigente → `Cache-Control: max-age=3600, private`; sin `v` o con otra → `no-cache`. Perfil inactivo → `no-store` |
+| `PUT /api/barberos/{id}/foto` | ADMIN + CSRF | Cuerpo `image/jpeg` de hasta 2 MB. 200 con el `BarberoDto` actualizado; 400 `VALIDACION` si no es un JPEG legible o mide menos de 320 × 400 o más de 2400 por lado |
 | `DELETE /api/barberos/{id}/foto` | ADMIN + CSRF | 200 con el `BarberoDto` sin foto; repetirlo no falla |
 
 El resultado guardado es un JPEG RGB de proporción 4:5, recortado al centro, de 720 × 900 como máximo y sin metadatos. Todas las rutas existen bajo `/api/n/{slug}/…`, como el resto.
@@ -52,7 +52,7 @@ El resultado guardado es un JPEG RGB de proporción 4:5, recortado al centro, de
 | Momento | Elemento | Movimiento | Duración |
 | --- | --- | --- | --- |
 | Elegir profesional | Foto entrante y saliente (a la vez) | Opacidad y 12 px en la dirección de la lista; transición interrumpible | 260 ms |
-| Elegir profesional | Nombre | Opacidad y 8 px, 40 ms después | 220 ms |
+| Elegir profesional | Nombre | Opacidad y 8 px, 40 ms después | 260 ms |
 | Elegir servicio, profesional, día u hora | La propia opción | `scale(0.97)` al pulsar | 140 ms |
 | Cambiar de paso | Contenido del paso | Desplazamiento de Material en la dirección del avance | 260 ms |
 | Pasar a la fecha (cliente, con profesional elegido) | Telón «¡Vamos con {nombre}!» | Sube, se mantiene y sale por arriba | 900 ms en total |

@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   inject,
+  input,
   model,
   output,
   signal,
@@ -40,13 +41,18 @@ import { Retrato } from '../../shared/retrato';
           mat-stroked-button
           type="button"
           aria-describedby="ayuda-foto"
-          [disabled]="ocupado()"
+          [disabled]="ocupado() || deshabilitada()"
           (click)="archivo.click()"
         >
           {{ ocupado() ? 'Guardando…' : barbero().foto ? 'Cambiar foto' : 'Subir foto' }}
         </button>
         @if (barbero().foto) {
-          <button mat-button type="button" [disabled]="ocupado()" (click)="quitar()">
+          <button
+            mat-button
+            type="button"
+            [disabled]="ocupado() || deshabilitada()"
+            (click)="quitar()"
+          >
             Quitar foto
           </button>
         }
@@ -63,8 +69,11 @@ export class BarberoFoto {
   private readonly api = inject(BarberosApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly barbero = model.required<BarberoDto>();
+  /** Evita dos escrituras a la vez sobre el mismo perfil. */
+  readonly deshabilitada = input(false);
   readonly cambiada = output<void>();
-  readonly ocupado = signal(false);
+  /** Compartido con el diálogo, que no se cierra mientras la foto se guarda. */
+  readonly ocupado = model(false);
   readonly mensaje = signal('');
   readonly estado = signal('');
 

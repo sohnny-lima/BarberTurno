@@ -20,7 +20,7 @@ class ProcesadorFotoTest {
     private final ProcesadorFoto procesador = new ProcesadorFoto();
 
     @ParameterizedTest
-    @CsvSource({"320,400,320,400", "1600,900,720,900", "900,1600,720,900", "4096,4096,720,900", "400,400,320,400"})
+    @CsvSource({"320,400,320,400", "1600,900,720,900", "900,1600,720,900", "2400,2400,720,900", "400,400,320,400"})
     void procesar_jpegValido_recortaCuatroQuintosSinAmpliar(int ancho, int alto, int anchoFinal, int altoFinal) throws Exception {
         var foto = procesador.procesar(FotosPrueba.imagen(ancho, alto, Color.ORANGE, "jpg"));
         var resultado = leer(foto.contenido());
@@ -59,7 +59,15 @@ class ProcesadorFotoTest {
                 .isLessThanOrEqualTo(ProcesadorFoto.MAXIMO_GUARDADO);
     }
 
-    @ParameterizedTest @CsvSource({"319,400", "320,399", "4097,800", "800,4097"})
+    @Test void procesar_progresivoYCmyk_salenComoJpegRgbNormal() throws Exception {
+        for (byte[] recibido : new byte[][] {FotosPrueba.progresivo(1600, 2000), FotosPrueba.cmyk(1600, 2000)}) {
+            var resultado = leer(procesador.procesar(recibido).contenido());
+            assertThat(resultado.getWidth()).isEqualTo(720);
+            assertThat(resultado.getRaster().getNumBands()).isEqualTo(3);
+        }
+    }
+
+    @ParameterizedTest @CsvSource({"319,400", "320,399", "2401,800", "800,2401"})
     void procesar_medidasFueraDeLimite_rechaza(int ancho, int alto) {
         rechaza(FotosPrueba.imagen(ancho, alto, Color.ORANGE, "jpg"));
     }

@@ -26,10 +26,13 @@ export class TelonService {
   readonly escena = this.actual.asReadonly();
   mostrar(texto: string, visto = false) {
     if (this.ventana?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    this.actual.set({ id: ++this.secuencia, texto, visto });
+    const id = ++this.secuencia;
+    this.actual.set({ id, texto, visto });
+    // Se retira por tiempo y no por «animationend»: si el navegador cancela la animación, no se queda.
+    setTimeout(() => this.terminar(id), visto ? 1300 : 900);
   }
   /** Retira solo la escena que terminó: otra más reciente puede haberla sustituido. */
-  terminar(id: number) {
+  private terminar(id: number) {
     if (this.actual()?.id === id) this.actual.set(null);
   }
 }
@@ -37,12 +40,7 @@ export class TelonService {
 @Component({
   selector: 'app-telon',
   template: `@for (escena of escenas(); track escena.id) {
-    <div
-      class="telon"
-      [class.largo]="escena.visto"
-      aria-hidden="true"
-      (animationend)="$event.target === $event.currentTarget && servicio.terminar(escena.id)"
-    >
+    <div class="telon" [class.largo]="escena.visto" aria-hidden="true">
       @if (escena.visto) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="100" />

@@ -25,11 +25,11 @@ async function ilustracion(page: Page) {
     lienzo.height = 1200;
     const p = lienzo.getContext('2d')!;
     const fondo = p.createLinearGradient(0, 0, 1600, 1200);
-    fondo.addColorStop(0, '#d9d2c5');
-    fondo.addColorStop(1, '#8c8577');
+    fondo.addColorStop(0, '#ffffff');
+    fondo.addColorStop(1, '#ece8e1');
     p.fillStyle = fondo;
     p.fillRect(0, 0, 1600, 1200);
-    p.fillStyle = '#3b3631';
+    p.fillStyle = '#ffffff';
     p.beginPath();
     p.ellipse(800, 1150, 420, 480, 0, 0, Math.PI * 2);
     p.fill();
@@ -116,7 +116,6 @@ test('V2-UX4: el gestor sube la foto y el cliente reserva viéndola, sin esperas
   await expect(page).toHaveURL(/mis-citas/);
   await expect(telon).toHaveCount(0);
 
-  // Deja el escenario como estaba para los demás proyectos del mismo servidor.
   await entrar(page, 'multirol@ejemplo.test');
   await page.goto('/n/barberturno/barberos');
   dialogo = await abrir();

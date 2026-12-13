@@ -570,6 +570,11 @@ describe('Vista de reserva guiada', () => {
     f.detectChanges();
     expect(activa()).toHaveLength(1);
     expect(activa()[0].textContent).toContain('Todo el equipo');
+    store.preferencia.set(99);
+    f.detectChanges();
+    expect(raiz.querySelector('app-reserva-escaparate')).toBeNull();
+    store.preferencia.set(null);
+    f.detectChanges();
     const escaparate = raiz.querySelector('app-reserva-escaparate')!;
     expect(escaparate.getAttribute('aria-hidden')).toBe('true');
     expect(escaparate.querySelector('button, input, a, [tabindex]')).toBeNull();

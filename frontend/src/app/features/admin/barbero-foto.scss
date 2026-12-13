@@ -28,6 +28,7 @@ p {
   color: var(--color-exito-texto);
   font: var(--fuente-pequeno);
 }
+// Sin «display: none»: la región debe existir antes del aviso para que se anuncie.
 .estado-foto:empty {
-  display: none;
+  margin: 0;
 }

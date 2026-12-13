@@ -82,7 +82,7 @@
 }
 <fieldset class="profesionales">
   <legend>Elija un profesional</legend>
-  @if (store.barberos().length) {
+  @if (conEscaparate()) {
     <app-reserva-escaparate />
   }
   <div class="opciones-profesionales">

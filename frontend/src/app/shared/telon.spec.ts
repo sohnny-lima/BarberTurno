@@ -6,7 +6,9 @@ describe('Telón', () => {
   function reducirMovimiento(reducir: boolean) {
     window.matchMedia = vi.fn().mockReturnValue({ matches: reducir });
   }
+  beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
+    vi.useRealTimers();
     window.matchMedia = original;
   });
   function preparar() {
@@ -23,10 +25,10 @@ describe('Telón', () => {
     expect(telon.textContent).toContain('¡Cita reservada!');
     expect(telon.getAttribute('aria-hidden')).toBe('true');
     expect(telon.querySelector('svg')).not.toBeNull();
-    telon.querySelector('p')!.dispatchEvent(new Event('animationend', { bubbles: true }));
+    vi.advanceTimersByTime(1299);
     fixture.detectChanges();
     expect(raiz.querySelector('.telon')).not.toBeNull();
-    telon.dispatchEvent(new Event('animationend'));
+    vi.advanceTimersByTime(1);
     fixture.detectChanges();
     expect(raiz.querySelector('.telon')).toBeNull();
   });
@@ -35,9 +37,9 @@ describe('Telón', () => {
     reducirMovimiento(false);
     const { fixture, servicio, raiz } = preparar();
     servicio.mostrar('Primera');
-    const primera = servicio.escena()!.id;
+    vi.advanceTimersByTime(500);
     servicio.mostrar('Segunda');
-    servicio.terminar(primera);
+    vi.advanceTimersByTime(500);
     fixture.detectChanges();
     expect(raiz.querySelectorAll('.telon')).toHaveLength(1);
     expect(raiz.textContent).toContain('Segunda');

@@ -69,11 +69,49 @@ class FotoBarberoIT extends PlataformaPruebaBase {
             assertThat(r.statusCode()).isEqualTo(200);
             assertThat(r.headers().firstValue("Content-Type")).contains("image/jpeg");
             assertThat(r.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
-            assertThat(cache(r)).contains("public", "max-age=31536000", "immutable");
+            assertThat(cache(r)).contains("private", "max-age=3600").doesNotContain("public");
             assertThat(r.body()).startsWith(0xFF, 0xD8);
         }
         for (String destino : List.of(ruta, ruta + "?v=0000000000000000")) {
             assertThat(cache(ver(anonima(), destino))).isEqualTo("no-cache");
+        }
+    }
+
+    @Test void revalidacion_304SiSigueIgual_yLaRetiradaYaNoSeSirve() throws Exception {
+        String vigente = subir(titular, NARANJA);
+        var peticion = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + puerto + ruta + "?v=" + vigente))
+                .header("If-None-Match", "\"" + vigente + "\"").build();
+        var cliente = anonima().cliente();
+        assertThat(cliente.send(peticion, HttpResponse.BodyHandlers.ofByteArray()).statusCode()).isEqualTo(304);
+        enviar(titular, "DELETE", ruta, null, null, token(titular));
+        assertThat(cliente.send(peticion, HttpResponse.BodyHandlers.ofByteArray()).statusCode()).isEqualTo(404);
+    }
+
+    @Test void barberiaSuspendida_ocultaLaFotoAlPublico_yNoAdmiteCambios() throws Exception {
+        String vigente = subir(titular, NARANJA);
+        estado(a, "SUSPENDIDO");
+        assertThat(http(anonima(), "GET", "/api/n/a/barberos", null, null).statusCode()).isEqualTo(404);
+        assertThat(ver(anonima(), ruta + "?v=" + vigente).statusCode()).isEqualTo(404);
+        assertThat(enviar(titular, "PUT", ruta, "image/jpeg", AZUL, token(titular)).statusCode()).isEqualTo(409);
+        assertThat(enviar(titular, "DELETE", ruta, null, null, token(titular)).statusCode()).isEqualTo(409);
+        assertThat(guardadas()).isOne();
+    }
+
+    @Test void cambiosSimultaneos_dejanLaVersionDeLaImagenGuardada() throws Exception {
+        for (int vuelta = 0; vuelta < 10; vuelta++) {
+            boolean conBorrado = vuelta % 2 == 1;
+            try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+                var uno = hilos.submit(() -> enviar(titular, "PUT", ruta, "image/jpeg", NARANJA, token(titular)).statusCode());
+                var otro = hilos.submit(() -> (conBorrado
+                        ? enviar(gestorLocal, "DELETE", ruta, null, null, token(gestorLocal))
+                        : enviar(gestorLocal, "PUT", ruta, "image/jpeg", AZUL, token(gestorLocal))).statusCode());
+                assertThat(List.of(uno.get(), otro.get())).containsOnly(200);
+            }
+            var filas = en("a", () -> jdbc.queryForList("""
+                    select b.foto_version, left(encode(sha256(f.contenido),'hex'),16) as real
+                    from barbero b left join barbero_foto f on f.barbero_id=b.id where b.id=?
+                    """, datos.barbero()));
+            assertThat(filas.getFirst().get("foto_version")).isEqualTo(filas.getFirst().get("real"));
         }
     }
 

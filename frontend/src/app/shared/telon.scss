@@ -1,4 +1,4 @@
-// Dos tiempos: 900 ms al elegir profesional y 1300 ms al reservar. Solo se mueve `transform`.
+// Dos tiempos, los mismos que TelonService: 900 ms al elegir profesional y 1300 ms al reservar.
 .telon {
   --total: 900ms;
   position: fixed;
@@ -25,7 +25,7 @@ p {
   letter-spacing: var(--tracking-titulo);
   text-wrap: balance;
   overflow-wrap: anywhere;
-  animation: telon-texto 320ms var(--curva-salida) 90ms both;
+  animation: telon-texto var(--duracion-cambio) var(--curva-salida) 90ms both;
 }
 svg {
   width: var(--espacio-16);
@@ -36,7 +36,7 @@ svg {
 }
 path {
   stroke-dasharray: 100;
-  animation: telon-visto 360ms var(--curva-movimiento) 260ms both;
+  animation: telon-visto var(--duracion-cambio) var(--curva-movimiento) 260ms both;
 }
 @keyframes telon {
   0% {
@@ -66,5 +66,10 @@ path {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telon {
+    display: none;
   }
 }

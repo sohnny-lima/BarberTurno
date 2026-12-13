@@ -228,7 +228,8 @@ h3 {
   height: 100%;
   aspect-ratio: 4 / 5;
   max-width: 56%;
-  mask-image: linear-gradient(to right, transparent, black 60%);
+  // El texto llega al 62 % del ancho: hasta ahí la foto apenas se insinúa.
+  mask-image: linear-gradient(to right, transparent 20%, black 80%);
 }
 .tique-profesional {
   display: block;

@@ -24,6 +24,14 @@ class FotoBarberoMigracionIT extends MigracionPruebaBase {
             assertThat(j.queryForObject("select relrowsecurity and relforcerowsecurity from pg_class where oid='barbero_foto'::regclass", Boolean.class)).isTrue();
             con.commit();
         }
+        try (var con = conexion(true)) {
+            contexto(con, 1L); var j = jdbc(con);
+            for (String tabla : new String[] {"notificacion", "auditoria_reserva", "reserva", "bloqueo", "jornada", "barbero"}) {
+                j.update("delete from " + tabla);
+            }
+            assertThat(j.queryForObject("select count(*) from barbero_foto", Integer.class)).isZero();
+            con.rollback();
+        }
         for (String invalido : new String[] {
                 "update barbero set foto_version='NO-ES-HEX' where id=" + barbero,
                 "update barbero_foto set contenido=''::bytea",

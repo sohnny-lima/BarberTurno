@@ -5,6 +5,8 @@
       <app-barbero-foto
         [barbero]="actual"
         (barberoChange)="perfil.set($event)"
+        [deshabilitada]="guardando()"
+        (ocupadoChange)="ocuparFoto($event)"
         (cambiada)="fotoCambiada.set(true)"
       />
     }
@@ -120,10 +122,15 @@
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    <button mat-button type="button" [disabled]="guardando()" (click)="referencia.close(false)">
+    <button
+      mat-button
+      type="button"
+      [disabled]="guardando() || fotoOcupada()"
+      (click)="referencia.close(false)"
+    >
       Cancelar
     </button>
-    <button mat-flat-button type="submit" [disabled]="guardando()">
+    <button mat-flat-button type="submit" [disabled]="guardando() || fotoOcupada()">
       {{ guardando() ? 'Guardando…' : 'Guardar barbero' }}
     </button>
   </mat-dialog-actions>

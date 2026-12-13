@@ -51,7 +51,11 @@
   max-width: 78%;
 }
 .foto.con-foto {
-  mask-image: linear-gradient(to right, transparent, black 45%);
+  // También se funde por abajo: el texto queda sobre la tinta aunque la foto sea muy clara.
+  mask-image:
+    linear-gradient(to right, transparent, black 45%),
+    linear-gradient(to top, transparent 20%, black 70%);
+  mask-composite: intersect;
 }
 // Sin foto, las iniciales ocupan su lugar como una marca de agua.
 .foto:not(.con-foto) {
