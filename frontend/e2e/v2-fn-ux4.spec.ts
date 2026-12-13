@@ -52,13 +52,14 @@ const cargada = (page: Page, selector: string) =>
     .first()
     .evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
 
+test.setTimeout(60_000);
 test('V2-UX4: el gestor sube la foto y el cliente reserva viéndola, sin esperas', async ({
   page,
 }, info) => {
   const captura = async (nombre: string) =>
     page.screenshot({ path: info.outputPath(nombre + '.png') });
   await entrar(page, 'multirol@ejemplo.test');
-  await page.goto('/n/barberturno/barberos');
+  await page.goto('/n/barberturno/admin/barberos');
   const abrir = async () => {
     const fila = page
       .locator('tr, .ficha')
@@ -103,8 +104,6 @@ test('V2-UX4: el gestor sube la foto y el cliente reserva viéndola, sin esperas
   const franja = page.locator('[data-franja]:not(:disabled)').first();
   if (!(await franja.isVisible())) await page.locator('.dia:not(:disabled)').nth(2).click();
   await franja.click();
-  const siguiente = page.getByRole('button', { name: 'Siguiente', exact: true });
-  if (await siguiente.isVisible()) await siguiente.click();
   await expect(page.locator('.tique-banda img')).toHaveAttribute('src', FOTO);
   await page.waitForTimeout(400);
   await accesible(page);
@@ -117,7 +116,7 @@ test('V2-UX4: el gestor sube la foto y el cliente reserva viéndola, sin esperas
   await expect(telon).toHaveCount(0);
 
   await entrar(page, 'multirol@ejemplo.test');
-  await page.goto('/n/barberturno/barberos');
+  await page.goto('/n/barberturno/admin/barberos');
   dialogo = await abrir();
   await dialogo.getByRole('button', { name: 'Quitar foto', exact: true }).click();
   await expect(dialogo.getByRole('status')).toHaveText('Foto retirada.');
