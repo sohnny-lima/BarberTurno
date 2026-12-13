@@ -71,7 +71,16 @@ public class SalidaWhatsAppService implements SalidaWhatsApp {
         return "cta_url".equals(interactivo.path("type").asString())
                 && "cta_url".equals(interactivo.path("action").path("name").asString(""))
                 && !parametros.path("display_text").asString("").isBlank()
-                && parametros.path("url").asString("").startsWith("https://");
+                && direccionHttps(parametros.path("url").asString(""));
+    }
+
+    private static boolean direccionHttps(String valor) {
+        try {
+            var uri = new java.net.URI(valor);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && uri.getRawUserInfo() == null;
+        } catch (java.net.URISyntaxException mal) {
+            return false;
+        }
     }
 
     /** {@inheritDoc} */

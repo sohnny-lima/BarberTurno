@@ -94,16 +94,14 @@ public class ClienteTwilioWhatsApp implements ClienteGraphWhatsApp {
             return permanente(MotivoFallo.SOLICITUD_RECHAZADA);
         }
         if (propiedades.respuestaTwiml() && buzon.entregar(phoneNumberId, waId, mensaje.texto(), () -> {
-            if (!mensaje.opciones().isEmpty()) menus.guardar(phoneNumberId, waId, mensaje.opciones(), mensaje.texto());
-            else menus.entregadoSinOpciones(phoneNumberId, waId);
+            alEntregar(phoneNumberId, waId, mensaje);
         })) {
             LOG.info("Twilio Sandbox: respuesta aceptada por TwiML.");
             return new ResultadoEnvio.Aceptado("twiml:" + UUID.randomUUID());
         }
         if (waId.matches("9[0-9]{19}")) {
             boolean retenida = buzon.retener(phoneNumberId, waId, mensaje.texto(), () -> {
-                if (!mensaje.opciones().isEmpty()) menus.guardar(phoneNumberId, waId, mensaje.opciones(), mensaje.texto());
-                else menus.entregadoSinOpciones(phoneNumberId, waId);
+                alEntregar(phoneNumberId, waId, mensaje);
             });
             LOG.info("Twilio Sandbox: respuesta diferida {}.", retenida ? "retenida" : "descartada");
             return new ResultadoEnvio.Aceptado("twiml-pendiente:" + UUID.randomUUID());
@@ -155,11 +153,18 @@ public class ClienteTwilioWhatsApp implements ClienteGraphWhatsApp {
                 && (resultado instanceof ResultadoEnvio.Aceptado || resultado instanceof ResultadoEnvio.Desconocido)) {
             menus.guardar(phoneNumberId, waId, mensaje.opciones(), mensaje.texto());
         }
-        if (mensaje.opciones().isEmpty() && resultado instanceof ResultadoEnvio.Aceptado) {
+        if (mensaje.opciones().isEmpty() && !mensaje.complementario() && resultado instanceof ResultadoEnvio.Aceptado) {
             menus.entregadoSinOpciones(phoneNumberId, waId);
         }
         LOG.info("Twilio Sandbox: resultado {}.", resultado.getClass().getSimpleName());
         return resultado;
+    }
+
+    /** Un enlace complementario no responde a ninguna elección: no cambia el menú ni libera la espera. */
+    private void alEntregar(String phoneNumberId, String waId, Mensaje mensaje) {
+        if (mensaje.complementario()) return;
+        if (!mensaje.opciones().isEmpty()) menus.guardar(phoneNumberId, waId, mensaje.opciones(), mensaje.texto());
+        else menus.entregadoSinOpciones(phoneNumberId, waId);
     }
 
     private void esperarIntervalo() throws InterruptedException {
@@ -183,7 +188,7 @@ public class ClienteTwilioWhatsApp implements ClienteGraphWhatsApp {
             String invitacion = interactivo.path("body").path("text").asString("");
             String url = interactivo.path("action").path("parameters").path("url").asString("");
             if (invitacion.isBlank() || url.isBlank()) throw new IllegalArgumentException();
-            return new Mensaje(invitacion + "\n" + url, List.of());
+            return new Mensaje(invitacion + "\n" + url, List.of(), true);
         }
         List<CorrespondenciaMenusTwilio.Seleccion> opciones = new ArrayList<>();
         StringBuilder texto = new StringBuilder();
@@ -250,5 +255,7 @@ public class ClienteTwilioWhatsApp implements ClienteGraphWhatsApp {
         return new ResultadoEnvio.Rechazado(400, OptionalInt.empty(), false, motivo);
     }
 
-    private record Mensaje(String texto, List<CorrespondenciaMenusTwilio.Seleccion> opciones) { }
+    private record Mensaje(String texto, List<CorrespondenciaMenusTwilio.Seleccion> opciones, boolean complementario) {
+        Mensaje(String texto, List<CorrespondenciaMenusTwilio.Seleccion> opciones) { this(texto, opciones, false); }
+    }
 }

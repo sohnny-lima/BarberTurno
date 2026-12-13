@@ -340,6 +340,8 @@ class SalidaWhatsAppIT extends WhatsAppSalidaPruebaBase {
     @org.junit.jupiter.params.provider.CsvSource({
             "cta_url, Reservar, http://web.ejemplo.test/n/a/reservar",
             "cta_url, Reservar, javascript:alert(1)",
+            "cta_url, Reservar, https://",
+            "cta_url, Reservar, https://web ejemplo.test/n/a/reservar",
             "cta_url, '', https://web.ejemplo.test/n/a/reservar",
             "otra, Reservar, https://web.ejemplo.test/n/a/reservar"})
     void encolarInteractivo_botonDeEnlaceIncompletoOSinHttps_lanzaValidacion(String accion, String titulo, String url) {

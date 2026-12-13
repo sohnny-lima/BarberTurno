@@ -59,7 +59,20 @@ public class ConsultasConversacionService implements ConsultasConversacion {
         this.reglas = reglas;
         this.negocio = negocio;
         this.reloj = reloj;
-        this.origenWeb = origenWeb.strip().replaceAll("/+$", "");
+        this.origenWeb = origenHttps(origenWeb.strip().replaceAll("/+$", ""));
+    }
+
+    /** Solo admite un origen HTTPS puro: sin ruta, consulta, fragmento ni credenciales; si no, vacío. */
+    private static String origenHttps(String valor) {
+        try {
+            var uri = new java.net.URI(valor);
+            boolean valido = "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
+                    && uri.getRawPath().isEmpty() && uri.getRawQuery() == null && uri.getRawFragment() == null
+                    && uri.getRawUserInfo() == null;
+            return valido ? valor : "";
+        } catch (java.net.URISyntaxException mal) {
+            return "";
+        }
     }
 
     @Override
@@ -70,7 +83,7 @@ public class ConsultasConversacionService implements ConsultasConversacion {
 
     @Override
     public Optional<String> enlaceReservas() {
-        if (!origenWeb.startsWith("https://")) return Optional.empty();
+        if (origenWeb.isEmpty()) return Optional.empty();
         String slug = entidades.createNativeQuery("select slug from negocio where id=app_negocio_actual()", String.class)
                 .getSingleResult().toString();
         return Optional.of(origenWeb + "/n/" + slug + "/reservar");
