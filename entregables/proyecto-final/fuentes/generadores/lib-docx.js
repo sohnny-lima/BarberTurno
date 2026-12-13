@@ -13,10 +13,16 @@ const ANCHO = 9026; // A4 con márgenes de 2,5 cm: 11906 - 2*1440 = 9026 DXA apr
 const FUENTE = 'Calibri';
 const MONO = 'Consolas';
 
+// La Parte I conserva la regla con la que se entregó el APF3. Desde la Parte II, los guiones bajos de
+// identificadores (BT_DB_URL, barberturno_v2_demo) ya no se interpretan como cursiva.
+const opciones = { identificadores: false };
+
 // Texto con marcas ligeras: **negrita**, `código`, _cursiva_, [texto](url)
 function runs(texto, base = {}) {
   const out = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`|_[^_]+_|\[[^\]]+\]\([^)]+\))/g;
+  const re = opciones.identificadores
+    ? /(\*\*[^*]+\*\*|`[^`]+`|(?<![\w/])_[^_]+_(?!\w)|\[[^\]]+\]\([^)]+\))/g
+    : /(\*\*[^*]+\*\*|`[^`]+`|_[^_]+_|\[[^\]]+\]\([^)]+\))/g;
   let i = 0, m;
   while ((m = re.exec(texto))) {
     if (m.index > i) out.push(new TextRun({ text: texto.slice(i, m.index), ...base }));
@@ -168,4 +174,4 @@ const nota = (texto) => new Table({
 });
 const notaBloque = (t) => [nota(t), new Paragraph({ spacing: { after: 120 }, children: [] })];
 
-module.exports = { d, runs, p, h1, h1Continuo, h2, h3, vinetas, numerada, salto, tabla, codigo, figura, figuraFila, notaBloque, VERDE, GRIS, ANCHO, FUENTE, MONO };
+module.exports = { opciones, d, runs, p, h1, h1Continuo, h2, h3, vinetas, numerada, salto, tabla, codigo, figura, figuraFila, notaBloque, VERDE, GRIS, ANCHO, FUENTE, MONO };

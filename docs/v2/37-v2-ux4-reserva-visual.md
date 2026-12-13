@@ -7,7 +7,8 @@
 
 - **Paquete:** SHA-256 `d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203`, construido de `70f8a1b` en una copia limpia.
 - **Respaldo previo:** esquema, datos, base completa, ajustes y paquete anterior (`e106effb…`) en `.local/respaldo-ux4-20261213/`.
-- **Corte:** de 14:58:30 a 15:04:34 (6 min), con 0 barberías en producción.
+- **Preparación:** con la aplicación en marcha se subió el paquete nuevo y se comprobó su SHA-256 en el servidor.
+- **Corte (hora de Lima):** parada 14:58:30, arranque 14:58:52 y salud `UP` 15:04:34 (6 min), con 0 barberías en producción.
 - **Comprobado en producción:** 28 comprobaciones correctas (27 críticas y una informativa); Flyway 124 sin fallos; `barbero_foto` con RLS forzada y la aplicación sin más permisos que los previstos. **No** se ha subido ninguna foto en producción: no hay barberías.
 - **Vuelta atrás:** `revertir.ps1 -Modo aplicar` (ensayado sin aplicar): detiene la aplicación, ejecuta `tools/v2/revertir-v124.sql` y repone el paquete anterior. Borra las fotos subidas.
 

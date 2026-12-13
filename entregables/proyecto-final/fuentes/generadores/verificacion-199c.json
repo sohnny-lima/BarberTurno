@@ -1,7 +1,7 @@
 {
   "fecha": "13/12/2026",
-  "correctos": 51,
-  "total": 51,
+  "correctos": 52,
+  "total": 52,
   "paginas": 125,
   "capituloFinal": 89,
   "anexoA": 124,
@@ -236,6 +236,10 @@
     },
     {
       "control": "Sin PITR ni cortafuegos pendientes en todo el informe",
+      "correcto": true
+    },
+    {
+      "control": "Identificadores con guion bajo literales",
       "correcto": true
     },
     {

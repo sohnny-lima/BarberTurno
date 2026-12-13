@@ -15,7 +15,7 @@ pag('Resumen y datos clave',
  ['Árbol de referencia del informe','6337dce, medido el 08/12/2026 en Lima. Java: 40,79 % del producto y 56,87 % con pruebas.'],
  ['Canales externos','WhatsApp automatizado, Google, correo e IA implementados, sin activación en producción.'],
  ],[26,74]),
- S('Fuentes: docs/v2/35-cierre-primera-version.md §§4–5; docs/v2/pruebas/v2-cierre/README.md; medicion-java.txt del paquete. Versión corregida: 09/12/2026. Las cifras históricas proceden de registros versionados; las comprobaciones del 08/12 se documentan por separado en las capturas.'));
+ S('Fuentes: docs/v2/35-cierre-primera-version.md §§4–5; docs/v2/pruebas/v2-cierre/README.md; medicion-java.txt del paquete. docs/v2/37-v2-ux4-reserva-visual.md §§7–8. Versión actualizada: 13/12/2026. Las cifras históricas proceden de registros versionados; las comprobaciones del 08/12 se documentan por separado en las capturas.'));
 pag('1 Problema y objetivos',
  P('Una barbería pequeña suele repartir sus citas entre llamadas, mensajes y anotaciones. Esa dispersión dificulta conocer la disponibilidad, facilita superposiciones y obliga al personal a responder consultas repetidas. Tampoco produce por sí sola un historial confiable de cambios ni un resumen de citas atendidas, canceladas o no asistidas. El problema se amplía cuando el mismo sistema atiende a varios negocios: compartir tecnología exige separar sus datos y permisos.'),
  H('Objetivo general'),
@@ -45,7 +45,7 @@ pag('2 Versiones y evolución del producto',
  H('Identificación reproducible'),
  P('El hash del commit identifica el código; el SHA-256 identifica los bytes del jar. El cierre indica que c936eb7 integra el código de 4eb58ea y que el jar fue verificado antes y después de copiarlo. Las pruebas completas de backend preceden al último ajuste C-3: las 74 focales posteriores complementan ese resultado y no equivalen a otro verify completo del jar definitivo.'),
  P('El informe V2 del 11/11 se conserva sin alterar. Su LEEME separa su vigencia histórica de este Proyecto Final y registra el tamaño y SHA-256 de sus archivos.'),
- S('Fuentes: docs/v2/21-v2-consolidacion.md; docs/v2/22-v2-uso-real.md; docs/v2/35-cierre-primera-version.md; entregables/informe-final-v2/LEEME.md.'));
+ S('Fuentes: docs/v2/21-v2-consolidacion.md; docs/v2/22-v2-uso-real.md; docs/v2/35-cierre-primera-version.md; docs/v2/37-v2-ux4-reserva-visual.md; entregables/informe-final-v2/LEEME.md.'));
 pag('3 Alcance y funcionalidades por papel',
  P('Cada persona tiene una cuenta global y relaciones locales con las barberías. Una membresía concede un papel de personal; la ficha de cliente pertenece a un negocio. Una persona puede tener papeles diferentes según la barbería y actuar como cliente mediante una selección explícita. El servidor vuelve a comprobar esa relación en cada petición.'),
  T(['Papel','Funciones implementadas y publicadas'],[
@@ -188,11 +188,11 @@ pag('9 Despliegue construcción con Maven',
  ['PostgreSQL Flexible Server','pg-barberturno-202610. PostgreSQL 18; base activa barberturno_v2_demo, Flyway 124 desde el 13/12 (123 al cierre). TLS verify-full y roles distintos de app/migración.'],
  ['Variables externas','BT_DB_URL, BT_DB_USER, BT_DB_PASSWORD; BT_FLYWAY_USER/PASSWORD; BT_JWT_SECRET; BT_ADMIN_*; BT_COOKIE_SECURE y perfil prod. Solo nombres, sin valores.'],
  ['Perfil prod','Sin demo ni reloj fijo. Swagger desactivado. Health sin detalles. Logs de consola estructurados ECS.'],
- ['Control de versión','13/12: jar SHA-256 d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203, código 70f8a1b. Cierre del 02/12: e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9a0c2b4ab0, código 4eb58ea integrado en c936eb7.'],
+ ['Control de versión','SHA-256 del jar. Publicación del 13/12, código 70f8a1b: d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203 Cierre del 02/12, código 4eb58ea integrado en c936eb7: e106effb68614bf4768368da2d987454dec33e17c7a458e6ba280c9a0c2b4ab0'],
  ],[28,72]),
  H('Integración continua'),
  P('GitHub Actions ejecuta un trabajo de backend con PostgreSQL 18 efímero, roles separados y verify, y otro de frontend con Node de .node-version, npm ci, lint, formato, unitarias y build. Conserva reportes de cobertura y Surefire durante siete días. E2E y despliegue no se automatizan en este workflow; el cierre documenta su ejecución y publicación por separado.'),
- S('Fuentes: backend/pom.xml, perfil con-frontend; .github/workflows/ci.yml; docs/despliegue.md; docs/p-03-alojamiento.md §12; docs/v2/35-cierre-primera-version.md §5.'));
+ S('Fuentes: backend/pom.xml, perfil con-frontend; .github/workflows/ci.yml; docs/despliegue.md; docs/p-03-alojamiento.md §12; docs/v2/35-cierre-primera-version.md §5; docs/v2/37-v2-ux4-reserva-visual.md §8.'));
 pag('9 Publicación respaldo y reversión',
  T(['Fase','Ejecución documentada del 02/12/2026'],[
  ['Antes del corte','Respaldo de esquema, datos, base completa, ajustes y jar anterior a3258fc. Estado previo: Flyway 123, 0 barberías y 1 cuenta. Se ensaya la reversión.'],
@@ -215,7 +215,7 @@ pag('9 Publicación respaldo y reversión',
  P('La publicación UX3 separó preparación y corte y verificó el hash del archivo final, evitando prolongar la parada con la transferencia. V123 se acompañó de un script de reversión específico. Una comprobación estática detectó metadatos y una constante en tuteo aunque la pantalla ya estaba corregida: el cierre de textos a3258fc unificó marca, metadatos y eslogan y repitió la verificación.'),
  P('La V2 se consolidó en main y la base V1 se mantuvo intacta para una reversión histórica. No debe confundirse volver al jar anterior sin migraciones con restaurar toda la base. Ante un despliegue que cambie datos, se prepara un procedimiento específico, se revisa la compatibilidad y se valida el respaldo antes del corte.'),
  P('Las cifras históricas del cierre del 02/12 proceden de registros versionados. El 08/12 se consultó Azure y se abrió el servicio público en el navegador para las capturas de esta entrega; se ejecutaron pruebas y scripts operativos documentados en ellas. Estas comprobaciones se realizaron sin redesplegar ni modificar datos de producción; el redespliegue es posterior, del 13/12.'),
- S('Fuentes: docs/v2/21-v2-consolidacion.md; docs/v2/pruebas/v2-ux3/README.md §§6–7; docs/v2/35-cierre-primera-version.md §5.'));
+ S('Fuentes: docs/v2/21-v2-consolidacion.md; docs/v2/pruebas/v2-ux3/README.md §§6–7; docs/v2/35-cierre-primera-version.md §5; docs/v2/37-v2-ux4-reserva-visual.md §§7–8.'));
 // Las páginas 10/11 se insertan al final con el estado disponible del documento 36.
 const indiceOperacion=paginas.length;
 pag('12 Construcción del producto y autoría',

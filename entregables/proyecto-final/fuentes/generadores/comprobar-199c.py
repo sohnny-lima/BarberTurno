@@ -70,6 +70,7 @@ def main():
     ck('Clave de btadmin declarada con alcance temporal',all(norm(t) in norm(capitulo) for t in ['clave disponible de btadmin no era la vigente','aleatoria solo en el temporal','13/12 el responsable restableció la clave']))
     ck('Publicación del 13/12 declarada y sin versión anterior como vigente',all(norm(t) in norm(todo) for t in ['Aplicación publicada 70f8a1b · Flyway 124','14:58:30 parada','4434/4434','d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203']) and not any(norm(t) in norm(todo) for t in ['publicada sigue en c936eb7','Azure mantiene c936eb7','conserva c936eb7','falta actualizar la registrada','Falta actualizar clave btadmin']))
     ck('Sin PITR ni cortafuegos pendientes en todo el informe',not re.search(r'PITR[^.\n]{0,100}(no ensayado|pendiente|sin ensayar)|(?:falta|pendiente)[^.\n]{0,35}PITR|cortafuegos[^.\n]{0,100}(pendiente|preparad[ao])',todo,re.I))
+    ck('Identificadores con guion bajo literales',all(norm(t) in norm(nuevo_texto) for t in ['barberturno_v2_demo','BT_DB_URL','BT_COOKIE_SECURE','APF2_BarberTurno_Informe_Final.pdf']))
     ck('ZIP documentado en 1c987a0',norm('git archive de main en 1c987a0') in norm(todo))
     caps=[]
     for c in estructura['capturas']:
