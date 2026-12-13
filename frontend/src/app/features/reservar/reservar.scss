@@ -214,9 +214,17 @@ h3 {
   display: grid;
   align-content: end;
   justify-items: start;
-  min-height: 200px;
   padding: var(--espacio-5) var(--espacio-6);
   overflow: hidden;
+}
+.con-retrato {
+  min-height: 200px;
+}
+// En el celular el servicio y el precio deben asomar por encima de la barra de confirmar.
+@media (max-width: 767.98px) {
+  .con-retrato {
+    min-height: 148px;
+  }
 }
 .con-retrato > :not(app-retrato) {
   position: relative;

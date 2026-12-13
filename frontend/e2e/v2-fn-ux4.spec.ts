@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test';
+import { request, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, sesionApi } from './fixture';
+import { test, expect, sesionApi, escribir } from './fixture';
 
 const FOTO = /\/api\/n\/barberturno\/barberos\/\d+\/foto\?v=[0-9a-f]{16}$/;
 
@@ -12,6 +12,24 @@ async function entrar(page: Page, correo: string) {
   } finally {
     await api.dispose();
   }
+}
+/** Cuenta propia: las del escenario pueden tener ya el máximo de citas por otras pruebas. */
+async function clienteNuevo() {
+  const correo = 'cliente-ux4@ejemplo.test';
+  const api = await request.newContext({ baseURL: 'http://localhost:8081' });
+  try {
+    await api.get('/api/auth/sesion');
+    await escribir(api, '/api/n/barberturno/registro', {
+      nombre: 'Cliente ficticio UX4',
+      correo,
+      telefono: '999000174',
+      password: process.env['BT_DEMO_PASSWORD'],
+      aceptaPrivacidad: true,
+    });
+  } finally {
+    await api.dispose();
+  }
+  return correo;
 }
 async function accesible(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -79,7 +97,7 @@ test('V2-UX4: el gestor sube la foto y el cliente reserva viéndola, sin esperas
   await dialogo.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await expect(page.locator('app-retrato img').filter({ visible: true }).first()).toBeVisible();
 
-  await entrar(page, 'luis@ejemplo.test');
+  await entrar(page, await clienteNuevo());
   await page.goto('/n/barberturno/reservar');
   await page.getByRole('radio', { name: 'Corte clásico', exact: true }).check();
   const carlos = page.getByRole('radio', { name: /^Carlos/ });

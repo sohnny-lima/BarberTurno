@@ -32,3 +32,18 @@ p {
 .estado-foto:empty {
   margin: 0;
 }
+// En el celular los botones van debajo, a todo el ancho, para no dejar un hueco bajo la foto.
+@media (max-width: 479.98px) {
+  :host {
+    display: flow-root;
+  }
+  app-retrato {
+    float: left;
+    width: 96px;
+    margin: 0 var(--espacio-4) var(--espacio-3) 0;
+  }
+  .botones {
+    clear: both;
+    margin-top: 0;
+  }
+}
