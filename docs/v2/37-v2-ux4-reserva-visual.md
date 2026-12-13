@@ -1,7 +1,15 @@
 # V2-UX4 · Reserva con foto del profesional y transiciones (13/12/2026)
 
 > Encargo del responsable (13/12/2026): tomar ideas de una referencia en vídeo (reserva de una barbería en el celular, con entrada desde WhatsApp) y aplicarlas a BarberIA: transiciones, elección del barbero con su foto y aspecto moderno, usando las skills de Emil Kowalski y **conservando el diseño actual** (Zinc + Figtree, doc 27).
-> **Estado:** en la rama `tarea/V2-UX4-reserva-visual`. Sin integrar en `main`, sin push y sin desplegar: eso requiere autorización.
+> **Estado:** integrado en `main` (`70f8a1b`) y publicado en Azure el 13/12/2026, con autorización del responsable.
+
+## 8. Despliegue (13/12/2026)
+
+- **Paquete:** SHA-256 `d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203`, construido de `70f8a1b` en una copia limpia.
+- **Respaldo previo:** esquema, datos, base completa, ajustes y paquete anterior (`e106effb…`) en `.local/respaldo-ux4-20261213/`.
+- **Corte:** de 14:58:30 a 15:04:34 (6 min), con 0 barberías en producción.
+- **Comprobado en producción:** 28 comprobaciones correctas (27 críticas y una informativa); Flyway 124 sin fallos; `barbero_foto` con RLS forzada y la aplicación sin más permisos que los previstos. **No** se ha subido ninguna foto en producción: no hay barberías.
+- **Vuelta atrás:** `revertir.ps1 -Modo aplicar` (ensayado sin aplicar): detiene la aplicación, ejecuta `tools/v2/revertir-v124.sql` y repone el paquete anterior. Borra las fotos subidas.
 
 ## 1. Qué se toma de la referencia
 
@@ -83,10 +91,12 @@ Mientras tanto sigue disponible «Escribir por WhatsApp» (V2-DA-165), que abre 
 
 | Comprobación | Resultado |
 | --- | --- |
-| Backend (`mvnw verify`) | 4405 pruebas, 0 fallos; cobertura y Javadoc sin avisos. Incluye permisos, CSRF ausente e incorrecto en `PUT` y `DELETE`, aislamiento, barbería suspendida, cambios simultáneos, migración V123→V124 con reversión repetida y exportación/restauración con foto |
+| Backend (`mvnw verify`, código final) | 4434 pruebas, 0 fallos; cobertura y Javadoc sin avisos. Incluye permisos, CSRF ausente e incorrecto en `PUT` y `DELETE`, aislamiento, barbería suspendida, cambios simultáneos, migración V123→V124 con reversión repetida y exportación/restauración con foto |
 | Interfaz | 917 pruebas unitarias, 0 fallos; lint correcto; paquete inicial de 524,77 kB (aviso en 540) |
 | E2E | Batería completa en Chromium a 1440 px (36/36) y 360 px (36/36). El flujo nuevo pasa también en Firefox a 1440 y 360 px, con axe sin infracciones. En una tanda falló una prueba de Citas al vaciar la base entre proyectos, antes de abrir la página; al repetirla pasó |
 | Revisión independiente (Gemini) | g192, código: 10 hallazgos, todos corregidos. Los más importantes: la foto se veía en una barbería suspendida y la caché pública de un año impedía retirarla. g193 y g194: correcciones confirmadas y 2 defectos visuales en celular, corregidos |
+| Revisión independiente (Codex) | 202: permisos, RLS, reversión de V124, foto y caché sin fallos; 2 fallos en el botón de WhatsApp (espera del menú en Twilio y validación del origen), corregidos. 203: «publicable» |
+| WhatsApp | El botón se ha probado solo con el simulador. En producción la entrada y la salida de WhatsApp siguen deshabilitadas |
 | Fotos reales y celular físico | **Sin probar.** Las pruebas usan una ilustración; falta verlo con fotos de verdad y en un teléfono |
 
 **Estado:** en la rama `tarea/V2-UX4-reserva-visual`; sin integrar en `main` ni publicar. Para publicar hay que aplicar V124 con el procedimiento de dos fases; la vuelta atrás usa `tools/v2/revertir-v124.sql`, que borra las fotos subidas.

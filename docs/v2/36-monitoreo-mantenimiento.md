@@ -2,7 +2,7 @@
 
 **Fecha:** 09/12/2026 · **Estado:** vigente · **Decisiones:** V2-DA-174…176 · **Evidencia:** [`pruebas/v2-proy/README.md`](pruebas/v2-proy/README.md)
 
-Este documento es el **plan de monitoreo y mantenimiento** de la versión publicada (`c936eb7`, Azure App Service `barberturno-web-202610` + PostgreSQL Flexible `pg-barberturno-202610`, base `barberturno_v2_demo`). Reúne en un solo lugar lo que antes estaba repartido entre `docs/despliegue.md`, `docs/p-03-alojamiento.md` §12 y `docs/pruebas/recuperacion.md`, y añade la operación programada de `tools/v2/operacion/`.
+Este documento es el **plan de monitoreo y mantenimiento** de la versión publicada (`70f8a1b` desde el 13/12/2026; antes, `c936eb7`; Azure App Service `barberturno-web-202610` + PostgreSQL Flexible `pg-barberturno-202610`, base `barberturno_v2_demo`). Reúne en un solo lugar lo que antes estaba repartido entre `docs/despliegue.md`, `docs/p-03-alojamiento.md` §12 y `docs/pruebas/recuperacion.md`, y añade la operación programada de `tools/v2/operacion/`.
 
 Principio: **sin coste adicional**. Se usan las métricas de plataforma de Azure Monitor (gratuitas), UptimeRobot (plan gratuito), el *Health check* de App Service, las copias automáticas incluidas en PostgreSQL Flexible y el Programador de tareas de Windows del equipo del responsable. No se activan Application Insights ni Log Analytics (cobran por ingesta, `p-03` §9).
 
