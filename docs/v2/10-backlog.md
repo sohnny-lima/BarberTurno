@@ -597,5 +597,6 @@ Pendientes registrados entonces: SAAS-P1 multisede, SAAS-P3 exportación y resta
 | V2-UX3 | **Publicado** en `main`, merge `056f456`. Evidencias y estado de publicación en [V2-UX3](pruebas/v2-ux3/README.md). |
 | Cierre de textos y metadatos de UX3 | **Publicado** en `main`, merge `a3258fc`; [evidencia del encargo 193 y sus correcciones](pruebas/v2-ux3/README.md#7-cierre-de-textos-y-metadatos-01122026). |
 | V2-CIERRE | **En curso**, rama `tarea/V2-CIERRE-correcciones`; alcance y correcciones en [35 · Cierre de la primera versión publicada](35-cierre-primera-version.md). (hash de publicación del cierre: pendiente) |
+| V2-UX4 | **En rama** `tarea/V2-UX4-reserva-visual`, sin integrar ni publicar; alcance, contrato y verificación en [37 · Reserva más visual](37-v2-ux4-reserva-visual.md). Requiere V124. |
 
 Pendientes de producto registrados para fases posteriores: SAAS-P1 multisede, SAAS-P4 WhatsApp ante suscripción vencida, SAAS-P5 Caja, SAAS-P6 Comisiones y SAAS-P7 SUNAT. La activación del registro público sigue sujeta a D-SAAS-6.

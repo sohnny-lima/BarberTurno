@@ -54,7 +54,7 @@ El MVP se construye en cuatro fases. Cada fase deja un sistema funcionando y rev
 | Numeración de reservas por negocio | Se conserva `BT-<id>` global; numerar por negocio añadiría un bloqueo de contador al protocolo ①②③. |
 | n8n, Activepieces u otros orquestadores | Sin ventaja concreta para el MVP (`07-decisiones.md` V2-DA-11). |
 | Microservicios, colas externas (Kafka, RabbitMQ) | El monolito con cola en PostgreSQL (`FOR UPDATE SKIP LOCKED`) basta para el volumen previsto. |
-| Aplicación móvil nativa, multidioma, valoraciones, fotos de profesionales | Sin relación con el objetivo de v2. |
+| Aplicación móvil nativa, multidioma, valoraciones | Sin relación con el objetivo de v2. Las fotos de profesionales, excluidas al principio, se incorporan con V2-DA-179 ([doc 37](37-v2-ux4-reserva-visual.md)). |
 
 ## 6. Supuestos (a validar)
 | ID | Supuesto | Cómo se valida |
