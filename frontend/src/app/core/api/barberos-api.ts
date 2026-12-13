@@ -28,6 +28,18 @@ export class BarberosApi {
       context: this.negocio.contexto(),
     });
   }
+  /** Sustituye la foto del perfil; el servidor la rehace y descarta sus metadatos. */
+  subirFoto(id: number, foto: Blob) {
+    return this.http.put<BarberoDto>(this.negocio.url('/barberos/') + id + '/foto', foto, {
+      context: this.negocio.contexto(),
+      headers: { 'Content-Type': 'image/jpeg' },
+    });
+  }
+  quitarFoto(id: number) {
+    return this.http.delete<BarberoDto>(this.negocio.url('/barberos/') + id + '/foto', {
+      context: this.negocio.contexto(),
+    });
+  }
   cambiarEstado(id: number, activo: boolean) {
     return this.http.patch<CambiarEstadoBarberoDto>(
       this.negocio.url('/barberos/') + id + '/estado',

@@ -26,7 +26,7 @@ div {
   display: grid;
   min-width: 0;
 }
-span:not(.icono) {
+div span {
   font: var(--fuente-pequeno);
   color: var(--color-texto-2);
 }

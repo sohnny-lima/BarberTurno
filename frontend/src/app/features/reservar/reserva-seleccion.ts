@@ -1,14 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { Retrato } from '../../shared/retrato';
 import { ReservaStore } from './reserva.store';
 
 /** Recuerda la selección vigente antes de elegir el horario en la vista móvil. */
 @Component({
   selector: 'app-reserva-seleccion',
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, Retrato],
   template: `@if (store.servicio(); as servicio) {
     <section aria-label="Servicio y profesional elegidos">
-      <span class="icono" aria-hidden="true">✂</span>
+      @if (elegido(); as barbero) {
+        <app-retrato class="icono" [barbero]="barbero" />
+      } @else {
+        <span class="icono" aria-hidden="true">✂</span>
+      }
       <div>
         <strong>{{ servicio.nombre }}</strong>
         <span>
@@ -27,9 +32,10 @@ import { ReservaStore } from './reserva.store';
 })
 export class ReservaSeleccion {
   readonly store = inject(ReservaStore);
+  readonly elegido = computed(() =>
+    this.store.barberos().find((barbero) => barbero.id === this.store.preferencia()),
+  );
   readonly profesional = computed(() =>
-    this.store.preferencia() === null
-      ? 'Sin preferencia'
-      : this.store.barberos().find((barbero) => barbero.id === this.store.preferencia())?.nombre,
+    this.store.preferencia() === null ? 'Sin preferencia' : this.elegido()?.nombre,
   );
 }

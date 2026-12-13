@@ -82,6 +82,9 @@
 }
 <fieldset class="profesionales">
   <legend>Elija un profesional</legend>
+  @if (store.barberos().length) {
+    <app-reserva-escaparate />
+  }
   <div class="opciones-profesionales">
     <label class="profesional" [class.elegido]="store.preferencia() === null">
       <span class="iniciales" aria-hidden="true"
@@ -132,7 +135,7 @@
           [disabled]="store.enviando()"
           (change)="store.elegirPreferencia(barbero.id)"
         />
-        <span class="iniciales" aria-hidden="true">{{ iniciales(barbero.nombre) }}</span>
+        <app-retrato class="iniciales" [barbero]="barbero" />
         <span
           ><strong>{{ barbero.nombre }}</strong
           ><small>{{ barbero.especialidad }}</small></span

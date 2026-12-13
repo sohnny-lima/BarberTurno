@@ -15,6 +15,7 @@ import { finalize, take } from 'rxjs';
 import { BarberosApi } from '../../core/api/barberos-api';
 import { BarberoDto, CrearBarberoDto } from '../../core/modelos/catalogo';
 import { errorCampo, mostrarErrores } from '../../shared/formulario';
+import { BarberoFoto } from './barbero-foto';
 import { PasswordTemporalDialogo } from './password-temporal-dialogo';
 import {
   generarPasswordTemporal,
@@ -25,6 +26,7 @@ import {
 @Component({
   selector: 'app-barbero-dialogo',
   imports: [
+    BarberoFoto,
     ReactiveFormsModule,
     MatButtonModule,
     MatDialogModule,
@@ -42,6 +44,9 @@ export class BarberoDialogo {
   private readonly api = inject(BarberosApi);
   private readonly dialogos = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  /** Perfil con la foto vigente; la foto se guarda al momento, sin esperar a «Guardar». */
+  readonly perfil = signal(this.barbero);
+  readonly fotoCambiada = signal(false);
   readonly guardando = signal(false);
   readonly mensaje = signal('');
   readonly errorCampo = errorCampo;

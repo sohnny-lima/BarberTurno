@@ -1,6 +1,13 @@
 <h2 mat-dialog-title>{{ barbero ? 'Editar barbero' : 'Nuevo barbero' }}</h2>
 <form [formGroup]="formulario" (ngSubmit)="guardar()">
   <mat-dialog-content class="formulario">
+    @if (perfil(); as actual) {
+      <app-barbero-foto
+        [barbero]="actual"
+        (barberoChange)="perfil.set($event)"
+        (cambiada)="fotoCambiada.set(true)"
+      />
+    }
     @if (!barbero) {
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Tipo de alta</mat-label>
@@ -82,6 +89,9 @@
       />
       <mat-error>{{ errorCampo(formulario.controls.especialidad) }}</mat-error>
     </mat-form-field>
+    @if (!barbero) {
+      <p class="ayuda">Podrá añadir su foto después, desde «Editar».</p>
+    }
     @if (!barbero && formulario.controls.modo.value === 'nueva') {
       <div class="password-generar">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">

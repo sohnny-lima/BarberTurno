@@ -32,13 +32,24 @@ legend {
   background: var(--color-superficie);
   cursor: pointer;
   min-width: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duracion-pulsar) var(--curva-salida),
+    background-color var(--duracion-pulsar) ease;
+}
+.servicio:not(:has(input:disabled)):active,
+.profesional:not(:has(input:disabled)):active {
+  transform: scale(0.97);
 }
 .profesional {
   border-radius: var(--radius-pildora);
 }
-.servicio:not(.elegido):hover,
-.profesional:not(.elegido):hover {
-  background: var(--color-superficie-2);
+@media (hover: hover) and (pointer: fine) {
+  .servicio:not(.elegido):hover,
+  .profesional:not(.elegido):hover {
+    background: var(--color-superficie-2);
+  }
 }
 .servicio.elegido,
 .profesional.elegido {
@@ -110,6 +121,13 @@ input {
   color: var(--color-superficie);
   font: var(--fuente-boton);
   font-weight: var(--peso-titulo);
+  transition:
+    opacity var(--duracion-corta) var(--curva-salida),
+    transform var(--duracion-corta) var(--curva-salida);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 .oculto {
   position: absolute;

@@ -48,7 +48,7 @@
       <th mat-header-cell *matHeaderCellDef>Nombre</th>
       <td mat-cell *matCellDef="let fila">
         <div class="identidad-fila">
-          <span class="monograma" aria-hidden="true">{{ iniciales(fila.nombre) }}</span>
+          <app-retrato class="monograma" [barbero]="fila" />
           <div class="identidad-texto">
             <strong>{{ fila.nombre }}</strong>
             <p class="ayuda">{{ fila.especialidad }}</p>
@@ -90,7 +90,7 @@
     <div class="ficha" role="listitem">
       <div class="ficha-cabecera">
         <div class="identidad-fila">
-          <span class="monograma" aria-hidden="true">{{ iniciales(fila.nombre) }}</span>
+          <app-retrato class="monograma" [barbero]="fila" />
           <div class="identidad-texto">
             <h2>{{ fila.nombre }}</h2>
             <p class="ayuda">{{ fila.especialidad }}</p>

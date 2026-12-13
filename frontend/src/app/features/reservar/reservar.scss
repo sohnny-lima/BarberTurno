@@ -91,8 +91,21 @@ mat-select:focus-visible {
   color: var(--color-tinta);
   cursor: pointer;
 }
-.dia:not(.elegido):not(:disabled):hover {
-  background: var(--color-secundario);
+.dia,
+.franja {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duracion-pulsar) var(--curva-salida);
+}
+.dia:not(:disabled):active,
+.franja:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dia:not(.elegido):not(:disabled):hover,
+  .franja:not(.elegido):not(:disabled):hover {
+    background: var(--color-secundario);
+  }
 }
 small {
   font: var(--fuente-etiqueta);
@@ -140,9 +153,6 @@ h3 {
   padding: 6px;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
-}
-.franja:not(.elegido):not(:disabled):hover {
-  background: var(--color-secundario);
 }
 .franja strong {
   font: var(--fuente-boton);
@@ -195,20 +205,30 @@ h3 {
   border: 1px solid var(--color-linea);
   border-radius: var(--radius-tarjeta);
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 5fr) minmax(0, 6fr);
+  overflow: hidden;
 }
+// V2-UX4: banda oscura con la foto a la derecha; el texto queda siempre sobre el fondo liso.
 .tique-banda {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  min-height: 200px;
   padding: var(--espacio-5) var(--espacio-6);
+  overflow: hidden;
 }
-.resumen .tique-banda {
-  background: var(--color-superficie);
-  color: var(--color-tinta);
+.con-retrato > :not(app-retrato) {
+  position: relative;
+  max-width: 62%;
 }
-.resumen .tique-banda strong {
-  color: var(--color-tinta);
-}
-.resumen .tique-hora {
-  color: var(--color-tinta);
+.tique-banda app-retrato {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  max-width: 56%;
+  mask-image: linear-gradient(to right, transparent, black 60%);
 }
 .tique-profesional {
   display: block;
