@@ -71,7 +71,7 @@ def main():
     ck('Publicación del 13/12 declarada y sin versión anterior como vigente',all(norm(t) in norm(todo) for t in ['Aplicación publicada 70f8a1b · Flyway 124','14:58:30 parada','4434/4434','d6412ab04f76b9b55276df0be1ef3fc9ac3d36bf1ef10a037716658d084a8203']) and not any(norm(t) in norm(todo) for t in ['publicada sigue en c936eb7','Azure mantiene c936eb7','conserva c936eb7','falta actualizar la registrada','Falta actualizar clave btadmin']))
     ck('Sin PITR ni cortafuegos pendientes en todo el informe',not re.search(r'PITR[^.\n]{0,100}(no ensayado|pendiente|sin ensayar)|(?:falta|pendiente)[^.\n]{0,35}PITR|cortafuegos[^.\n]{0,100}(pendiente|preparad[ao])',todo,re.I))
     ck('Identificadores con guion bajo literales',all(norm(t) in norm(nuevo_texto) for t in ['barberturno_v2_demo','BT_DB_URL','BT_COOKIE_SECURE','APF2_BarberTurno_Informe_Final.pdf']))
-    ck('ZIP documentado en 1c987a0',norm('git archive de main en 1c987a0') in norm(todo))
+    ck('ZIP documentado en f8c7dc8',norm('git archive de main en f8c7dc8') in norm(todo))
     caps=[]
     for c in estructura['capturas']:
         pg=next(p['pagina'] for p in paginas if p['pagina']>=final and norm(c['archivo']) in norm(p['texto']))
@@ -117,7 +117,7 @@ def main():
     fuentes_consecutivas=any(a.strip().startswith('Fuentes:') and b.strip().startswith('Fuentes:') for a,b in zip(parrafos,parrafos[1:]))
     ck('Sin líneas Fuentes consecutivas duplicadas',not fuentes_consecutivas)
     with ZipFile(OUT/'codigo/BarberIA-codigo-fuente.zip') as codigo_zip:
-        ck('ZIP original del commit aprobado',codigo_zip.comment.decode()=='1c987a0ded5c1f300ff7100bbc0251b0cc40a002' and hashfile(OUT/'codigo/BarberIA-codigo-fuente.zip')=='303d88a91571a2f00b019bdc400a4284e4b1dac27e5a581884f0963a772a4f3a')
+        ck('ZIP original del commit aprobado',codigo_zip.comment.decode()=='f8c7dc86a31e4c04fd6110da2844eb41807ae5ba' and hashfile(OUT/'codigo/BarberIA-codigo-fuente.zip')=='11533fce9f728f69cb7e73f2fe342bc33fb6072032ed174c1a9a03b2208028be')
     pngs=LOCAL/'paginas-ux4'
     ck('PNG de todo el capítulo final y anexos',all((pngs/f'p{n:02d}.png').exists() for n in range(final,len(paginas)+1)))
     ck('PNG de portada e índice',(pngs/'p01.png').exists() and (pngs/'p02.png').exists())

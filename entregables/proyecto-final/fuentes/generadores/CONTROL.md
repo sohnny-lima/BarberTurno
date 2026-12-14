@@ -8,7 +8,8 @@ como versión vigente. Autorizado por el responsable. Rama `tarea/V2-UX4-informe
 - Las 17 capturas, las métricas, las cifras del 02, 08 y 09/12 y el cuerpo histórico (páginas 5–81)
   no cambian: siguen siendo evidencia de c936eb7. No hay capturas nuevas de 70f8a1b.
 - Se retira el pendiente de la clave de btadmin, restablecida por el responsable el 13/12 (doc 36).
-- El ZIP de código no cambia (1c987a0); el informe y el README indican que es anterior a esta publicación.
+- El ZIP de código se regenera con `git archive` de main en f8c7dc8 (antes 1c987a0), autorizado por el responsable:
+  mismo código que 70f8a1b; solo difiere README.md. SHA-256 11533fce9f728f69cb7e73f2fe342bc33fb6072032ed174c1a9a03b2208028be.
 - Resultado: 125 páginas (antes 124); `comprobar-199c.py` 52/52, índice sin errores, rangos del Anexo A
   recalculados en `rangos-199c.json`. Fuente de los datos: docs/v2/37-v2-ux4-reserva-visual.md §§7–8.
 - Revisión visual y de coherencia de Gemini (g195): cuatro hallazgos menores corregidos, entre ellos los
