@@ -35,6 +35,7 @@ BarberIA es una plataforma para varias barberías independientes, con datos sepa
 | 35 | [Cierre de la primera versión publicada de BarberIA](35-cierre-primera-version.md) | Correcciones, validación y cierre de la versión publicada |
 | 36 | [Plan de monitoreo y mantenimiento](36-monitoreo-mantenimiento.md) | Registros ECS, herramientas, métricas clave, tareas programadas, respaldos verificados y procedimientos (Proyecto Final) |
 | 37 | [V2-UX4 · Reserva más visual: fotos, transiciones y WhatsApp](37-v2-ux4-reserva-visual.md) | Contrato y decisiones de UX4 |
+| 38 | [V2-UX5 · Vincular como barbero a alguien del equipo](38-v2-ux5-vincular-barbero.md) | Selector de personas en el alta de barberos |
 | — | [Incidencias de v1](incidencias-v1.md) | Defectos de `main`/Azure detectados al trabajar en v2, registrados aparte y sin corregir desde v2 (INC-V1-01) |
 
 ## 3. Reglas históricas de trabajo en la rama v2

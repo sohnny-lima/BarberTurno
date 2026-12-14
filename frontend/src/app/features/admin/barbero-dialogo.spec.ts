@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { BarberoDto } from '../../core/modelos/catalogo';
+import { EquipoDto } from '../../core/modelos/gestion';
 import { BarberoDialogo } from './barbero-dialogo';
 import { PasswordTemporalDialogo } from './password-temporal-dialogo';
 
@@ -48,6 +49,34 @@ describe('Alta y edición de barberos', () => {
     fixture.componentInstance.generar();
     return fixture;
   }
+  const persona = (
+    usuarioId: number,
+    nombre: string,
+    extra: Partial<EquipoDto> = {},
+  ): EquipoDto => ({
+    id: usuarioId + 100,
+    usuarioId,
+    nombre,
+    correo: 'persona' + usuarioId + '@ejemplo.test',
+    rol: 'BARBERO',
+    estado: 'ACTIVA',
+    motivoRevocacion: null,
+    ...extra,
+  });
+  function vincular(fixture: ReturnType<typeof preparar>) {
+    fixture.componentInstance.formulario.controls.modo.setValue('vincular');
+    fixture.componentInstance.ajustarModo();
+    fixture.detectChanges();
+  }
+  function responderEquipo(
+    fixture: ReturnType<typeof preparar>,
+    equipo: EquipoDto[],
+    barberos: Partial<BarberoDto>[] = [],
+  ) {
+    http.expectOne('/api/n/prueba/equipo').flush(equipo);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=true').flush(barberos);
+    fixture.detectChanges();
+  }
   beforeEach(() => dialogos.open.mockClear());
   afterEach(() => http.verify());
   it('crea una cuenta y entrega la contraseña una sola vez después de cerrar el alta', () => {
@@ -76,15 +105,18 @@ describe('Alta y edición de barberos', () => {
       expect.objectContaining({ data: password, disableClose: true }),
     );
   });
-  it('vincula ADMIN con la variante excluyente y limpia la contraseña al cambiar de modo', () => {
+  it('vincula a una persona del equipo con la variante excluyente y limpia la contraseña', () => {
     const fixture = nueva();
     const controles = fixture.componentInstance.formulario.controls;
-    controles.modo.setValue('vincular');
-    fixture.componentInstance.ajustarModo();
+    vincular(fixture);
+    responderEquipo(fixture, [persona(8, 'Ana Ficticia', { rol: 'PROPIETARIO' })]);
     controles.usuarioId.setValue(8);
     fixture.detectChanges();
     expect(controles.passwordTemporal.value).toBe('');
-    expect(fixture.nativeElement.textContent).toContain('T-31');
+    expect(fixture.nativeElement.querySelector('input[type=number]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-select-trigger')?.textContent).toBe(
+      'Ana Ficticia',
+    );
     fixture.componentInstance.guardar();
     const peticion = http.expectOne('/api/n/prueba/barberos');
     expect(peticion.request.body).toEqual({ usuarioId: 8, especialidad: 'Corte y barba' });
@@ -151,13 +183,86 @@ describe('Alta y edición de barberos', () => {
     expect(referencia.disableClose).toBe(false);
     expect(referencia.close).not.toHaveBeenCalled();
   });
-  it('rechaza un ID inválido y vuelve a exigir los datos de cuenta al cambiar de modo', () => {
+  it('propone solo personal activo sin perfil, aunque el perfil esté inactivo', () => {
+    const fixture = preparar();
+    vincular(fixture);
+    responderEquipo(
+      fixture,
+      [
+        persona(1, 'Sin perfil'),
+        persona(2, 'Con perfil'),
+        persona(3, 'Perfil inactivo', { rol: 'ENCARGADO' }),
+        persona(4, 'Retirada', { estado: 'REVOCADA', correo: null, motivoRevocacion: 'SALIDA' }),
+      ],
+      [
+        { id: 20, correo: 'persona2@ejemplo.test', activo: true },
+        { id: 30, correo: 'persona3@ejemplo.test', activo: false },
+      ],
+    );
+    expect(fixture.componentInstance.candidatos().map((p) => p.nombre)).toEqual(['Sin perfil']);
+  });
+  it('explica que no queda nadie por vincular y no deja guardar', () => {
+    const fixture = preparar();
+    vincular(fixture);
+    const enviar = () =>
+      fixture.nativeElement.querySelector('button[type=submit]') as HTMLButtonElement;
+    expect(enviar().disabled).toBe(true);
+    responderEquipo(
+      fixture,
+      [persona(2, 'Con perfil')],
+      [{ id: 20, correo: 'persona2@ejemplo.test' }],
+    );
+    expect(fixture.nativeElement.textContent).toContain('No hay nadie por vincular');
+    expect(enviar().disabled).toBe(true);
+    fixture.componentInstance.formulario.controls.modo.setValue('nueva');
+    fixture.componentInstance.ajustarModo();
+    fixture.detectChanges();
+    expect(enviar().disabled).toBe(false);
+  });
+  it('permite reintentar si el equipo no carga', () => {
+    const fixture = preparar();
+    vincular(fixture);
+    http.expectOne('/api/n/prueba/barberos?incluirInactivos=true');
+    http
+      .expectOne('/api/n/prueba/equipo')
+      .flush({}, { status: 503, statusText: 'Service Unavailable' });
+    fixture.detectChanges();
+    const error: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
+    expect(error.textContent).toContain('No pudimos completar la solicitud');
+    error.querySelector('button')!.click();
+    responderEquipo(fixture, [persona(1, 'Sin perfil')]);
+    expect(fixture.componentInstance.candidatos()).toHaveLength(1);
+  });
+  it('actualiza la lista si otra persona la vinculó antes', () => {
     const fixture = preparar();
     const controles = fixture.componentInstance.formulario.controls;
-    controles.modo.setValue('vincular');
-    fixture.componentInstance.ajustarModo();
+    vincular(fixture);
+    responderEquipo(fixture, [persona(1, 'Uno'), persona(2, 'Dos')]);
+    controles.usuarioId.setValue(1);
     controles.especialidad.setValue('Cortes');
-    controles.usuarioId.setValue(1.5);
+    fixture.componentInstance.guardar();
+    http
+      .expectOne('/api/n/prueba/barberos')
+      .flush(
+        { codigo: 'CONFLICTO', detail: 'Solo puede vincular una cuenta activa sin perfil.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    responderEquipo(
+      fixture,
+      [persona(1, 'Uno'), persona(2, 'Dos')],
+      [{ id: 10, correo: 'persona1@ejemplo.test' }],
+    );
+    expect(fixture.nativeElement.textContent).toContain('Solo puede vincular');
+    expect(controles.usuarioId.value).toBeNull();
+    expect(controles.especialidad.value).toBe('Cortes');
+    expect(referencia.close).not.toHaveBeenCalled();
+  });
+  it('exige elegir a la persona y vuelve a pedir los datos de cuenta al cambiar de modo', () => {
+    const fixture = preparar();
+    const controles = fixture.componentInstance.formulario.controls;
+    vincular(fixture);
+    responderEquipo(fixture, [persona(8, 'Ana Ficticia')]);
+    controles.especialidad.setValue('Cortes');
     fixture.componentInstance.guardar();
     http.expectNone('/api/n/prueba/barberos');
     controles.usuarioId.setValue(8);
