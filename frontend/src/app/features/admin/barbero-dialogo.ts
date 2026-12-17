@@ -231,9 +231,11 @@ export class BarberoDialogo {
         },
         error: (error) => {
           this.mensaje.set(mostrarErrores(this.formulario, error));
-          // Otra persona pudo vincularla o retirarla entretanto: la lista vuelve a ser la vigente.
-          if (datos.modo === 'vincular' && [404, 409].includes(error.status))
+          // Otra persona pudo vincularla o retirarla entretanto: se vuelve a elegir sobre la lista vigente.
+          if (datos.modo === 'vincular' && [404, 409].includes(error.status)) {
+            this.formulario.controls.usuarioId.reset(null);
             this.cargarCandidatos();
+          }
         },
       });
   }

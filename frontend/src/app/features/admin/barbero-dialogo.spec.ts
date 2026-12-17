@@ -1,5 +1,6 @@
 import { prepararNegocio } from '../../core/negocio/negocio-prueba';
 import { MatFormField } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
 import { By } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -112,6 +113,9 @@ describe('Alta y edición de barberos', () => {
     responderEquipo(fixture, [persona(8, 'Ana Ficticia', { rol: 'PROPIETARIO' })]);
     controles.usuarioId.setValue(8);
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-hint')?.textContent).toContain(
+      'Conserva su cuenta',
+    );
     expect(controles.passwordTemporal.value).toBe('');
     expect(fixture.nativeElement.querySelector('input[type=number]')).toBeNull();
     expect(fixture.nativeElement.querySelector('mat-select-trigger')?.textContent).toBe(
@@ -229,9 +233,64 @@ describe('Alta y edición de barberos', () => {
     fixture.detectChanges();
     const error: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
     expect(error.textContent).toContain('No pudimos completar la solicitud');
+    const enviar = () =>
+      fixture.nativeElement.querySelector('button[type=submit]') as HTMLButtonElement;
+    expect(enviar().disabled).toBe(true);
     error.querySelector('button')!.click();
     responderEquipo(fixture, [persona(1, 'Sin perfil')]);
     expect(fixture.componentInstance.candidatos()).toHaveLength(1);
+    expect(enviar().disabled).toBe(false);
+  });
+  it('muestra el rol y el correo de cada persona en la lista', () => {
+    const fixture = preparar();
+    vincular(fixture);
+    responderEquipo(fixture, [persona(5, 'Encargada Ficticia', { rol: 'ENCARGADO' })]);
+    const personas: MatSelect = fixture.debugElement
+      .queryAll(By.directive(MatSelect))
+      .map((d) => d.componentInstance as MatSelect)
+      .find((select) => select.ngControl?.name === 'usuarioId')!;
+    expect(personas.options.length).toBe(1);
+    const opcion = personas.options.first._getHostElement();
+    expect(opcion.querySelector('.detalle-persona')?.textContent?.trim()).toBe(
+      'Encargado · persona5@ejemplo.test',
+    );
+  });
+  it('si la persona ya no puede vincularse, obliga a elegir de nuevo aunque siga en la lista', () => {
+    const fixture = preparar();
+    const controles = fixture.componentInstance.formulario.controls;
+    vincular(fixture);
+    responderEquipo(fixture, [persona(1, 'Uno')]);
+    controles.usuarioId.setValue(1);
+    controles.especialidad.setValue('Cortes');
+    fixture.componentInstance.guardar();
+    http
+      .expectOne('/api/n/prueba/barberos')
+      .flush(
+        { codigo: 'NO_ENCONTRADO', detail: 'El perfil o usuario solicitado no existe.' },
+        { status: 404, statusText: 'Not Found' },
+      );
+    responderEquipo(fixture, [persona(1, 'Uno')]);
+    expect(controles.usuarioId.value).toBeNull();
+    expect(fixture.componentInstance.candidatos()).toHaveLength(1);
+    expect(referencia.close).not.toHaveBeenCalled();
+  });
+  it('un rechazo que no depende de la persona no vuelve a cargar el equipo', () => {
+    const fixture = preparar();
+    const controles = fixture.componentInstance.formulario.controls;
+    vincular(fixture);
+    responderEquipo(fixture, [persona(1, 'Uno')]);
+    controles.usuarioId.setValue(1);
+    controles.especialidad.setValue('Cortes');
+    fixture.componentInstance.guardar();
+    http.expectOne('/api/n/prueba/barberos').flush(
+      {
+        codigo: 'LIMITE_BARBEROS_ACTIVOS',
+        detail: 'Como máximo puede haber 10 barberos activos.',
+      },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    );
+    http.expectNone('/api/n/prueba/equipo');
+    expect(controles.usuarioId.value).toBe(1);
   });
   it('actualiza la lista si otra persona la vinculó antes', () => {
     const fixture = preparar();
