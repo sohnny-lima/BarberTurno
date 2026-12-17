@@ -15,27 +15,44 @@
         <mat-label>Tipo de alta</mat-label>
         <mat-select formControlName="modo" (selectionChange)="ajustarModo()">
           <mat-option value="nueva">Nueva cuenta de barbero</mat-option>
-          <mat-option value="vincular">Vincular administrador</mat-option>
+          <mat-option value="vincular">Persona que ya está en el equipo</mat-option>
         </mat-select>
       </mat-form-field>
     }
     @if (!barbero && formulario.controls.modo.value === 'vincular') {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>ID del usuario administrador</mat-label>
-        <input
-          matInput
-          type="number"
-          inputmode="numeric"
-          formControlName="usuarioId"
-          min="1"
-          step="1"
-          enterkeyhint="next"
+      @if (cargandoEquipo()) {
+        <app-estado-contenido tipo="carga" forma="formulario" texto="Cargando el equipo…" />
+      } @else if (errorEquipo()) {
+        <app-estado-contenido
+          tipo="error"
+          [texto]="errorEquipo()"
+          reintento="Reintentar"
+          (reintentar)="cargarCandidatos()"
         />
-        <mat-error>{{ errorCampo(formulario.controls.usuarioId) }}</mat-error>
-      </mat-form-field>
-      <p class="ayuda">
-        Ingrese el usuarioId de un ADMIN activo. T-31 aportará la búsqueda de administradores.
-      </p>
+      } @else if (!candidatos().length) {
+        <app-estado-contenido
+          tipo="vacio"
+          titulo="No hay nadie por vincular"
+          texto="Todas las personas activas del equipo ya tienen perfil de barbero. Para sumar a alguien que ya usa BarberIA, envíele una invitación desde «Equipo»."
+        />
+      } @else {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Persona del equipo</mat-label>
+          <mat-select formControlName="usuarioId">
+            <mat-select-trigger>{{ elegido()?.nombre }}</mat-select-trigger>
+            @for (persona of candidatos(); track persona.usuarioId) {
+              <mat-option [value]="persona.usuarioId">
+                {{ persona.nombre }}
+                <span class="detalle-persona"
+                  >{{ papeles[persona.rol] }} · {{ persona.correo }}</span
+                >
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>Conserva su cuenta, su contraseña y su rol en la barbería.</mat-hint>
+          <mat-error>{{ errorCampo(formulario.controls.usuarioId) }}</mat-error>
+        </mat-form-field>
+      }
     } @else {
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Nombre</mat-label>
@@ -130,7 +147,11 @@
     >
       Cancelar
     </button>
-    <button mat-flat-button type="submit" [disabled]="guardando() || fotoOcupada()">
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="guardando() || fotoOcupada() || sinCandidatos()"
+    >
       {{ guardando() ? 'Guardando…' : 'Guardar barbero' }}
     </button>
   </mat-dialog-actions>

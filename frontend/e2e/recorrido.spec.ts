@@ -718,6 +718,19 @@ test('04 · administrador edita servicio y jornada, prueba bloqueos y concilia r
   const pieBarbero = await altaBarbero.locator('mat-dialog-actions').boundingBox();
   expect(pieBarbero!.y + pieBarbero!.height).toBeLessThanOrEqual(page.viewportSize()!.height - 16);
   await revisar(page, testInfo, 'barbero-dialogo');
+  // Vincular a alguien del equipo: se elige por su nombre; quien ya tiene perfil no se ofrece.
+  await seleccionar(page, 'Tipo de alta', 'Persona que ya está en el equipo');
+  // Se toca el centro del campo: en celular ahí está la etiqueta, y también debe abrir la lista.
+  const persona = altaBarbero
+    .locator('mat-form-field')
+    .filter({ has: page.locator('mat-label', { hasText: 'Persona del equipo' }) });
+  await persona.click();
+  await expect(page.getByRole('listbox', { name: 'Persona del equipo' })).toBeVisible();
+  await expect(page.getByRole('option', { name: /^Carlos/ })).toHaveCount(0);
+  await page.getByRole('option', { name: /^Administrador E2E/ }).click();
+  await expect(altaBarbero.locator('mat-select-trigger')).toHaveText(/^Administrador E2E/);
+  await expect(altaBarbero.getByLabel('Contraseña temporal', { exact: true })).toHaveCount(0);
+  await revisar(page, testInfo, 'barbero-dialogo-vincular');
   await altaBarbero.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await page.goto('/n/barberturno/admin/horarios');
   await expect(
