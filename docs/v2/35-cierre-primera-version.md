@@ -151,7 +151,7 @@ La página privada del §6 incluye la plantilla única de Elegant y Kusi (pesta�
 - Nombres de barberos y de servicios sin dobles espacios ni espacios al inicio o al final (las tildes, la ñ y los apóstrofos sí se admiten).
 - El enlace de invitación del propietario caduca a los 7 días y se muestra una sola vez: si caduca o se pierde, renuévelo desde Plataforma.
 - Si el propietario ya tiene cuenta en BarberIA (por ejemplo, como cliente de otra barbería), debe ingresar con ella y aceptar la invitación; «Crear cuenta» le diría que el correo ya existe.
-- Si un barbero ya tiene cuenta en BarberIA: envíele una invitación desde Equipo y, cuando la acepte, cree su perfil en Barberos → Nuevo barbero → «Persona que ya está en el equipo» (V2-UX5, [doc 38](38-v2-ux5-vincular-barbero.md); disponible cuando se publique esa versión).
+- Si un barbero ya tiene cuenta en BarberIA: envíele una invitación desde Equipo y, cuando la acepte, cree su perfil en Barberos → Nuevo barbero → «Persona que ya está en el equipo» (V2-UX5, [doc 38](38-v2-ux5-vincular-barbero.md); publicado el 17/12/2026).
 - Cargue servicios, barberos y horarios antes de compartir el enlace público.
 
 ## 8. Pendientes del responsable
@@ -160,7 +160,7 @@ La página privada del §6 incluye la plantilla única de Elegant y Kusi (pesta�
 - Ya registrados: D-SAAS-2 (dominio y canales de contacto: la web muestra «Pronto publicaremos nuestros canales»), D-SAAS-3 (cobro y comprobantes: el texto «Cómo pagar» es provisional), D-SAAS-4 (términos y privacidad definitivos: hoy un borrador marcado como tal), D-SAAS-5 (retención), D-SAAS-6 (apertura del registro de dueños), SMTP, Google OAuth, WhatsApp en producción, INDECOPI, libro de reclamaciones virtual, copia externa de la clave de distribución Android y APK probada en un teléfono.
 
 ### Pendientes técnicos (sin módulos nuevos)
-- **Resuelto en V2-UX5 (14/12/2026, [doc 38](38-v2-ux5-vincular-barbero.md); sin publicar):** vincular como barbero una cuenta ya existente exigía su identificador interno (`usuarioId`): faltaba la selección de miembros en el diálogo y el texto decía «administrador» (auditoría 198, hallazgo 5).
+- **Resuelto en V2-UX5 ([doc 38](38-v2-ux5-vincular-barbero.md); publicado el 17/12/2026):** vincular como barbero una cuenta ya existente exigía su identificador interno (`usuarioId`): faltaba la selección de miembros en el diálogo y el texto decía «administrador» (auditoría 198, hallazgo 5).
 - `tools/v2/limpiar-demo.sql` (herramienta general) sigue tomando como candidatas todas las cuentas `@ejemplo.test` salvo el administrador y conserva cuentas con fichas de recuperación, identidades externas o auditoría global (auditoría 198, hallazgos 1 y 2). Para la aceptación, el envoltorio `limpiar-aceptacion.ps1` (corregido el 02/12/2026 y revisado por Copilot) solo continúa si las cuentas ficticias distintas del administrador son las tres de la aceptación y no hay otros administradores de plataforma, aborta si `psql` falla (hallazgo 3) y, al aplicar, comprueba que ya no existen el negocio ni las tres cuentas.
 - Exportación de Graphify: el exportador escribe enlaces con otra capitalización; queda resuelto por el normalizador local, pero conviene avisarlo aguas arriba si se actualiza Graphify.
 

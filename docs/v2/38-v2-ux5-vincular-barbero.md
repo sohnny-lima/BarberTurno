@@ -1,7 +1,7 @@
 # V2-UX5 · Vincular como barbero a alguien del equipo (14/12/2026)
 
 > Encargo del responsable (14/12/2026): resolver, antes de un piloto real, el pendiente técnico del [doc 35](35-cierre-primera-version.md) §8 (auditoría 198, hallazgo 5).
-> **Estado:** en la rama `tarea/V2-UX5-vincular-barbero`; sin integrar en `main` ni publicar.
+> **Estado:** integrado en `main` (`3857808`) y publicado en Azure el 17/12/2026, con autorización del responsable.
 
 ## 1. Problema
 Para dar perfil de barbero a una persona con cuenta (el propietario que también corta, o un barbero que aceptó una invitación), el diálogo «Nuevo barbero» pedía el identificador interno del usuario. Ese número no aparece en ninguna pantalla y el texto hablaba solo de administradores.
@@ -28,3 +28,9 @@ Para dar perfil de barbero a una persona con cuenta (el propietario que también
 | Servidor | Sin cambios de código; no se repitió `mvnw verify` |
 | Revisión independiente | Gemini g196 (diff-first): sin hallazgos de severidad alta ni media. Corregidos 3 de los 4 de severidad baja: tras un 404/409 se vacía la selección aunque la persona siga en la lista; la nota del selector pasa a `mat-hint`, enlazada para lectores de pantalla; y más pruebas (botón bloqueado con error, 404, 422 sin recarga, rol y correo en la lista). Aceptado el 4.º: el E2E no envía el vínculo para no alterar el escenario del recorrido; el alta vinculada la cubren las pruebas del servidor |
 | No ejecutado | Firefox, las demás baterías E2E y celular físico |
+
+## 5. Despliegue (17/12/2026)
+- **Paquete:** SHA-256 `52db02df89008020c9b67116883d593b8a54018708024cc7421c8d2e37192c83`, construido de `3857808` en una copia limpia. Sin migraciones: Flyway sigue en 124.
+- **Respaldo previo:** esquema, datos, base completa, ajustes y paquete anterior (UX4, `d6412ab0…`) en `.local/respaldo-ux5-20261217/`; la reversión (`revertir.ps1`, solo el paquete) se ensayó antes del corte.
+- **Corte (hora de Lima):** parada 02:23:15, arranque 02:23:51 y salud `UP` 02:29:04 (6 min); 0 barberías en producción.
+- **Comprobado en producción:** las 29 comprobaciones pasan, incluida la nueva «versión UX5 servida» y el manifiesto PWA renovado. La regla temporal del cortafuegos se retiró.
